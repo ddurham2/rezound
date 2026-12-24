@@ -2877,8 +2877,10 @@ dprintf("partial_free: case 6\n");
 			typename holes_t::iterator holes_i2=holes.insert(holes_i,make_pair(newHoleAddr,joinHoleSize+newHoleSize));
 			holeSizeIndex.insert(make_pair(joinHoleSize+newHoleSize,holes_i2));
 
-			holes.erase(holes_i);
+			// remove the index entry before erasing the hole: findHoleSizeIndexEntry() dereferences
+			// the holes iterators stored in the index, including the one for holes_i
 			holeSizeIndex.erase(findHoleSizeIndexEntry(joinHoleSize,joinHoleAddr));
+			holes.erase(holes_i);
 		}
 	}
 
