@@ -717,7 +717,7 @@ void CSoundPlayerChannel::mixOntoBuffer(const unsigned nChannels,sample_t * cons
 				readBuffer[-   (int)channelCount +(int)i]=prevLast2Frames[1][i];
 				const sample_t * const rreadBuffer=readBuffer-(2*channelCount);
 
-				const vector<bool> outputRouting=getOutputRoute(0,i); // ??? this needs to be put into a data member of memory NOT TO BE SWAPPED for jack's sake and it needs to be updated in updateAfterEdit()
+				const vector<bool> &outputRouting=outputRouteCache[i]; // ??? for jack's sake, this memory should be locked so it can't be swapped out
 
 				for(size_t outputDeviceChannel=0;outputDeviceChannel<outputRouting.size();outputDeviceChannel++)
 				{
@@ -1075,6 +1075,11 @@ void CSoundPlayerChannel::updateAfterEdit(const vector<int16_t> &restoreOutputRo
 		// reset for the next time
 		prepared_channelCount=sound->getChannelCount();
 		prepared_sampleRate=sound->getSampleRate();
+
+		// refresh the copy of the route table that mixOntoBuffer() uses (readLock is still held)
+		outputRouteCache.clear();
+		for(unsigned i=0;i<prepared_channelCount;i++)
+			outputRouteCache.push_back(getOutputRoute(0,i));
 	}
 	else
 		unprebuffer(seekSpeed,startPosition,stopPosition);
