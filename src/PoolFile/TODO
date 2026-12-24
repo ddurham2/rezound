@@ -18,7 +18,46 @@
 
 	- The SAT being a vector really does slow things down with VERY large files... If I didn't actually need direct indexing, then this could be changed to something more efficient to modify instead of O(n) operations
 
-	- Perhaps mmap could be used to enhanced PoolFile... 
+	- OPTIMIZATION: give loops direct access to each cached block (not done yet; measured 2026-12)
+		- Element access through an accesser (a[i]) runs about 3x slower than the same loop on a plain
+		  array (100M floats, data in the page cache: ~1.1 GB/s vs ~3.5 GB/s).  Copying blocks in from
+		  the file is not the cost: bulk readPoolRaw() runs at ~6 GB/s.  The cost is operator[] itself.
+		- gcc does inline operator[], but it cannot remove the range check or vectorize the loop:
+			- the slow path calls cacheBlock(), which changes startAddress/endAddress/cacheBuffer, so
+			  they're reloaded and compared on every element (writes also store 'dirty' every element)
+			- the bounds change partway through the loop, which gcc's loop splitting can't handle, and a
+			  loop with a possible call in it isn't vectorized
+			- making cacheBlock() inlineable wouldn't help: a toy accesser with a tiny, fully inline
+			  block switch still didn't vectorize at -O3.  It's the shape of the loop, not visibility.
+		- Plan: add an accesser method that caches the block containing 'where' and returns a pointer
+		  to it plus the number of elements available from 'where' to the end of that block (and marks
+		  it dirty for the writable version).  Hot loops become two nested loops: the outer one gets the
+		  next block, the inner one is a plain pointer loop gcc can vectorize.  Something like:
+			for(l_addr_t i=start;i<stop;)
+			{
+				l_addr_t n;
+				float *p=accesser.getBlockSpan(i,n);  // name TBD
+				n=min(n,stop-i);
+				for(l_addr_t k=0;k<n;k++)
+					p[k]*=gain;
+				i+=n;
+			}
+		- It's additive: existing a[i] code keeps working, and loops can be converted one at a time,
+		  starting with the hottest (gain/mixing, peak calculation in CSound::getPeakData, playback
+		  prebuffering, copyData/zeroData).
+		- A returned pointer is only valid until the accesser caches another block, and like a[i], only
+		  while the caller holds the sound's lock.
+		- Expect up to ~3x on simple loops; compute-heavy effects (filters, FFT) will gain much less.
+		- A throwaway benchmark is in build/bench/ (git-ignored) if it still exists.
+
+	- Perhaps mmap could be used to enhanced PoolFile...
+		- Looked into it (2026-12): mapping file pieces into one contiguous virtual range only works in
+		  4KB-page units, so an insert or delete of any other length would have to copy everything after
+		  it, which is what the SAT avoids now.  It would also need one kernel mapping per block (Linux
+		  allows about 65,000 per process by default) and mmap/munmap calls on every edit.
+		- Mapping the whole file once and pointing cached blocks into it would only save the block
+		  copy (~20% of a simple a[i] loop with data cached), and it turns disk errors or a full disk
+		  into SIGBUS crashes.  Do the block-span access above first.
 
 
 
