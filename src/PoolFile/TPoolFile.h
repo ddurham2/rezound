@@ -37,7 +37,7 @@
 #include <string>
 #include <vector>
 
-#include "CMultiFile.h"
+#include "CFile.h"
 
 template<class pool_element_t,class pool_file_t> class TStaticPoolAccesser;
 
@@ -192,7 +192,7 @@ private:
 	bool opened;
 	string filename,SATFilename;
 
-	CMultiFile blockFile;
+	CFile blockFile;
 
 	struct RPoolInfo
 	{
@@ -205,8 +205,8 @@ private:
 		RPoolInfo(const RPoolInfo &src);
 		RPoolInfo &operator=(const RPoolInfo &src);
 
-		void writeToFile(CMultiFile *f,CMultiFile::RHandle &multiFileHandle) const;
-		void readFromFile(CMultiFile *f,CMultiFile::RHandle &multiFileHandle,int formatVersion);
+		void writeToFile(CFile *f,CFile::RHandle &fileHandle) const;
+		void readFromFile(CFile *f,CFile::RHandle &fileHandle,int formatVersion);
 	};
 
 	map<const string,poolId_t> poolNames;	// the integer data indexes into pools and SAT given a name string key, which is the 'poolId'
@@ -220,24 +220,24 @@ private:
 	const bool prvGetPoolIdByName(const string poolName,poolId_t &poolId) const;
 	const p_addr_t getProceedingPoolSizes(const poolId_t poolId) const;
 	const blocksize_t getMaxBlockSizeFromAlignment(const alignment_t alignment) const;
-	void writeMetaData(CMultiFile *f,bool writeSAT);
+	void writeMetaData(CFile *f,bool writeSAT);
 	void prvCreatePool(const string poolName,const alignment_t alignment,const bool throwOnExistance=true,const bool useOldPoolIds=true);
 	void addPool(const poolId_t poolId,const alignment_t alignment,bool isValid);
 	const string getPoolDescription(const poolId_t poolId) const;
-	void writeDirtyIndicator(const bool dirty,CMultiFile *f);
+	void writeDirtyIndicator(const bool dirty,CFile *f);
 	void appendNewSAT();
 
 	void offsetLogicalAddressSpace(typename  vector<RLogicalBlock>::iterator first,typename vector<RLogicalBlock>::iterator end,const l_addr_t offset,int add_or_sub);
 
 	// Structural Integrity Methods
-	CMultiFile SATFiles[2]; // for now, I just use the same IO module for storing the SATs as well as the data... when 64bit FS is normal.. there won't be a difference
+	CFile SATFiles[2]; // for now, I just use the same IO module for storing the SATs as well as the data... when 64bit FS is normal.. there won't be a difference
 	uint8_t whichSATFile;
 	void openSATFiles(const bool mustExist=false);
 	void closeSATFiles(const bool removeFiles=true);
 	void writeWhichSATFile();
-	void writeSATToFile(CMultiFile *f,const p_addr_t writeWhere);
+	void writeSATToFile(CFile *f,const p_addr_t writeWhere);
 	void restoreSAT(int formatVersion);
-	void buildSATFromFile(CMultiFile *f,const p_addr_t readWhere,int formatVersion);
+	void buildSATFromFile(CFile *f,const p_addr_t readWhere,int formatVersion);
 
 	// SAT operations
 	const size_t findSATBlockContaining(const poolId_t poolId,const l_addr_t where,bool &atStartOfBlock) const;
@@ -317,7 +317,7 @@ private:
 	class CPhysicalAddressSpaceManager
 	{
 	public:
-		CPhysicalAddressSpaceManager(CMultiFile &file);
+		CPhysicalAddressSpaceManager(CFile &file);
 
 			// returns the addr of the new physical block
 		p_addr_t alloc(blocksize_t size);
@@ -360,7 +360,7 @@ private:
 	private:
 #endif
 
-		CMultiFile &file;
+		CFile &file;
 
 		// physical address space: [...XXXX...X....XXXXX...XX...XXXX....X...]
 		//      X's are allocated .'s are holes
@@ -394,9 +394,9 @@ private:
 	// inserts i, into container, c, in its sorted location
 	template<class C,class I> static void sortedInsert(C &c,const I &i);
 
-	// read/write a string to a CMultiFile
-	static void readString(string &s,CMultiFile *f,CMultiFile::RHandle &multiFileHandle);
-	static void writeString(const string &s,CMultiFile *f,CMultiFile::RHandle &multiFileHandle);
+	// read/write a string to a CFile
+	static void readString(string &s,CFile *f,CFile::RHandle &fileHandle);
+	static void writeString(const string &s,CFile *f,CFile::RHandle &fileHandle);
 
 };
 

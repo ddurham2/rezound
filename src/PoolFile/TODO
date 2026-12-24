@@ -25,7 +25,7 @@
 - DONE -
 
 	- I should at least implement writeSATToFile to go much faster because it really took for ever to write the SAT on a 500 meg file... 
-		- Write to a buffer in memory and write it all at once to disk... or change CMultiFile to preallocate space rather than calling ftruncate so many times, which may be what's taking so long
+		- Write to a buffer in memory and write it all at once to disk... or change CFile (formerly CMultiFile) to preallocate space rather than calling ftruncate so many times, which may be what's taking so long
 	- And maybe buildSATFromFile too
 
 

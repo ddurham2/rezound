@@ -38,7 +38,7 @@
 #define REZOUND_POOLFILE_SIGNATURE "ReZoundF"
 #define REZOUND_WORKING_POOLFILE_SIGNATURE "ReZoundW"
 
-typedef TStaticPoolAccesser<sample_t,TPoolFile<sample_pos_t,CMultiFile::l_addr_t> > CRezPoolAccesser;
+typedef TStaticPoolAccesser<sample_t,TPoolFile<sample_pos_t,CFile::l_addr_t> > CRezPoolAccesser;
 
 struct RPeakChunk
 { 

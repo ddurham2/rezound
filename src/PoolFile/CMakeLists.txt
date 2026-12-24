@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.1)
 project(misc)
 
 add_library(PoolFile STATIC
-	CMultiFile.cpp
-	CMultiFile.h
+	CFile.cpp
+	CFile.h
 	#TPoolAccesser.cpp
 	TPoolAccesser.h
 	#TPoolFile.cpp

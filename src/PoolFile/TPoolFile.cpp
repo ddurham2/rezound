@@ -240,7 +240,6 @@ template<class l_addr_t,class p_addr_t>
 template<class l_addr_t,class p_addr_t>
 	void TPoolFile<l_addr_t,p_addr_t>::removeFile(const string filename)
 {
-		// ??? in the furture needs to as CMultiFile to remove the file since each file may be made up of several files if they go over the 2gig limit
 	remove(filename.c_str());
 	remove((filename+".SAT1").c_str());
 	remove((filename+".SAT2").c_str());
@@ -338,11 +337,11 @@ template<class l_addr_t,class p_addr_t>
 
 	invalidateAllCachedBlocks();
 
-	CMultiFile copyFile;
+	CFile copyFile;
 	copyFile.open(_filename,true);
 
-	CMultiFile::RHandle multiFileHandle1;
-	CMultiFile::RHandle multiFileHandle2;
+	CFile::RHandle fileHandle1;
+	CFile::RHandle fileHandle2;
 
 	try
 	{
@@ -350,18 +349,18 @@ template<class l_addr_t,class p_addr_t>
 
 		const p_addr_t length=blockFile.getSize();
 
-		blockFile.seek(0,multiFileHandle1);
-		copyFile.seek(0,multiFileHandle2);
+		blockFile.seek(0,fileHandle1);
+		copyFile.seek(0,fileHandle2);
 	
 		for(blocksize_t t=0;t<length/maxBlockSize;t++)
 		{
-			blockFile.read(temp.get(),maxBlockSize,multiFileHandle1);
-			copyFile.write(temp.get(),maxBlockSize,multiFileHandle2);
+			blockFile.read(temp.get(),maxBlockSize,fileHandle1);
+			copyFile.write(temp.get(),maxBlockSize,fileHandle2);
 		}
 		if((length%maxBlockSize)!=0)
 		{
-			blockFile.read(temp.get(),length%maxBlockSize,multiFileHandle1);
-			copyFile.write(temp.get(),length%maxBlockSize,multiFileHandle2);
+			blockFile.read(temp.get(),length%maxBlockSize,fileHandle1);
+			copyFile.write(temp.get(),length%maxBlockSize,fileHandle2);
 		}
 
 		writeMetaData(&copyFile,true);
@@ -1023,7 +1022,7 @@ template<class l_addr_t,class p_addr_t>
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::writeMetaData(CMultiFile *f,bool writeSAT)
+	void TPoolFile<l_addr_t,p_addr_t>::writeMetaData(CFile *f,bool writeSAT)
 {
 	if(f==&blockFile) // only do if we're working on our blockFile
 		pasm.make_file_smallest();
@@ -1137,7 +1136,7 @@ template<class l_addr_t,class p_addr_t>
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::writeDirtyIndicator(const bool dirty,CMultiFile *f)
+	void TPoolFile<l_addr_t,p_addr_t>::writeDirtyIndicator(const bool dirty,CFile *f)
 {
 	int8_t temp;
 	temp=dirty ? 1 : 0;
@@ -1205,36 +1204,36 @@ template<class l_addr_t,class p_addr_t>
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::writeSATToFile(CMultiFile *f,const p_addr_t writeWhere)
+	void TPoolFile<l_addr_t,p_addr_t>::writeSATToFile(CFile *f,const p_addr_t writeWhere)
 {
 	// ??? probably want to put a SAT file signature here to make sure it's a SAT file
 
-	CMultiFile::RHandle multiFileHandle;
-	f->seek(writeWhere,multiFileHandle);
+	CFile::RHandle fileHandle;
+	f->seek(writeWhere,fileHandle);
 
 	// write number of pools
 	{
 	uint32_t poolCount=SAT.size();
 	hetle(&poolCount);
-	f->write(&poolCount,sizeof(poolCount),multiFileHandle);
+	f->write(&poolCount,sizeof(poolCount),fileHandle);
 	}
 
 	for(size_t poolId=0;poolId<SAT.size();poolId++)
 	{
 		// write name of pool
 		if(pools[poolId].isValid)
-			writeString(getPoolNameById(poolId),f,multiFileHandle);
+			writeString(getPoolNameById(poolId),f,fileHandle);
 		else
-			writeString(string("__internal_invalid_pool"),f,multiFileHandle);
+			writeString(string("__internal_invalid_pool"),f,fileHandle);
 
 		// write pool info structure
-		pools[poolId].writeToFile(f,multiFileHandle);
+		pools[poolId].writeToFile(f,fileHandle);
 
 		// write number of SAT entries for this pool
 		{
 		uint32_t SATSize=SAT[poolId].size();
 		hetle(&SATSize);
-		f->write(&SATSize,sizeof(SATSize),multiFileHandle);
+		f->write(&SATSize,sizeof(SATSize),fileHandle);
 		}
 
 		const size_t memSize = SAT[poolId].size()*RLogicalBlock().getMemSize(FORMAT_VERSION);
@@ -1245,7 +1244,7 @@ template<class l_addr_t,class p_addr_t>
 		for(size_t t=0;t<SAT[poolId].size();t++)
 			SAT[poolId][t].writeToMem(mem.get(),offset);
 
-		f->write(mem.get(),memSize,multiFileHandle);
+		f->write(mem.get(),memSize,fileHandle);
 	}
 }
 
@@ -1268,10 +1267,10 @@ template<class l_addr_t,class p_addr_t>
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::buildSATFromFile(CMultiFile *f,const p_addr_t readWhere,int formatVersion)
+	void TPoolFile<l_addr_t,p_addr_t>::buildSATFromFile(CFile *f,const p_addr_t readWhere,int formatVersion)
 {
-	CMultiFile::RHandle multiFileHandle;
-	f->seek(readWhere,multiFileHandle);
+	CFile::RHandle fileHandle;
+	f->seek(readWhere,fileHandle);
 
 	// ??? probably want to put a SAT file signature here to make sure it's a SAT file
 
@@ -1283,17 +1282,17 @@ template<class l_addr_t,class p_addr_t>
 
 	// read number of pools
 	uint32_t poolCount;
-	f->read(&poolCount,sizeof(poolCount),multiFileHandle);
+	f->read(&poolCount,sizeof(poolCount),fileHandle);
 	lethe(&poolCount);
 	for(size_t poolId=0;poolId<poolCount;poolId++)
 	{
 		// read pool name
 		string poolName;
-		readString(poolName,f,multiFileHandle);
+		readString(poolName,f,fileHandle);
 
 		// read pool info structure
 		RPoolInfo poolInfo;
-		poolInfo.readFromFile(f,multiFileHandle,formatVersion);
+		poolInfo.readFromFile(f,fileHandle,formatVersion);
 		poolInfo.isValid= (poolName!="__internal_invalid_pool");
 
 		if(poolInfo.isValid)
@@ -1314,7 +1313,7 @@ template<class l_addr_t,class p_addr_t>
 
 		// read number of SAT entries
 		uint32_t SATSize;
-		f->read(&SATSize,sizeof(SATSize),multiFileHandle);
+		f->read(&SATSize,sizeof(SATSize),fileHandle);
 		lethe(&SATSize);
 
 		if(!poolInfo.isValid && SATSize>0)
@@ -1323,7 +1322,7 @@ template<class l_addr_t,class p_addr_t>
 		// read SAT into mem buffer
 		const size_t memSize = SATSize*RLogicalBlock().getMemSize(formatVersion);
 		std::unique_ptr<uint8_t> mem(new uint8_t[memSize]);
-		f->read(mem.get(),memSize,multiFileHandle);
+		f->read(mem.get(),memSize,fileHandle);
 
 		const blocksize_t maxBlockSize=poolInfo.isValid ? getMaxBlockSizeFromAlignment(poolInfo.alignment) : 0;
 
@@ -2498,35 +2497,35 @@ template<class l_addr_t,class p_addr_t>
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::RPoolInfo::writeToFile(CMultiFile *f,CMultiFile::RHandle &multiFileHandle) const
+	void TPoolFile<l_addr_t,p_addr_t>::RPoolInfo::writeToFile(CFile *f,CFile::RHandle &fileHandle) const
 {
 	p_addr_t tSize=size; // always write size as a p_addr_t because l_addr_t can change in ReZound
 	alignment_t tAlignment=alignment;
 
 	hetle(&tSize);
-	f->write(&tSize,sizeof(tSize),multiFileHandle);
+	f->write(&tSize,sizeof(tSize),fileHandle);
 	hetle(&tAlignment);
-	f->write(&tAlignment,sizeof(tAlignment),multiFileHandle);
+	f->write(&tAlignment,sizeof(tAlignment),fileHandle);
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::RPoolInfo::readFromFile(CMultiFile *f,CMultiFile::RHandle &multiFileHandle,int formatVersion)
+	void TPoolFile<l_addr_t,p_addr_t>::RPoolInfo::readFromFile(CFile *f,CFile::RHandle &fileHandle,int formatVersion)
 {
 	if(formatVersion==0)
 	{
 		uint32_t _size;
-		f->read(&_size,sizeof(_size),multiFileHandle);
+		f->read(&_size,sizeof(_size),fileHandle);
 		lethe(&_size);
 		size=_size;
 	}
 	else // if(formatVersion>=1)
 	{
 		p_addr_t _size;
-		f->read(&_size,sizeof(_size),multiFileHandle);
+		f->read(&_size,sizeof(_size),fileHandle);
 		lethe(&_size);
 		size=_size;
 	}
-	f->read(&alignment,sizeof(alignment),multiFileHandle);
+	f->read(&alignment,sizeof(alignment),fileHandle);
 	lethe(&alignment);
 }
 
@@ -2677,7 +2676,7 @@ template<class l_addr_t,class p_addr_t>
 
 
 template<class l_addr_t,class p_addr_t>
-	TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::CPhysicalAddressSpaceManager(CMultiFile &_file) :
+	TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::CPhysicalAddressSpaceManager(CFile &_file) :
 	file(_file)
 {
 }
@@ -3133,7 +3132,7 @@ template<class l_addr_t,class p_addr_t>
 template<class l_addr_t,class p_addr_t>
 	const p_addr_t TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::get_file_size() const
 {
-	return max(file.getSize(),(CMultiFile::l_addr_t)LEADING_DATA_SIZE)-LEADING_DATA_SIZE;
+	return max(file.getSize(),(CFile::l_addr_t)LEADING_DATA_SIZE)-LEADING_DATA_SIZE;
 }
 
 
@@ -3263,34 +3262,34 @@ template<class l_addr_t,class p_addr_t>
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::readString(string &s,CMultiFile *f,CMultiFile::RHandle &multiFileHandle)
+	void TPoolFile<l_addr_t,p_addr_t>::readString(string &s,CFile *f,CFile::RHandle &fileHandle)
 {
 	uint32_t len;
-	f->read(&len,sizeof(len),multiFileHandle);
+	f->read(&len,sizeof(len),fileHandle);
 	lethe(&len);
 /* ??? if sizeof(char) != sizeof(int8_t) then we're in trouble */
 	char buffer[1024];
 	for(size_t t=0;t<len/1024;t++)
 	{
-		f->read(buffer,1024,multiFileHandle);
+		f->read(buffer,1024,fileHandle);
 		s.append(buffer,1024);
 	}
 	if(len%1024)
 	{
-		f->read(buffer,len%1024,multiFileHandle);
+		f->read(buffer,len%1024,fileHandle);
 		s.append(buffer,len%1024);
 	}
 }
 
 template<class l_addr_t,class p_addr_t>
-	void TPoolFile<l_addr_t,p_addr_t>::writeString(const string &s,CMultiFile *f,CMultiFile::RHandle &multiFileHandle)
+	void TPoolFile<l_addr_t,p_addr_t>::writeString(const string &s,CFile *f,CFile::RHandle &fileHandle)
 {
 	const uint32_t len=s.length();
 	uint32_t tLen=len;
 	hetle(&tLen);
-	f->write(&tLen,sizeof(len),multiFileHandle);
+	f->write(&tLen,sizeof(len),fileHandle);
 /* ??? if sizeof(char) != sizeof(int8_t) then we're in trouble */
-	f->write(s.c_str(),len,multiFileHandle);
+	f->write(s.c_str(),len,fileHandle);
 }
 
 

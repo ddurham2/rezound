@@ -460,7 +460,7 @@
 
 	- it is evidently invalid to call ftruncate to make a file bigger if it's on a fat32 mounted device
 		- There is a specific errno that comes back from this, I should test for it and fwrite zeros to make the file bigger
-		- this would be fixed in src/PoolFile/CMultiFile.cpp
+		- this would be fixed in src/PoolFile/CFile.cpp
 
 	- should put a "swap audio between two channels" in the edit menu which would not allow showing the  channel select dialog, but would have a normal dialog allowing the user to selection which two channels to swap data for.. moveData should work as a means of swapping data
 
