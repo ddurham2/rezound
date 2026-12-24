@@ -166,6 +166,9 @@ void CSoundPlayerChannel::play(sample_pos_t position,LoopTypes _loopType,bool _p
 	if(playing)
 		stop();
 
+	// keep mixOntoBuffer() (on the audio device's thread) from running while its state is reset
+	std::unique_lock<std::mutex> readLock(prebufferReadingMutex);
+
 	// zero out previous frame for interpolation
 	for(size_t t=0;t<MAX_CHANNELS;t++)
 		prevLast2Frames[0][t]=prevLast2Frames[1][t]=0;
@@ -186,7 +189,7 @@ void CSoundPlayerChannel::play(sample_pos_t position,LoopTypes _loopType,bool _p
 		playSelectionOnly=_playSelectionOnly;
 		lastBufferWasGapSignal=false;
 		if(playSelectionOnly)
-			prebufferPosition=playPosition=startPosition;
+			prebufferPosition=playPosition=startPosition.load();
 		else
 			prebufferPosition=playPosition=0;
 	}
@@ -202,6 +205,8 @@ void CSoundPlayerChannel::play(sample_pos_t position,LoopTypes _loopType,bool _p
 	prebuffering=true;
 	playing=true;
 	paused=false;
+	readLock.unlock();
+
 	playTrigger.trip();
 	pauseTrigger.trip();
 
@@ -449,7 +454,7 @@ void CSoundPlayerChannel::setSeekSpeed(float _seekSpeed)
 	else
 	{
 		playSpeedForPrebuffering=0;
-		playSpeedForMixer=seekSpeed;
+		playSpeedForMixer=seekSpeed.load();
 	}
 
 	if(

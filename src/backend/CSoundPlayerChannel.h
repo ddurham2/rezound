@@ -25,6 +25,7 @@
 #include "stdx/thread"
 #include <vector>
 #include <condition_variable>
+#include <atomic>
 #include <mutex>
 
 #include "../../config/common.h"
@@ -66,7 +67,7 @@ public:
 	float getSeekSpeed() const;
 
 	// really is the "play position"
-	sample_pos_t getPosition() const { return playing ? playPosition : 0; }
+	sample_pos_t getPosition() const { return playing ? playPosition.load() : 0; }
 	void setPosition(sample_pos_t newPosition);
 
 	sample_pos_t getStartPosition() const { return startPosition; }
@@ -99,7 +100,7 @@ private: /* for ASoundPlayer only */
 
 	CSound * const sound;
 
-	volatile mutable bool somethingWantsToClearThePrebufferQueue;
+	mutable std::atomic<bool> somethingWantsToClearThePrebufferQueue;
 				// ??? perhaps everywhere that I set the prebufferPosition I also write/clear the pipe
 	mutable std::mutex prebufferPositionMutex;	// restricts critical sections that write to the prebuffer queue
 	mutable std::mutex prebufferReadingMutex;	// restricts critical sections that read from the prebuffer queue
@@ -150,14 +151,15 @@ private: /* for ASoundPlayer only */
 	ASoundPlayer *player;
 
 	// Playing Status and Play Positions
-	volatile bool prebuffering,playing,paused,playSelectionOnly;
-	volatile LoopTypes loopType;
+	// these are shared with the prebuffer and audio device threads (volatile does not synchronize threads in C++)
+	std::atomic<bool> prebuffering,playing,paused,playSelectionOnly;
+	std::atomic<LoopTypes> loopType;
 	bool lastBufferWasGapSignal; // true if the last buffer that was processed in mixOntoBuffer had its isGap flag turned on (if this is the case, then I have to handle setting the play position in the setSeekSpeed() method a little different)
-	sample_pos_t playPosition;
-	float seekSpeed;
-	float playSpeedForMixer;
-	int playSpeedForPrebuffering;
-	volatile sample_pos_t startPosition,stopPosition;
+	std::atomic<sample_pos_t> playPosition;
+	std::atomic<float> seekSpeed;
+	std::atomic<float> playSpeedForMixer;
+	std::atomic<int> playSpeedForPrebuffering;
+	std::atomic<sample_pos_t> startPosition,stopPosition;
 
 	// Mute
 	bool muted[MAX_CHANNELS];

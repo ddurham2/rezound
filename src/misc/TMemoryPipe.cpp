@@ -95,7 +95,7 @@ template <class type> int TMemoryPipe<type>::peek(type *dest,int size,bool block
 			// ??? not really an error, just return what we can I suppose
 		throw runtime_error(string(__func__)+" -- cannot peek for more data than the pipe can hold: "+istring(size)+">"+istring(bufferSize-1));
 
-	int tmpReadPos=readPos;
+	std::atomic<int> tmpReadPos(readPos.load());
 	return privateRead(dest, size, block, tmpReadPos);
 }
 
@@ -107,7 +107,7 @@ template <class type> int TMemoryPipe<type>::skip(int size,bool block)
 // Private implemention of a read operation. 
 // If dest is NULL, then no data is really copied (thus, making it a peek)
 // readPos is passed to use the data-member or not (thus, making it a skip)
-template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,bool block,int &readPos)
+template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,bool block,std::atomic<int> &readPos)
 {
 	if(size<=0)
 		return 0;
