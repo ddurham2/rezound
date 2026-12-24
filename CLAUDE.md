@@ -21,13 +21,31 @@ make -j$(nproc)
 
 ## Tests
 
-The only automated tests are GoogleTest tests for PoolFile, in `src/PoolFile/test/test_poolfile.cpp`. CMake downloads googletest with FetchContent at configure time.
+There are two GoogleTest suites. CMake downloads googletest with FetchContent at configure time (`src/PoolFile/test` makes it available, and `src/backend/test` reuses it).
+
+- `src/PoolFile/test/test_poolfile.cpp`: TPoolFile basics.
+- `src/backend/test/test_backend.cpp`: builds real `CSound`s in a temporary work directory and runs actions on them directly. It checks that undo restores audio exactly and that peak chunks match the audio after edits and undo. Its stress test, `edit_and_undo_while_playing`, plays the sound through `TestSoundPlayer` (an `ASoundPlayer` with no device whose thread calls `mixSoundPlayerChannels()` like a device would) while repeatedly running and undoing actions; a watchdog aborts with `DEADLOCK` if a step stalls for 20 seconds. Set `REZOUND_STRESS_ITERATIONS` (default 200) for longer runs.
 
 ```sh
 cd build
-make test_poolfile && ./src/PoolFile/test/test_poolfile
-./src/PoolFile/test/test_poolfile --gtest_filter='PoolFile.one_pool'   # a single test
-ctest -R <pattern>                                                      # through ctest
+make test_poolfile test_backend
+./src/PoolFile/test/test_poolfile
+./src/backend/test/test_backend
+./src/backend/test/test_backend --gtest_filter='*while_playing*'   # a single test
+REZOUND_STRESS_ITERATIONS=2000 ./src/backend/test/test_backend --gtest_filter='*while_playing*'
+ctest -R <pattern>                                                 # through ctest
+```
+
+Run the test binaries from a scratch directory: `test_poolfile` writes `test.pf*` files into the current directory.
+
+Tests reach private members through the access macros in `config/common.h`: declare members with `PRIVATE:`/`PROTECTED:` instead of `private:`/`protected:`, and the test targets compile with `-DPRIVATE=public -DPROTECTED=public` (see `src/backend/test/CMakeLists.txt`). Use this rather than friend declarations or test-only accessors.
+
+To check for data races, build the tests with ThreadSanitizer in a separate build directory and run the stress test (it should report no warnings):
+
+```sh
+mkdir -p build/tsan && cd build/tsan
+cmake ../.. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=thread -O1 -g" -DCMAKE_C_FLAGS="-fsanitize=thread -O1 -g" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
+make test_backend && ./src/backend/test/test_backend --gtest_filter='*edit_and_undo*'
 ```
 
 ## Source conventions
@@ -53,7 +71,18 @@ To add a new action, all of the following are needed:
 
 **File formats.** Each format derives from `ASoundTranslator`. A translator creates the working pool file and copies PCM into the channel pools. `ApipedSoundTranslator` is the base for formats that go through an external program (lame, vox). The translator is chosen by file extension or file signature.
 
-**Audio I/O.** Each backend (`ALSA`, `Pulse`, `JACK`, `PortAudio`, `OSS`) derives from `ASoundPlayer`/`ASoundRecorder`. The device thread calls `ASoundPlayer::mixSoundPlayerChannels()`, which mixes every playing `CSoundPlayerChannel` in software. Playback reads from the PoolFile while the user edits, so `CSound` uses size-change and read/write locks. `TODO.txt` notes known glitches from races in the PoolFile cache.
+**Audio I/O.** Each backend (`ALSA`, `Pulse`, `JACK`, `PortAudio`, `OSS`) derives from `ASoundPlayer`/`ASoundRecorder`. The device thread calls `ASoundPlayer::mixSoundPlayerChannels()`, which mixes every playing `CSoundPlayerChannel` in software.
+
+**Threads and locking.** Playback reads the sound while the user edits it, so the rules below matter. Breaking them caused crashes, hangs and corrupted audio when editing or undoing during playback.
+- Three kinds of thread touch a sound: the GUI thread (runs actions and undo), one prebuffer thread per `CSoundPlayerChannel` (reads audio from the pool file into pipes), and the audio device thread (`mixOntoBuffer()`, reads only from those pipes).
+- `CSoundLocker` maps onto TPoolFile's `std::shared_timed_mutex`: a shared lock (`lockForResize=false`) keeps the sound's size and structure from changing; an exclusive lock (`true`) is required for anything that changes structure: creating or removing pools, inserting or removing space, moving data between pools. `CSound` methods check with `ASSERT_SIZE_LOCK`/`ASSERT_RESIZE_LOCK`; keep those checks on any new structural method.
+- The audio device thread must never touch the sound or its pool file. Anything it needs from the sound is copied into the channel beforehand (e.g. `outputRouteCache`, refreshed in `updateAfterEdit()` while `prebufferReadingMutex` is held).
+- Actions are destroyed with no lock held (e.g. right after an undo, or when undo history is cleared). A destructor that frees temp pools must take the exclusive lock itself, as `~AAction` does.
+- The mutex is not recursive. Never take a sound lock in a thread that already holds one (e.g. inside `doActionSizeSafe()`).
+- Fields shared between threads are `std::atomic`, not `volatile`, which does not synchronize threads in C++.
+- `CMultiFile` does `lseek()` then `read()`/`write()` as separate calls on a shared file descriptor, so all pool-file I/O relies on the locking above.
+
+**Peak data.** Waveform rendering uses a min/max summary per 500-sample chunk (`PEAK_CHUNK_SIZE`), recomputed lazily when a chunk is marked dirty. After inserting or removing space, `CSound::dirtyPeakChunksAfterSpaceChange()` marks only the chunks around the edit. When the length isn't a multiple of 500, chunks to the right then describe audio shifted by up to 499 samples until the edit is undone. That drift is accepted on purpose, to avoid recalculating peaks to the end of a long file after every edit.
 
 **Settings and data files** are parsed by `CNestedDataFile` (bison/flex) in `src/misc`. Runtime settings are in `src/backend/settings.*`, and startup is in `src/backend/initialize.cpp`.
 

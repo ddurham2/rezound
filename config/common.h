@@ -69,4 +69,18 @@ using namespace std;
 #endif
 
 
+/* Access specifiers for class members that unit tests need to reach.  Write
+ * PRIVATE: or PROTECTED: instead of private: or protected:, and a test target
+ * can compile with -DPRIVATE=public -DPROTECTED=public to open them up. */
+#ifndef PUBLIC
+	#define PUBLIC public
+#endif
+#ifndef PROTECTED
+	#define PROTECTED protected
+#endif
+#ifndef PRIVATE
+	#define PRIVATE private
+#endif
+
+
 #endif /* COMMON_H */

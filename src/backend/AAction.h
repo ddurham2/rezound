@@ -262,7 +262,7 @@ protected:
 	// call this if it's needed to clear the saved start/stop selection positions (so it won't restore them after undoActionSizeSafe)
 	void clearSavedSelectionPositions();
 
-private:
+PRIVATE:
 	friend class AActionFactory;
 
 	// - does the action to the sound specified by the action sound this was constructed with
