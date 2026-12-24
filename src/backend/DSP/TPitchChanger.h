@@ -57,7 +57,7 @@ public:
 		frameSize(_frameSize),
 		frameOffset(_frameOffset),
 
-		pos(0),
+		pos(srcOffset),
 		srcEnd(srcOffset+length),
 		flushed(false),
 

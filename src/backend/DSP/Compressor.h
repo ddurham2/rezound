@@ -147,7 +147,9 @@ public:
 		//const float _bouncingRatio=unitRange_to_otherRange_linear(unitRange_to_unitRange_squared(otherRange_to_unitRange_linear(bouncingRatio,1.0,compressionRatio)),1.0,compressionRatio);
 		#define _bouncingRatio bouncingRatio
 
-		if(_bouncingRatio>1.0)
+		// the gain formula is only meaningful above the threshold, where it's < 1; below it (e.g. during
+		// the release) it would boost the audio, and with level 0 it would divide by zero
+		if(_bouncingRatio>1.0 && level>threshold)
 			return (mix_sample_t)(inputSample * pow((double)threshold/(double)level,(_bouncingRatio-1.0)/_bouncingRatio) );
 		else
 			return inputSample;
@@ -176,7 +178,7 @@ public:
 		else if(level<threshold && bouncingRatio!=1.0f)
 			bouncingRatio= max(bouncingRatio-releaseVelocity,1.0f);
 
-		if(bouncingRatio>1.0f)
+		if(bouncingRatio>1.0f && level>threshold) // (see processSample)
 		{
 			float g=pow((float)threshold/(float)level,(bouncingRatio-1.0f)/bouncingRatio);
 			//printf("%f=(%d/%d)**(%f/%f)\n",g,threshold,level,bouncingRatio-1.0,bouncingRatio);

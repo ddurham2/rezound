@@ -109,18 +109,19 @@ public:
 
 	const sample_t getSample(const float delayTime)
 	{
-		const float fReadPos=putPos-delayTime;
-		const unsigned iReadPos=(unsigned)fReadPos; // floored
+		// Only the fractional part of the delay uses floating point.  (Computing putPos-delayTime
+		// as a float lost precision once putPos passed 2^24, about 6 minutes of audio.)
+		const unsigned wholeDelay=(unsigned)delayTime; // floored
+		const float fraction=delayTime-wholeDelay;
 
-		const float p2=fReadPos-iReadPos;
-		const float p1=1.0-p2;
-
-		const sample_t s=(sample_t)(p1*buffer[(iReadPos)%maxDelayTime] + p2*buffer[(iReadPos+1)%maxDelayTime]);
+		const sample_t newer=buffer[(putPos-wholeDelay)%maxDelayTime];
+		const sample_t older=buffer[(putPos-wholeDelay-1)%maxDelayTime];
+		const sample_t s=(sample_t)((1.0f-fraction)*newer + fraction*older);
 		return(s);
 	}
 
 
-private:
+PRIVATE:
 	sample_t *buffer;
 	unsigned maxDelayTime;
 	size_t putPos;

@@ -64,8 +64,9 @@ public:
 	const sample_t processSample(const sample_t input)
 	{
 		coefficient_t output=input*coefficients[0];
+		// the delay hasn't been given 'input' yet, so getSample(0) is the previous input (t=1)
 		for(unsigned t=coefficientCountSub1;t>0;t--)
-			output+=delay.getSample(t)*coefficients[t];
+			output+=delay.getSample(t-1)*coefficients[t];
 
 		delay.putSample((coefficient_t)input);
 

@@ -25,6 +25,7 @@ There are two GoogleTest suites. CMake downloads googletest with FetchContent at
 
 - `src/PoolFile/test/test_poolfile.cpp`: TPoolFile basics.
 - `src/backend/test/test_backend.cpp`: builds real `CSound`s in a temporary work directory and runs actions on them directly. It checks that undo restores audio exactly and that peak chunks match the audio after edits and undo. Its stress test, `edit_and_undo_while_playing`, plays the sound through `TestSoundPlayer` (an `ASoundPlayer` with no device whose thread calls `mixSoundPlayerChannels()` like a device would) while repeatedly running and undoing actions; a watchdog aborts with `DEADLOCK` if a step stalls for 20 seconds. Set `REZOUND_STRESS_ITERATIONS` (default 200) for longer runs.
+- `src/backend/test/test_dsp.cpp` (also in `test_backend`): unit tests for the header-only DSP blocks in `src/backend/DSP`, each checking behavior that was once wrong (delay interpolation on long selections, compressor gain during release, quantizer rounding, convolver alignment, pitch changer offset).
 
 ```sh
 cd build

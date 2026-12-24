@@ -57,7 +57,8 @@ public:
 	const mix_sample_t readCurrentLevel() const
 	{
 		// ??? I could avoid using sqrt by saying that I return the 'power' and not the 'level' and I would then have to square the value I compare this return value with, instead
-		return (mix_sample_t)sqrt(sumOfSquaredSamples/windowTime);
+		// the running sum can drift slightly below zero from rounding error; sqrt would give NaN
+		return (mix_sample_t)sqrt(max(sumOfSquaredSamples,0.0)/windowTime);
 	}
 
 	void updateLevel(mix_sample_t newSample)
@@ -96,7 +97,7 @@ public:
 		window.clear();
 	}
 
-private:
+PRIVATE:
 
 	TDSPDelay<mix_sample_t> window; // used to know a past set of samples
 	double sumOfSquaredSamples;
