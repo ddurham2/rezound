@@ -403,6 +403,25 @@ void CSound::invalidateAllPeakData()
 	createPeakChunkAccessers();
 }
 
+/*
+ * Called after space was added to or removed from a channel at 'where'.  'length' is the amount
+ * of new data now at 'where' (0 when space was removed).  This marks the peak chunks overlapping
+ * [where,where+length] dirty, plus the chunk after them.  Peak chunks further right still describe
+ * audio shifted by up to PEAK_CHUNK_SIZE-1 samples when length isn't a multiple of PEAK_CHUNK_SIZE;
+ * that small drift is tolerated rather than recalculating everything to the end of the channel.
+ */
+void CSound::dirtyPeakChunksAfterSpaceChange(unsigned channel,sample_pos_t where,sample_pos_t length)
+{
+	if(peakChunkAccessers[channel]==NULL)
+		return;
+	CPeakChunkRezPoolAccesser &peakChunkAccesser=*(peakChunkAccessers[channel]);
+	const sample_pos_t chunkCount=peakChunkAccesser.getSize();
+	const sample_pos_t firstChunk=where/PEAK_CHUNK_SIZE;
+	const sample_pos_t lastChunk=min<sample_pos_t>((where+length)/PEAK_CHUNK_SIZE+1,chunkCount==0 ? 0 : chunkCount-1);
+	for(sample_pos_t t=firstChunk;t<=lastChunk && t<chunkCount;t++)
+		peakChunkAccesser[t].dirty=true;
+}
+
 
 void CSound::addChannel(bool doZeroData)
 {
@@ -930,11 +949,8 @@ void CSound::addSpaceToChannel(unsigned channel,sample_pos_t where,sample_pos_t 
 			const sample_pos_t insertCount=peakChunkCountNeeded-peakChunkCountHave;
 
 			peakChunkAccessers[channel]->insert(insertWhere,insertCount);
-			for(sample_pos_t t=0;t<insertCount;t++)
-				(*(peakChunkAccessers[channel]))[insertWhere+t].dirty=true;
 		}
-		else // just mark the one we inserted into as dirty
-			(*(peakChunkAccessers[channel]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channel,where,length);
 	}
 }
 
@@ -961,9 +977,7 @@ void CSound::removeSpaceFromChannel(unsigned channel,sample_pos_t where,sample_p
 			peakChunkAccessers[channel]->remove(removeWhere,removeCount);
 		}	
 
-		// make the a the peak chunk at where recalculate
-		if((where/PEAK_CHUNK_SIZE)<peakChunkAccessers[channel]->getSize())
-			(*(peakChunkAccessers[channel]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channel,where,0);
 	}
 }
 
@@ -1005,9 +1019,7 @@ void CSound::moveDataOutOfChannel(unsigned tempAudioPoolKey,unsigned channel,sam
 			peakChunkAccessers[channel]->remove(removeWhere,removeCount);
 		}
 
-		// make the a the peak chunk at where recalculate
-		if((where/PEAK_CHUNK_SIZE)<peakChunkAccessers[channel]->getSize())
-			(*(peakChunkAccessers[channel]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channel,where,0);
 	}
 }
 
@@ -1039,11 +1051,8 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 			const sample_pos_t insertCount=peakChunkCountNeeded-peakChunkCountHave;
 
 			peakChunkAccessers[channelInAudio]->insert(insertWhere,insertCount);
-			for(sample_pos_t t=0;t<insertCount;t++)
-				(*(peakChunkAccessers[channelInAudio]))[insertWhere+t].dirty=true;
 		}
-		else // just mark the one we inserted into as dirty
-			(*(peakChunkAccessers[channelInAudio]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channelInAudio,where,length);
 	}
 
 }

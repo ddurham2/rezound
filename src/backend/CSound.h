@@ -497,6 +497,7 @@ private:
 
 	void createPeakChunkAccessers();
 	void deletePeakChunkAccessers();
+	void dirtyPeakChunksAfterSpaceChange(unsigned channel,sample_pos_t where,sample_pos_t length);
 	
 	static sample_pos_t calcPeakChunkCount(sample_pos_t givenSize);
 
