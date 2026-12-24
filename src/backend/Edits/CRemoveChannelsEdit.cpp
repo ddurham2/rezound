@@ -34,7 +34,10 @@ CRemoveChannelsEdit::CRemoveChannelsEdit(const AActionFactory *factory,const CAc
 CRemoveChannelsEdit::~CRemoveChannelsEdit()
 {
 	if(tempAudioPoolKey!=-1)
+	{
+		CSoundLocker sl(sound,true); // removing pools needs the exclusive lock (see ~AAction)
 		sound->removeTempAudioPools(tempAudioPoolKey);
+	}
 }
 
 bool CRemoveChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)

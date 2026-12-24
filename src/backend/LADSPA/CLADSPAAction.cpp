@@ -72,7 +72,10 @@ CLADSPAAction::CLADSPAAction(const LADSPA_Descriptor *_desc,const AActionFactory
 CLADSPAAction::~CLADSPAAction()
 {
 	if(restoreChannelsTempAudioPoolKey!=-1)
+	{
+		CSoundLocker sl(origSound,true); // removing pools needs the exclusive lock (see ~AAction)
 		origSound->removeTempAudioPools(restoreChannelsTempAudioPoolKey);
+	}
 }
 
 #define BUFFER_SIZE 16384

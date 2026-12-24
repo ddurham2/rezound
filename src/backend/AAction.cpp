@@ -241,7 +241,14 @@ AAction::AAction(const AActionFactory *_factory,const CActionSound *_actionSound
 
 AAction::~AAction()
 {
-	freeAllTempPools();
+	// Removing the temp pools changes the structure of the sound's pool file, so it needs the
+	// exclusive lock; otherwise playback, which reads under a shared lock, races with it.
+	// Actions are destroyed with no lock held (e.g. right after being undone).
+	if(actionSound.get() && (tempAudioPoolKey!=-1 || tempAudioPoolKey2!=-1 || tempCrossfadePoolKeyStart!=-1 || tempCrossfadePoolKeyStop!=-1))
+	{
+		CSoundLocker sl(actionSound->sound,true);
+		freeAllTempPools();
+	}
 }
 
 bool AAction::doesWarrantSaving() const

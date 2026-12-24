@@ -38,7 +38,10 @@ CMonoizeAction::CMonoizeAction(const AActionFactory *factory,const CActionSound 
 CMonoizeAction::~CMonoizeAction()
 {
 	if(tempAudioPoolKey!=-1)
+	{
+		CSoundLocker sl(sound,true); // removing pools needs the exclusive lock (see ~AAction)
 		sound->removeTempAudioPools(tempAudioPoolKey);
+	}
 }
 
 bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)

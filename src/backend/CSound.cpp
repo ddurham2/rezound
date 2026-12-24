@@ -799,6 +799,8 @@ void CSound::removeSpaceAndMoveDataFromTemp(const bool whichChannels[MAX_CHANNEL
 
 void CSound::removeTempAudioPools(unsigned tempAudioPoolKey)
 {
+	ASSERT_RESIZE_LOCK 
+
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
 	{
 		const string tempAudioPoolName=createTempAudioPoolName(tempAudioPoolKey,t);
