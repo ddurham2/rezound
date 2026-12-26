@@ -261,21 +261,9 @@ public:
 			isAnchored=_isAnchored ? 1 : 0;
 		}
 
-		RCue(const RCue &src)
-		{
-			operator=(src);
-		}
-
-		RCue &operator=(const RCue &rhs)
-		{
-			strncpy(name,rhs.name,MAX_SOUND_CUE_NAME_LENGTH);
-
-			name[MAX_SOUND_CUE_NAME_LENGTH]=0;
-			time=rhs.time;
-			isAnchored=rhs.isAnchored;
-
-			return *this;
-		}
+		// plain copies keep RCue trivially copyable, since TStaticPoolAccesser stores it with memcpy
+		RCue(const RCue &src)=default;
+		RCue &operator=(const RCue &rhs)=default;
 
 		/* 
 		 * Instead of char I would like to have int8_t
@@ -459,15 +447,6 @@ private:
 		uint64_t size;
 		uint32_t sampleRate;
 		uint32_t channelCount;
-
-		void operator=(const RFormatInfo &src)
-		{
-			version=src.version;
-			size=src.size;
-			sampleRate=src.sampleRate;
-			channelCount=src.channelCount;
-		}
-
 	};
 	typedef TPoolAccesser<RFormatInfo,PoolFile_t > CFormatInfoPoolAccesser;
 

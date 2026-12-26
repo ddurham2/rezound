@@ -26,11 +26,14 @@
 #include "../../config/common.h"
 
 #include <stdexcept>
+#include <type_traits>
 
 #include "TPoolFile.h"
 
 template <class pool_element_t,class pool_file_t> class TStaticPoolAccesser
 {
+	// elements are copied to and from the pool file's blocks with memcpy
+	static_assert(std::is_trivially_copyable_v<pool_element_t>,"pool elements must be trivially copyable");
 public:
 	typedef typename pool_file_t::l_addr_t l_addr_t;
 	typedef typename pool_file_t::p_addr_t p_addr_t;

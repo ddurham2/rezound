@@ -123,6 +123,7 @@ TEST(DSPCompressor, never_boosts_quiet_audio_during_release)
 	}
 }
 
+#if defined(SAMPLE_TYPE_FLOAT) // these use levels in [-1,1]; in int16 builds the compressor works on integer samples
 TEST(DSPCompressor, compresses_loud_audio)
 {
 	CDSPCompressor c(441,0.25f,4.0f,441,44100);
@@ -153,6 +154,7 @@ TEST(DSPCompressor, frame_version_never_boosts_or_produces_nan)
 		ASSERT_TRUE(std::isfinite(frame[0])) << i;
 	}
 }
+#endif
 
 // --- TPitchChanger ------------------------------------------------------
 
