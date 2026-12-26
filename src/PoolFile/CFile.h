@@ -31,7 +31,7 @@
 #include <sys/types.h> // for off_t and ssize_t
 
 /*
- * The file I/O class that TPoolFile uses to read and write to disk.
+ * The file I/O class that CPoolFile uses to read and write to disk.
  *
  * Addresses passed to it are offsets in the file's data, which starts after a 512 byte header.
  * The header is the one written by the former CMultiFile class, which split files larger than
@@ -46,7 +46,7 @@
 class CFile
 {
 public:
-	using l_addr_t = uint64_t;	// address within the file's data (note, this is NOT the l_addr_t given to TPoolFile, it's actually TPoolFile's p_addr_t)
+	using offset_t = uint64_t;	// an offset within the file's data (after the header); CPoolFile uses it as its physical address type
 
 	CFile();
 	virtual ~CFile();
@@ -64,31 +64,31 @@ public:
 		RHandle() { position=0; }
 	private:
 		friend class CFile;
-		CFile::l_addr_t position;
+		CFile::offset_t position;
 	};
 
-	void seek(const l_addr_t position,RHandle &handle) const;
-	const l_addr_t tell(RHandle &handle) const;
+	void seek(const offset_t position,RHandle &handle) const;
+	const offset_t tell(RHandle &handle) const;
 
-	void read(void *buffer,const l_addr_t count,RHandle &handle) const;
-	void read(void *buffer,const l_addr_t count,const l_addr_t position) const;
+	void read(void *buffer,const offset_t count,RHandle &handle) const;
+	void read(void *buffer,const offset_t count,const offset_t position) const;
 
 	// writing past the end grows the file
-	void write(const void *buffer,const l_addr_t count,RHandle &handle);
-	void write(const void *buffer,const l_addr_t count,const l_addr_t position);
+	void write(const void *buffer,const offset_t count,RHandle &handle);
+	void write(const void *buffer,const offset_t count,const offset_t position);
 
-	void setSize(const l_addr_t newSize);
+	void setSize(const offset_t newSize);
 	void sync() const;
 
-	const l_addr_t getActualSize() const;	// size of the file on disk, including the header
-	const l_addr_t getSize() const;		// size of the file's data
+	const offset_t getActualSize() const;	// size of the file on disk, including the header
+	const offset_t getSize() const;		// size of the file's data
 
 PRIVATE:
 
 	int fd;
 	string filename;
 	uint32_t matchSignature;	// identifies the file in its header (formerly tied a set of split files together)
-	l_addr_t size;			// size of the file's data, not including the header
+	offset_t size;			// size of the file's data, not including the header
 
 	void readHeader();
 	void writeHeader();

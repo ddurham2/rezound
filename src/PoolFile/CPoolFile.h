@@ -20,8 +20,8 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#ifndef __TPoolFile_H__
-#define __TPoolFile_H__
+#ifndef __CPoolFile_H__
+#define __CPoolFile_H__
 
 #include "../../config/common.h"
 
@@ -39,16 +39,15 @@
 
 #include "CFile.h"
 
-template<class pool_element_t,class pool_file_t> class TStaticPoolAccesser;
+template<class pool_element_t> class TStaticPoolAccesser;
 
 // ??? perhaps rename the word 'pool' it's more of a line  that doesn't change order.. pool implies almost that the order doesnt matter
 
 /*
  - This class maintains a file as blocks of large typed arrays called pools.
 
- - The two template parametes are the logical address space type and the 
-   physical address space type.  Both are address space IN BYTES.
-   - !!!NOTE!!! they must be unsigned types
+ - Logical addresses (l_addr_t) are positions within a pool; physical
+   addresses (p_addr_t) are offsets in the file.  Both are 64-bit.
 
  - Use createPool to create pools giving it a name and the type of data being 
    stored in the pool.
@@ -56,19 +55,20 @@ template<class pool_element_t,class pool_file_t> class TStaticPoolAccesser;
  - Use getPoolAccesser to retrieve a pool accesser object to manipulate the
    size of and data within a pool.
 */
-template<class _l_addr_t,class _p_addr_t> class TPoolFile
+class CPoolFile
 {
 public:
-	using l_addr_t = _l_addr_t;
-	using p_addr_t = _p_addr_t;	// is written to file
+	using l_addr_t = int64_t;		// a position within a pool (signed: users such as CSound use -1 for "no position")
+	using p_addr_t = CFile::offset_t;	// an offset in the file; is written to file
 	using alignment_t = uint32_t;	// is written to file
 	using blocksize_t = uint32_t;	// is written to file
 	using poolId_t = size_t;
 
 
-	TPoolFile(const blocksize_t maxBlockSize=32768,const char *formatSignature="DavyBlox");
-	explicit TPoolFile(const TPoolFile<l_addr_t,p_addr_t> &src); //INVALID
-	virtual ~TPoolFile() noexcept;
+	CPoolFile(const blocksize_t maxBlockSize=32768,const char *formatSignature="DavyBlox");
+	CPoolFile(const CPoolFile &src)=delete;
+	CPoolFile &operator=(const CPoolFile &src)=delete;
+	virtual ~CPoolFile() noexcept;
 
 	// open/close methods
 	void openFile(const string _filename,const bool canCreate=true);
@@ -107,11 +107,11 @@ public:
 
 
 	// accesser methods
-	template<class pool_element_t> TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > getPoolAccesser(const poolId_t poolId);
-	template<class pool_element_t> TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > getPoolAccesser(const string poolName);
+	template<class pool_element_t> TStaticPoolAccesser<pool_element_t> getPoolAccesser(const poolId_t poolId);
+	template<class pool_element_t> TStaticPoolAccesser<pool_element_t> getPoolAccesser(const string poolName);
 
-	template<class pool_element_t> const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > getPoolAccesser(const poolId_t poolId) const;
-	template<class pool_element_t> const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > getPoolAccesser(const string poolName) const;
+	template<class pool_element_t> const TStaticPoolAccesser<pool_element_t> getPoolAccesser(const poolId_t poolId) const;
+	template<class pool_element_t> const TStaticPoolAccesser<pool_element_t> getPoolAccesser(const string poolName) const;
 
 	// these methods can be used to read raw data from a pool disregarding the alignment of the pool
 	l_addr_t readPoolRaw(const poolId_t poolId,void *buffer,l_addr_t readSize,l_addr_t pos=0);
@@ -126,7 +126,7 @@ public:
 	const l_addr_t getPoolSize(poolId_t poolId) const;
 	const l_addr_t getPoolSize(const string poolName) const;
 
-	template<class pool_element_t> TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > createPool(const string poolName,const bool throwOnExistance=true);
+	template<class pool_element_t> TStaticPoolAccesser<pool_element_t> createPool(const string poolName,const bool throwOnExistance=true);
 
 	void removePool(const poolId_t poolId);
 	void removePool(const string poolName,const bool throwIfNotExists=true);
@@ -171,9 +171,8 @@ private:
 
 	struct RLogicalBlock;
 
-		// ??? is there some way to say any type T but only L and P being l_addr_t and p_addr_t
-	template <class T,class P> friend class TPoolAccesser;
-	template <class T,class P> friend class TStaticPoolAccesser;
+	template <class T> friend class TPoolAccesser;
+	template <class T> friend class TStaticPoolAccesser;
 
 	friend struct RLogicalBlock;
 
@@ -184,6 +183,8 @@ private:
 	mutable std::mutex accesserInfoMutex;
 
 	const char *formatSignature;
+
+	static constexpr p_addr_t leadingDataSize=512; // the file's header, before the blocks
 
 	const blocksize_t maxBlockSize;
 	const l_addr_t maxLogicalAddress;
@@ -227,7 +228,7 @@ private:
 	void writeDirtyIndicator(const bool dirty,CFile *f);
 	void appendNewSAT();
 
-	void offsetLogicalAddressSpace(typename  vector<RLogicalBlock>::iterator first,typename vector<RLogicalBlock>::iterator end,const l_addr_t offset,int add_or_sub);
+	void offsetLogicalAddressSpace(vector<RLogicalBlock>::iterator first,vector<RLogicalBlock>::iterator end,const l_addr_t offset,int add_or_sub);
 
 	// Structural Integrity Methods
 	CFile SATFiles[2]; // for now, I just use the same IO module for storing the SATs as well as the data... when 64bit FS is normal.. there won't be a difference
@@ -270,7 +271,7 @@ private:
 	};
 
 	// 'char', just to have something since the list needs to hold pointers to all types of TStaticAccesser instantiation
-	using CGenericPoolAccesser = TStaticPoolAccesser<char,TPoolFile<l_addr_t,p_addr_t> >;
+	using CGenericPoolAccesser = TStaticPoolAccesser<char>;
 	vector<const CGenericPoolAccesser *> accessers;
 
 	deque<RCachedBlock *> unusedCachedBlocks;	// available, not caching anything
@@ -278,13 +279,13 @@ private:
 	set<RCachedBlock *> activeCachedBlocks;		// is caching data, and is currently being used by one or more PoolAccesser objects
 
 
-	template<class pool_element_t> void cacheBlock(const l_addr_t byteWhere,const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser);
-	template<class pool_element_t> void invalidateAccesser(const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser);
+	template<class pool_element_t> void cacheBlock(const l_addr_t byteWhere,const TStaticPoolAccesser<pool_element_t> *accesser);
+	template<class pool_element_t> void invalidateAccesser(const TStaticPoolAccesser<pool_element_t> *accesser);
 	void invalidateCachedBlock(RCachedBlock *cachedBlock);
-	template<class pool_element_t> void unreferenceCachedBlock(const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser);
+	template<class pool_element_t> void unreferenceCachedBlock(const TStaticPoolAccesser<pool_element_t> *accesser);
 	void invalidateAllCachedBlocks(bool allPools=true,poolId_t poolId=0);
-	template<class pool_element_t> void addAccesser(const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser);
-	template<class pool_element_t> void removeAccesser(const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser);
+	template<class pool_element_t> void addAccesser(const TStaticPoolAccesser<pool_element_t> *accesser);
+	template<class pool_element_t> void removeAccesser(const TStaticPoolAccesser<pool_element_t> *accesser);
 
 	bool physicallyMoveBlock(RLogicalBlock &block,p_addr_t physicallyWhere,map<p_addr_t,p_addr_t> &physicalBlockList,int8_t *temp);
 
@@ -352,7 +353,7 @@ private:
 		static bool overlap(p_addr_t addr1,p_addr_t size1,p_addr_t addr2,p_addr_t size2);
 
 
-			// ??? these should be private, they're only called by TPoolFile::physicallyMoveBlock, but I can't figure out the friend syntax
+			// ??? these should be private, they're only called by CPoolFile::physicallyMoveBlock, but I can't figure out the friend syntax
 		void set_file_size(const p_addr_t newSize);
 		const p_addr_t get_file_size() const;
 
@@ -378,10 +379,10 @@ private:
 		holes_t holes;
 
 		//               size,    iterator into holes
-		using holeSizeIndex_t = multimap<p_addr_t,typename holes_t::iterator>;
+		using holeSizeIndex_t = multimap<p_addr_t,holes_t::iterator>;
 		holeSizeIndex_t holeSizeIndex;
 
-		typename holeSizeIndex_t::iterator findHoleSizeIndexEntry(const p_addr_t size,const p_addr_t addr);
+		holeSizeIndex_t::iterator findHoleSizeIndexEntry(const p_addr_t size,const p_addr_t addr);
 
 		// used for optimizing repeated consecutive appends
 		// 	know these two things tells us if there will be no hole to fit a new alloc into
@@ -400,8 +401,203 @@ private:
 
 };
 
-#define __TPoolFile_H__CPP
-#include "TPoolFile.cpp"
-#undef __TPoolFile_H__CPP
+
+// --- member templates (on the pool's element type) ---
+
+#include <stdexcept>
+#include <istring>
+
+#include "TStaticPoolAccesser.h"
+
+template<class pool_element_t> TStaticPoolAccesser<pool_element_t> CPoolFile::getPoolAccesser(const poolId_t poolId)
+{
+	if(!opened)
+		throw runtime_error(string(__func__)+" -- no file is open");
+	if(!isValidPoolId(poolId))
+		throw runtime_error(string(__func__)+" -- invalid poolId parameter: "+istring(poolId));
+	if(sizeof(pool_element_t)!=pools[poolId].alignment)
+		throw runtime_error(string(__func__)+" -- method instantiated with a type whose size does not match the pool's alignment: sizeof(pool_element_t): "+istring(sizeof(pool_element_t))+" -- "+getPoolDescription(poolId));
+
+	TStaticPoolAccesser<pool_element_t> accesser(this,poolId);
+	return accesser;
+}
+
+template<class pool_element_t> TStaticPoolAccesser<pool_element_t> CPoolFile::getPoolAccesser(const string poolName)
+{
+	return getPoolAccesser<pool_element_t>(getPoolIdByName(poolName));
+}
+
+template<class pool_element_t> const TStaticPoolAccesser<pool_element_t> CPoolFile::getPoolAccesser(const poolId_t poolId) const
+{
+	if(!opened)
+		throw runtime_error(string(__func__)+" -- no file is open");
+	if(!isValidPoolId(poolId))
+		throw runtime_error(string(__func__)+" -- invalid poolId parameter: "+istring(poolId));
+	if(sizeof(pool_element_t)!=pools[poolId].alignment)
+		throw runtime_error(string(__func__)+" -- method instantiated with a type whose size does not match the pool's alignment: sizeof(pool_element_t): "+istring(sizeof(pool_element_t))+" -- "+getPoolDescription(poolId));
+
+	const TStaticPoolAccesser<pool_element_t> accesser(const_cast<CPoolFile *>(this),poolId);
+	return accesser;
+}
+
+template<class pool_element_t> const TStaticPoolAccesser<pool_element_t> CPoolFile::getPoolAccesser(const string poolName) const
+{
+	return getPoolAccesser<pool_element_t>(getPoolIdByName(poolName));
+}
+
+template<class pool_element_t> TStaticPoolAccesser<pool_element_t> CPoolFile::createPool(const string poolName,const bool throwOnExistance)
+{
+	if(!opened)
+		throw runtime_error(string(__func__)+" -- no file is open");
+	prvCreatePool(poolName,sizeof(pool_element_t),throwOnExistance);
+
+	return getPoolAccesser<pool_element_t>(poolName);
+}
+
+template<class pool_element_t> void CPoolFile::cacheBlock(const l_addr_t peWhere,const TStaticPoolAccesser<pool_element_t> *accesser)
+{
+	std::unique_lock<std::mutex> lock(accesserInfoMutex);
+
+		// assume is valid
+	const poolId_t poolId=accesser->poolId;
+
+	if(peWhere>=maxLogicalAddress/(l_addr_t)sizeof(pool_element_t))
+		throw runtime_error(string(__func__)+" -- invalid peWhere "+istring(peWhere)+" for pool ("+getPoolDescription(poolId)+")");
+
+	const l_addr_t byteWhere=peWhere*sizeof(pool_element_t);
+
+	unreferenceCachedBlock(accesser);
+
+	RCachedBlock *found=nullptr;
+
+	// look to see if this block is already cached in the active cached blocks
+	for(auto i=activeCachedBlocks.begin();i!=activeCachedBlocks.end();i++)
+	{
+		RCachedBlock *cachedBlock=(*i);
+		if(cachedBlock->poolId==poolId && cachedBlock->containsAddress(byteWhere))
+		{
+			found=cachedBlock;
+			break;
+		}
+	}
+
+	// if not found then look to see if this block is already cached in the unreferenced cached blocks
+	if(found==nullptr)
+	{
+		for(auto i=unreferencedCachedBlocks.begin();i!=unreferencedCachedBlocks.end();i++)
+		{
+			RCachedBlock *cachedBlock=(*i);
+			if(cachedBlock->poolId==poolId && cachedBlock->containsAddress(byteWhere))
+			{
+				found=cachedBlock;
+				unreferencedCachedBlocks.erase(i);
+				break;
+			}
+		}
+
+		if(found==nullptr)
+		{	// use an unused block if available or take the LRUed unreferenced cached block if available or finally create a new one
+
+			// validate address
+			if(byteWhere>=getPoolSize(poolId))
+			{
+				accesser->init();
+				throw runtime_error(string(__func__)+" -- invalid peWhere "+istring(peWhere)+" for pool ("+getPoolDescription(poolId)+")");
+			}
+
+			bool dummy;
+			const size_t SATIndex=findSATBlockContaining(poolId,byteWhere,dummy);
+
+			// use an unused one if available
+			if(!unusedCachedBlocks.empty())
+			{
+				found=unusedCachedBlocks.front();
+				unusedCachedBlocks.pop_front();
+			}
+
+			if(found==nullptr)
+			{	// invalidate an unreferenced one or create a new one if none are available
+				if(!unreferencedCachedBlocks.empty())
+				{	// create an unused one from the unreferencedCachedBlocks
+					invalidateCachedBlock(*unreferencedCachedBlocks.begin());
+					// ??? sanity check
+					if(unusedCachedBlocks.empty())
+					{
+						printf("what? one's supposed to be there now...\n");
+						exit(0);
+					}
+					found=unusedCachedBlocks.front();
+					unusedCachedBlocks.pop_front();
+				}
+				else
+					found=new RCachedBlock(maxBlockSize);
+			}
+
+			// could check of found==NULL here... error if so
+
+			blockFile.read(found->buffer,SAT[poolId][SATIndex].size,SAT[poolId][SATIndex].physicalStart+leadingDataSize);
+
+			// initialize the cachedBlock
+			found->init(poolId,SAT[poolId][SATIndex].logicalStart,SAT[poolId][SATIndex].size);
+		}
+		activeCachedBlocks.insert(found);
+	}
+
+	found->referenceCount++;
+	accesser->startAddress=(found->logicalStart)/sizeof(pool_element_t);
+	accesser->endAddress=((found->logicalStart+found->size)/sizeof(pool_element_t))-1;
+	accesser->cacheBuffer=(pool_element_t *)(found->buffer);
+	accesser->dirty=false;
+	accesser->cachedBlock=found;
+}
+
+template<class pool_element_t> void CPoolFile::invalidateAccesser(const TStaticPoolAccesser<pool_element_t> *accesser)
+{
+	RCachedBlock *cachedBlock=accesser->cachedBlock;
+	if(cachedBlock!=nullptr)
+		unreferenceCachedBlock(accesser);
+}
+
+template<class pool_element_t> void CPoolFile::unreferenceCachedBlock(const TStaticPoolAccesser<pool_element_t> *accesser)
+{
+	RCachedBlock *cachedBlock=accesser->cachedBlock;
+	if(cachedBlock!=nullptr)
+	{
+		cachedBlock->dirty |= accesser->dirty;
+		cachedBlock->referenceCount--;
+		if(cachedBlock->referenceCount==0)
+		{	// move cachedBlock from activeQueue to unreferencedQueue
+			auto i=activeCachedBlocks.find(cachedBlock);
+			if(i!=activeCachedBlocks.end())
+				activeCachedBlocks.erase(i);
+			unreferencedCachedBlocks.insert(cachedBlock);
+		}
+		accesser->init();
+	}
+}
+
+template<class pool_element_t> void CPoolFile::addAccesser(const TStaticPoolAccesser<pool_element_t> *accesser)
+{
+	std::unique_lock<std::mutex> lock(accesserInfoMutex);
+	accessers.push_back((const CGenericPoolAccesser *)accesser);
+		// ??? I used to make sure that it wasn't already there
+}
+
+template<class pool_element_t> void CPoolFile::removeAccesser(const TStaticPoolAccesser<pool_element_t> *accesser)
+{
+	std::unique_lock<std::mutex> lock(accesserInfoMutex);
+	invalidateAccesser(accesser);
+
+	//						??? see about changing this to lower_bound... figure out just if lower_bound-1 or upper_bound-1 should be used
+	auto i=find(accessers.begin(),accessers.end(),(const CGenericPoolAccesser *)accesser);
+	if(i!=accessers.end())
+		accessers.erase(i);
+}
+
+template<class C,class I> void CPoolFile::sortedInsert(C &c,const I &i)
+{
+		// ??? need an overloaded version which doesn't always start from the beginning
+	c.insert(lower_bound(c.begin(),c.end(),i),i);
+}
 
 #endif

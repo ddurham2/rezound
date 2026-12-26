@@ -358,7 +358,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 
 		// set some misc data for later saving
 		{
-			TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("SDS Data");
+			TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("SDS Data");
 			a.clear();
 			a.append(3);
 			a[0]=sysExChannel;

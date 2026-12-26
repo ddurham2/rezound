@@ -33,6 +33,8 @@ class CSound;
 #include <limits>
 #include <type_traits>
 
+#include <CPoolFile.h>
+
 	// ??? rename to something more specific to audio, PCM, or rezound
 	// create a MAX_LENGTH that I check for in the methods... I've made it, but I don't think I use it yet much
 	// right now I made this lower only because I haven't made the frontend dialogs not show unnecessary check boxes and such...so the dialogs were huge even when many channels were not in use
@@ -41,23 +43,17 @@ inline constexpr unsigned MAX_CHANNELS=8;
 
 
 
-/* 
+/*
  * audio size specifications
  *
- *    sample_pos_t should always be unsigned since I use this assumption and never check for < 0 in the code
+ *    sample_pos_t is a position in a channel's pool, so it is the pool file's logical address type
+ *    (signed 64-bit; code shouldn't rely on negative values except NIL_SAMPLE_POS)
  *    sample_fpos_t should be floating point, but big enough to hold all values of sample_pos_t
  */
-#ifdef _LARGEFILE_SOURCE
-	// 64 bit
-	using sample_pos_t = int64_t;	// integer sample position
-	using sample_fpos_t = long double;	// floating-point sample position
-	inline constexpr sample_pos_t MAX_LENGTH=0x7fffffffffffffffLL-(1024LL*1024LL);
-#else
-	// 32 bit
-	typedef int32_t 	sample_pos_t;	// integer sample count
-	typedef double		sample_fpos_t;	// floating-point sample count
-	inline constexpr sample_pos_t MAX_LENGTH=0x7fffffff-(1024*1024);
-#endif
+using sample_pos_t = CPoolFile::l_addr_t;	// integer sample position
+using sample_fpos_t = long double;		// floating-point sample position
+inline constexpr sample_pos_t MAX_LENGTH=std::numeric_limits<sample_pos_t>::max()-1024*1024;
+static_assert(std::is_signed_v<sample_pos_t> && sizeof(sample_pos_t)==8);
 
 // math on sample_fpos_t (the argument is converted to sample_fpos_t first, as with floorl() and friends)
 inline sample_fpos_t sample_fpos_floor(const sample_fpos_t a) { return std::floor(a); }

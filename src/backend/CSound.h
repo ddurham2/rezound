@@ -32,13 +32,13 @@
 #include <endian_util.h>
 
 // it would be nice if I didn't have to include all this ???
-#include <TPoolFile.h>
+#include <CPoolFile.h>
 #include <TPoolAccesser.h>
 #define REZOUND_POOLFILE_BLOCKSIZE 32768
 #define REZOUND_POOLFILE_SIGNATURE "ReZoundF"
 #define REZOUND_WORKING_POOLFILE_SIGNATURE "ReZoundW"
 
-using CRezPoolAccesser = TStaticPoolAccesser<sample_t,TPoolFile<sample_pos_t,CFile::l_addr_t> >;
+using CRezPoolAccesser = TStaticPoolAccesser<sample_t>;
 
 struct RPeakChunk
 { 
@@ -54,7 +54,6 @@ class CSound
 {
 public:
 	// the p_addr_t needs to agree with CSound::getAudioDataSize()'s implementation too
-	using PoolFile_t = TPoolFile<sample_pos_t,uint64_t>;
 
 	CSound();
 		// works like createWorkingPoolFile
@@ -383,18 +382,18 @@ public:
 	//   necessary.  And it means the method cannot be used to get at say one of the audio pools.
 	// - For now, the CSoundPlayerChannel class uses this to store the output routes of the
 	//   channels within this sound, so a 4 channel sound can be played on a stereo sound card.
-	template<class T> TPoolAccesser<T,PoolFile_t > getGeneralDataAccesser(const string poolName)
+	template<class T> TPoolAccesser<T> getGeneralDataAccesser(const string poolName)
 	{
 		if(poolFile.containsPool("__GENERAL__ "+poolName))
-			return poolFile.PoolFile_t::getPoolAccesser<T>("__GENERAL__ "+poolName);
+			return poolFile.getPoolAccesser<T>("__GENERAL__ "+poolName);
 		else
-			return poolFile.PoolFile_t::createPool<T>("__GENERAL__ "+poolName);
+			return poolFile.createPool<T>("__GENERAL__ "+poolName);
 	}
 
-	template<class T> const TPoolAccesser<T,PoolFile_t > getGeneralDataAccesser(const string poolName) const
+	template<class T> const TPoolAccesser<T> getGeneralDataAccesser(const string poolName) const
 	{
 		if(poolFile.containsPool("__GENERAL__ "+poolName))
-			return poolFile.PoolFile_t::getPoolAccesser<T>("__GENERAL__ "+poolName);
+			return poolFile.getPoolAccesser<T>("__GENERAL__ "+poolName);
 		else
 			throw runtime_error(string(__func__)+" -- general data pool does not exist: "+poolName);
 	}
@@ -416,12 +415,12 @@ private:
 	friend class ASoundRecorder; // so it can backupSAT() on the pool file when recording is done
 
 
-	using CInternalRezPoolAccesser = TPoolAccesser<sample_t,PoolFile_t >;
+	using CInternalRezPoolAccesser = TPoolAccesser<sample_t>;
 
 	CInternalRezPoolAccesser getAudioInternal(unsigned channel);
 	CInternalRezPoolAccesser getTempDataInternal(unsigned tempAudioPoolKey,unsigned channel);
 
-	PoolFile_t poolFile;
+	CPoolFile poolFile;
 
 	sample_pos_t size; // ??? rename to sampleCount
 	unsigned sampleRate;
@@ -448,12 +447,12 @@ private:
 		uint32_t sampleRate;
 		uint32_t channelCount;
 	};
-	using CFormatInfoPoolAccesser = TPoolAccesser<RFormatInfo,PoolFile_t >;
+	using CFormatInfoPoolAccesser = TPoolAccesser<RFormatInfo>;
 
 	int metaInfoPoolID;
 	int channelPoolIDs[MAX_CHANNELS];
 
-	using CPeakChunkRezPoolAccesser = TPoolAccesser<RPeakChunk,PoolFile_t >;
+	using CPeakChunkRezPoolAccesser = TPoolAccesser<RPeakChunk>;
 	CPeakChunkRezPoolAccesser *peakChunkAccessers[MAX_CHANNELS];
 
 	unsigned tempAudioPoolKeyCounter;
@@ -461,7 +460,7 @@ private:
 	bool _isModified;
 
 
-	using CCuePoolAccesser = TPoolAccesser<RCue,PoolFile_t>;
+	using CCuePoolAccesser = TPoolAccesser<RCue>;
 	CCuePoolAccesser *cueAccesser;
 	map<sample_pos_t,size_t> cueIndex; // index into cueAccesser by time
 	bool adjustCuesOnSpaceChanges=true;

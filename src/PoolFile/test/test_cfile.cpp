@@ -191,7 +191,7 @@ TEST_F(CFileTest, rename_keeps_contents)
 TEST_F(CFileTest, addresses_past_4GB)
 {
 	const std::string p=path("big");
-	const CFile::l_addr_t far=(CFile::l_addr_t)5*1024*1024*1024+12345;
+	const CFile::offset_t far=(CFile::offset_t)5*1024*1024*1024+12345;
 	CFile f;
 	f.open(p,true);
 	f.write("start",5,0);

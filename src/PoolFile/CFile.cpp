@@ -48,7 +48,7 @@
  *	then zeros up to 512 bytes
  * matchSignature and fileCount are stored in the byte order of the machine that wrote them.
  */
-static_assert(sizeof(off_t)>=8,"CFile needs a 64-bit off_t for files over 2GB (build with -D_FILE_OFFSET_BITS=64)");
+static_assert(sizeof(off_t)>=8,"ReZound needs a 64-bit off_t (a 64-bit system) for files over 2GB");
 
 #define HEADER_SIZE 512
 #define SIGNATURE_OFFSET 0
@@ -139,26 +139,26 @@ void CFile::rename(const string newFilename)
 	open(newFilename,false);
 }
 
-void CFile::seek(const l_addr_t position,RHandle &handle) const
+void CFile::seek(const offset_t position,RHandle &handle) const
 {
 	if(position>size)
 		throw runtime_error(string(__func__)+" -- attempting to seek beyond the end of the file size: "+istring(position));
 	handle.position=position;
 }
 
-const CFile::l_addr_t CFile::tell(RHandle &handle) const
+const CFile::offset_t CFile::tell(RHandle &handle) const
 {
 	return handle.position;
 }
 
-void CFile::read(void *buffer,const l_addr_t count,RHandle &handle) const
+void CFile::read(void *buffer,const offset_t count,RHandle &handle) const
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");
 	if(handle.position>size || (size-handle.position)<count)
 		throw runtime_error(string(__func__)+" -- attempting to read beyond the end of the file size; position: "+istring(handle.position)+" count: "+istring(count));
 
-	l_addr_t done=0;
+	offset_t done=0;
 	while(done<count)
 	{
 		const ssize_t lengthRead=::pread(fd,(uint8_t *)buffer+done,count-done,(off_t)(HEADER_SIZE+handle.position+done));
@@ -176,21 +176,21 @@ void CFile::read(void *buffer,const l_addr_t count,RHandle &handle) const
 	handle.position+=count;
 }
 
-void CFile::read(void *buffer,const l_addr_t count,const l_addr_t position) const
+void CFile::read(void *buffer,const offset_t count,const offset_t position) const
 {
 	RHandle handle;
 	seek(position,handle);
 	read(buffer,count,handle);
 }
 
-void CFile::write(const void *buffer,const l_addr_t count,RHandle &handle)
+void CFile::write(const void *buffer,const offset_t count,RHandle &handle)
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");
-	if(handle.position+count>(l_addr_t)numeric_limits<off_t>::max()-HEADER_SIZE)
+	if(handle.position+count>(offset_t)numeric_limits<off_t>::max()-HEADER_SIZE)
 		throw runtime_error(string(__func__)+" -- insufficient space to write "+istring(count)+" more bytes");
 
-	l_addr_t done=0;
+	offset_t done=0;
 	while(done<count)
 	{
 		// writing past the end of the file grows it
@@ -211,18 +211,18 @@ void CFile::write(const void *buffer,const l_addr_t count,RHandle &handle)
 		size=handle.position;
 }
 
-void CFile::write(const void *buffer,const l_addr_t count,const l_addr_t position)
+void CFile::write(const void *buffer,const offset_t count,const offset_t position)
 {
 	RHandle handle;
 	seek(position,handle);
 	write(buffer,count,handle);
 }
 
-void CFile::setSize(const l_addr_t newSize)
+void CFile::setSize(const offset_t newSize)
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");
-	if(newSize>(l_addr_t)numeric_limits<off_t>::max()-HEADER_SIZE)
+	if(newSize>(offset_t)numeric_limits<off_t>::max()-HEADER_SIZE)
 		throw runtime_error(string(__func__)+" -- insufficient space to grow data size to: "+istring(newSize));
 
 	setFileSize((off_t)(newSize+HEADER_SIZE));
@@ -235,7 +235,7 @@ void CFile::sync() const
 	//fsync(fd);
 }
 
-const CFile::l_addr_t CFile::getActualSize() const
+const CFile::offset_t CFile::getActualSize() const
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");
@@ -249,7 +249,7 @@ const CFile::l_addr_t CFile::getActualSize() const
 	return statBuf.st_size;
 }
 
-const CFile::l_addr_t CFile::getSize() const
+const CFile::offset_t CFile::getSize() const
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");

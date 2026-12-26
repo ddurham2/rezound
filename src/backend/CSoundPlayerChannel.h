@@ -184,7 +184,7 @@ private: /* for ASoundPlayer only */
 
 	// The output route table for device 0, one row per audio channel.  mixOntoBuffer() runs on the
 	// audio device's thread without any lock on the sound, so it must never read the route pool in
-	// the sound's TPoolFile; it reads this copy instead.  This is only rebuilt in updateAfterEdit()
+	// the sound's CPoolFile; it reads this copy instead.  This is only rebuilt in updateAfterEdit()
 	// while prebufferReadingMutex is held, which keeps mixOntoBuffer() from running at the same time.
 	vector<vector<bool>> outputRouteCache;
 };

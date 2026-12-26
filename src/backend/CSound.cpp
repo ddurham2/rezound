@@ -1630,7 +1630,7 @@ void CSound::createWorkingPoolFile(const string originalFilename,const unsigned 
 	const string workDir=findWorkDir(originalFilename);
 
 	const string workingFilename=GET_WORKING_FILENAME(workDir,originalFilename);
-	PoolFile_t::removeFile(workingFilename);
+	CPoolFile::removeFile(workingFilename);
 	poolFile.openFile(workingFilename,true);
 	removeAllTempAudioPools();
 
@@ -1692,7 +1692,7 @@ bool CSound::createFromWorkingPoolFileIfExists(const string originalFilename,boo
 			if(Question(_("File: ")+workingFilename+"\n\n"+_("A temporary file was found indicating that this file was previously being edited when a crash occurred or the process was killed.\n\nDo you wish to attempt to recover from this temporary file (otherwise the file will be deleted)?"),yesnoQues)==noAns)
 			{
 				// ??? doesn't remove other files in the set of files if it was a multi file set >2gb
-				PoolFile_t::removeFile(workingFilename);
+				CPoolFile::removeFile(workingFilename);
 				return(false);
 			}
 		}
@@ -1862,7 +1862,7 @@ void CSound::removeAllTempAudioPools()
 {
 	for(size_t t=0;t<poolFile.getPoolIndexCount();t++)
 	{
-		const PoolFile_t::poolId_t poolId=poolFile.getPoolIdByIndex(t);
+		const CPoolFile::poolId_t poolId=poolFile.getPoolIdByIndex(t);
 		const string _poolName=poolFile.getPoolNameById(poolId);
 		const char *poolName=_poolName.c_str();
 			// ??? since I'm using strstr, string probably needs/has some string searching methods
@@ -2266,7 +2266,7 @@ const string CSound::getUserNotes() const
 {
 	if(poolFile.containsPool(NOTES_POOL_NAME))
 	{
-		const TStaticPoolAccesser<char,PoolFile_t> a=poolFile.getPoolAccesser<char>(NOTES_POOL_NAME);
+		const TStaticPoolAccesser<char> a=poolFile.getPoolAccesser<char>(NOTES_POOL_NAME);
 
 		string s;
 
@@ -2290,38 +2290,8 @@ const string CSound::getUserNotes() const
 
 void CSound::setUserNotes(const string &notes)
 {
-	TPoolAccesser<char,PoolFile_t> a=poolFile.containsPool(NOTES_POOL_NAME) ? poolFile.getPoolAccesser<char>(NOTES_POOL_NAME) : poolFile.createPool<char>(NOTES_POOL_NAME);
+	TPoolAccesser<char> a=poolFile.containsPool(NOTES_POOL_NAME) ? poolFile.getPoolAccesser<char>(NOTES_POOL_NAME) : poolFile.createPool<char>(NOTES_POOL_NAME);
 
 	a.clear();
 	a.write(notes.c_str(),notes.size());
 }
-
-
-// this is the explicit instantiation of the TPoolFile for CSound's purposes 
-template class TPoolFile<sample_pos_t,uint64_t>;
-
-// Some explicit template method instantiations (not sure why some are necessary and some aren't)
-
-/* I'm not sure why, but when I enable float instead of int16_t as the native audio type, it complains that these methods weren't instantiated anywhere when linking .. fine, but I'm not explicitly instantiating them when the type if int16_t either */
-template TStaticPoolAccesser<int16_t,TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::createPool<int16_t>(const string, const bool);
-template TStaticPoolAccesser<int16_t,TPoolFile<sample_pos_t,uint64_t> > const TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<int16_t>(const string) const;
-
-
-#include <TStaticPoolAccesser.h>
-#include <TPoolAccesser.h>
-
-// I fairly certain that these are from calls to getGeneralDataAccesser<int>
-template void TPoolFile<sample_pos_t,uint64_t>::addAccesser<int>(TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-template void TPoolFile<sample_pos_t,uint64_t>::unreferenceCachedBlock<int>(TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-template void TPoolFile<sample_pos_t,uint64_t>::removeAccesser<int>(TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-template void TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> >::cacheBlock(const sample_pos_t) const;
-template void TPoolFile<sample_pos_t,uint64_t>::cacheBlock<int>(sample_pos_t, TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-
-template TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<int>(const string);
-template TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<int>(const string) const;
-template TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::createPool<int>(const string, const bool);
-
-template TStaticPoolAccesser<uint8_t, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<uint8_t>(const string);
-template TStaticPoolAccesser<uint8_t, TPoolFile<sample_pos_t,uint64_t> > const TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<uint8_t>(const string) const;
-template TStaticPoolAccesser<uint8_t, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::createPool<uint8_t>(const string, const bool);
-

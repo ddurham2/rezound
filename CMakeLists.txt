@@ -41,13 +41,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused")
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_LDFLAGS_FLAGS} -Xlinker --allow-multiple-definition")
 
-# (enabled by default on x64)
-## enable large file support
-add_definitions(-D_FILE_OFFSET_BITS=64) # 64-bit off_t even on 32-bit systems; CFile needs it for files over 2GB
-#execute_process(COMMAND getconf LFS_CFLAGS OUTPUT_VARIABLE LFS_CFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
-#if (NOT "${LFS_CFLAGS}" STREQUAL "")
-#	set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} ${LFS_CFLAGS})
-#endif()
 
 	# TODO see about eliminating all but this first one and let everything include src/...
 include_directories("${SRC_ROOT}")

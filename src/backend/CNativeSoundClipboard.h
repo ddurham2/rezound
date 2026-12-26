@@ -50,7 +50,7 @@ public:
 private:
 	const string workingFilename;
 
-	CSound::PoolFile_t workingFile;
+	CPoolFile workingFile;
 	unsigned channelCount;
 	unsigned sampleRate;
 	unsigned length;

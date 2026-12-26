@@ -47,11 +47,11 @@ protected:
 	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const override;
 
 private:
-	template<typename src_t> static inline bool load_samples_from_X_to_native(unsigned i,CSound::PoolFile_t &loadFromFile,CSound *sound,const TStaticPoolAccesser<src_t,CSound::PoolFile_t> &src,const sample_pos_t size,CStatusBar &statusBar,Endians endian);
-	static inline bool load_samples__sample_t(unsigned i,CSound::PoolFile_t &loadFromFile,CSound *sound,const sample_pos_t size,CStatusBar &statusBar,Endians endian);
+	template<typename src_t> static inline bool load_samples_from_X_to_native(unsigned i,CPoolFile &loadFromFile,CSound *sound,const TStaticPoolAccesser<src_t> &src,const sample_pos_t size,CStatusBar &statusBar,Endians endian);
+	static inline bool load_samples__sample_t(unsigned i,CPoolFile &loadFromFile,CSound *sound,const sample_pos_t size,CStatusBar &statusBar,Endians endian);
 
-	template<typename dest_t> static inline bool save_samples_from_native_as_X(unsigned i,CSound::PoolFile_t &saveToFile,const CSound *sound,TPoolAccesser<dest_t,CSound::PoolFile_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar);
-	static inline bool save_samples__sample_t(unsigned i,CSound::PoolFile_t &saveToFile,const CSound *sound,TPoolAccesser<sample_t,CSound::PoolFile_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar);
+	template<typename dest_t> static inline bool save_samples_from_native_as_X(unsigned i,CPoolFile &saveToFile,const CSound *sound,TPoolAccesser<dest_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar);
+	static inline bool save_samples__sample_t(unsigned i,CPoolFile &saveToFile,const CSound *sound,TPoolAccesser<sample_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar);
 
 };
 

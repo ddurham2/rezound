@@ -1020,7 +1020,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 const vector<int16_t> CSoundPlayerChannel::getOutputRoutes() const
 {
 	vector<int16_t> v;
-	const TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+	const TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 	v.reserve(a.getSize());
 	for(size_t t=0;t<a.getSize();t++)
 		v.push_back(a[t]);
@@ -1060,7 +1060,7 @@ void CSoundPlayerChannel::updateAfterEdit(const vector<int16_t> &restoreOutputRo
 		createGapSignal();
 
 		// restore/recreate routing information
-		TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+		TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 		if(restoreOutputRoutes.size()>1) /* >1 because the first int16_t is the size of the subsequent data */
 		{ // restore from what was given, trusting that it was saved from the information when it had the current number of channels
 			a.clear();
@@ -1200,7 +1200,7 @@ void CSoundPlayerChannel::createGapSignal()
 */
 void CSoundPlayerChannel::createInitialOutputRoute()
 {
-	TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+	TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 
 	const size_t outputDeviceIndex=0;
 	
@@ -1249,7 +1249,7 @@ void CSoundPlayerChannel::createInitialOutputRoute()
  */
 const vector<bool> CSoundPlayerChannel::getOutputRoute(unsigned deviceIndex,unsigned audioChannel) const
 {
-	const TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+	const TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 
 	if(a.getSize()<=0)
 		throw runtime_error(string(__func__)+" -- internal error -- somehow the initial route didn't get created and output route information was requested");

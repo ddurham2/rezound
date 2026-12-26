@@ -5,8 +5,8 @@ deriving from ASoundTranslator and performing the necessary logic to read/write 
 the foreign format, translate it into the native format and write into or read out of a given 
 CSound.
 
-The CSound has a TPoolFile object which is used for the working space of all the audio and
-other relevant information.  TPoolFile maps physical space in a file to a contiguous logical address 
+The CSound has a CPoolFile object which is used for the working space of all the audio and
+other relevant information.  CPoolFile maps physical space in a file to a contiguous logical address 
 space and gives methods which simply modify the logical address space to give the appearance of a 
 very quick removal of space or adding of space inserted into the middle of the whole space.
 
@@ -19,16 +19,16 @@ the audio out of the foreign format and use the getAudio's returned TPoolFileAcc
 into the audio pools.  Then if there is any available other data like user notes or cue 
 positions/names there are methods in the CSound class to add that information.
 
-The native .rez ReZound file format is actually just a TPoolFile, so the loading and saving of it
+The native .rez ReZound file format is actually just a CPoolFile, so the loading and saving of it
 requires little work.
 
-TPoolFile is explained more in TPoolFile.cpp/h, but basically it is a container of arbitrary
+CPoolFile is explained more in CPoolFile.cpp/h, but basically it is a container of arbitrary
 data, but manages its space in chunks which allow it to add and remove space very quickly.  
 Hence, delete or adding space anywhere in the sound file is not laborious, as the new space
 can be added physically wherever there is available space, but logically anywhere else, and 
 deleted space just becomes logically unused.  All the data lives on disk, except there is 
-considerable caching which speeds up usual data access.  However, TPoolFile has a higher 
-level of organization called 'pools' in which a TPoolFile is a collection of many pools where
+considerable caching which speeds up usual data access.  However, CPoolFile has a higher 
+level of organization called 'pools' in which a CPoolFile is a collection of many pools where
 ASound maintains PCM data of one channel in a pool named 'Channel 1' and data of another channel
 in 'Channel 2' etc.  Also, format information about the PCM data is in a pool named 'Format'.  
 Calculated peak data is also in pools called 'Peak Channel 1'...

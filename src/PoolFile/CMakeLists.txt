@@ -4,11 +4,9 @@ project(misc)
 add_library(PoolFile STATIC
 	CFile.cpp
 	CFile.h
-	#TPoolAccesser.cpp
+	CPoolFile.cpp
+	CPoolFile.h
 	TPoolAccesser.h
-	#TPoolFile.cpp
-	TPoolFile.h
-	#TStaticPoolAccesser.cpp
 	TStaticPoolAccesser.h
 )
 

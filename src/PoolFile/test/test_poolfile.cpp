@@ -3,14 +3,14 @@
 #include <unistd.h>
 #include <stdio.h>
 
-#include "../TPoolFile.h"
+#include "../CPoolFile.h"
 #include "../TPoolAccesser.h"
 
 
 TEST(PoolFile, basic) {
 	// testing basic functionality
 
-	TPoolFile <uint16_t, uint16_t> f(256, "testpool");
+	CPoolFile f(256, "testpool");
 	unlink("test-init.pf");
 	unlink("test.pf");
 	f.openFile("test-init.pf");
@@ -138,13 +138,13 @@ TEST(PoolFile, basic) {
 }
 
 TEST(PoolFile, one_pool) {
-	TPoolFile <uint16_t, uint16_t> f(256, "testpool");
+	CPoolFile f(256, "testpool");
 	unlink("test.pf");
 	f.openFile("test.pf");
 	ASSERT_TRUE(f.isOpen());
 
 	{
-		TPoolAccesser<uint32_t, decltype(f)> a = f.createPool<uint32_t>("foo");
+		TPoolAccesser<uint32_t> a = f.createPool<uint32_t>("foo");
 		EXPECT_THROW(a.insert(1, 1), std::exception); // can't insert out of bounds
 
 		size_t size = 0;
