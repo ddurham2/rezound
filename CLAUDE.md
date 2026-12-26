@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-ReZound is a graphical audio file editor for Linux, written in C++14 with the FOX GUI toolkit.
+ReZound is a graphical audio file editor for Linux, written in C++20 (gcc 11 or later) with the FOX GUI toolkit.
 
 ## Build
 
@@ -15,7 +15,7 @@ make -j$(nproc)
 ```
 
 - The `rezound` binary is written to the **source root** (`RUNTIME_OUTPUT_DIRECTORY` is `${SRC_ROOT}`), not the build dir.
-- Useful cache vars: `-DSAMPLE_TYPE=float|int16` (internal sample type, default float), `-DCMAKE_CXX_COMPILER=clang++`.
+- Useful cache vars: `-DSAMPLE_TYPE=float|int16` (internal sample type, default float), `-DCMAKE_CXX_COMPILER=clang++`. Build an int16 variant in its own build directory (e.g. `build/s16`) to check that code compiles for both sample types; it also writes `rezound` to the source root, so afterwards `rm rezound` and run `make` in `build` to relink the float one.
 - Hard requirements: libfox plus `reswrap` on `$PATH` (images in `src/images` are converted to C++ at configure time by `src/frontend_fox/convert_images.sh`), bison, flex (for the `CNestedDataFile` config parser in `src/misc`), and FFmpeg 7.1 or later (libavformat, libavcodec, libavutil, libswresample; 8.0+ preferred). pkg-config picks the FFmpeg to build against; to use one in a private prefix, set `PKG_CONFIG_PATH=<prefix>/lib/pkgconfig` and `-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,<prefix>/lib` (and keep `LD_LIBRARY_PATH` from pointing at another FFmpeg with the same library versions). Optional libraries (ALSA, PulseAudio, JACK, PortAudio, fftw3, SoundTouch) are found with `pkg_import_module` in `src/backend/CMakeLists.txt`, and each one turns on matching `ENABLE_*`/`HAVE_*` macros in the generated `config/config.h` (template: `config/config.h.in`). See `docs/INSTALL` for the full dependency list.
 - Other targets: `make tarball` (packs the git-tracked files), `make uninstall`, and `cpack` (STGZ/DEB).
 
@@ -25,8 +25,9 @@ There are two GoogleTest suites. CMake downloads googletest with FetchContent at
 
 - `src/PoolFile/test/test_poolfile.cpp`: TPoolFile basics.
 - `src/backend/test/test_backend.cpp`: builds real `CSound`s in a temporary work directory and runs actions on them directly. It checks that undo restores audio exactly and that peak chunks match the audio after edits and undo. Its stress test, `edit_and_undo_while_playing`, plays the sound through `TestSoundPlayer` (an `ASoundPlayer` with no device whose thread calls `mixSoundPlayerChannels()` like a device would) while repeatedly running and undoing actions; a watchdog aborts with `DEADLOCK` if a step stalls for 20 seconds. Set `REZOUND_STRESS_ITERATIONS` (default 200) for longer runs.
-- `src/backend/test/test_translators.cpp` (also in `test_backend`): saves and reloads a sound in every format the FFmpeg in use can save, checking the audio, cues and user notes against what the format's `SoundFormat` says it supports (formats this FFmpeg can't save are skipped); loads the fixtures in `src/backend/test/data` that were written the way ReZound did before FFmpeg (`make_old_fixtures.c` regenerates them); and round-trips raw PCM.
+- `src/backend/test/test_translators.cpp` (also in `test_backend`): saves and reloads a sound in every format the FFmpeg in use can save, checking the audio, cues and user notes against what the format's `SoundFormat` says it supports (formats this FFmpeg can't save are skipped); loads the fixtures in `src/backend/test/data` that were written the way ReZound did before FFmpeg (`make_old_fixtures.c` regenerates them); and round-trips raw PCM and `.rez` in every audio encoding.
 - `src/backend/test/test_dsp.cpp` (also in `test_backend`): unit tests for the header-only DSP blocks in `src/backend/DSP`, each checking behavior that was once wrong (delay interpolation on long selections, compressor gain during release, quantizer rounding, convolver alignment, pitch changer offset).
+- `src/backend/test/test_sample_types.cpp` and `test_misc.cpp` (also in `test_backend`): `convert_sample()` for every pair of sample types, checked against the old conversion table; `anytype` (the registry's string conversions) checked against the old stream-based code; `CPath`; `endian_util`.
 
 ```sh
 cd build
@@ -50,12 +51,17 @@ cmake ../.. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=thread -O1 -g
 make test_backend && ./src/backend/test/test_backend --gtest_filter='*edit_and_undo*'
 ```
 
+AddressSanitizer and UBSan work the same way (`-fsanitize=address,undefined -fno-omit-frame-pointer`, e.g. in `build/asan`). The suites currently report only TPoolFile's accesser downcasts (`invalidateCachedBlock`/`unreferenceCachedBlock`: every accesser is kept as a `TStaticPoolAccesser<char>*`) and a few small blocks leaked inside libstdc++; anything else is new.
+
 ## Source conventions
 
 - Every `.cpp`/`.h` must include `config/common.h` first. It does `using namespace std;` globally and includes the generated `config/config.h`. In `src/frontend_fox`, `fox_compat.h` must be the second include. `src/VerifySourceFiles.sh` checks this.
 - Naming: `A*` = abstract base class, `C*` = concrete class, `T*` = template. Action classes end in `Edit`, `Effect`, `Filter`, and so on, each with a matching `*Factory`.
 - Every new source file must also be listed by hand in its directory's `CMakeLists.txt`. There are no globs.
 - The linker runs with `--allow-multiple-definition`.
+- Modern C++ in `src/backend`, `src/misc` and `src/PoolFile`: `nullptr`, `override` on every overriding member (without a redundant `virtual`), `using` aliases rather than `typedef`, range-based `for` and structured bindings where they read better, `auto` where the type is spelled on the right. Own heap objects with `std::unique_ptr` or containers rather than `new`/`delete` pairs (FOX widgets are the exception: their parent owns them). Threads are `std::jthread` with a `std::stop_token`. `src/frontend_fox` has not been converted, since the Qt frontend will replace it.
+- Sample conversions go through `convert_sample<from,to>()` in `src/backend/CSound_defs.h` (constrained by the `SampleType` concept). Byte order: `endian_util.h` (templates on `std::endian`); `WORDS_BIGENDIAN` is defined in `config/common.h` for the few `#ifdef`s that need it.
+- clang-tidy only sees the float build, so after a mechanical pass also build with `-DSAMPLE_TYPE=int16`: `auto` can deduce `sample_t` where the old code said `mix_sample_t`.
 
 ## Architecture
 
@@ -63,7 +69,7 @@ There are four static libraries/targets: `src/misc` → `src/PoolFile` → `src/
 
 **Storage: TPoolFile (`src/PoolFile`).** This is a disk-backed container of named "pools". Each pool is a logical, contiguous address space mapped onto physical blocks, so inserting or removing space anywhere is cheap. Data is read and written through `TPoolAccesser`/`TStaticPoolAccesser`. A `CSound` (`src/backend/CSound.*`) keeps one pool per channel (`"Channel 1"`, ...), peak/min-max pools for waveform rendering, and format/cue/notes pools. The native `.rez` format is simply a TPoolFile on disk. TPoolFile does its disk I/O through `CFile` (`pread`/`pwrite` on one file). `CFile` keeps the 512-byte header (`CMFL`) of the `CMultiFile` class it replaced, which split files over 2GB into `name`, `name.1`, ..., so existing `.rez` files still open; split files are refused.
 
-**Actions (undoable operations).** Every edit, effect, filter, generator and so on derives from `AAction` (`src/backend/AAction.h`). An action implements `doActionSizeSafe`/`undoActionSizeSafe` and is created by an `AActionFactory`, which runs the parameter dialog, handles crossfading the edges, and records macros. The action applies to the region and channels given in a `CActionSound`, which is not always the selection. Actions must call `invalidatePeakData` on any range they modify. `CLoadedSound` (an open file: `CSound` + `CSoundPlayerChannel` + filename) holds the undo stack. Action categories are in the `src/backend/{Edits,Effects,Filters,Looping,Remaster,Generate,File,LADSPA}` folders. Reusable DSP is header-only in `src/backend/DSP`.
+**Actions (undoable operations).** Every edit, effect, filter, generator and so on derives from `AAction` (`src/backend/AAction.h`). An action implements `doActionSizeSafe`/`undoActionSizeSafe` and is created by an `AActionFactory`, which runs the parameter dialog, handles crossfading the edges, and records macros. The action applies to the region and channels given in a `CActionSound`, which is not always the selection. Actions must call `invalidatePeakData` on any range they modify. `CLoadedSound` (an open file: `CSound` + `CSoundPlayerChannel` + filename) owns the sound and its channel and holds the undo stack. Action categories are in the `src/backend/{Edits,Effects,Filters,Looping,Remaster,Generate,File,LADSPA}` folders. Reusable DSP is header-only in `src/backend/DSP`.
 
 To add a new action, all of the following are needed:
 1. The backend `AAction` + `AActionFactory` in the right category folder, plus its entry in `src/backend/CMakeLists.txt`.
