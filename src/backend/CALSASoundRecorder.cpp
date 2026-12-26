@@ -372,7 +372,7 @@ void CALSASoundRecorder::threadWork(std::stop_token stop)
 */
 
 			snd_pcm_sframes_t len;
-#warning probably should abstract this into a since it could be used several places
+// TODO: probably should abstract this into a since it could be used several places
 			switch(conv)
 			{
 				case 0:	// no conversion necessary

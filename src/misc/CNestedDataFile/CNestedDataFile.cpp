@@ -18,8 +18,8 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#warning parseFile doesnt need to set the filename, only the constructor and setFilename should do that
-#warning see about retaining the order that things were parsed in the file
+// TODO: parseFile doesnt need to set the filename, only the constructor and setFilename should do that
+// TODO: see about retaining the order that things were parsed in the file
 	// if I did this, I could remove the 'names' array in presets.dat because I could call getChildKeys to know the preset's names and they would remain in the order they were parsed
 	
 

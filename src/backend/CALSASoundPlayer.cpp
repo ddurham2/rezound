@@ -35,7 +35,7 @@
 
 #include "settings.h"
 
-#warning use these values from the registry globals
+// TODO: use these values from the registry globals
 #define PERIOD_SIZE_FRAMES 1024
 #define PERIOD_COUNT 2
 
@@ -341,7 +341,7 @@ void CALSASoundPlayer::threadWork(std::stop_token stop)
 			if(frames_to_deliver<PERIOD_SIZE_FRAMES)
 				throw runtime_error(string(__func__)+" -- frames_to_deliver is less than PERIOD_SIZE_FRAMES: "+istring(frames_to_deliver)+"<"+istring(PERIOD_SIZE_FRAMES));
 
-#warning probably should abstract this into a since it could be used several places
+// TODO: probably should abstract this into a since it could be used several places
 			switch(conv)
 			{
 				case 0:	// no conversion necessary

@@ -206,7 +206,7 @@ void CPluginMapping::readFromFile(const CNestedDataFile *f,const string key)
 #include "CSound.h"
 const CPluginMapping CPluginMapping::getDefaultMapping(const string pluginName,unsigned pluginInputPorts,unsigned pluginOutputPorts,const CSound *sound)
 {
-#warning the case (but generalize it) that there is one input, one channel, and two outputs, append a channel and map both outputs 
+// TODO: the case (but generalize it) that there is one input, one channel, and two outputs, append a channel and map both outputs 
 	CPluginMapping m;
 
 	// locate which index to default things to by looking at what index is sound at

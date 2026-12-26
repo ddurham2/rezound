@@ -92,7 +92,7 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 		track++;
 	}
 
-#warning need to i18n this but it probably needs to be done better than just putting _() around each string literal
+// TODO: need to i18n this but it probably needs to be done better than just putting _() around each string literal
 	// show the results and ask the user if they want to continue
 	{
 		string msg=_("These are the files about to be created...");

@@ -307,7 +307,7 @@ if(dataPos==getLength()-1)
 
 		RPeakChunk ret;
 
-#warning see about using a const CPeakChunkRezPoolAccesser here
+// TODO: see about using a const CPeakChunkRezPoolAccesser here
 		CPeakChunkRezPoolAccesser &peakChunkAccesser=*(peakChunkAccessers[channel]);
 
 		// don't attempt to read from skipped chunks that don't exist
@@ -1082,7 +1082,7 @@ void CSound::mixSound(unsigned channel,sample_pos_t where,const CRezPoolAccesser
 	const sample_pos_t destOffset=where;
 	const unsigned destSampleRate=getSampleRate();
 
-#warning implement using sftChangeTempo now that I have a TTempoChanger DSP block
+// TODO: implement using sftChangeTempo now that I have a TTempoChanger DSP block
 
 	switch(mixMethod)
 	{

@@ -106,7 +106,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	{
 		string msg="These are the track(s) about to be created...\n\n";
 		int counter=1;
-#warning cues on top of each other cause this to get confused
+// TODO: cues on top of each other cause this to get confused
 		sample_fpos_t totalBurnLength=0;
 		for(const auto &[filename,range] : segments)
 		{

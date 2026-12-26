@@ -85,7 +85,7 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	unsigned channelsDoneCount=0;
 	for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
 	{
-		#warning my clipped region finding algorithm needs help.. its finding things which are not region which need to be repaired and  making up data for them
+		// TODO: my clipped region finding algorithm needs help.. its finding things which are not region which need to be repaired and  making up data for them
 		/* However the making up of new data is I believe on the right track.. it needs some tweaking 
 		 * in that it doesn't always create data which is continuous with the original data.
 		 */

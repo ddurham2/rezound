@@ -55,7 +55,7 @@ protected:
 	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
-			#warning this should be defined by the selection, or give the user a choice
+			// TODO: this should be defined by the selection, or give the user a choice
 	const double noiseLength; // length in seconds
 	const double volume;	// multiplier 0(silent) to 1(most loud)
 	const NoiseTypes noiseType;

@@ -1458,7 +1458,7 @@ long CMainWindow::onFileAction(FXObject *sender,FXSelector sel,void *ptr)
 
 
 	case ID_EDIT_USERNOTES:
-#warning ??? make this an action?
+// TODO: ??? make this an action?
 		try
 		{
 			CLoadedSound *s=gSoundFileManager->getActive();

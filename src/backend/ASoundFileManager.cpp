@@ -400,7 +400,7 @@ void ASoundFileManager::revert()
 
 void ASoundFileManager::recordToNew()
 {
-#warning this really needs to be a run-time check because we might not use a CJACKSoundRecorder after all it fails to initialize
+// TODO: this really needs to be a run-time check because we might not use a CJACKSoundRecorder after all it fails to initialize
 #ifdef ENABLE_JACK /* this really needs to be a run-time check because we might not use a CJACKSoundRecorder after all it fails to initialize */
 	// since we can't set the sample rate for the JACK audio system, then I don't ask for a sample rate
 								// ??? device zero is the only one right now

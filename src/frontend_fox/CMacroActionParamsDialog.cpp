@@ -54,7 +54,7 @@ CMacroActionParamsDialog::CMacroActionParamsDialog(FXWindow *mainWindow) :
 
 	FXPacker *frame1;
 
-#warning need to remove the cancel button
+// TODO: need to remove the cancel button
 		
 		actionNameLabel=new FXLabel(getFrame(),"",0,LABEL_NORMAL);
 

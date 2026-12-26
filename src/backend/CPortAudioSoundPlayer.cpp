@@ -109,7 +109,7 @@ void CPortAudioSoundPlayer::initialize()
 
 		if(err!=paNoError) 
 			throw runtime_error(string(__func__)+" -- error opening PortAudio stream -- "+Pa_GetErrorText(err));
-#warning test with some parameters that I know will fail
+// TODO: test with some parameters that I know will fail
 
 				// ??? is PortAudio is not going to make the conversion if it cannot get this exact sample reate
 				// and right now, there is no way in libportaudio to get the sample rate that was obtained... So 

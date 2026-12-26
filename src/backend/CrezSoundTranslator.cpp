@@ -440,7 +440,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 		// ??? perhaps know if the output routing information is different on this machine than it was on the saved machine
 			// prompt the user to reset the information if it was different
 
-#warning shouldnt I load/save the general data pools if perhaps I have flagged them to the persistant?
+// TODO: shouldnt I load/save the general data pools if perhaps I have flagged them to the persistant?
 
 
 		// read the cues
