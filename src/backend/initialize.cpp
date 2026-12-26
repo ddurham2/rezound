@@ -35,7 +35,7 @@
 #include <CNestedDataFile/CNestedDataFile.h>
 
 #include "ASoundPlayer.h"
-static ASoundPlayer *gSoundPlayer=NULL; // saved value for deinitialize
+static ASoundPlayer *gSoundPlayer=nullptr; // saved value for deinitialize
 
 
 #include "AAction.h"
@@ -77,7 +77,7 @@ bool initializeBackend(ASoundPlayer *&soundPlayer,int argc,char *argv[])
 			sigset_t sig_set;
 			sigemptyset(&sig_set);
 			sigaddset(&sig_set,SIGFPE);
-			sigprocmask(SIG_BLOCK,&sig_set,NULL);
+			sigprocmask(SIG_BLOCK,&sig_set,nullptr);
 		}
 
 
@@ -243,7 +243,7 @@ void deinitializeBackend()
 
 
 	// -- 2
-	if(gSoundPlayer!=NULL)
+	if(gSoundPlayer!=nullptr)
 	{
 		gSoundPlayer->deinitialize();
 		delete gSoundPlayer;

@@ -770,7 +770,7 @@ bool CrezSoundTranslator::supportsFormat(const string filename) const
 	// check for the 512th-xxx bytes containing REZOUND_POOLFILE_SIGNATURE
 	// and must have at least 1024 bytes to read
 	FILE *f=fopen(filename.c_str(),"rb");
-	if(f==NULL)
+	if(f==nullptr)
 		return false;
 
 	char buffer[1024];

@@ -158,7 +158,7 @@ static const vector<SaveFormatDef> &getSaveFormatDefs()
 
 bool SaveFormatDef::isAvailable() const
 {
-	if(!av_guess_format(muxer.c_str(),NULL,NULL))
+	if(!av_guess_format(muxer.c_str(),nullptr,nullptr))
 		return false;
 	for(size_t t=0;t<encodings.size();t++)
 	{
@@ -205,7 +205,7 @@ static const SaveFormatDef *findSaveFormatDef(const string &extension)
 		if(find(defs[t].extensions.begin(),defs[t].extensions.end(),extension)!=defs[t].extensions.end())
 			return &defs[t];
 	}
-	return NULL;
+	return nullptr;
 }
 
 static const SoundFormat toSoundFormat(const SaveFormatDef &def)
@@ -220,22 +220,22 @@ static const SoundFormat toSoundFormat(const SaveFormatDef &def)
 	}
 	if(def.id=="mka")
 		cueSupport=SoundFormat::csExact; // Matroska chapter times are in nanoseconds
-	return SoundFormat(def.id,def.name,def.extensions,av_find_input_format(def.demuxer.c_str())!=NULL,available,cueSupport,def.notes);
+	return SoundFormat(def.id,def.name,def.extensions,av_find_input_format(def.demuxer.c_str())!=nullptr,available,cueSupport,def.notes);
 }
 
 // RAII holders for the FFmpeg objects
-struct FormatInput { AVFormatContext *p=NULL; ~FormatInput() { avformat_close_input(&p); } };
-struct FormatOutput { AVFormatContext *p=NULL; ~FormatOutput() { if(p) { if(p->pb) avio_closep(&p->pb); avformat_free_context(p); } } };
-struct CodecContext { AVCodecContext *p=NULL; ~CodecContext() { avcodec_free_context(&p); } };
-struct Resampler { SwrContext *p=NULL; ~Resampler() { swr_free(&p); } };
+struct FormatInput { AVFormatContext *p=nullptr; ~FormatInput() { avformat_close_input(&p); } };
+struct FormatOutput { AVFormatContext *p=nullptr; ~FormatOutput() { if(p) { if(p->pb) avio_closep(&p->pb); avformat_free_context(p); } } };
+struct CodecContext { AVCodecContext *p=nullptr; ~CodecContext() { avcodec_free_context(&p); } };
+struct Resampler { SwrContext *p=nullptr; ~Resampler() { swr_free(&p); } };
 struct Packet { AVPacket *p=av_packet_alloc(); ~Packet() { av_packet_free(&p); } };
 struct Frame { AVFrame *p=av_frame_alloc(); ~Frame() { av_frame_free(&p); } };
-struct Fifo { AVAudioFifo *p=NULL; ~Fifo() { if(p) av_audio_fifo_free(p); } };
-struct Samples { uint8_t **p=NULL; ~Samples() { if(p) av_freep(&p[0]); av_freep(&p); } };
+struct Fifo { AVAudioFifo *p=nullptr; ~Fifo() { if(p) av_audio_fifo_free(p); } };
+struct Samples { uint8_t **p=nullptr; ~Samples() { if(p) av_freep(&p[0]); av_freep(&p); } };
 
 struct Accessers
 {
-	CRezPoolAccesser *a[MAX_CHANNELS]={0};
+	CRezPoolAccesser *a[MAX_CHANNELS]={nullptr};
 	~Accessers() { for(unsigned t=0;t<MAX_CHANNELS;t++) delete a[t]; }
 };
 
@@ -311,7 +311,7 @@ bool ClibavSoundTranslator::handlesExtension(const string extension,const string
 bool ClibavSoundTranslator::supportsFormat(const string filename) const
 {
 	FormatInput in;
-	if(avformat_open_input(&in.p,filename.c_str(),NULL,NULL)<0)
+	if(avformat_open_input(&in.p,filename.c_str(),nullptr,nullptr)<0)
 		return false;
 
 	// these are left for the translators that handle them
@@ -319,13 +319,13 @@ bool ClibavSoundTranslator::supportsFormat(const string filename) const
 	if(name=="tty" || name=="image2" || name=="vobsub")
 		return false;
 
-	if(av_find_best_stream(in.p,AVMEDIA_TYPE_AUDIO,-1,-1,NULL,0)>=0)
+	if(av_find_best_stream(in.p,AVMEDIA_TYPE_AUDIO,-1,-1,nullptr,0)>=0)
 		return true;
 
 	// some formats only create their streams while reading
-	if(avformat_find_stream_info(in.p,NULL)<0)
+	if(avformat_find_stream_info(in.p,nullptr)<0)
 		return false;
-	return av_find_best_stream(in.p,AVMEDIA_TYPE_AUDIO,-1,-1,NULL,0)>=0;
+	return av_find_best_stream(in.p,AVMEDIA_TYPE_AUDIO,-1,-1,nullptr,0)>=0;
 }
 
 // --- cues and notes ---------------------------------------------------
@@ -363,7 +363,7 @@ void ClibavSoundTranslator::parseCueComment(const string &value,vector<Cue> &cue
 			nameEnd=value.size();
 
 		Cue cue;
-		cue.time=(sample_pos_t)strtoull(value.substr(pos,nameStart-1-pos).c_str(),NULL,10);
+		cue.time=(sample_pos_t)strtoull(value.substr(pos,nameStart-1-pos).c_str(),nullptr,10);
 		cue.isAnchored=value[nameStart-1]=='+';
 		cue.name=value.substr(nameStart,nameEnd-nameStart);
 		cues.push_back(cue);
@@ -706,13 +706,13 @@ static void loadCuesAndNotes(const string &filename,CSound *sound,AVFormatContex
 	else
 	{
 		// the tags (Ogg keeps them in the stream, other containers in the file)
-		AVDictionary *tags=NULL;
+		AVDictionary *tags=nullptr;
 		av_dict_copy(&tags,fc->metadata,0);
 		av_dict_copy(&tags,st->metadata,AV_DICT_DONT_OVERWRITE);
 		unique_ptr<AVDictionary *,void(*)(AVDictionary **)> freer(&tags,av_dict_free);
 
 		const AVDictionaryEntry *e;
-		if((e=av_dict_get(tags,"comment",NULL,0)))
+		if((e=av_dict_get(tags,"comment",nullptr,0)))
 			notes=e->value;
 
 		const string demuxer=fc->iformat->name;
@@ -720,7 +720,7 @@ static void loadCuesAndNotes(const string &filename,CSound *sound,AVFormatContex
 		if(vorbisCommentContainer)
 		{
 			string tagLines;
-			for(e=NULL;(e=av_dict_iterate(tags,e));)
+			for(e=nullptr;(e=av_dict_iterate(tags,e));)
 			{
 				if(lowercase(e->key)=="cue")
 					ClibavSoundTranslator::parseCueComment(e->value,cues);
@@ -736,11 +736,11 @@ static void loadCuesAndNotes(const string &filename,CSound *sound,AVFormatContex
 		ClibavSoundTranslator::readWavCueChunks(filename,cues);
 	else if(cues.empty())
 	{ // chapters are cues when there were no CUE comments
-		const bool isMP4=strstr(fc->iformat->name,"mp4")!=NULL;
+		const bool isMP4=strstr(fc->iformat->name,"mp4")!=nullptr;
 		for(unsigned t=0;t<fc->nb_chapters;t++)
 		{
 			const AVChapter *ch=fc->chapters[t];
-			const AVDictionaryEntry *title=av_dict_get(ch->metadata,"title",NULL,0);
+			const AVDictionaryEntry *title=av_dict_get(ch->metadata,"title",nullptr,0);
 			const string label=title ? title->value : "";
 			if(isMP4 && label==" " && ch->start==0)
 				continue; // the placeholder written because MP4 chapters must start at 0
@@ -768,12 +768,12 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 {
 	int e;
 	FormatInput in;
-	if((e=avformat_open_input(&in.p,filename.c_str(),NULL,NULL))<0)
+	if((e=avformat_open_input(&in.p,filename.c_str(),nullptr,nullptr))<0)
 		throw runtime_error(string(__func__)+" -- error opening '"+filename+"' -- "+avError(e));
-	if((e=avformat_find_stream_info(in.p,NULL))<0)
+	if((e=avformat_find_stream_info(in.p,nullptr))<0)
 		throw runtime_error(string(__func__)+" -- error reading '"+filename+"' -- "+avError(e));
 
-	const AVCodec *decoder=NULL;
+	const AVCodec *decoder=nullptr;
 	const int streamIndex=av_find_best_stream(in.p,AVMEDIA_TYPE_AUDIO,-1,-1,&decoder,0);
 	if(streamIndex<0 || !decoder)
 		throw runtime_error(string(__func__)+" -- no audio that can be decoded in '"+filename+"' -- "+avError(streamIndex));
@@ -791,7 +791,7 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 	if((e=avcodec_parameters_to_context(dec.p,st->codecpar))<0)
 		throw runtime_error(string(__func__)+" -- error opening the decoder for '"+filename+"' -- "+avError(e));
 	dec.p->pkt_timebase=st->time_base;
-	if((e=avcodec_open2(dec.p,decoder,NULL))<0)
+	if((e=avcodec_open2(dec.p,decoder,nullptr))<0)
 		throw runtime_error(string(__func__)+" -- error opening the decoder for '"+filename+"' -- "+avError(e));
 
 	const unsigned channelCount=dec.p->ch_layout.nb_channels;
@@ -836,7 +836,7 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 				throw runtime_error(string(__func__)+" -- the number of channels changes partway through '"+filename+"'");
 			swr_free(&resampler.p);
 			int e;
-			if((e=swr_alloc_set_opts2(&resampler.p,&frame->ch_layout,nativeSampleFormat,frame->sample_rate,&frame->ch_layout,(AVSampleFormat)frame->format,frame->sample_rate,0,NULL))<0 || (e=swr_init(resampler.p))<0)
+			if((e=swr_alloc_set_opts2(&resampler.p,&frame->ch_layout,nativeSampleFormat,frame->sample_rate,&frame->ch_layout,(AVSampleFormat)frame->format,frame->sample_rate,0,nullptr))<0 || (e=swr_init(resampler.p))<0)
 				throw runtime_error(string(__func__)+" -- error converting the samples of '"+filename+"' -- "+avError(e));
 			av_channel_layout_uninit(&resamplerLayout);
 			av_channel_layout_copy(&resamplerLayout,&frame->ch_layout);
@@ -914,7 +914,7 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 		}
 		if(ret)
 		{ // drain the decoder
-			avcodec_send_packet(dec.p,NULL);
+			avcodec_send_packet(dec.p,nullptr);
 			receive();
 		}
 	}
@@ -952,9 +952,9 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 // picks the encoder's sample format for the wanted bit depth (0: the encoder's preference)
 static AVSampleFormat pickSampleFormat(const AVCodec *encoder,int bits)
 {
-	const AVSampleFormat *formats=NULL;
+	const AVSampleFormat *formats=nullptr;
 	int count=0;
-	if(avcodec_get_supported_config(NULL,encoder,AV_CODEC_CONFIG_SAMPLE_FORMAT,0,(const void **)&formats,&count)<0 || !formats || count<=0)
+	if(avcodec_get_supported_config(nullptr,encoder,AV_CODEC_CONFIG_SAMPLE_FORMAT,0,(const void **)&formats,&count)<0 || !formats || count<=0)
 		return nativeSampleFormat;
 
 	const auto has=[&](AVSampleFormat f) -> bool { return find(formats,formats+count,f)!=formats+count; };
@@ -990,9 +990,9 @@ static AVSampleFormat pickSampleFormat(const AVCodec *encoder,int bits)
 // picks the sample rate closest to the sound's that the encoder supports
 static int pickSampleRate(const AVCodec *encoder,int rate)
 {
-	const int *rates=NULL;
+	const int *rates=nullptr;
 	int count=0;
-	if(avcodec_get_supported_config(NULL,encoder,AV_CODEC_CONFIG_SAMPLE_RATE,0,(const void **)&rates,&count)<0 || !rates || count<=0)
+	if(avcodec_get_supported_config(nullptr,encoder,AV_CODEC_CONFIG_SAMPLE_RATE,0,(const void **)&rates,&count)<0 || !rates || count<=0)
 		return rate;
 	if(find(rates,rates+count,rate)!=rates+count)
 		return rate;
@@ -1097,7 +1097,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 	if(!def)
 		throw runtime_error(string(__func__)+" -- "+_("saving is not supported for the extension")+" '"+extension+"'");
 	const vector<Encoding> encodings=availableEncodings(*def);
-	if(encodings.empty() || !av_guess_format(def->muxer.c_str(),NULL,NULL))
+	if(encodings.empty() || !av_guess_format(def->muxer.c_str(),nullptr,nullptr))
 		throw runtime_error(string(__func__)+" -- "+_("this FFmpeg can't save")+" "+def->name+" -- "+_("it lacks the muxer or encoder"));
 
 	const SoundFormat format=toSoundFormat(*def);
@@ -1114,7 +1114,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 
 	int e;
 	FormatOutput out;
-	if((e=avformat_alloc_output_context2(&out.p,NULL,def->muxer.c_str(),filename.c_str()))<0)
+	if((e=avformat_alloc_output_context2(&out.p,nullptr,def->muxer.c_str(),filename.c_str()))<0)
 		throw runtime_error(string(__func__)+" -- error creating the "+def->name+" muxer -- "+avError(e));
 
 	const AVCodec *encoder=avcodec_find_encoder_by_name(encoding.encoder.c_str());
@@ -1150,10 +1150,10 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 	else if(bitRate>0 && encoding.bits==0)
 		enc.p->bit_rate=(int64_t)bitRate*1000;
 
-	if((e=avcodec_open2(enc.p,encoder,NULL))<0)
+	if((e=avcodec_open2(enc.p,encoder,nullptr))<0)
 		throw runtime_error(string(__func__)+" -- error starting the "+encoding.encoder+" encoder for "+istring(channelCount)+" channels at "+istring(enc.p->sample_rate)+"Hz -- "+avError(e));
 
-	AVStream *st=avformat_new_stream(out.p,NULL);
+	AVStream *st=avformat_new_stream(out.p,nullptr);
 	if(!st)
 		throw runtime_error(string(__func__)+" -- out of memory");
 	if((e=avcodec_parameters_from_context(st->codecpar,enc.p))<0)
@@ -1259,7 +1259,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 	unlink(filename.c_str());
 	if((e=avio_open(&out.p->pb,filename.c_str(),AVIO_FLAG_WRITE))<0)
 		throw runtime_error(string(__func__)+" -- error opening '"+filename+"' for writing -- "+avError(e));
-	if((e=avformat_write_header(out.p,NULL))<0)
+	if((e=avformat_write_header(out.p,nullptr))<0)
 		throw runtime_error(string(__func__)+" -- error writing the header of '"+filename+"' -- "+avError(e));
 
 	// convert from the native format to the encoder's (and resample if the encoder requires it)
@@ -1267,7 +1267,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 	{
 		AVChannelLayout inLayout;
 		av_channel_layout_default(&inLayout,channelCount);
-		e=swr_alloc_set_opts2(&resampler.p,&enc.p->ch_layout,enc.p->sample_fmt,enc.p->sample_rate,&inLayout,nativeSampleFormat,soundRate,0,NULL);
+		e=swr_alloc_set_opts2(&resampler.p,&enc.p->ch_layout,enc.p->sample_fmt,enc.p->sample_rate,&inLayout,nativeSampleFormat,soundRate,0,nullptr);
 		av_channel_layout_uninit(&inLayout);
 		if(e<0 || (e=swr_init(resampler.p))<0)
 			throw runtime_error(string(__func__)+" -- error setting up the sample conversion -- "+avError(e));
@@ -1338,7 +1338,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 				av_freep(&converted.p[0]);
 			av_freep(&converted.p);
 			int e;
-			if((e=av_samples_alloc_array_and_samples(&converted.p,NULL,channelCount,needed,enc.p->sample_fmt,0))<0)
+			if((e=av_samples_alloc_array_and_samples(&converted.p,nullptr,channelCount,needed,enc.p->sample_fmt,0))<0)
 				throw runtime_error(string(__func__)+" -- out of memory -- "+avError(e));
 			convertedCapacity=needed;
 		}
@@ -1390,9 +1390,9 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 		return false;
 	}
 
-	convert(NULL,0); // flush the resampler
+	convert(nullptr,0); // flush the resampler
 	encodeFromFifo(true);
-	if((e=avcodec_send_frame(enc.p,NULL))<0)
+	if((e=avcodec_send_frame(enc.p,nullptr))<0)
 		throw runtime_error(string(__func__)+" -- error encoding -- "+avError(e));
 	writePackets();
 

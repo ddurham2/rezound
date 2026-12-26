@@ -95,7 +95,7 @@ static void print_hex(unsigned char *buffer,int len)
 
 // wait for a pattern on the input (-1 is wild-card in pattern)
 // -1 is returned if cancelled
-static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern[],const int patternLen,int msTimeout,const char *waitMessage=NULL)
+static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern[],const int patternLen,int msTimeout,const char *waitMessage=nullptr)
 {
 	const int origFlags=fcntl(fd,F_GETFL);
 
@@ -103,7 +103,7 @@ static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern
 	fcntl(fd,F_SETFL,origFlags|O_NONBLOCK);
 
 		// ??? some kind of wait-cancel prompt might be better for this task
-	CStatusBar *statusBar=waitMessage ? new CStatusBar(waitMessage,0,1,true) : NULL;
+	CStatusBar *statusBar=waitMessage ? new CStatusBar(waitMessage,0,1,true) : nullptr;
 	try
 	{
 		int tmp=0;
@@ -124,7 +124,7 @@ static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern
 			FD_SET(fd,&rfds);
 			tv.tv_sec=0;
 			tv.tv_usec=250 *1000; // 1/4 seconds
-			r=select(fd+1,&rfds,NULL,NULL,&tv);
+			r=select(fd+1,&rfds,nullptr,nullptr,&tv);
 
 			/* could use poll, but it's not necessarily on every system
 			pollfd foo;
@@ -267,7 +267,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		// I would do the line below, but for some dumb reason if I instantiate a CStatusBar and (select or poll)/read on fd, then it drops data reading.  I even used ltrace -S to see if I could see FOX inadvertantly reading from fd.  I did find that if I instantated the CStatusBar BEFORE I opened fd then it worked.  Anyway, for now I'm just passing NULL for the message so that a statusBar won't be created when a DUMP REQUEST was sent
 		//l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,sampleDumpRequestSent ? 2*1000 : 3600*1000,"Waiting For Dump");
 		if(sampleDumpRequestSent)
-			l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,2*1000,NULL);
+			l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,2*1000,nullptr);
 		else
 			l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,3600*1000,"Waiting For Dump");
 
@@ -787,7 +787,7 @@ bool CMIDISDSSoundTranslator::supportsFormat(const string filename) const
 	//                      0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20  
 	// should start with  "F0 7E xx 01 xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx F7"
 	FILE *f=fopen(filename.c_str(),"r");
-	if(f!=NULL)
+	if(f!=nullptr)
 	{
 		uint8_t buffer[21]={0};
 		fread(buffer,21,1,f);

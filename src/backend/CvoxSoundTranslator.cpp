@@ -87,9 +87,9 @@ bool CvoxSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 
 	fprintf(stderr,"devox command line: '%s'\n",cmdLine.c_str());
 
-	FILE *p=popen(cmdLine,"r",NULL);
+	FILE *p=popen(cmdLine,"r",nullptr);
 
-	CRezPoolAccesser *accessers[MAX_CHANNELS]={0};
+	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
 		AFrontendHooks::VoxParameters parameters;
@@ -183,9 +183,9 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 
 	setupSIGPIPEHandler();
 
-	FILE *p=popen(cmdLine,"w",NULL);
+	FILE *p=popen(cmdLine,"w",nullptr);
 
-	CRezPoolAccesser *accessers[MAX_CHANNELS]={0};
+	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
 		const unsigned channelCount=sound->getChannelCount();

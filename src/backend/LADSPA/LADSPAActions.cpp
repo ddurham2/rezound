@@ -39,7 +39,7 @@ const vector<CLADSPAActionFactory *> getLADSPAActionFactories()
 			const LADSPA_PortDescriptor pd=pluginDescriptors[t]->PortDescriptors[i];
 			if(LADSPA_IS_PORT_OUTPUT(pd) && LADSPA_IS_PORT_AUDIO(pd))
 			{
-				v.push_back(new CLADSPAActionFactory(pluginDescriptors[t],NULL,gFrontendHooks->getLADSPAActionDialog(pluginDescriptors[t])));
+				v.push_back(new CLADSPAActionFactory(pluginDescriptors[t],nullptr,gFrontendHooks->getLADSPAActionDialog(pluginDescriptors[t])));
 				break;
 			}
 		}

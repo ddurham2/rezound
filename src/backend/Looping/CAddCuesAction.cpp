@@ -94,7 +94,7 @@ void CAddCuesAction::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CAddNCuesActionFactory::CAddNCuesActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Add N Cues"),_("Add N Cues at Evenly Spaced Intervals"),NULL,normalDialog)
+	AActionFactory(N_("Add N Cues"),_("Add N Cues at Evenly Spaced Intervals"),nullptr,normalDialog)
 {
 }
 
@@ -117,7 +117,7 @@ CAddCuesAction *CAddNCuesActionFactory::manufactureAction(const CActionSound *ac
 // --------------------------------------------------
 
 CAddTimedCuesActionFactory::CAddTimedCuesActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Add Timed Cues"),_("Add a Cue Every X Seconds"),NULL,normalDialog)
+	AActionFactory(N_("Add Timed Cues"),_("Add a Cue Every X Seconds"),nullptr,normalDialog)
 {
 }
 

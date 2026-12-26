@@ -60,7 +60,7 @@ void CGenerateNoiseAction::initializePinkNoise(PinkNoise *pink, int numRows)
 static unsigned long generateRandomNumber()
 {
 	// ??? this ain't too random is it?
-	static unsigned long randSeed=time(NULL);
+	static unsigned long randSeed=time(nullptr);
 	randSeed=(randSeed*196314165+907633515);
 	return randSeed;
 }
@@ -156,7 +156,7 @@ bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 	switch(noiseType)
 	{
 		case ntWhite:
-			srand(time(NULL));
+			srand(time(nullptr));
 			break;
 
 		case ntPink:
@@ -176,7 +176,7 @@ bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 			throw runtime_error(string(__func__)+" -- internal error -- unimplemented noiseType: "+istring(noiseType));
 	}
 
-	srand(time(NULL));
+	srand(time(nullptr));
 
 	// build a vector of indexes to the only channels that should be affected
 	vector<unsigned> doChannels;

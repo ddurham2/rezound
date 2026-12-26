@@ -35,7 +35,7 @@
 CPortAudioSoundRecorder::CPortAudioSoundRecorder() :
 	ASoundRecorder(),
 
-	stream(NULL),
+	stream(nullptr),
 	initialized(false)
 {
 	PaError err=Pa_Initialize();
@@ -73,11 +73,11 @@ void CPortAudioSoundRecorder::initialize(CSound *sound)
                         static_cast<int>(sound->getChannelCount()),
                         sampleFormat, 
                         Pa_GetDeviceInfo(gPortAudioOutputDevice)->defaultLowInputLatency ,
-                        NULL};
+                        nullptr};
 		err = Pa_OpenStream(
 			&stream,
 			&input,
-			NULL,
+			nullptr,
 			sound->getSampleRate(),
 			BUFFER_SIZE_FRAMES*12,
 			paClipOff|paDitherOff,
@@ -136,7 +136,7 @@ void CPortAudioSoundRecorder::deinitialize()
 
 		ASoundRecorder::deinitialize();
 
-		stream=NULL;
+		stream=nullptr;
 		initialized=false;
 	}
 }

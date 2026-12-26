@@ -98,7 +98,7 @@ void CStubAction::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CStubActionFactory::CStubActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Stub"),"",channelSelectDialog,NULL)
+	AActionFactory(N_("Stub"),"",channelSelectDialog,nullptr)
 {
 }
 

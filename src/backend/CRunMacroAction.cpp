@@ -44,7 +44,7 @@ void CRunMacroAction::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CRunMacroActionFactory::CRunMacroActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Run Macro"),"",NULL,dialog,false,false)
+	AActionFactory(N_("Run Macro"),"",nullptr,dialog,false,false)
 {
 	requiresALoadedSound=false;
 }
@@ -117,7 +117,7 @@ void CRanMacroAction::undoActionSizeSafe(const CActionSound *actionSound)
 // -------------------------------------------------------------------------------
 
 CRanMacroActionFactory::CRanMacroActionFactory() :
-	AActionFactory(N_("Ran Macro"),"",NULL,NULL,false,false)
+	AActionFactory(N_("Ran Macro"),"",nullptr,nullptr,false,false)
 {
 }
 

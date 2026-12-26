@@ -34,7 +34,7 @@
 template <class type> TMemoryPipe<type>::TMemoryPipe(int pipeSize) :
 	readOpened(false),
 	writeOpened(false),
-	buffer(NULL),
+	buffer(nullptr),
 	bufferSize(0)
 {
 	setSize(pipeSize);

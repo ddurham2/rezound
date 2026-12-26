@@ -24,7 +24,7 @@
 #include "../ASoundFileManager.h"
 
 COpenAudioFileAction::COpenAudioFileAction(const AActionFactory *factory,const CActionParameters *_actionParameters) :
-	AAction(factory,NULL),
+	AAction(factory,nullptr),
 	actionParameters(_actionParameters)
 {
 }
@@ -42,7 +42,7 @@ bool COpenAudioFileAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 // ------------------------------
 
 COpenAudioFileActionFactory::COpenAudioFileActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Open"),_("Open an Audio File"),NULL,dialog,false)
+	AActionFactory(N_("Open"),_("Open an Audio File"),nullptr,dialog,false)
 {
 	requiresALoadedSound=false;
 	selectionPositionsAreApplicable=false;

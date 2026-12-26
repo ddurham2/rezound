@@ -171,7 +171,7 @@ The \"Prompt Only Once for Save Parameters\" can be selected if you want the sam
 // ------------------------------
 
 CSaveAsMultipleFilesActionFactory::CSaveAsMultipleFilesActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Save As Multiple Files"),"",NULL,dialog,false,false)
+	AActionFactory(N_("Save As Multiple Files"),"",nullptr,dialog,false,false)
 {
 }
 

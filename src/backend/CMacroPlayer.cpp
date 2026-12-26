@@ -222,7 +222,7 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 			// do the action
 			if(!actionFactory->performAction(loadedSound,&actionParameters,false,actionParametersFilledOut,wentOntoUndoStack))
 			{
-				if(dynamic_cast<CRunMacroActionFactory *>(actionFactory)==NULL)
+				if(dynamic_cast<CRunMacroActionFactory *>(actionFactory)==nullptr)
 				{ // only maybe ask this question if it wasn't a CRunMacroActionFactory that returned false (which we do on purpose)
 
 					if((actionIndex+1)<actionCount)

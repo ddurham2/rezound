@@ -37,7 +37,7 @@ typedef TPoolAccesser<sample_t,CSound::PoolFile_t > CClipboardPoolAccesser;
 CRecordSoundClipboard::CRecordSoundClipboard(const string description,const string _workingFilename,ASoundPlayer *_soundPlayer) :
 	ASoundClipboard(description),
 	workingFilename(_workingFilename),
-	workingFile(NULL),
+	workingFile(nullptr),
 	soundPlayer(_soundPlayer),
 
 	tempAudioPoolKey(0)
@@ -46,7 +46,7 @@ CRecordSoundClipboard::CRecordSoundClipboard(const string description,const stri
 
 CRecordSoundClipboard::~CRecordSoundClipboard()
 {
-	delete workingFile;workingFile=NULL;
+	delete workingFile;workingFile=nullptr;
 }
 
 void CRecordSoundClipboard::copyFrom(const CSound *sound,const bool whichChannels[MAX_CHANNELS],sample_pos_t start,sample_pos_t length)
@@ -76,11 +76,11 @@ bool CRecordSoundClipboard::prepareForCopyTo()
 	}
 
 	clearWhichChannels();
-	delete workingFile;workingFile=NULL;
+	delete workingFile;workingFile=nullptr;
 	// ---------------------------------------
 
 
-	ASoundRecorder *recorder=NULL;
+	ASoundRecorder *recorder=nullptr;
 	soundPlayer->aboutToRecord();
 	try
 	{
@@ -113,8 +113,8 @@ bool CRecordSoundClipboard::prepareForCopyTo()
 
 		if(!gFrontendHooks->promptForRecord(recorder))
 		{
-			delete recorder; recorder=NULL;
-			delete workingFile;workingFile=NULL;
+			delete recorder; recorder=nullptr;
+			delete workingFile;workingFile=nullptr;
 			soundPlayer->doneRecording();
 			return false;
 		}
@@ -129,13 +129,13 @@ bool CRecordSoundClipboard::prepareForCopyTo()
 			workingFile->removeSpace(0,1);
 		}
 
-		delete recorder; recorder=NULL;
+		delete recorder; recorder=nullptr;
 		soundPlayer->doneRecording();
 	}
 	catch(...)
 	{
-		delete workingFile;workingFile=NULL;
-		delete recorder; recorder=NULL;
+		delete workingFile;workingFile=nullptr;
+		delete recorder; recorder=nullptr;
 		soundPlayer->doneRecording();
 		throw;
 	}
@@ -167,7 +167,7 @@ void CRecordSoundClipboard::copyTo(CSound *sound,unsigned destChannel,unsigned s
 
 sample_pos_t CRecordSoundClipboard::getLength(unsigned _sampleRate) const
 {
-	if(workingFile==NULL || workingFile->getLength()<=1)
+	if(workingFile==nullptr || workingFile->getLength()<=1)
 		return 0;
 	else
 			// ??? probably want to divide first
@@ -176,12 +176,12 @@ sample_pos_t CRecordSoundClipboard::getLength(unsigned _sampleRate) const
 
 bool CRecordSoundClipboard::isEmpty() const
 {
-	return workingFile==NULL || (workingFile->getLength()<=1 && tempAudioPoolKey==0);
+	return workingFile==nullptr || (workingFile->getLength()<=1 && tempAudioPoolKey==0);
 }
 
 void CRecordSoundClipboard::temporarilyShortenLength(unsigned sampleRate,sample_pos_t changeTo)
 {
-	if(workingFile==NULL)
+	if(workingFile==nullptr)
 		return;
 
 	CSoundLocker sl(workingFile, true);
@@ -199,7 +199,7 @@ void CRecordSoundClipboard::temporarilyShortenLength(unsigned sampleRate,sample_
 
 void CRecordSoundClipboard::undoTemporaryShortenLength()
 {
-	if(workingFile==NULL)
+	if(workingFile==nullptr)
 		return;
 
 	CSoundLocker sl(workingFile, true);
@@ -211,11 +211,11 @@ void CRecordSoundClipboard::undoTemporaryShortenLength()
 
 unsigned CRecordSoundClipboard::getSampleRate() const
 {
-	return workingFile==NULL ? 0 : workingFile->getSampleRate();
+	return workingFile==nullptr ? 0 : workingFile->getSampleRate();
 }
 
 unsigned CRecordSoundClipboard::getChannelCount() const
 {
-	return workingFile==NULL ? 0 : workingFile->getChannelCount();
+	return workingFile==nullptr ? 0 : workingFile->getChannelCount();
 }
 

@@ -93,9 +93,9 @@ const string CNestedDataFile::stripLeadingDOTs(const string &key)
 }
 
 CNestedDataFile::CNestedDataFile(const string _filename,bool _saveOnEachEdit) :
-	root(NULL),
+	root(nullptr),
 	saveOnEachEdit(_saveOnEachEdit),
-	alternate(NULL)
+	alternate(nullptr)
 {
 	clear();
 	if(_filename!="")
@@ -215,7 +215,7 @@ CNestedDataFile::KeyTypes CNestedDataFile::keyExists(const string &_key) const
 
 const vector<string> CNestedDataFile::getChildKeys(const string &parentKey,bool throwIfNotExists) const
 {
-	if(alternate==NULL)
+	if(alternate==nullptr)
 		return prvGetChildKeys(parentKey,throwIfNotExists);
 
 	if(throwIfNotExists)
@@ -340,7 +340,7 @@ void CNestedDataFile::prvCreateKey(const string &key,int offset,const CVariant &
 void CNestedDataFile::removeKey(const string &_key,bool throwOnError)
 {
 	const string key=stripLeadingDOTs(_key);
-	CVariant *parent=NULL;;
+	CVariant *parent=nullptr;;
 
 	string parentKey;
 	string childKey;
@@ -387,7 +387,7 @@ void CNestedDataFile::writeFile(const string filename) const
 	std::unique_lock<std::mutex> l(cfg_parse_mutex);  // just to keep two threads from writing the file at the same time
 
 	FILE *f=fopen(filename.c_str(),"wt");
-	if(f==NULL)
+	if(f==nullptr)
 		throw runtime_error(string(__func__)+" -- error opening file for write: "+filename);
 
 	fprintf(f,"// ReZound program generated data; be careful if modifying.  Modify ONLY when ReZound is NOT running.  Consider making a backup before modifying!\n\n");

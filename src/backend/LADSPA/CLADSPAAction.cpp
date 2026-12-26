@@ -52,7 +52,7 @@ CLADSPAAction::CLADSPAAction(const LADSPA_Descriptor *_desc,const AActionFactory
 	soundFileManager(actionParameters.getSoundFileManager()),
 
 	restoreChannelsTempAudioPoolKey(-1),
-	origSound(NULL)
+	origSound(nullptr)
 {
 	//channelMapping.print();
 	for(unsigned t=0;t<desc->PortCount;t++)

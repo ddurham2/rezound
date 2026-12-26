@@ -57,15 +57,15 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 	startAddress=1;
 	endAddress=0;
 
-	cacheBuffer=NULL;
+	cacheBuffer=nullptr;
 	dirty=false;
 
-	cachedBlock=NULL;
+	cachedBlock=nullptr;
 }
 
 template <class pool_element_t,class pool_file_t> TStaticPoolAccesser<pool_element_t,pool_file_t>::~TStaticPoolAccesser()
 {
-	if(poolFile!=NULL)
+	if(poolFile!=nullptr)
 	{
 		try
 		{

@@ -181,7 +181,7 @@ TEST_F(BackendTest, undo_restores_audio_exactly)
 	const auto before0=snapshot(sound.get(),0);
 	const auto before1=snapshot(sound.get(),1);
 
-	CSimpleGainEffectFactory factory(NULL,NULL);
+	CSimpleGainEffectFactory factory(nullptr,nullptr);
 	CActionSound as(channel.get(),cetNone);
 	std::unique_ptr<AAction> action(makeGain(&factory,&as,0.5));
 	ASSERT_TRUE(action->doAction(channel.get(),true,true,false));
@@ -202,7 +202,7 @@ TEST_F(BackendTest, peak_data_is_correct_after_undo)
 	// compute (and cache) all peak chunks for the original audio
 	expectPeaksMatchAudio(sound.get());
 
-	CSimpleGainEffectFactory factory(NULL,NULL);
+	CSimpleGainEffectFactory factory(nullptr,nullptr);
 	CActionSound as(channel.get(),cetNone);
 	std::unique_ptr<AAction> action(makeGain(&factory,&as,0.5));
 	ASSERT_TRUE(action->doAction(channel.get(),true,true,false));
@@ -224,8 +224,8 @@ void BackendTest::unalignedEditThenUndo(bool isDelete)
 	std::unique_ptr<CSoundPlayerChannel> channel(player->newSoundPlayerChannel(sound.get()));
 	expectPeaksMatchAudio(sound.get());
 
-	CDeleteEditFactory deleteFactory(NULL);
-	CInsertSilenceEditFactory insertFactory(NULL,NULL);
+	CDeleteEditFactory deleteFactory(nullptr);
+	CInsertSilenceEditFactory insertFactory(nullptr,nullptr);
 	const sample_pos_t where=30001;
 	std::unique_ptr<AAction> action;
 	if(isDelete)
@@ -301,9 +301,9 @@ void BackendTest::editAndUndoRepeatedly(bool playing)
 		}
 	});
 
-	CSimpleGainEffectFactory gainFactory(NULL,NULL);
-	CDeleteEditFactory deleteFactory(NULL);
-	CAddCueActionFactory addCueFactory(NULL);
+	CSimpleGainEffectFactory gainFactory(nullptr,nullptr);
+	CDeleteEditFactory deleteFactory(nullptr);
+	CAddCueActionFactory addCueFactory(nullptr);
 	CRemoveCueActionFactory removeCueFactory;
 
 	for(int i=0;i<iterations;i++)

@@ -31,7 +31,7 @@ CMonoizeAction::CMonoizeAction(const AActionFactory *factory,const CActionSound 
 
 	origChannelCount(0),
 	tempAudioPoolKey(-1),
-	sound(NULL)
+	sound(nullptr)
 {
 }
 

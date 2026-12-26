@@ -25,7 +25,7 @@
 
 #include <stdio.h>
 
-FILE *mypopen(const char cmd[],const char type[],FILE **errStream=NULL);
+FILE *mypopen(const char cmd[],const char type[],FILE **errStream=nullptr);
 int mypclose(FILE *p);
 
 #endif

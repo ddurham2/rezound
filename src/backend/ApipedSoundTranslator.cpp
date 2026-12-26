@@ -104,7 +104,7 @@ void ApipedSoundTranslator::setupSIGPIPEHandler()
 
 void ApipedSoundTranslator::restoreOrigSIGPIPEHandler()
 {
-	if(origSIGPIPE_Handler!=NULL && origSIGPIPE_Handler!=SIG_ERR)
+	if(origSIGPIPE_Handler!=nullptr && origSIGPIPE_Handler!=SIG_ERR)
 		signal(SIGPIPE,origSIGPIPE_Handler);
 }
 
@@ -112,7 +112,7 @@ void ApipedSoundTranslator::restoreOrigSIGPIPEHandler()
 FILE *ApipedSoundTranslator::popen(const string cmdLine,const string mode,FILE **errStream)
 {
 	FILE *p=mypopen(cmdLine.c_str(),mode.c_str(),errStream);
-	if(p==NULL)
+	if(p==nullptr)
 	{
 		int err=errno;
 		throw(runtime_error(string(__func__)+" -- error creating pipe to command: '"+cmdLine+"' -- "+strerror(err)));
@@ -123,7 +123,7 @@ FILE *ApipedSoundTranslator::popen(const string cmdLine,const string mode,FILE *
 
 int ApipedSoundTranslator::pclose(FILE *p)
 {
-	if(p!=NULL)
+	if(p!=nullptr)
 		return mypclose(p);
 	else
 		return 0;

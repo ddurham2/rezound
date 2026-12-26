@@ -89,11 +89,11 @@ CSound::CSound() :
 
 	_isModified(true),
 
-	cueAccesser(NULL),
+	cueAccesser(nullptr),
 	adjustCuesOnSpaceChanges(true)
 {
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		peakChunkAccessers[t]=NULL;
+		peakChunkAccessers[t]=nullptr;
 }
 
 CSound::CSound(const string &_filename,const unsigned _sampleRate,const unsigned _channelCount,const sample_pos_t _size) :
@@ -109,10 +109,10 @@ CSound::CSound(const string &_filename,const unsigned _sampleRate,const unsigned
 
 	_isModified(true),
 
-	cueAccesser(NULL)
+	cueAccesser(nullptr)
 {
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		peakChunkAccessers[t]=NULL;
+		peakChunkAccessers[t]=nullptr;
 
 	try
 	{
@@ -412,7 +412,7 @@ void CSound::invalidateAllPeakData()
  */
 void CSound::dirtyPeakChunksAfterSpaceChange(unsigned channel,sample_pos_t where,sample_pos_t length)
 {
-	if(peakChunkAccessers[channel]==NULL)
+	if(peakChunkAccessers[channel]==nullptr)
 		return;
 	CPeakChunkRezPoolAccesser &peakChunkAccesser=*(peakChunkAccessers[channel]);
 	const sample_pos_t chunkCount=peakChunkAccesser.getSize();
@@ -438,7 +438,7 @@ void CSound::prvAddChannel(bool addAudioSpaceForNewChannel,bool doZeroData)
 	const string audioPoolName=AUDIO_POOL_NAME+istring(channelCount+1);
 	const string peakChunkPoolName=PEAK_CHUNK_POOL_NAME+istring(channelCount);
 
-	peakChunkAccessers[channelCount]=NULL;
+	peakChunkAccessers[channelCount]=nullptr;
 	bool addedToChannelCount=false;
 	try
 	{
@@ -931,7 +931,7 @@ void CSound::addSpaceToChannel(unsigned channel,sample_pos_t where,sample_pos_t 
 
 	CInternalRezPoolAccesser accesser=getAudioInternal(channel);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==NULL ? 0 : peakChunkAccessers[channel]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==nullptr ? 0 : peakChunkAccessers[channel]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(accesser.getSize()+length);
 
 	// modify the audio data pools
@@ -940,7 +940,7 @@ void CSound::addSpaceToChannel(unsigned channel,sample_pos_t where,sample_pos_t 
 	if(doZeroData)
 		accesser.zeroData(where,length);
 
-	if(peakChunkAccessers[channel]!=NULL)
+	if(peakChunkAccessers[channel]!=nullptr)
 	{
 		// add more peak chunks if the needed size is more than we have
 		if(peakChunkCountNeeded>peakChunkCountHave)
@@ -961,12 +961,12 @@ void CSound::removeSpaceFromChannel(unsigned channel,sample_pos_t where,sample_p
 
 	CInternalRezPoolAccesser accesser=getAudioInternal(channel);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==NULL ? 0 : peakChunkAccessers[channel]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==nullptr ? 0 : peakChunkAccessers[channel]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(accesser.getSize()-length);
 
 	accesser.remove(where,length);
 
-	if(peakChunkAccessers[channel]!=NULL)
+	if(peakChunkAccessers[channel]!=nullptr)
 	{
 		// modify the peak data pools if the size is dropping below the required size 
 		if(peakChunkCountHave>peakChunkCountNeeded)
@@ -1003,12 +1003,12 @@ void CSound::moveDataOutOfChannel(unsigned tempAudioPoolKey,unsigned channel,sam
 
 	CInternalRezPoolAccesser srcAccesser=getAudioInternal(channel);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==NULL ? 0 : peakChunkAccessers[channel]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==nullptr ? 0 : peakChunkAccessers[channel]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(srcAccesser.getSize()-length);
 
 	destAccesser.moveData(0,srcAccesser,where,length);
 
-	if(peakChunkAccessers[channel]!=NULL)
+	if(peakChunkAccessers[channel]!=nullptr)
 	{
 		// modify the peak data pools if the size is dropping below the required size 
 		if(peakChunkCountHave>peakChunkCountNeeded)
@@ -1030,7 +1030,7 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 
 	CInternalRezPoolAccesser destAccesser=getAudioInternal(channelInAudio);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channelInAudio]==NULL ? 0 : peakChunkAccessers[channelInAudio]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channelInAudio]==nullptr ? 0 : peakChunkAccessers[channelInAudio]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(destAccesser.getSize()+length);
 
 	CInternalRezPoolAccesser srcAccesser=getTempDataInternal(tempAudioPoolKey,channelInTempPool);
@@ -1042,7 +1042,7 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 	if(removeTempAudioPool)
 		poolFile.removePool(createTempAudioPoolName(tempAudioPoolKey,channelInTempPool));
 
-	if(peakChunkAccessers[channelInAudio]!=NULL)
+	if(peakChunkAccessers[channelInAudio]!=nullptr)
 	{
 		// add more peak chunks if the needed size is more than we have
 		if(peakChunkCountNeeded>peakChunkCountHave)
@@ -1580,7 +1580,7 @@ const string findWorkDir(const string filename)
 		const string workDir=workingDirs[t];
 		const string testFilename=workDir+CPath::dirDelim+"rezrez842rezrez";
 		FILE *f=fopen(testFilename.c_str(),"wb");
-		if(f!=NULL)
+		if(f!=nullptr)
 		{ // directry is writable
 			fclose(f);
 			remove(testFilename.c_str());
@@ -1835,7 +1835,7 @@ void CSound::deletePeakChunkAccessers()
 		for(unsigned t=0;t<MAX_CHANNELS;t++)
 		{
 			delete peakChunkAccessers[t];
-			peakChunkAccessers[t]=NULL;
+			peakChunkAccessers[t]=nullptr;
 		}
 	}
 }
@@ -2244,7 +2244,7 @@ void CSound::deleteCueAccesser()
 	if(poolFile.isOpen())
 	{
 		delete cueAccesser;
-		cueAccesser=NULL;
+		cueAccesser=nullptr;
 
 		// update cueIndex
 		cueIndex.clear();

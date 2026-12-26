@@ -291,7 +291,7 @@ void CShortenQuietAreasAction::undoActionSizeSafe(const CActionSound *actionSoun
 // --------------------------------------------------
 
 CShortenQuietAreasActionFactory::CShortenQuietAreasActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Shorten Quiet Areas"),_("Shorten Quiet Areas with Cues"),NULL,normalDialog)
+	AActionFactory(N_("Shorten Quiet Areas"),_("Shorten Quiet Areas with Cues"),nullptr,normalDialog)
 {
 }
 

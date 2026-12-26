@@ -452,7 +452,7 @@ static const double getRepeatCount(const CActionParameters *actionParameters)
 // ------------------------------
 
 CInsertPasteEditFactory::CInsertPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Insert Paste"),_("Insert at the Start Position"),channelSelectDialog,NULL)
+	AActionFactory(N_("Insert Paste"),_("Insert at the Start Position"),channelSelectDialog,nullptr)
 {
 }
 
@@ -472,7 +472,7 @@ CHECK_FOR_DATA(CInsertPasteEditFactory)
 
 
 CReplacePasteEditFactory::CReplacePasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Replace Paste"),_("Replace the Selection"),channelSelectDialog,NULL)
+	AActionFactory(N_("Replace Paste"),_("Replace the Selection"),channelSelectDialog,nullptr)
 {
 }
 
@@ -491,7 +491,7 @@ CHECK_FOR_DATA(CReplacePasteEditFactory)
 
 
 COverwritePasteEditFactory::COverwritePasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Overwrite Paste"),_("Overwrite Starting at the Start Position"),channelSelectDialog,NULL)
+	AActionFactory(N_("Overwrite Paste"),_("Overwrite Starting at the Start Position"),channelSelectDialog,nullptr)
 {
 }
 
@@ -511,7 +511,7 @@ CHECK_FOR_DATA(COverwritePasteEditFactory)
 
 
 CLimitedOverwritePasteEditFactory::CLimitedOverwritePasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Limited Overwrite Paste"),_("Overwrite Starting at the Start Position But Not Beyond the Stop Position"),channelSelectDialog,NULL)
+	AActionFactory(N_("Limited Overwrite Paste"),_("Overwrite Starting at the Start Position But Not Beyond the Stop Position"),channelSelectDialog,nullptr)
 {
 }
 
@@ -531,7 +531,7 @@ CHECK_FOR_DATA(CLimitedOverwritePasteEditFactory)
 
 
 CMixPasteEditFactory::CMixPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Mix Paste"),_("Mix Starting at the Start Position"),channelSelectDialog,NULL)
+	AActionFactory(N_("Mix Paste"),_("Mix Starting at the Start Position"),channelSelectDialog,nullptr)
 {
 }
 
@@ -550,7 +550,7 @@ CHECK_FOR_DATA(CMixPasteEditFactory)
 
 
 CLimitedMixPasteEditFactory::CLimitedMixPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Limited Mix Paste"),_("Mix Starting at the Start Position But Not Beyond the Stop Position"),channelSelectDialog,NULL)
+	AActionFactory(N_("Limited Mix Paste"),_("Mix Starting at the Start Position But Not Beyond the Stop Position"),channelSelectDialog,nullptr)
 {
 }
 
@@ -569,7 +569,7 @@ CHECK_FOR_DATA(CLimitedMixPasteEditFactory)
 
 
 CFitMixPasteEditFactory::CFitMixPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Fit Mix Paste"),_("Mix Starting at the Start Position But Change the Rate of the Clipboard to Fit Within the Selection"),channelSelectDialog,NULL)
+	AActionFactory(N_("Fit Mix Paste"),_("Mix Starting at the Start Position But Change the Rate of the Clipboard to Fit Within the Selection"),channelSelectDialog,nullptr)
 {
 }
 

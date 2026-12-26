@@ -2263,7 +2263,7 @@ template<class l_addr_t,class p_addr_t>
 
 	unreferenceCachedBlock(accesser);
 
-	RCachedBlock *found=NULL;
+	RCachedBlock *found=nullptr;
 
 	// look to see if this block is already cached in the active cached blocks
 	for(auto i=activeCachedBlocks.begin();i!=activeCachedBlocks.end();i++)
@@ -2277,7 +2277,7 @@ template<class l_addr_t,class p_addr_t>
 	}
 
 	// if not found then look to see if this block is already cached in the unreferenced cached blocks
-	if(found==NULL)
+	if(found==nullptr)
 	{
 		for(auto i=unreferencedCachedBlocks.begin();i!=unreferencedCachedBlocks.end();i++)
 		{
@@ -2290,7 +2290,7 @@ template<class l_addr_t,class p_addr_t>
 			}
 		}
 
-		if(found==NULL)
+		if(found==nullptr)
 		{	// use an unused block if available or take the LRUed unreferenced cached block if available or finally create a new one
 
 			// validate address
@@ -2310,7 +2310,7 @@ template<class l_addr_t,class p_addr_t>
 				unusedCachedBlocks.pop_front();
 			}
 
-			if(found==NULL)
+			if(found==nullptr)
 			{	// invalidate an unreferenced one or create a new one if none are available
 				if(!unreferencedCachedBlocks.empty())
 				{	// create an unused one from the unreferencedCachedBlocks
@@ -2356,7 +2356,7 @@ template<class l_addr_t,class p_addr_t>
 	template<class pool_element_t> void TPoolFile<l_addr_t,p_addr_t>::invalidateAccesser(const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser)
 {
 	RCachedBlock *cachedBlock=accesser->cachedBlock;
-	if(cachedBlock!=NULL)
+	if(cachedBlock!=nullptr)
 		unreferenceCachedBlock(accesser);
 }
 
@@ -2404,7 +2404,7 @@ template<class l_addr_t,class p_addr_t>
 	template<class pool_element_t> void TPoolFile<l_addr_t,p_addr_t>::unreferenceCachedBlock(const TStaticPoolAccesser<pool_element_t,TPoolFile<l_addr_t,p_addr_t> > *accesser)
 {
 	RCachedBlock *cachedBlock=accesser->cachedBlock;
-	if(cachedBlock!=NULL)
+	if(cachedBlock!=nullptr)
 	{
 		cachedBlock->dirty |= accesser->dirty;
 		cachedBlock->referenceCount--;
@@ -2536,7 +2536,7 @@ template<class l_addr_t,class p_addr_t>
 template<class l_addr_t,class p_addr_t>
 	TPoolFile<l_addr_t,p_addr_t>::RCachedBlock::RCachedBlock(const blocksize_t maxBlockSize)
 {
-	if((buffer=malloc(maxBlockSize))==NULL)
+	if((buffer=malloc(maxBlockSize))==nullptr)
 		throw runtime_error(string(__func__)+" -- unable to allocate buffer space");
 }
 

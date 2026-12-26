@@ -35,7 +35,7 @@ CPortAudioSoundPlayer::CPortAudioSoundPlayer() :
 	ASoundPlayer(),
 
 	initialized(false),
-	stream(NULL),
+	stream(nullptr),
 	supportsFullDuplex(true)
 {
 	PaError err=Pa_Initialize();
@@ -76,11 +76,11 @@ void CPortAudioSoundPlayer::initialize()
 			static_cast<int>(gDesiredOutputChannelCount),
 			sampleFormat,
 			Pa_GetDeviceInfo(gPortAudioOutputDevice)->defaultLowOutputLatency ,
-			NULL};
+			nullptr};
 
 		err = Pa_OpenStream(
 				&stream,
-				NULL,
+				nullptr,
 				&output,
 				gDesiredOutputSampleRate,
 				gDesiredOutputBufferSize * gDesiredOutputBufferCount,
@@ -153,7 +153,7 @@ void CPortAudioSoundPlayer::deinitialize()
 		if(err!=paNoError) 
 			fprintf(stderr,"%s -- error closing PortAudio stream -- %s\n",__func__,Pa_GetErrorText(err));
 
-		stream=NULL;
+		stream=nullptr;
 		initialized=false;
 		fprintf(stderr, "PortAudio player deinitialized\n");
 	}

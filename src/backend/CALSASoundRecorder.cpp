@@ -50,7 +50,7 @@ CALSASoundRecorder::CALSASoundRecorder() :
 	ASoundRecorder(),
 
 	initialized(false),
-	capture_handle(NULL)
+	capture_handle(nullptr)
 {
 }
 
@@ -82,7 +82,7 @@ void CALSASoundRecorder::initialize(CSound *sound)
 			// set sample rate
 			unsigned int sampleRate=sound->getSampleRate();
 			unsigned int inSampleRate=sampleRate;
-			if((err = snd_pcm_hw_params_set_rate_near(capture_handle, hw_params, &inSampleRate, 0)) < 0)
+			if((err = snd_pcm_hw_params_set_rate_near(capture_handle, hw_params, &inSampleRate, nullptr)) < 0)
 				throw runtime_error(string(__func__)+" -- cannot set sample rate -- "+snd_strerror(err));
 			if(sampleRate!=inSampleRate)
 			{
@@ -221,7 +221,7 @@ void CALSASoundRecorder::initialize(CSound *sound)
 			}
 			if(capture_handle)
 				snd_pcm_close(capture_handle);
-			capture_handle=NULL;
+			capture_handle=nullptr;
 
 			ASoundRecorder::deinitialize();
 			throw;
@@ -240,9 +240,9 @@ void CALSASoundRecorder::deinitialize()
 		recordThread->join();
 
 		// close ALSA audio device
-		if(capture_handle!=NULL)
+		if(capture_handle!=nullptr)
 			snd_pcm_close(capture_handle);
-		capture_handle=NULL;
+		capture_handle=nullptr;
 
 		ASoundRecorder::deinitialize();
 

@@ -200,7 +200,7 @@ void CTestEffect::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CTestEffectFactory::CTestEffectFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory("Test","",channelSelectDialog,NULL)
+	AActionFactory("Test","",channelSelectDialog,nullptr)
 {
 }
 

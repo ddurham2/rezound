@@ -58,7 +58,7 @@ public:
 	{
 		if(where>endAddress || where<startAddress)
 		{
-			if(poolFile!=NULL)
+			if(poolFile!=nullptr)
 				cacheBlock(where);
 			else
 				throw runtime_error(string(__func__)+" -- TPoolFile object no longer exists");
@@ -78,7 +78,7 @@ public:
 	{
 		if(where>endAddress || where<startAddress)
 		{
-			if(poolFile!=NULL)
+			if(poolFile!=nullptr)
 				cacheBlock(where);
 			else
 				throw runtime_error(string(__func__)+" const -- CPoolFile object no longer exists");

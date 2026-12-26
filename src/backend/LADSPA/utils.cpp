@@ -131,7 +131,7 @@ void LADSPADirectoryPluginSearch (const char * pcDirectory, vector<const LADSPA_
 
       dlerror();
       fDescriptorFunction = (LADSPA_Descriptor_Function)dlsym(pvPluginHandle, "ladspa_descriptor");
-      if (dlerror() == NULL && fDescriptorFunction) {
+      if (dlerror() == nullptr && fDescriptorFunction) {
 	/* We've successfully found a ladspa_descriptor function. 
 	   Now add all the plugins obtainable from this descriptor function */
 	const LADSPA_Descriptor *desc;

@@ -69,8 +69,8 @@ AActionFactory::~AActionFactory()
 bool AActionFactory::performAction(CLoadedSound *loadedSound,CActionParameters *actionParameters,bool showChannelSelectDialog,bool actionParametersAlreadySetup,bool &wentOntoUndoStack)
 {
 	if(!requiresALoadedSound)
-		loadedSound=NULL; // don't even use it if one isn't required
-	else if(loadedSound==NULL)
+		loadedSound=nullptr; // don't even use it if one isn't required
+	else if(loadedSound==nullptr)
 		throw runtime_error(string(__func__)+" -- a loaded sound is required but was not given");
 
 	wentOntoUndoStack=false;
@@ -78,27 +78,27 @@ bool AActionFactory::performAction(CLoadedSound *loadedSound,CActionParameters *
 	try
 	{
 		// set wasShown to false for all dialogs
-		if(channelSelectDialog!=NULL)
+		if(channelSelectDialog!=nullptr)
 			channelSelectDialog->wasShown=false;
-		if(dialog!=NULL)
+		if(dialog!=nullptr)
 			dialog->wasShown=false;
 
 		if(!doPreActionSetup(loadedSound))
 			return false;
 
-		std::unique_ptr<CActionSound> actionSound(requiresALoadedSound ? new CActionSound(loadedSound->channel,gCrossfadeEdges) : NULL);
+		std::unique_ptr<CActionSound> actionSound(requiresALoadedSound ? new CActionSound(loadedSound->channel,gCrossfadeEdges) : nullptr);
 
 		if(!actionParametersAlreadySetup)
 		{
 			// show channelSelectDialog if we're supposed to
-			if(showChannelSelectDialog && channelSelectDialog!=NULL)
+			if(showChannelSelectDialog && channelSelectDialog!=nullptr)
 			{
 				channelSelectDialog->wasShown=true;
 				if(!channelSelectDialog->show(actionSound.get(),actionParameters))
 					return false;
 			}
 
-			if(dialog!=NULL)
+			if(dialog!=nullptr)
 			{
 				dialog->setTitle(getName());
 				dialog->wasShown=true;
@@ -110,7 +110,7 @@ bool AActionFactory::performAction(CLoadedSound *loadedSound,CActionParameters *
 		AAction *action=manufactureAction(actionSound.get(),actionParameters);
 
 		// the factory can choose to cancel the action by returning false
-		if(action==NULL)
+		if(action==nullptr)
 			return false;
 
 		// if we're not already running an action and we're recording a macro.. then add this action to the macro
@@ -121,10 +121,10 @@ bool AActionFactory::performAction(CLoadedSound *loadedSound,CActionParameters *
 		}
 
 		// save zoom factors and scroll positions so the frontend can restore this upon undo
-		if(actionParameters->getSoundFileManager()!=NULL)
+		if(actionParameters->getSoundFileManager()!=nullptr)
 			action->positionalInfo=actionParameters->getSoundFileManager()->getPositionalInfo();
 
-		ret&=action->doAction((requiresALoadedSound ? loadedSound->channel : NULL),true,willResize,crossfadeEdgesIsApplicable);
+		ret&=action->doAction((requiresALoadedSound ? loadedSound->channel : nullptr),true,willResize,crossfadeEdgesIsApplicable);
 
 		// don't freeAllTempPools(), happens in the destructor
 
@@ -155,7 +155,7 @@ bool AActionFactory::performAction(CLoadedSound *loadedSound,CActionParameters *
 			macroRecorder.popAction(actionName);
 
 		// update after editing
-		if(loadedSound!=NULL && actionParameters->getSoundFileManager()!=NULL)
+		if(loadedSound!=nullptr && actionParameters->getSoundFileManager()!=nullptr)
 			actionParameters->getSoundFileManager()->updateAfterEdit(loadedSound,false);
 
 		return ret;
@@ -189,7 +189,7 @@ const string &AActionFactory::getDescription() const
 
 bool AActionFactory::hasDialog() const
 {
-	return dialog!=NULL;
+	return dialog!=nullptr;
 }
 
 
@@ -212,7 +212,7 @@ AAction::AAction(const AActionFactory *_factory,const CActionSound *_actionSound
 
 	factory(_factory),
 
-	actionSound(_actionSound ? new CActionSound(*_actionSound) : NULL),
+	actionSound(_actionSound ? new CActionSound(*_actionSound) : nullptr),
 	willResize(false),
 	done(false),
 	oldSelectStart(NIL_SAMPLE_POS),
@@ -235,7 +235,7 @@ AAction::AAction(const AActionFactory *_factory,const CActionSound *_actionSound
 	crossfadeStopLength(0),
 	crossfadeMoveMul(0)
 {
-	if(factory->requiresALoadedSound && _actionSound==NULL)
+	if(factory->requiresALoadedSound && _actionSound==nullptr)
 		throw runtime_error(string(__func__)+" -- a loaded sound is required but was not given");
 }
 
@@ -268,7 +268,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 	if(done)
 		throw runtime_error(string(__func__)+" -- action has already been done");
 
-	bool doingAMacro=dynamic_cast<CRunMacroAction *>(this)!=NULL;
+	bool doingAMacro=dynamic_cast<CRunMacroAction *>(this)!=nullptr;
 
 	done=true;
 
@@ -295,7 +295,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 					restoreCues.push_back(CSound::RCue(actionSound->sound->getCueName(t).c_str(),actionSound->sound->getCueTime(t),actionSound->sound->isCueAnchored(t)));
 			}
 
-			if(channel!=NULL)
+			if(channel!=nullptr)
 			{
 				// save the selection positions
 				oldSelectStart=channel->getStartPosition();
@@ -306,7 +306,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 					restoreOutputRoutes=channel->getOutputRoutes();
 			}
 
-			std::unique_ptr<CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : NULL);
+			std::unique_ptr<CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : nullptr);
 
 			if(crossfadeEdgesIsApplicable)
 				prepareForInnerCrossfade(_actionSound.get());
@@ -348,7 +348,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 				}
 			}
 		
-			if(channel!=NULL)
+			if(channel!=nullptr)
 			{
 				vector<int16_t> dummy;
 				channel->updateAfterEdit(dummy);
@@ -362,7 +362,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 
 			sl2.unlock();
 
-			if(channel!=NULL)
+			if(channel!=nullptr)
 				setSelection(_actionSound->start,_actionSound->stop,channel);
 
 			doActionRecursionCount--;
@@ -387,7 +387,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 		doActionRecursionCount++;
 		try
 		{
-			bool ret=doActionSizeSafe(NULL,false);
+			bool ret=doActionSizeSafe(nullptr,false);
 			doActionRecursionCount--;
 			return ret;
 		}
@@ -416,7 +416,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 	if(!factory->requiresALoadedSound)
 		throw runtime_error(string(__func__)+" -- cannot undo an action that did not require a loaded sound");
 
-	bool undoingAMacro=dynamic_cast<CRanMacroAction *>(this)!=NULL;
+	bool undoingAMacro=dynamic_cast<CRanMacroAction *>(this)!=nullptr;
 
 	if(!undoingAMacro)
 	{
@@ -431,7 +431,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 
 			uncrossfadeEdges();
 
-			std::unique_ptr<const CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : NULL);
+			std::unique_ptr<const CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : nullptr);
 
 			undoActionSizeSafe(_actionSound.get());
 
@@ -458,7 +458,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 
 
 			// one thing this will do is restore the output routing information
-			if(channel!=NULL)
+			if(channel!=nullptr)
 				channel->updateAfterEdit(restoreOutputRoutes);
 
 
@@ -467,7 +467,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 			sl2.unlock();
 
 			// restore the selection position
-			if(channel!=NULL)
+			if(channel!=nullptr)
 			{
 				// either restore the selection from our saved position before doActionSizeSafe() was called 
 				// or what the undoActionSizeSafe() just said
@@ -498,7 +498,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 		undoActionRecursionCount++;
 		try
 		{
-			std::unique_ptr<const CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : NULL);
+			std::unique_ptr<const CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : nullptr);
 			undoActionSizeSafe(_actionSound.get());
 			done=false;
 		}

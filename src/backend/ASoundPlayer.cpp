@@ -36,7 +36,7 @@
 ASoundPlayer::ASoundPlayer()
 {
 #ifdef HAVE_FFTW
-	analyzerPlan=NULL;
+	analyzerPlan=nullptr;
 #endif
 }
 
@@ -77,10 +77,10 @@ void ASoundPlayer::deinitialize()
 	stopAll();
 
 #ifdef HAVE_FFTW
-	if(analyzerPlan!=NULL)
+	if(analyzerPlan!=nullptr)
 	{
 		fftw_destroy_plan(analyzerPlan);
-		analyzerPlan=NULL;
+		analyzerPlan=nullptr;
 	}
 #endif
 }
@@ -502,7 +502,7 @@ ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 
 
 	bool initializeThrewException=false;
-	ASoundPlayer *soundPlayer=NULL;
+	ASoundPlayer *soundPlayer=nullptr;
 
 	vector<string> methods=gSettingsRegistry->getValue<vector<string> >("AudioOutputMethods");
 	

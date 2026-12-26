@@ -40,8 +40,8 @@ Cold_rezSoundTranslator::~Cold_rezSoundTranslator()
 
 bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 {
-	FILE *f=NULL;
-	CRezPoolAccesser *accessers[MAX_CHANNELS]={0};
+	FILE *f=nullptr;
+	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
 		enum RezDataStyles
@@ -54,7 +54,7 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		Header[0]=0;
 
 		f=fopen(filename.c_str(),"rb");
-		if(f==NULL)
+		if(f==nullptr)
 			throw runtime_error(string(__func__)+" -- error opening '"+filename+"' -- "+strerror(errno));
 
 		fread(Header,1,4,f);
@@ -111,14 +111,14 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		for(unsigned t=0;t<MAX_CHANNELS;t++)
 		{
 			delete accessers[t];
-			accessers[t]=NULL;
+			accessers[t]=nullptr;
 		}
 
-		fclose(f);f=NULL;
+		fclose(f);f=nullptr;
 	}
 	catch(...)
 	{
-		if(f!=NULL)
+		if(f!=nullptr)
 			fclose(f);
 
 		for(unsigned t=0;t<MAX_CHANNELS;t++)
@@ -144,7 +144,7 @@ bool Cold_rezSoundTranslator::supportsFormat(const string filename) const
 	bool oldFormat=false;
 
 	FILE *f=fopen(filename.c_str(),"rb");
-	if(f!=NULL)
+	if(f!=nullptr)
 	{
 		char buffer[5]={0};
 		fread(buffer,1,4,f);

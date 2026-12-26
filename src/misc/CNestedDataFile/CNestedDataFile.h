@@ -168,7 +168,7 @@ template<class type> const type CNestedDataFile::getValue(const string &_key,boo
 	CVariant *value;
 	if(!findVariantNode(value,key,0,true,root))
 	{
-		if(alternate==NULL || /*check alternate file for the value -->*/!alternate->findVariantNode(value,key,0,true,alternate->root))
+		if(alternate==nullptr || /*check alternate file for the value -->*/!alternate->findVariantNode(value,key,0,true,alternate->root))
 		{
 			if(throwIfNotExists)
 				throw runtime_error(string(__func__)+" -- key '"+key+"' does not exist from "+filename);

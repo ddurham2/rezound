@@ -171,7 +171,7 @@ public:
 
 	// - undoes the action (if canUndo()==curYes && prepareForUndo was true)
 	// - if channel is passed, restores the selection positions from before the action executed if a channel was given to doAction
-	void undoAction(CSoundPlayerChannel *channel=NULL);
+	void undoAction(CSoundPlayerChannel *channel=nullptr);
 
 	const AActionFactory *getFactory() const { return factory; }
 

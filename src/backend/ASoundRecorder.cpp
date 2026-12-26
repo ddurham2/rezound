@@ -29,7 +29,7 @@
 
 ASoundRecorder::ASoundRecorder() :
 	clipCount(0),
-	sound(NULL)
+	sound(nullptr)
 {
 	for(unsigned i=0;i<MAX_CHANNELS;i++)
 		lastPeakValues[i]=0.0f;
@@ -133,7 +133,7 @@ void ASoundRecorder::done()
 	}
 	catch(...)
 	{
-		sound=NULL; // ??? why this?
+		sound=nullptr; // ??? why this?
 		throw;
 	}
 
@@ -169,13 +169,13 @@ void ASoundRecorder::initialize(CSound *_sound)
 
 void ASoundRecorder::deinitialize()
 {
-	if(sound!=NULL)
+	if(sound!=nullptr)
 	{
 		if(started)
 			stop();
 
 		done();
-		sound=NULL;
+		sound=nullptr;
 		clipCount=0;
 	}
 }
@@ -467,7 +467,7 @@ ASoundRecorder *ASoundRecorder::createInitializedSoundRecorder(CSound *sound)
 
 
 	bool initializeThrewException=false;
-	ASoundRecorder *soundRecorder=NULL;
+	ASoundRecorder *soundRecorder=nullptr;
 
 	vector<string> methods=gSettingsRegistry->getValue<vector<string> >("AudioInputMethods");
 

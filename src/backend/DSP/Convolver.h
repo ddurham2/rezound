@@ -151,7 +151,7 @@ public:
 		overlap(M-1),
 		overlapPos(0)
 	{
-		if(p==NULL || un_p==NULL)
+		if(p==nullptr || un_p==nullptr)
 			throw runtime_error(string(__func__)+" -- fftw had an error creating plans");
 
 		// ??? might want to check coefficient_t against fftw_real
@@ -341,7 +341,7 @@ template <class sample_t,class coefficient_t> class TFFTConvolverFrequencyDomain
 public:
 	// magnitude is the frequency domain gains to apply to the frequences, responseSize is the length of the magnitude array and the phase is optional, but if it's given, then it must be the same length as magnitude
 			// ??? explain that better
-	TFFTConvolverFrequencyDomainKernel(const coefficient_t magnitude[],size_t responseSize,const coefficient_t phase[]=NULL) :
+	TFFTConvolverFrequencyDomainKernel(const coefficient_t magnitude[],size_t responseSize,const coefficient_t phase[]=nullptr) :
 		TFFTConvolverTimeDomainKernel<sample_t,coefficient_t>(convertToTimeDomain(magnitude,phase,responseSize),(responseSize-1)*2)
 	{
 		delete [] tempKernel;
@@ -352,7 +352,7 @@ public:
 	}
 
 	/* the responseSize must match the original responseSize at construction or results are undefined */
-	void setNewMagnitudeArray(const coefficient_t magnitude[],size_t responseSize,const coefficient_t phase[]=NULL)
+	void setNewMagnitudeArray(const coefficient_t magnitude[],size_t responseSize,const coefficient_t phase[]=nullptr)
 	{
 		this->setNewFilterKernel(convertToTimeDomain(magnitude,phase,responseSize));
 		delete [] tempKernel;
@@ -375,11 +375,11 @@ private:
 
 	const coefficient_t *convertToTimeDomain(const coefficient_t magnitude[],const coefficient_t _phase[],size_t responseSize)
 	{
-		tempKernel=NULL;
+		tempKernel=nullptr;
 
 		// allocate zeroed-out phase response if it wasn't given
 		coefficient_t *phase=new coefficient_t[responseSize];
-		if(_phase==NULL)
+		if(_phase==nullptr)
 		{ // create all zero phase array
 			for(size_t t=0;t<responseSize;t++)
 				phase[t]=0;

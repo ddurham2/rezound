@@ -27,7 +27,7 @@
 CRemoveChannelsEdit::CRemoveChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound) :
 	AAction(factory,actionSound),
 	tempAudioPoolKey(-1),
-	sound(NULL)
+	sound(nullptr)
 {
 }
 
@@ -76,7 +76,7 @@ void CRemoveChannelsEdit::undoActionSizeSafe(const CActionSound *actionSound)
 // ------------------------------
 
 CRemoveChannelsEditFactory::CRemoveChannelsEditFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Remove Channels"),_("Remove Channels of Audio"),NULL,dialog,true,false)
+	AActionFactory(N_("Remove Channels"),_("Remove Channels of Audio"),nullptr,dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

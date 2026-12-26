@@ -43,7 +43,7 @@ bool CSaveAsAudioFileAction::doActionSizeSafe(CActionSound *actionSound,bool pre
 // ------------------------------
 
 CSaveAsAudioFileActionFactory::CSaveAsAudioFileActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Save As"),_("Save an Audio File as a Chosen Filename"),NULL,dialog,false,false)
+	AActionFactory(N_("Save As"),_("Save an Audio File as a Chosen Filename"),nullptr,dialog,false,false)
 {
 	selectionPositionsAreApplicable=false;
 }

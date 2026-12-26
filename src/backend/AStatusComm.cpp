@@ -24,7 +24,7 @@
 #include <ctype.h>
 #include <sys/timeb.h> // TODO use std::chrono
 
-AStatusComm *gStatusComm=NULL;
+AStatusComm *gStatusComm=nullptr;
 
 AStatusComm::~AStatusComm()
 {
@@ -118,7 +118,7 @@ void endAllProgressBars()
 static unsigned long getCurrentMilliseconds()
 {
 	struct timeval tp;
-	(void)gettimeofday(&tp, NULL);
+	(void)gettimeofday(&tp, nullptr);
 	return (unsigned long)tp.tv_sec*1000UL+(unsigned long)tp.tv_usec/1000UL;
 }
 

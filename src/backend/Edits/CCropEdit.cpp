@@ -67,7 +67,7 @@ void CCropEdit::undoActionSizeSafe(const CActionSound *actionSound)
 // ---------------------------------------------
 
 CCropEditFactory::CCropEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Crop"),"",channelSelectDialog,NULL)
+	AActionFactory(N_("Crop"),"",channelSelectDialog,nullptr)
 {
 }
 

@@ -44,9 +44,9 @@ CDelayEffect::CDelayEffect(const AActionFactory *factory,const CActionSound *act
 
 	tapCount(_tapCount),
 
-	tapTimes(NULL),
-	tapGains(NULL),
-	tapFeedbacks(NULL)
+	tapTimes(nullptr),
+	tapGains(nullptr),
+	tapFeedbacks(nullptr)
 {
 
 	if(tapCount<=0)

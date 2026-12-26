@@ -48,7 +48,7 @@ template<class sample_t> class TDSPDelay
 {
 public:
 	TDSPDelay(const unsigned _maxDelayTime=1) :
-		buffer(NULL),
+		buffer(nullptr),
 		maxDelayTime(0),
 
 		putPos(0)
@@ -63,7 +63,7 @@ public:
 
 		maxDelayTime=_maxDelayTime;
 
-		if(buffer!=NULL)
+		if(buffer!=nullptr)
 			delete [] buffer;
 
 		buffer=new sample_t[maxDelayTime]; // expecting an exception on error rather than checking for NULL
@@ -72,7 +72,7 @@ public:
 
 	virtual ~TDSPDelay()
 	{
-		if(buffer!=NULL)
+		if(buffer!=nullptr)
 			delete [] buffer;
 	}
 

@@ -59,14 +59,14 @@ CLoadedSound *ASoundFileManager::prvCreateNew(sample_pos_t _length,bool askForLe
 	if(gFrontendHooks->promptForNewSoundParameters(filename,rawFormat,false,channelCount,false,sampleRate,!askForSampleRate,length,!askForLength))
 		return createNew(filename,channelCount,sampleRate,length,rawFormat);
 
-	return NULL;
+	return nullptr;
 }
 
 CLoadedSound *ASoundFileManager::createNew(const string filename,unsigned channelCount,unsigned sampleRate,sample_pos_t length,bool rawFormat)
 {
-	CSound *sound=NULL;
-	CSoundPlayerChannel *channel=NULL;
-	CLoadedSound *loaded=NULL;
+	CSound *sound=nullptr;
+	CSoundPlayerChannel *channel=nullptr;
+	CLoadedSound *loaded=nullptr;
 
 	if(isFilenameRegistered(filename))
 		throw runtime_error(string(__func__)+" -- a file named '"+filename+"' is already opened");
@@ -84,7 +84,7 @@ CLoadedSound *ASoundFileManager::createNew(const string filename,unsigned channe
 	}
 	catch(...)
 	{
-		if(loaded!=NULL)
+		if(loaded!=nullptr)
 			destroyWindow(loaded);
 		delete loaded;
 		delete channel;
@@ -143,16 +143,16 @@ bool ASoundFileManager::prvOpen(const string filename,bool readOnly,bool doRegis
 	if(readOnly)
 		throw(runtime_error(string(__func__)+" -- readOnly is true -- read only loading is not implemented yet"));
 
-	CSound *sound=NULL;
-	CSoundPlayerChannel *channel=NULL;
-	CLoadedSound *loaded=NULL;
+	CSound *sound=nullptr;
+	CSoundPlayerChannel *channel=nullptr;
+	CLoadedSound *loaded=nullptr;
 
 	try
 	{
 		if(!CPath(filename).exists())
 			throw runtime_error(string(__func__)+" -- file does not exist: "+filename);
 
-		if(translatorToUse==NULL)
+		if(translatorToUse==nullptr)
 			translatorToUse=ASoundTranslator::findTranslator(filename,false,asRaw);
 		sound=new CSound;
 
@@ -169,7 +169,7 @@ bool ASoundFileManager::prvOpen(const string filename,bool readOnly,bool doRegis
 	}
 	catch(...)
 	{
-		if(loaded!=NULL)
+		if(loaded!=nullptr)
 			destroyWindow(loaded);
 		delete loaded;
 		delete channel;
@@ -217,7 +217,7 @@ bool ASoundFileManager::save()
 	if(loaded)
 	{
 		string filename=loaded->getFilename();
-		if(filename=="" || loaded->translator==NULL)
+		if(filename=="" || loaded->translator==nullptr)
 			throw(runtime_error(string(__func__)+" -- filename is not set or translator is NULL -- how did this happen? -- I shouldn't have this problem since even a new sound has to be given a filename"));
 		
 		if(loaded->translator->saveSound(filename,loaded->sound))
@@ -342,7 +342,7 @@ askAgain:
 
 bool ASoundFileManager::close(CloseTypes closeType,CLoadedSound *closeWhichSound)
 {
-	CLoadedSound *loaded=closeWhichSound==NULL ? getActive() : closeWhichSound;
+	CLoadedSound *loaded=closeWhichSound==nullptr ? getActive() : closeWhichSound;
 	if(loaded)
 	{
 		bool doSave=false;
@@ -428,14 +428,14 @@ void ASoundFileManager::recordToNew()
 #else
 	CLoadedSound *loaded=prvCreateNew(1,false,0,true);
 #endif
-	if(loaded==NULL)
+	if(loaded==nullptr)
 		return; // cancelled
 
 	soundPlayer->aboutToRecord();
 	try
 	{
 
-		ASoundRecorder *recorder=NULL;
+		ASoundRecorder *recorder=nullptr;
 		try
 		{
 			recorder=ASoundRecorder::createInitializedSoundRecorder(loaded->sound);

@@ -179,7 +179,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 				const bool paddedForInterpolation=srcStop<(fullLength-8);
 		
 				FILE *f=fopen(filename.c_str(),"w");
-				if(f==NULL)
+				if(f==nullptr)
 					throw runtime_error(string(__func__)+" -- error creating file: "+filename);
 
 				// write out as stereo, 16bit, 44100
@@ -229,11 +229,11 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 				}
 				else
 				{	/* write N number of channels as stereo where N>2 */
-					const CRezPoolAccesser *t_src[MAX_CHANNELS]={0};
+					const CRezPoolAccesser *t_src[MAX_CHANNELS]={nullptr};
 					for(unsigned t=0;t<channelCount;t++)
 						t_src[t]=new CRezPoolAccesser(sound.getAudio(t));
 
-					TSoundStretcher<const CRezPoolAccesser> *src[MAX_CHANNELS]={0};
+					TSoundStretcher<const CRezPoolAccesser> *src[MAX_CHANNELS]={nullptr};
 					for(unsigned t=0;t<channelCount;t++)
 						src[t]=new TSoundStretcher<const CRezPoolAccesser>(*(t_src[t]),srcStart,srcLength,fDestLength,1,0,paddedForInterpolation);
 
@@ -301,7 +301,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	FILE *f=fopen(TOCFilename.c_str(),"w");
 	try
 	{
-		if(f==NULL)
+		if(f==nullptr)
 		{
 			const int errNO=errno;
 			throw runtime_error(string(__func__)+" -- error creating TOC file -- "+strerror(errNO));
@@ -428,7 +428,7 @@ const string CBurnToCDAction::detectDevice(const string pathTo_cdrdao)
 
 		printf("attemping to run command: %s\n",cmd.c_str());
 		FILE *f=popen(cmd.c_str(),"r");
-		if(f!=NULL)
+		if(f!=nullptr)
 		{
 			char buffer[1024+1];
 			if(fgets(buffer,1024,f))
@@ -573,7 +573,7 @@ void CBurnToCDAction::showStatus(FILE *p)
 // ------------------------------
 
 CBurnToCDActionFactory::CBurnToCDActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Burn to CD"),"",NULL,dialog,false,false)
+	AActionFactory(N_("Burn to CD"),"",nullptr,dialog,false,false)
 {
 }
 

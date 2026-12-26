@@ -115,7 +115,7 @@ void CRemoveDCAction::undoActionSizeSafe(const CActionSound *actionSound)
 // ------------------------------
 
 CRemoveDCActionFactory::CRemoveDCActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Remove DC Component"),"",channelSelectDialog,NULL)
+	AActionFactory(N_("Remove DC Component"),"",channelSelectDialog,nullptr)
 {
 }
 

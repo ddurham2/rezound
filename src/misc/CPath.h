@@ -207,7 +207,7 @@ public:
 	static const string which(const string exeName)
 	{
 		const char *PATH=getenv("PATH");
-		if(exeName.empty() || PATH==NULL)
+		if(exeName.empty() || PATH==nullptr)
 			return "";
 		const string dirs=PATH;
 		for(size_t begin=0;begin<=dirs.size();)

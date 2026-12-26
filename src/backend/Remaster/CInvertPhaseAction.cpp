@@ -113,7 +113,7 @@ void CInvertPhaseAction::undoActionSizeSafe(const CActionSound *_actionSound)
 // ------------------------------
 
 CInvertPhaseActionFactory::CInvertPhaseActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Invert Phase"),"",channelSelectDialog,NULL)
+	AActionFactory(N_("Invert Phase"),"",channelSelectDialog,nullptr)
 {
 }
 

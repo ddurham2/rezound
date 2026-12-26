@@ -521,7 +521,7 @@ public:
 			if(trylock) {
 				// trylock for resize
 				if(!mSound->trylockForResize()) {
-					mSound = NULL;
+					mSound = nullptr;
 				}
 			} else {
 				// lock for resize
@@ -531,7 +531,7 @@ public:
 			if(trylock) {
 				// trylock the size
 				if(!mSound->trylockSize()) {
-					mSound = NULL;
+					mSound = nullptr;
 				}
 			} else {
 				// lock the size
@@ -545,7 +545,7 @@ public:
 	}
 
 	bool isLocked() const {
-		return mSound != NULL;
+		return mSound != nullptr;
 	}
 
 	void unlock() {
@@ -555,7 +555,7 @@ public:
 			} else {
 				mSound->unlockSize();
 			}
-			mSound = NULL;
+			mSound = nullptr;
 		}
 	}
 };

@@ -44,7 +44,7 @@ CALSASoundPlayer::CALSASoundPlayer() :
 	ASoundPlayer(),
 
 	initialized(false),
-	playback_handle(NULL)
+	playback_handle(nullptr)
 {
 }
 
@@ -80,7 +80,7 @@ void CALSASoundPlayer::initialize()
 			// set sample rate
 			unsigned int sampleRate=gDesiredOutputSampleRate;
 			unsigned int outSampleRate=sampleRate;
-			if((err = snd_pcm_hw_params_set_rate_near(playback_handle, hw_params, &outSampleRate, 0)) < 0)
+			if((err = snd_pcm_hw_params_set_rate_near(playback_handle, hw_params, &outSampleRate, nullptr)) < 0)
 				throw runtime_error(string(__func__)+" -- cannot set sample rate -- "+snd_strerror(err));
 			if(sampleRate!=outSampleRate)
 				fprintf(stderr,"warning: ALSA used a different sample rate (%d) than what was asked for (%d); will have to do extra calculations to compensate\n", (int)outSampleRate, (int)sampleRate);
@@ -226,7 +226,7 @@ void CALSASoundPlayer::initialize()
 			}
 			if(playback_handle)
 				snd_pcm_close(playback_handle);
-			playback_handle=NULL;
+			playback_handle=nullptr;
 
 			ASoundPlayer::deinitialize();
 			throw;
@@ -247,9 +247,9 @@ void CALSASoundPlayer::deinitialize()
 		playThread->join();
 		
 		// close ALSA audio device
-		if(playback_handle!=NULL)
+		if(playback_handle!=nullptr)
 			snd_pcm_close(playback_handle);
-		playback_handle=NULL;
+		playback_handle=nullptr;
 
 		initialized=false;
 		fprintf(stderr, "ALSA player deinitialized\n");

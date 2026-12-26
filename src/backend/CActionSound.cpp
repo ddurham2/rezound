@@ -37,7 +37,7 @@ CActionSound::CActionSound(CSoundPlayerChannel *_channel,CrossfadeEdgesTypes _do
 	sound(_channel->getSound()),
 	doCrossfadeEdges(_doCrossfadeEdges)
 {
-	if(_channel==NULL)
+	if(_channel==nullptr)
 		throw(runtime_error(string(__func__)+" -- channel parameter is NULL"));
 
 	start=_channel->getStartPosition();

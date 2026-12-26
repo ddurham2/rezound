@@ -14,7 +14,7 @@
 
 CMacroRecorder::CMacroRecorder() :
 	recording(false),
-	file(NULL)
+	file(nullptr)
 {
 }
 

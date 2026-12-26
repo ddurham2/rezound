@@ -154,7 +154,7 @@ void CMarkQuietAreasAction::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CMarkQuietAreasActionFactory::CMarkQuietAreasActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Mark Quiet Areas"),_("Mark Quiet Areas with Cues"),NULL,normalDialog)
+	AActionFactory(N_("Mark Quiet Areas"),_("Mark Quiet Areas with Cues"),nullptr,normalDialog)
 {
 }
 

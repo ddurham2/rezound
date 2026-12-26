@@ -76,7 +76,7 @@ void CDuplicateChannelEdit::undoActionSizeSafe(const CActionSound *actionSound)
 // ------------------------------
 
 CDuplicateChannelEditFactory::CDuplicateChannelEditFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Duplicate Channel"),_("Duplicate Channel"),NULL,dialog,true,false)
+	AActionFactory(N_("Duplicate Channel"),_("Duplicate Channel"),nullptr,dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

@@ -216,7 +216,7 @@ const ASoundTranslator *ASoundTranslator::findRawTranslator()
 		if(ASoundTranslator::registeredTranslators[t]->handlesRaw())
 			return ASoundTranslator::registeredTranslators[t];
 	}
-	return NULL;
+	return nullptr;
 }
 
 const vector<const ASoundTranslator *> ASoundTranslator::getTranslators()

@@ -26,12 +26,12 @@
 
 #include <istring>
 
-CNestedDataFile *gSettingsRegistry=NULL;
+CNestedDataFile *gSettingsRegistry=nullptr;
 
-CNestedDataFile *gUserMacroStore=NULL;
+CNestedDataFile *gUserMacroStore=nullptr;
 
-CNestedDataFile *gKeyBindingsStore=NULL;
-const CNestedDataFile *gDefaultKeyBindingsStore=NULL;
+CNestedDataFile *gKeyBindingsStore=nullptr;
+const CNestedDataFile *gDefaultKeyBindingsStore=nullptr;
 
 
 string gPromptDialogDirectory="";
@@ -58,10 +58,10 @@ const string decodeFilenamePresetParameter(const string _filename)
 
 
 string gUserPresetsFilename="";
-CNestedDataFile *gUserPresetsFile=NULL;
+CNestedDataFile *gUserPresetsFile=nullptr;
 
 string gSysPresetsFilename="";
-CNestedDataFile *gSysPresetsFile=NULL;
+CNestedDataFile *gSysPresetsFile=nullptr;
 
 
 string gDefaultAudioMethod="";
@@ -194,7 +194,7 @@ void readBackendSettings()
 	{
 		// first try env var
 		const char *rezShareEnvVar=getenv("REZ_SHARE_DIR");
-		if(rezShareEnvVar!=NULL && CPath(rezShareEnvVar).exists())
+		if(rezShareEnvVar!=nullptr && CPath(rezShareEnvVar).exists())
 		{
 			printf("using environment variable $REZ_SHARE_DIR='%s' to override normal setting for share data direcory\n",rezShareEnvVar);
 			gSysDataDirectory=rezShareEnvVar;
@@ -304,7 +304,7 @@ void readBackendSettings()
 	GET_SETTING("LADSPA_PATH",gLADSPAPath,string)
 	if(gLADSPAPath=="")
 	{
-		if(getenv("LADSPA_PATH")==NULL)
+		if(getenv("LADSPA_PATH")==nullptr)
 		{
     			fprintf(stderr,"Notice: You do not have a LADSPA_PATH environment variable set.  Defaulting to \"/usr/local/lib/ladspa:/usr/lib/ladspa\"\n");
 			gLADSPAPath="/usr/local/lib/ladspa:/usr/lib/ladspa";

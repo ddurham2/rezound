@@ -141,7 +141,7 @@ void CReverseEffect::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CReverseEffectFactory::CReverseEffectFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Reverse"),"",channelSelectDialog,NULL,false)
+	AActionFactory(N_("Reverse"),"",channelSelectDialog,nullptr,false)
 {
 }
 
