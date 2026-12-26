@@ -540,11 +540,11 @@ bool ClibavSoundTranslator::readWavCueChunks(const string &filename,vector<Cue> 
 			break;
 	}
 
-	for(auto &position : positions)
+	for(const auto &[cueId,time] : positions)
 	{
 		Cue cue;
-		parseCueLabel(labels[position.first],cue.name,cue.isAnchored);
-		cue.time=position.second;
+		parseCueLabel(labels[cueId],cue.name,cue.isAnchored);
+		cue.time=time;
 		cues.push_back(cue);
 	}
 	return true;

@@ -84,11 +84,11 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 	// translate the '#'s to the track numbers
 	size_t track=segmentNumberOffset;
 	size_t alignBy=(size_t)floor(log10((float)segments.size()))+1;
-	for(auto &segment : segments)
+	for(auto &[filename,range] : segments)
 	{
 		string::size_type p;
-		while((p=segment.first.find("#"))!=string::npos) // while we find a '#' in the string
-			segment.first=segment.first.replace(p,1,istring(track,alignBy,true)); // replace it with the zero padded track number
+		while((p=filename.find("#"))!=string::npos) // while we find a '#' in the string
+			filename=filename.replace(p,1,istring(track,alignBy,true)); // replace it with the zero padded track number
 		track++;
 	}
 
@@ -97,8 +97,8 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 	{
 		string msg=_("These are the files about to be created...");
 		msg+="\n\n";
-		for(auto &segment : segments)
-			msg+="from "+sound.getTimePosition(segment.second.first)+" to "+sound.getTimePosition(segment.second.second)+" ("+sound.getTimePosition(segment.second.second-segment.second.first)+") as '"+segment.first+"'\n";
+		for(const auto &[filename,range] : segments)
+			msg+="from "+sound.getTimePosition(range.first)+" to "+sound.getTimePosition(range.second)+" ("+sound.getTimePosition(range.second-range.first)+") as '"+filename+"'\n";
 		msg+=string("\n")+_("Do you want to continue?");
 
 		if(Question(msg,yesnoQues,false)!=yesAns)
@@ -108,17 +108,17 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 
 	// proceed to save files
 	bool useLastUserPrefs=false;
-	for(auto &segment : segments)
+	for(const auto &[filename,range] : segments)
 	{
-		if(!soundFileManager->savePartial(&sound,segment.first,segment.second.first,segment.second.second-segment.second.first,useLastUserPrefs))
+		if(!soundFileManager->savePartial(&sound,filename,range.first,range.second-range.first,useLastUserPrefs))
 		{ // error saving file
-			if(Question(segment.first+"\n"+_("The file was not saved successfully.  Do you wish to abort saving any other files?"),yesnoQues)==yesAns)
+			if(Question(filename+"\n"+_("The file was not saved successfully.  Do you wish to abort saving any other files?"),yesnoQues)==yesAns)
 				return false;
 		}
 		else
 		{ // success saving file
 			if(openSavedSegments)
-				soundFileManager->open(segment.first);
+				soundFileManager->open(filename);
 		}
 		useLastUserPrefs=promptOnlyOnce;
 	}

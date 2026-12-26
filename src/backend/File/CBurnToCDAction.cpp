@@ -108,10 +108,10 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 		int counter=1;
 #warning cues on top of each other cause this to get confused
 		sample_fpos_t totalBurnLength=0;
-		for(auto &segment : segments)
+		for(const auto &[filename,range] : segments)
 		{
-			const sample_pos_t start=segment.second.first;
-			const sample_pos_t stop=segment.second.second;
+			const sample_pos_t start=range.first;
+			const sample_pos_t stop=range.second;
 			const sample_pos_t length=stop-start;
 
 			const string trackStr="from "+sound.getTimePosition(start)+" to "+sound.getTimePosition(stop)+" ("+sound.getTimePosition(length)+") as track "+istring(counter++)+"\n";
