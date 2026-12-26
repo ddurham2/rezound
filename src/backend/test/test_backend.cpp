@@ -214,6 +214,18 @@ TEST_F(BackendTest, peak_data_is_correct_after_undo)
 	expectPeaksMatchAudio(sound.get());
 }
 
+// sounds made with the constructor used by New, Paste as New and Record once left adjustCuesOnSpaceChanges uninitialized
+TEST_F(BackendTest, cues_follow_inserted_and_removed_space_in_a_new_sound)
+{
+	std::unique_ptr<CSound> sound(makeSound(10000));
+	CSoundLocker sl(sound.get(),true);
+	sound->addCue("a",4000,false);
+	sound->addSpace(1000,500);
+	EXPECT_EQ(sound->getCueTime(0),4500);
+	sound->removeSpace(0,2000);
+	EXPECT_EQ(sound->getCueTime(0),2500);
+}
+
 // one tap with no feedback adds a delayed, scaled copy; undo restores the original
 TEST_F(BackendTest, delay_effect_adds_an_echo)
 {

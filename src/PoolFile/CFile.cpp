@@ -297,7 +297,9 @@ void CFile::readHeader()
 	}
 	else
 	{ // a new file (or one without a header): make up a new match signature
-		matchSignature=((rand()%256)*256*256*256)+((rand()%256)*256*256)+((rand()%256)*256)+(rand()%256);
+		matchSignature=0;
+		for(int t=0;t<4;t++)
+			matchSignature=(matchSignature<<8)|(uint32_t)(rand()%256);
 	}
 }
 

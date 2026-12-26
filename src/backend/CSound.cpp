@@ -89,8 +89,7 @@ CSound::CSound() :
 
 	_isModified(true),
 
-	cueAccesser(nullptr),
-	adjustCuesOnSpaceChanges(true)
+	cueAccesser(nullptr)
 {
 	for(auto &peakChunkAccesser : peakChunkAccessers)
 		peakChunkAccesser=nullptr;

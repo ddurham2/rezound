@@ -464,7 +464,7 @@ private:
 	using CCuePoolAccesser = TPoolAccesser<RCue,PoolFile_t>;
 	CCuePoolAccesser *cueAccesser;
 	map<sample_pos_t,size_t> cueIndex; // index into cueAccesser by time
-	bool adjustCuesOnSpaceChanges;
+	bool adjustCuesOnSpaceChanges=true;
 
 	void adjustCues(const sample_pos_t pos1,const sample_pos_t pos2);
 	void createCueAccesser();
