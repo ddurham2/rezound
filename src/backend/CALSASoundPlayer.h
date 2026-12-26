@@ -26,7 +26,8 @@
 #ifdef ENABLE_ALSA
 
 #include <memory>
-#include "stdx/thread"
+#include <stop_token>
+#include <thread>
 
 #include <alsa/asoundlib.h>
 
@@ -51,9 +52,9 @@ private:
 	snd_pcm_t *playback_handle;
 	snd_pcm_format_t playback_format;
 
-	std::unique_ptr<stdx::thread> playThread;
+	std::unique_ptr<std::jthread> playThread;
 
-	void threadWork();
+	void threadWork(std::stop_token stop);
 };
 
 #endif // ENABLE_ALSA

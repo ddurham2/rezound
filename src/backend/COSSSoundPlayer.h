@@ -26,7 +26,8 @@
 #ifdef ENABLE_OSS
 
 #include <memory>
-#include "stdx/thread"
+#include <stop_token>
+#include <thread>
 
 #include "ASoundPlayer.h"
 
@@ -50,9 +51,9 @@ private:
 	bool supportsFullDuplex;
 	bool wasInitializedBeforeRecording;
 
-	std::unique_ptr<stdx::thread> playThread;
+	std::unique_ptr<std::jthread> playThread;
 
-	void threadWork();
+	void threadWork(std::stop_token stop);
 };
 
 #endif // ENABLE_OSS

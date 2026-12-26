@@ -212,7 +212,7 @@ void CALSASoundPlayer::initialize()
 			ASoundPlayer::initialize();
 
 			// start play thread
-			playThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			playThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 			fprintf(stderr, "ALSA player initialized\n");
@@ -221,6 +221,7 @@ void CALSASoundPlayer::initialize()
 		{
 			if(playThread && playThread->joinable())
 			{
+				playThread->request_stop();
 				playThread->join();
 			}
 			if(playback_handle)
@@ -242,6 +243,7 @@ void CALSASoundPlayer::deinitialize()
 		ASoundPlayer::deinitialize();
 
 		// stop play thread
+		playThread->request_stop();
 		playThread->join();
 		
 		// close ALSA audio device
@@ -262,7 +264,7 @@ void CALSASoundPlayer::doneRecording()
 {
 }
 
-void CALSASoundPlayer::threadWork()
+void CALSASoundPlayer::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -315,7 +317,7 @@ void CALSASoundPlayer::threadWork()
 	#endif
 #endif
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// can mixChannels throw any exception???
 			mixSoundPlayerChannels(devices[0].channelCount,buffer.data(),PERIOD_SIZE_FRAMES);

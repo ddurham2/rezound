@@ -129,7 +129,7 @@ CSoundPlayerChannel::CSoundPlayerChannel(ASoundPlayer *_player,CSound *_sound) :
 
 	updateAfterEdit(vector<int16_t>());
 
-	prebufferThread.thread = std::make_unique<stdx::thread>([this]() { prebufferThread.threadWork(); });
+	prebufferThread.thread = std::make_unique<std::jthread>([this](std::stop_token stop) { prebufferThread.threadWork(stop); });
 }
 
 CSoundPlayerChannel::~CSoundPlayerChannel()
@@ -146,9 +146,9 @@ void CSoundPlayerChannel::deinit()
 {
 	{
 		std::unique_lock<std::mutex> l(prebufferThread.waitForPlayMutex);
-		prebufferThread.thread->set_cancelled(true);
+		prebufferThread.thread->request_stop();
 		stop();
-		prebufferThread.waitForPlay.notify_one(); // so the prebuffering thread will for sure catch set_cancelled(true)
+		prebufferThread.waitForPlay.notify_one(); // so the prebuffering thread will for sure see the stop request
 	}
 
 	prebufferThread.thread->join();
@@ -796,7 +796,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 {
 	if(somethingWantsToClearThePrebufferQueue)
 	{ // check this flag and don't prebuffer any more data since something might clear the pipes so that this method finishes a blocked write, but then immediately fills the queue back up before getting the chance to lock the mutex
-		stdx::this_thread::yield();
+		std::this_thread::yield();
 		return false;
 	}
 
@@ -1293,9 +1293,9 @@ CSoundPlayerChannel::CPrebufferThread::CPrebufferThread(CSoundPlayerChannel *_pa
 
 // This is the thread function that constantly calls prebufferChunk() which writes prebuffered data into prebufferedChunkPipe
 // This thread also goes into a wait-state while the channel is not playing
-void CSoundPlayerChannel::CPrebufferThread::threadWork()
+void CSoundPlayerChannel::CPrebufferThread::threadWork(std::stop_token stop)
 {
-	while(!stdx::this_thread::is_cancelled())
+	while(!stop.stop_requested())
 	{
 		/* 
 		 * This code puts this thread into a wait state while the 
@@ -1307,8 +1307,8 @@ void CSoundPlayerChannel::CPrebufferThread::threadWork()
 		std::unique_lock<std::mutex> l(waitForPlayMutex);
 		while(!parent->prebuffering || (parent->paused && parent->seekSpeed==1.0))
 		{
-			if(stdx::this_thread::is_cancelled())
-				break;
+			if(stop.stop_requested())
+				return;
 			waitForPlay.wait(l);
 		}
 		parent->prebufferChunk();

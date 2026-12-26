@@ -110,7 +110,7 @@ void CPulseSoundPlayer::initialize()
 			ASoundPlayer::initialize();
 
 			// start play thread
-			playThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			playThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 			fprintf(stderr, "PulseAudio player initialized\n");
@@ -119,6 +119,7 @@ void CPulseSoundPlayer::initialize()
 		{
 			if(playThread && playThread->joinable())
 			{
+				playThread->request_stop();
 				playThread->join();
 			}
 			if(stream)
@@ -142,6 +143,7 @@ void CPulseSoundPlayer::deinitialize()
 		ASoundPlayer::deinitialize();
 
 		// stop play thread
+		playThread->request_stop();
 		playThread->join();
 		
 		// close Pulse audio device
@@ -174,7 +176,7 @@ void CPulseSoundPlayer::doneRecording()
 */
 }
 
-void CPulseSoundPlayer::threadWork()
+void CPulseSoundPlayer::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -182,7 +184,7 @@ void CPulseSoundPlayer::threadWork()
 
 		std::vector<sample_t> buffer(BUFFER_SIZE_FRAMES*gDesiredOutputChannelCount*2/*<--padding*/); 
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// can mixChannels throw any exception?
 			mixSoundPlayerChannels(gDesiredOutputChannelCount,buffer.data(),BUFFER_SIZE_FRAMES);

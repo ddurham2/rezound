@@ -22,7 +22,8 @@
 #define __CSoundPlayerChannel_H__
 
 #include <memory>
-#include "stdx/thread"
+#include <stop_token>
+#include <thread>
 #include <vector>
 #include <condition_variable>
 #include <atomic>
@@ -113,13 +114,13 @@ private: /* for ASoundPlayer only */
 	{
 	public:
 		CPrebufferThread(CSoundPlayerChannel *parent);
-		std::unique_ptr<stdx::thread> thread;
+		std::unique_ptr<std::jthread> thread;
 
 		CSoundPlayerChannel *parent;
 		std::condition_variable waitForPlay;
 		mutable std::mutex waitForPlayMutex;
 
-		void threadWork();
+		void threadWork(std::stop_token stop);
 	} prebufferThread;
 
 	friend class CPrebufferThread;

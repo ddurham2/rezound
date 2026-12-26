@@ -51,7 +51,7 @@ add_definitions(-D_FILE_OFFSET_BITS=64) # 64-bit off_t even on 32-bit systems; C
 
 	# TODO see about eliminating all but this first one and let everything include src/...
 include_directories("${SRC_ROOT}")
-include_directories("${SRC_ROOT}/src/misc") # for stdx
+include_directories("${SRC_ROOT}/src/misc") # for istring and CNestedDataFile
 include_directories("${SRC_ROOT}/src/PoolFile")
 include_directories("${SRC_ROOT}/src/backend")
 

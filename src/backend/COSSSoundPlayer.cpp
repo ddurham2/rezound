@@ -241,7 +241,7 @@ void COSSSoundPlayer::initialize()
 			ASoundPlayer::initialize();
 
 			// start play thread
-			playThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			playThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 			fprintf(stderr, "OSS player initialized\n");
@@ -250,6 +250,7 @@ void COSSSoundPlayer::initialize()
 		{
 			if(playThread && playThread->joinable())
 			{
+				playThread->request_stop();
 				playThread->join();
 			}
 			close(audio_fd);
@@ -270,6 +271,7 @@ void COSSSoundPlayer::deinitialize()
 		ASoundPlayer::deinitialize();
 
 		// stop play thread
+		playThread->request_stop();
 		playThread->join();
 		
 		// close OSS audio device
@@ -294,7 +296,7 @@ void COSSSoundPlayer::doneRecording()
 }
 
 
-void COSSSoundPlayer::threadWork()
+void COSSSoundPlayer::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -312,7 +314,7 @@ void COSSSoundPlayer::threadWork()
 		std::vector<int32_t> buffer__int32_t(BUFFER_SIZE_FRAMES*gDesiredOutputChannelCount);
 		std::vector<float> buffer__float(BUFFER_SIZE_FRAMES*gDesiredOutputChannelCount);
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// can mixChannels throw any exception?
 			mixSoundPlayerChannels(gDesiredOutputChannelCount,buffer.data(),BUFFER_SIZE_FRAMES);

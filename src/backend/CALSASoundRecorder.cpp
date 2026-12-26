@@ -208,7 +208,7 @@ void CALSASoundRecorder::initialize(CSound *sound)
 
 
 			// start record thread
-			recordThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			recordThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 		}
@@ -216,6 +216,7 @@ void CALSASoundRecorder::initialize(CSound *sound)
 		{
 			if(recordThread && recordThread->joinable())
 			{
+				recordThread->request_stop();
 				recordThread->join();
 			}
 			if(capture_handle)
@@ -235,6 +236,7 @@ void CALSASoundRecorder::deinitialize()
 	if(initialized)
 	{
 		// stop record thread
+		recordThread->request_stop();
 		recordThread->join();
 
 		// close ALSA audio device
@@ -297,7 +299,7 @@ void CALSASoundRecorder::redo()
 */
 }
 
-void CALSASoundRecorder::threadWork()
+void CALSASoundRecorder::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -335,7 +337,7 @@ void CALSASoundRecorder::threadWork()
 		if((err = snd_pcm_start(capture_handle)) < 0)
 			throw runtime_error(string(__func__)+" -- snd_pcm_start failed -- "+snd_strerror(err));
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// wait till the interface has data ready, or 1 second has elapsed.
 			if((err = snd_pcm_wait(capture_handle, 1000)) < 0)
