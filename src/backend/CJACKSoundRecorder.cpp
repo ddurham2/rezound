@@ -59,7 +59,7 @@ void CJACKSoundRecorder::initialize(CSound *sound)
 		try
 		{
 			// try to become a client of the JACK server
-			if((client=jack_client_new((REZOUND_PACKAGE+string("_recording")).c_str()))==nullptr) 
+			if((client=jack_client_open((REZOUND_PACKAGE+string("_recording")).c_str(),jack_options_t(JackUseExactName|JackNoStartServer),nullptr))==nullptr) 
 				throw runtime_error(string(__func__)+_(" -- error connecting to jack server -- jackd not running?"));
 
 			// tell the JACK server to call `processAudio()' whenever there is work to be done

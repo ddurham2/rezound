@@ -294,17 +294,17 @@ void ASoundRecorder::onData(sample_t *samples,const size_t _sampleFramesRecorded
 		goAheadAndSave:
 
 		// we preallocate space in the sound in PREALLOC_SECONDS second chunks
-		if(prealloced<sampleFramesRecorded)
+		if(prealloced<(sample_pos_t)sampleFramesRecorded)
 		{
 			CSoundLocker sl(sound, true);
-			while(prealloced<sampleFramesRecorded)
+			while(prealloced<(sample_pos_t)sampleFramesRecorded)
 			{
 				sound->addSpace(sound->getLength(),PREALLOC_SECONDS*sound->getSampleRate(),false);
 				prealloced+=(PREALLOC_SECONDS*sound->getSampleRate());
 			}
 		}
 
-		if(stopPosition!=NIL_SAMPLE_POS && (this->writePos+sampleFramesRecorded)>stopPosition)
+		if(stopPosition!=NIL_SAMPLE_POS && (this->writePos+(sample_pos_t)sampleFramesRecorded)>stopPosition)
 			sampleFramesRecorded=stopPosition-this->writePos;
 
 		sample_pos_t writePos=0;

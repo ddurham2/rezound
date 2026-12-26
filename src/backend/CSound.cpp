@@ -2005,7 +2005,7 @@ void CSound::insertCue(size_t index,const string &name,const sample_pos_t time,c
 {
 	if(name.size()>=MAX_SOUND_CUE_NAME_LENGTH-1)
 		throw(runtime_error(string(__func__)+" -- cue name too long"));
-	if(index>cueAccesser->getSize())
+	if(index>(size_t)cueAccesser->getSize())
 		throw(runtime_error(string(__func__)+" -- invalid index: "+istring(index)));
 
 	cueAccesser->insert(index,1);
@@ -2028,7 +2028,7 @@ void CSound::removeCue(size_t index)
 size_t CSound::__default_cue_index;
 bool CSound::containsCue(const string &name,size_t &index) const
 {
-	for(size_t t=0;t<cueAccesser->getSize();t++)
+	for(size_t t=0;t<(size_t)cueAccesser->getSize();t++)
 	{
 		if(strncmp((*cueAccesser)[t].name,name.c_str(),MAX_SOUND_CUE_NAME_LENGTH)==0)
 		{
@@ -2253,7 +2253,7 @@ void CSound::rebuildCueIndex()
 {
 	cueIndex.clear();
 
-	for(size_t t=0;t<cueAccesser->getSize();t++)
+	for(size_t t=0;t<(size_t)cueAccesser->getSize();t++)
 		cueIndex.insert(map<sample_pos_t,size_t>::value_type(getCueTime(t),t));
 }
 
@@ -2271,7 +2271,7 @@ const string CSound::getUserNotes() const
 		string s;
 
 		char buffer[101];
-		for(size_t t=0;t<a.getSize()/100;t++)
+		for(sample_pos_t t=0;t<a.getSize()/100;t++)
 		{
 			a.read(buffer,100);
 			buffer[100]=0;

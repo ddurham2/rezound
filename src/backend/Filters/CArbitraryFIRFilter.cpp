@@ -66,7 +66,7 @@ bool CArbitraryFIRFilter::doActionSizeSafe(CActionSound *actionSound,bool prepar
 	const sample_pos_t filterKernelLength=kernelLength+1;
 	std::vector<float> filterKernel(filterKernelLength);
 	CGraphParamValueIterator fr_i(freqResponse,filterKernelLength);
-	for(size_t t=0;t<filterKernelLength;t++)
+	for(sample_pos_t t=0;t<filterKernelLength;t++)
 		filterKernel[t]=fr_i.next();
 	//filterKernel[0]=0.0; // I guess I should do this
 

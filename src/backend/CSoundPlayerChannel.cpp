@@ -1022,7 +1022,7 @@ const vector<int16_t> CSoundPlayerChannel::getOutputRoutes() const
 	vector<int16_t> v;
 	const TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 	v.reserve(a.getSize());
-	for(size_t t=0;t<a.getSize();t++)
+	for(sample_pos_t t=0;t<a.getSize();t++)
 		v.push_back(a[t]);
 
 	return v;

@@ -323,9 +323,9 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		printf("waveformId: %d\n",waveformId);
 		printf("bitRate: %d\n",bitRate);
 		printf("sampleRate: %d\n",sampleRate);
-		printf("length: %d\n",length);
-		printf("loopStart: %d\n",loopStart);
-		printf("loopStop: %d\n",loopStop);
+		printf("length: %lld\n",(long long)length);
+		printf("loopStart: %lld\n",(long long)loopStart);
+		printf("loopStop: %lld\n",(long long)loopStop);
 		printf("loopType: %d\n",loopType);
 		printf("---------\n");
 //#endif

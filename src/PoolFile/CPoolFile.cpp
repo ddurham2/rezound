@@ -154,7 +154,7 @@ CPoolFile::CPoolFile(const blocksize_t _maxBlockSize,const char *_formatSignatur
 {
 	if(maxBlockSize<2)
 		throw runtime_error(string(__func__)+" -- maxBlockSize is less than 2");
-	if(maxLogicalAddress>maxPhysicalAddress)
+	if(std::cmp_greater(maxLogicalAddress,maxPhysicalAddress))
 		throw runtime_error(string(__func__)+" -- the logical address space is greater than the physical address space");
 	if(maxBlockSize>maxLogicalAddress)
 		throw runtime_error(string(__func__)+" -- the maxBlockSize is bigger than the logical address space");

@@ -168,7 +168,7 @@ bool CChangeRateEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					// ??? there's a glitch at the end... I may be able to solve it by just copying one more sample.. or repeating the very last sample
 					// ??? but I'm sure it's happening because I'm truncating always instead of using floor/ceil
 			if((writePos-actionSound->start)!=(newLength))
-				printf("****************************** CRAP %d SAMPLES OFF FROM EXPECTED\n",(sample_pos_t)(writePos-actionSound->start)-(newLength));
+				printf("****************************** CRAP %lld SAMPLES OFF FROM EXPECTED\n",(long long)((writePos-actionSound->start)-newLength));
 			else
 				printf("YEAH NO SAMPLES OFF!!!\n");
 		}

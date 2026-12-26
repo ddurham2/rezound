@@ -212,7 +212,7 @@ bool CConvolutionFilter::doActionSizeSafe(CActionSound *actionSound,bool prepare
 							destPos=start;
 
 							// finish reading from a possibly incomplete write of a whole chunk (yet it did pad with zeros up there)
-							for(sample_pos_t t=prevCount;t<convolver.getChunkSize();t++)
+							for(sample_pos_t t=prevCount;t<(sample_pos_t)convolver.getChunkSize();t++)
 							{
 								dest[destPos]=ClipSample(dest[destPos]+(outputGain*convolver.readSample()*wetGain));
 								destPos++;

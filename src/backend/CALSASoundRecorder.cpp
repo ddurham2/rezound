@@ -277,7 +277,7 @@ void CALSASoundRecorder::redo()
 
 	std::unique_lock<std::mutex> ml(redoMutex);
 	ASoundRecorder::redo();
-/*
+
 	// I want to clear out the buffers already recorded that I haven't read yet
 	fcntl(audio_fd,F_SETFL,O_NONBLOCK);
 

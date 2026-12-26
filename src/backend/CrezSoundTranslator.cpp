@@ -464,7 +464,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 			}
 			*/
 			CSound::RCue::PackedChunk cueData;
-			for(size_t t=0;t<loadFromFile.getPoolSize("Cues");t+=sizeof(cueData))
+			for(CPoolFile::l_addr_t t=0;t<loadFromFile.getPoolSize("Cues");t+=sizeof(cueData))
 			{
 				loadFromFile.readPoolRaw("Cues",&cueData,sizeof(cueData),t);
 
@@ -485,7 +485,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 			string userNotes;
 
 			char buffer[101];
-			for(size_t t=0;t<src.getSize()/100;t++)
+			for(sample_pos_t t=0;t<src.getSize()/100;t++)
 			{
 				src.read((char *)buffer,100);
 				buffer[100]=0;

@@ -214,7 +214,7 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 			while(pos<saveLength)
 			{
 				size_t chunkSize=BUFFER_SIZE;
-				if(pos+chunkSize>saveLength)
+				if(pos+(sample_pos_t)chunkSize>saveLength)
 					chunkSize=saveLength-pos;
 
 				for(unsigned c=0;c<channelCount;c++)
