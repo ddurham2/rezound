@@ -133,6 +133,10 @@ add_executable(rezound
 	"${CMAKE_CURRENT_BINARY_DIR}/CFOXIcons.cpp"
 )
 
+# FOX 1.6 combines flags from different unnamed enums (e.g. LAYOUT_FILL_X|FRAME_NONE),
+# which C++20 deprecates; that is how the FOX API is meant to be used.
+target_compile_options(rezound PRIVATE -Wno-deprecated-enum-enum-conversion)
+
 target_link_libraries(rezound PUBLIC backend)
 target_link_libraries(rezound PUBLIC ${FOX_STATIC_LDFLAGS})
 
