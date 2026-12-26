@@ -63,9 +63,9 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 			suffix(_suffix)
 		{
 		}
-		virtual ~CBuildFilename() {}
+		~CBuildFilename() override {}
 
-		const string operator()(const string str)
+		const string operator()(const string str) override
 		{
 			return prefix+str+suffix;
 		}

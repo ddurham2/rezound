@@ -35,10 +35,10 @@ class COSSSoundRecorder : public ASoundRecorder
 {
 public:
 	COSSSoundRecorder();
-	virtual ~COSSSoundRecorder();
+	~COSSSoundRecorder() override;
 
-	void initialize(CSound *sound);
-	void deinitialize();
+	void initialize(CSound *sound) override;
+	void deinitialize() override;
 
 	void redo();
 

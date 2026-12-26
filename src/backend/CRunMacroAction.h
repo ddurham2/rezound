@@ -12,14 +12,14 @@ class CRunMacroAction : public AAction
 {
 public:
 	CRunMacroAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *soundFileManager,const string macroName);
-	virtual ~CRunMacroAction();
+	~CRunMacroAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const { return false; }
+	bool doesWarrantSaving() const override { return false; }
 
 private:
 	ASoundFileManager *soundFileManager;
@@ -31,9 +31,9 @@ class CRunMacroActionFactory : public AActionFactory
 {
 public:
 	CRunMacroActionFactory(AActionDialog *dialog);
-	virtual ~CRunMacroActionFactory();
+	~CRunMacroActionFactory() override;
 
-	CRunMacroAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRunMacroAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 // ---------------------------------------------------------------
@@ -42,14 +42,14 @@ class CRanMacroAction : public AAction
 {
 public:
 	CRanMacroAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *soundFileManager,const string macroName,unsigned actionCount);
-	virtual ~CRanMacroAction();
+	~CRanMacroAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const { return false; }
+	bool doesWarrantSaving() const override { return false; }
 
 private:
 	ASoundFileManager *soundFileManager;
@@ -62,8 +62,8 @@ class CRanMacroActionFactory : public AActionFactory
 {
 public:
 	CRanMacroActionFactory();
-	virtual ~CRanMacroActionFactory();
+	~CRanMacroActionFactory() override;
 
-	CRanMacroAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRanMacroAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 #endif

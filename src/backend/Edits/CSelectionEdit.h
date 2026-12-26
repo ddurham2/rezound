@@ -61,15 +61,15 @@ public:
 	CSelectionEdit(const AActionFactory *factory,const CActionSound *actionSound,Selections selection);
 	CSelectionEdit(const AActionFactory *factory,const CActionSound *actionSound,Selections selection,const double amount);
 	CSelectionEdit(const AActionFactory *factory,const CActionSound *actionSound,sample_pos_t selectStart,sample_pos_t selectStop);
-	virtual ~CSelectionEdit();
+	~CSelectionEdit() override;
 
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const;
+	bool doesWarrantSaving() const override;
 
 private:
 
@@ -90,9 +90,9 @@ class CSelectionEditFactory : public AActionFactory
 {
 public:
 	CSelectionEditFactory(Selections selection);
-	virtual ~CSelectionEditFactory();
+	~CSelectionEditFactory() override;
 
-	CSelectionEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSelectionEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 private:
 	Selections selection;
@@ -106,9 +106,9 @@ class CSelectionEditPositionFactory : public AActionFactory
 {
 public:
 	CSelectionEditPositionFactory();
-	virtual ~CSelectionEditPositionFactory();
+	~CSelectionEditPositionFactory() override;
 
-	CSelectionEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSelectionEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 	sample_pos_t selectStart,selectStop;
 };
@@ -118,9 +118,9 @@ class CGrowOrSlideSelectionEditFactory : public AActionFactory
 {
 public:
 	CGrowOrSlideSelectionEditFactory(AActionDialog *normalDialog); // selection will be sGrow... or sSlide
-	virtual ~CGrowOrSlideSelectionEditFactory();
+	~CGrowOrSlideSelectionEditFactory() override;
 
-	CSelectionEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSelectionEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 

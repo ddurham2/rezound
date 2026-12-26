@@ -30,12 +30,12 @@ class CMuteEdit : public AAction
 {
 public:
 	CMuteEdit(const AActionFactory *factory,const CActionSound *actionSound);
-	virtual ~CMuteEdit();
+	~CMuteEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 };
 
@@ -43,9 +43,9 @@ class CMuteEditFactory : public AActionFactory
 {
 public:
 	CMuteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CMuteEditFactory();
+	~CMuteEditFactory() override;
 
-	CMuteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CMuteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

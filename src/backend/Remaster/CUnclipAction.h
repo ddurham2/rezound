@@ -30,12 +30,12 @@ class CUnclipAction : public AAction
 {
 public:
 	CUnclipAction(const AActionFactory *factory,const CActionSound *actionSound);
-	virtual ~CUnclipAction();
+	~CUnclipAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 };
 
@@ -43,9 +43,9 @@ class CUnclipActionFactory : public AActionFactory
 {
 public:
 	CUnclipActionFactory(AActionDialog *channelSelectDialog);
-	virtual ~CUnclipActionFactory();
+	~CUnclipActionFactory() override;
 
-	CUnclipAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CUnclipAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

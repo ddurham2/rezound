@@ -32,12 +32,12 @@ public:
 	enum RotateTypes { rtLeft, rtRight };
 
 	CRotateEdit(const AActionFactory *factory,const CActionSound *actionSound,const RotateTypes rotateType,const double amount);
-	virtual ~CRotateEdit();
+	~CRotateEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const RotateTypes rotateType;
@@ -51,18 +51,18 @@ class CRotateLeftEditFactory : public AActionFactory
 {
 public:
 	CRotateLeftEditFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CRotateLeftEditFactory();
+	~CRotateLeftEditFactory() override;
 
-	CRotateEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRotateEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CRotateRightEditFactory : public AActionFactory
 {
 public:
 	CRotateRightEditFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CRotateRightEditFactory();
+	~CRotateRightEditFactory() override;
 
-	CRotateEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRotateEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -29,12 +29,12 @@ class CResampleAction : public AAction
 {
 public:
 	CResampleAction(const AActionFactory *factory,const CActionSound *actionSound,const unsigned newSampleRate);
-	virtual ~CResampleAction();
+	~CResampleAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	sample_pos_t undoRemoveLength;
@@ -47,9 +47,9 @@ class CResampleActionFactory : public AActionFactory
 {
 public:
 	CResampleActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CResampleActionFactory();
+	~CResampleActionFactory() override;
 
-	CResampleAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CResampleAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

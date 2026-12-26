@@ -31,12 +31,12 @@ class CDelayEffect : public AAction
 public:
 						                     // in millisecs
 	CDelayEffect(const AActionFactory *factory,const CActionSound *actionSound,size_t _tapCount,float *tapTimes,float *tapGains,float *tapFeedbacks);
-	virtual ~CDelayEffect();
+	~CDelayEffect() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const size_t tapCount;
@@ -50,9 +50,9 @@ class CSimpleDelayEffectFactory : public AActionFactory
 {
 public:
 	CSimpleDelayEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CSimpleDelayEffectFactory();
+	~CSimpleDelayEffectFactory() override;
 
-	CDelayEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CDelayEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

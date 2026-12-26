@@ -36,14 +36,14 @@ class CJACKSoundPlayer : public ASoundPlayer
 public:
 
 	CJACKSoundPlayer();
-	virtual ~CJACKSoundPlayer();
+	~CJACKSoundPlayer() override;
 
-	void initialize();
-	void deinitialize();
-	bool isInitialized() const;
+	void initialize() override;
+	void deinitialize() override;
+	bool isInitialized() const override;
 
-	void aboutToRecord();
-	void doneRecording();
+	void aboutToRecord() override;
+	void doneRecording() override;
 
 	// used only in CRecordClipBoard to know what sampleRate to initialize the new CSound object to
 	static unsigned hack_sampleRate;

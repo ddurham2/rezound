@@ -34,14 +34,14 @@ class CrawSoundTranslator : public ASoundTranslator
 {
 public:
 	CrawSoundTranslator();
-	virtual ~CrawSoundTranslator();
+	~CrawSoundTranslator() override;
 
-	bool handlesExtension(const string extension,const string filename) const;
-	bool supportsFormat(const string filename) const;
-	bool handlesRaw() const { return true; }
+	bool handlesExtension(const string extension,const string filename) const override;
+	bool supportsFormat(const string filename) const override;
+	bool handlesRaw() const override { return true; }
 
-	const vector<string> getFormatNames() const;
-	const vector<vector<string> > getFormatFileMasks() const;
+	const vector<string> getFormatNames() const override;
+	const vector<vector<string> > getFormatFileMasks() const override;
 
 	// these do the work after the parameters are known (exposed for tests)
 	static bool loadRaw(const string filename,CSound *sound,const AFrontendHooks::RawParameters &parameters);
@@ -49,8 +49,8 @@ public:
 
 protected:
 
-	bool onLoadSound(const string filename,CSound *sound) const;
-	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const;
+	bool onLoadSound(const string filename,CSound *sound) const override;
+	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const override;
 
 };
 

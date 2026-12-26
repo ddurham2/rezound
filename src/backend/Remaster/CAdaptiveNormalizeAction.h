@@ -33,14 +33,14 @@ class CAdaptiveNormalizeAction : public AAction
 {
 public:
 	CAdaptiveNormalizeAction(const AActionFactory *factory,const CActionSound *actionSound,float normalizationLevel,float windowTime,float maxGain,bool lockChannels);
-	virtual ~CAdaptiveNormalizeAction();
+	~CAdaptiveNormalizeAction() override;
 
 	static const string getExplanation();
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	float normalizationLevel;
@@ -54,9 +54,9 @@ class CAdaptiveNormalizeActionFactory : public AActionFactory
 {
 public:
 	CAdaptiveNormalizeActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CAdaptiveNormalizeActionFactory();
+	~CAdaptiveNormalizeActionFactory() override;
 
-	CAdaptiveNormalizeAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CAdaptiveNormalizeAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

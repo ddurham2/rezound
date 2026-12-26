@@ -38,14 +38,14 @@ public:
 	};
 
 	CCopyCutToNewEdit(const AActionFactory *factory,const CActionSound *actionSound,CCType type,ASoundFileManager *soundFileManager);
-	virtual ~CCopyCutToNewEdit();
+	~CCopyCutToNewEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const;
+	bool doesWarrantSaving() const override;
 
 private:
 	CCType type;
@@ -59,18 +59,18 @@ class CCopyToNewEditFactory : public AActionFactory
 {
 public:
 	CCopyToNewEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CCopyToNewEditFactory();
+	~CCopyToNewEditFactory() override;
 
-	CCopyCutToNewEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CCopyCutToNewEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CCutToNewEditFactory : public AActionFactory
 {
 public:
 	CCutToNewEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CCutToNewEditFactory();
+	~CCutToNewEditFactory() override;
 
-	CCopyCutToNewEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CCopyCutToNewEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

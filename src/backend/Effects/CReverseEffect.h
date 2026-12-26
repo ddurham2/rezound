@@ -33,12 +33,12 @@ class CReverseEffect : public AAction
 {
 public:
 	CReverseEffect(const AActionFactory *factory,const CActionSound *actionSound);
-	virtual ~CReverseEffect();
+	~CReverseEffect() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	bool allowCancel;
@@ -49,9 +49,9 @@ class CReverseEffectFactory : public AActionFactory
 {
 public:
 	CReverseEffectFactory(AActionDialog *channelSelectDialog);
-	virtual ~CReverseEffectFactory();
+	~CReverseEffectFactory() override;
 
-	CReverseEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CReverseEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -37,10 +37,10 @@ class CALSASoundRecorder : public ASoundRecorder
 {
 public:
 	CALSASoundRecorder();
-	virtual ~CALSASoundRecorder();
+	~CALSASoundRecorder() override;
 
-	void initialize(CSound *sound);
-	void deinitialize();
+	void initialize(CSound *sound) override;
+	void deinitialize() override;
 
 	void redo();
 

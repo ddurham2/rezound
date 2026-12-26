@@ -39,14 +39,14 @@ class CNoiseGateAction : public AAction
 {
 public:
 	CNoiseGateAction(const AActionFactory *factory,const CActionSound *actionSound,const float windowTime,const float threshold,const float gainAttackTime,const float gainReleaseTime);
-	virtual ~CNoiseGateAction();
+	~CNoiseGateAction() override;
 
 	static const string getExplanation();
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float windowTime;		// in ms
@@ -60,9 +60,9 @@ class CNoiseGateActionFactory : public AActionFactory
 {
 public:
 	CNoiseGateActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CNoiseGateActionFactory();
+	~CNoiseGateActionFactory() override;
 
-	CNoiseGateAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CNoiseGateAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

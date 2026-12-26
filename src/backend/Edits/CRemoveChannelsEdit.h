@@ -30,12 +30,12 @@ class CRemoveChannelsEdit : public AAction
 {
 public:
 	CRemoveChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound);
-	virtual ~CRemoveChannelsEdit();
+	~CRemoveChannelsEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	int tempAudioPoolKey;
@@ -47,9 +47,9 @@ class CRemoveChannelsEditFactory : public AActionFactory
 {
 public:
 	CRemoveChannelsEditFactory(AActionDialog *dialog);
-	virtual ~CRemoveChannelsEditFactory();
+	~CRemoveChannelsEditFactory() override;
 
-	CRemoveChannelsEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRemoveChannelsEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -13,12 +13,12 @@ class CDistortionEffect : public AAction
 public:
 	// curve's x's and y's should be in dBFS
 	CDistortionEffect(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_curve);
-	virtual ~CDistortionEffect();
+	~CDistortionEffect() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	CGraphParamValueNodeList curve;
@@ -28,9 +28,9 @@ class CDistortionEffectFactory : public AActionFactory
 {
 public:
 	CDistortionEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CDistortionEffectFactory();
+	~CDistortionEffectFactory() override;
 
-	CDistortionEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CDistortionEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -44,7 +44,7 @@ class CActionParameters : public CNestedDataFile
 public:
 	CActionParameters(ASoundFileManager *soundFileManager);
 	CActionParameters(const CActionParameters &src);
-	virtual ~CActionParameters();
+	~CActionParameters() override;
 
 	ASoundFileManager *getSoundFileManager() const;
 

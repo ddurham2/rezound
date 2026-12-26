@@ -36,14 +36,14 @@ class COSSSoundPlayer : public ASoundPlayer
 public:
 
 	COSSSoundPlayer();
-	virtual ~COSSSoundPlayer();
+	~COSSSoundPlayer() override;
 
-	void initialize();
-	void deinitialize();
-	bool isInitialized() const;
+	void initialize() override;
+	void deinitialize() override;
+	bool isInitialized() const override;
 
-	void aboutToRecord();
-	void doneRecording();
+	void aboutToRecord() override;
+	void doneRecording() override;
 private:
 
 	bool initialized;

@@ -45,7 +45,7 @@ class TestSoundPlayer : public ASoundPlayer
 {
 public:
 	TestSoundPlayer() { devices[0].channelCount=2; devices[0].sampleRate=44100; }
-	~TestSoundPlayer() { stopMixing(); ASoundPlayer::deinitialize(); }
+	~TestSoundPlayer() override { stopMixing(); ASoundPlayer::deinitialize(); }
 
 	bool isInitialized() const override { return true; }
 	void aboutToRecord() override {}

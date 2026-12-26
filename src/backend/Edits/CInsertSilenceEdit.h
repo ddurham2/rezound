@@ -30,12 +30,12 @@ class CInsertSilenceEdit : public AAction
 {
 public:
 	CInsertSilenceEdit(const AActionFactory *factory,const CActionSound *actionSound,const double silenceLength); // length in seconds
-	virtual ~CInsertSilenceEdit();
+	~CInsertSilenceEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const double silenceLength; // length in seconds
@@ -47,9 +47,9 @@ class CInsertSilenceEditFactory : public AActionFactory
 {
 public:
 	CInsertSilenceEditFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CInsertSilenceEditFactory();
+	~CInsertSilenceEditFactory() override;
 
-	CInsertSilenceEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CInsertSilenceEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

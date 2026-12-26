@@ -31,12 +31,12 @@ class CChangeRateEffect : public AAction
 {
 public:
 	CChangeRateEffect(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &rateCurve);
-	virtual ~CChangeRateEffect();
+	~CChangeRateEffect() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	sample_pos_t undoRemoveLength;
@@ -52,18 +52,18 @@ class CSimpleChangeRateEffectFactory : public AActionFactory
 {
 public:
 	CSimpleChangeRateEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CSimpleChangeRateEffectFactory();
+	~CSimpleChangeRateEffectFactory() override;
 
-	CChangeRateEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CChangeRateEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CCurvedChangeRateEffectFactory : public AActionFactory
 {
 public:
 	CCurvedChangeRateEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CCurvedChangeRateEffectFactory();
+	~CCurvedChangeRateEffectFactory() override;
 
-	CChangeRateEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CChangeRateEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -11,14 +11,14 @@ class CCompressorAction : public AAction
 {
 public:
 	CCompressorAction(const AActionFactory *factory,const CActionSound *actionSound,float windowTime,float threshold,float ratio,float attackTime,float releaseTime,float inputGain,float outputGain,bool syncChannels,bool lookAheadForLevel);
-	virtual ~CCompressorAction();
+	~CCompressorAction() override;
 
 	static const string getExplanation();
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float windowTime;
@@ -36,9 +36,9 @@ class CCompressorActionFactory : public AActionFactory
 {
 public:
 	CCompressorActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CCompressorActionFactory();
+	~CCompressorActionFactory() override;
 
-	CCompressorAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CCompressorAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

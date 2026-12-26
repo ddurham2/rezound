@@ -33,12 +33,12 @@ class CAddCuesAction : public AAction
 public:
 	CAddCuesAction(const AActionFactory *factory,const CActionSound *actionSound,const string cueName,const unsigned cueCount,const bool anchoredInTime);
 	CAddCuesAction(const AActionFactory *factory,const CActionSound *actionSound,const string cueName,const double timeInterval,const bool anchoredInTime);
-	virtual ~CAddCuesAction();
+	~CAddCuesAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const string cueName;
@@ -52,18 +52,18 @@ class CAddNCuesActionFactory : public AActionFactory
 {
 public:
 	CAddNCuesActionFactory(AActionDialog *channelSelectDialog);
-	virtual ~CAddNCuesActionFactory();
+	~CAddNCuesActionFactory() override;
 
-	CAddCuesAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CAddCuesAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CAddTimedCuesActionFactory : public AActionFactory
 {
 public:
 	CAddTimedCuesActionFactory(AActionDialog *channelSelectDialog);
-	virtual ~CAddTimedCuesActionFactory();
+	~CAddTimedCuesActionFactory() override;
 
-	CAddCuesAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CAddCuesAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

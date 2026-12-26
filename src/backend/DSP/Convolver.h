@@ -347,7 +347,7 @@ public:
 		delete [] tempKernel;
 	}
 
-	virtual ~TFFTConvolverFrequencyDomainKernel()
+	~TFFTConvolverFrequencyDomainKernel() override
 	{
 	}
 

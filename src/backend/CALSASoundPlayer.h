@@ -38,14 +38,14 @@ class CALSASoundPlayer : public ASoundPlayer
 public:
 
 	CALSASoundPlayer();
-	virtual ~CALSASoundPlayer();
+	~CALSASoundPlayer() override;
 
-	void initialize();
-	void deinitialize();
-	bool isInitialized() const;
+	void initialize() override;
+	void deinitialize() override;
+	bool isInitialized() const override;
 
-	void aboutToRecord();
-	void doneRecording();
+	void aboutToRecord() override;
+	void doneRecording() override;
 private:
 
 	bool initialized;

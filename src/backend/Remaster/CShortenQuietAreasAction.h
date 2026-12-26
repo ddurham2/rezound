@@ -34,12 +34,12 @@ class CShortenQuietAreasAction : public AAction
 {
 public:
 	CShortenQuietAreasAction(const AActionFactory *factory,const CActionSound *actionSound,const float quietThreshold,const float quietTime,const float unquietTime,const float detectorWindow,float shortenFactor/*[0..1]*/);
-	virtual ~CShortenQuietAreasAction();
+	~CShortenQuietAreasAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float quietThreshold;
@@ -57,9 +57,9 @@ class CShortenQuietAreasActionFactory : public AActionFactory
 {
 public:
 	CShortenQuietAreasActionFactory(AActionDialog *normalDialog);
-	virtual ~CShortenQuietAreasActionFactory();
+	~CShortenQuietAreasActionFactory() override;
 
-	CShortenQuietAreasAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CShortenQuietAreasAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

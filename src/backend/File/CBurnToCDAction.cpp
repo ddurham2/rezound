@@ -78,9 +78,9 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 			counter(0)
 		{
 		}
-		virtual ~CBuildFilename() {}
+		~CBuildFilename() override {}
 
-		const string operator()(const string str)
+		const string operator()(const string str) override
 		{
 			return prefix+istring(counter++)+suffix;
 		}

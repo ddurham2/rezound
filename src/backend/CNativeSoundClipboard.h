@@ -32,20 +32,20 @@ class CNativeSoundClipboard : public ASoundClipboard
 {
 public:
 	CNativeSoundClipboard(const string description,const string workingFilename);
-	virtual ~CNativeSoundClipboard();
+	~CNativeSoundClipboard() override;
 
-	void copyFrom(const CSound *sound,const bool whichChannels[MAX_CHANNELS],sample_pos_t start,sample_pos_t length);
-	bool isReadOnly() const;
+	void copyFrom(const CSound *sound,const bool whichChannels[MAX_CHANNELS],sample_pos_t start,sample_pos_t length) override;
+	bool isReadOnly() const override;
 
-	void copyTo(CSound *sound,unsigned destChannel,unsigned srcChannel,sample_pos_t start,sample_pos_t length,MixMethods mixMethod,SourceFitTypes fitSrc,bool invalidatePeakData);
-	sample_pos_t getLength(unsigned sampleRate) const;
-	bool isEmpty() const;
+	void copyTo(CSound *sound,unsigned destChannel,unsigned srcChannel,sample_pos_t start,sample_pos_t length,MixMethods mixMethod,SourceFitTypes fitSrc,bool invalidatePeakData) override;
+	sample_pos_t getLength(unsigned sampleRate) const override;
+	bool isEmpty() const override;
 
-	void temporarilyShortenLength(unsigned sampleRate,sample_pos_t changeTo);
-	void undoTemporaryShortenLength();
+	void temporarilyShortenLength(unsigned sampleRate,sample_pos_t changeTo) override;
+	void undoTemporaryShortenLength() override;
 
-	unsigned getSampleRate() const;
-	unsigned getChannelCount() const;
+	unsigned getSampleRate() const override;
+	unsigned getChannelCount() const override;
 
 private:
 	const string workingFilename;

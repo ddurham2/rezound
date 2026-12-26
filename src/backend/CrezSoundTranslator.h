@@ -32,19 +32,19 @@ class CrezSoundTranslator : public ASoundTranslator
 {
 public:
 	CrezSoundTranslator();
-	virtual ~CrezSoundTranslator();
+	~CrezSoundTranslator() override;
 
-	bool handlesExtension(const string extension,const string filename) const;
-	bool supportsFormat(const string filename) const;
+	bool handlesExtension(const string extension,const string filename) const override;
+	bool supportsFormat(const string filename) const override;
 
-	const vector<string> getFormatNames() const;
-	const vector<vector<string> > getFormatFileMasks() const;
+	const vector<string> getFormatNames() const override;
+	const vector<vector<string> > getFormatFileMasks() const override;
 
 
 protected:
 
-	bool onLoadSound(const string filename,CSound *sound) const;
-	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const;
+	bool onLoadSound(const string filename,CSound *sound) const override;
+	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const override;
 
 private:
 	template<typename src_t> static inline bool load_samples_from_X_to_native(unsigned i,CSound::PoolFile_t &loadFromFile,CSound *sound,const TStaticPoolAccesser<src_t,CSound::PoolFile_t> &src,const sample_pos_t size,CStatusBar &statusBar,Endians endian);

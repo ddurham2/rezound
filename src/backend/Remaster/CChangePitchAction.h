@@ -29,12 +29,12 @@ class CChangePitchAction : public AAction
 {
 public:
 	CChangePitchAction(const AActionFactory *factory,const CActionSound *actionSound,const float _deltaSemitones,bool useAntiAliasFilter,unsigned antiAliasFilterLength,bool useQuickSeek,unsigned sequenceLength,unsigned seekingWindowLength,unsigned overlapLength);
-	virtual ~CChangePitchAction();
+	~CChangePitchAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float deltaSemitones;
@@ -52,9 +52,9 @@ class CChangePitchActionFactory : public AActionFactory
 {
 public:
 	CChangePitchActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CChangePitchActionFactory();
+	~CChangePitchActionFactory() override;
 
-	CChangePitchAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CChangePitchAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

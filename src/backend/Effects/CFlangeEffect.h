@@ -31,12 +31,12 @@ class CFlangeEffect : public AAction
 {
 public:
 	CFlangeEffect(const AActionFactory *factory,const CActionSound *actionSound,float delayTime,float wetGain,float dryGain,const CLFODescription &flangeLFO,float feedback);
-	virtual ~CFlangeEffect();
+	~CFlangeEffect() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float delayTime;
@@ -51,9 +51,9 @@ class CFlangeEffectFactory : public AActionFactory
 {
 public:
 	CFlangeEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CFlangeEffectFactory();
+	~CFlangeEffectFactory() override;
 
-	CFlangeEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CFlangeEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 

@@ -30,12 +30,12 @@ class CAddCueAction : public AAction
 {
 public:
 	CAddCueAction(const AActionFactory *factory,const CActionSound *actionSound,const string cueName,const sample_pos_t cueTime,const bool isAnchored);
-	virtual ~CAddCueAction();
+	~CAddCueAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const string cueName;
@@ -49,9 +49,9 @@ class CAddCueActionFactory : public AActionFactory
 {
 public:
 	CAddCueActionFactory(AActionDialog *dialog);
-	virtual ~CAddCueActionFactory();
+	~CAddCueActionFactory() override;
 
-	CAddCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CAddCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 private:
 
@@ -61,9 +61,9 @@ class CAddCueWhilePlayingActionFactory : public AActionFactory
 {
 public:
 	CAddCueWhilePlayingActionFactory();
-	virtual ~CAddCueWhilePlayingActionFactory();
+	~CAddCueWhilePlayingActionFactory() override;
 
-	CAddCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CAddCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 private:
 
@@ -76,12 +76,12 @@ class CRemoveCueAction : public AAction
 {
 public:
 	CRemoveCueAction(const AActionFactory *factory,const CActionSound *actionSound,const size_t cueIndex);
-	virtual ~CRemoveCueAction();
+	~CRemoveCueAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const size_t removeCueIndex;
@@ -93,9 +93,9 @@ class CRemoveCueActionFactory : public AActionFactory
 {
 public:
 	CRemoveCueActionFactory();
-	virtual ~CRemoveCueActionFactory();
+	~CRemoveCueActionFactory() override;
 
-	CRemoveCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRemoveCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 private:
 };
@@ -106,13 +106,13 @@ class CReplaceCueAction : public AAction
 {
 public:
 	CReplaceCueAction(const AActionFactory *factory,const CActionSound *actionSound,const size_t cueIndex,const string cueName,const sample_pos_t cueTime,const bool isAnchored);
-	virtual ~CReplaceCueAction();
+	~CReplaceCueAction() override;
 
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const size_t cueIndex;
@@ -127,9 +127,9 @@ class CReplaceCueActionFactory : public AActionFactory
 {
 public:
 	CReplaceCueActionFactory(AActionDialog *dialog);
-	virtual ~CReplaceCueActionFactory();
+	~CReplaceCueActionFactory() override;
 
-	CReplaceCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CReplaceCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 private:
 
@@ -143,12 +143,12 @@ class CMoveCueAction : public AAction
 {
 public:
 	CMoveCueAction(const AActionFactory *factory,const CActionSound *actionSound,const size_t cueIndex,const sample_pos_t cueTime,const sample_pos_t restoreStartPosition,const sample_pos_t restoreStopPosition);
-	virtual ~CMoveCueAction();
+	~CMoveCueAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const size_t cueIndex;
@@ -164,9 +164,9 @@ class CMoveCueActionFactory : public AActionFactory
 {
 public:
 	CMoveCueActionFactory();
-	virtual ~CMoveCueActionFactory();
+	~CMoveCueActionFactory() override;
 
-	CMoveCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CMoveCueAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 private:
 

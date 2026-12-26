@@ -44,12 +44,12 @@ public:
 	};
 
 	CSinglePoleFilter(const AActionFactory *factory,const CActionSound *actionSound,FilterTypes filterType,float gain,float frequency,float bandwidth=0.0);
-	virtual ~CSinglePoleFilter();
+	~CSinglePoleFilter() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const FilterTypes filterType;
@@ -66,18 +66,18 @@ class CSinglePoleLowpassFilterFactory : public AActionFactory
 {
 public:
 	CSinglePoleLowpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CSinglePoleLowpassFilterFactory();
+	~CSinglePoleLowpassFilterFactory() override;
 
-	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CSinglePoleHighpassFilterFactory : public AActionFactory
 {
 public:
 	CSinglePoleHighpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CSinglePoleHighpassFilterFactory();
+	~CSinglePoleHighpassFilterFactory() override;
 
-	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 // ??? Technically, I don't know if "single-pole" is applicable terminology for bandpass and notch filters
@@ -86,18 +86,18 @@ class CBandpassFilterFactory : public AActionFactory
 {
 public:
 	CBandpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CBandpassFilterFactory();
+	~CBandpassFilterFactory() override;
 
-	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CNotchFilterFactory : public AActionFactory
 {
 public:
 	CNotchFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CNotchFilterFactory();
+	~CNotchFilterFactory() override;
 
-	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSinglePoleFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -31,17 +31,17 @@ class CBurnToCDAction : public AAction
 {
 public:
 	CBurnToCDAction(const AActionFactory *factory,const CActionSound *actionSound,const string tempSpaceDir,const string pathTo_cdrdao,const unsigned burnSpeed,const unsigned gapBetweenTracks,const string device,const string extra_cdrdao_options,const bool selectionOnly,const bool testOnly);
-	virtual ~CBurnToCDAction();
+	~CBurnToCDAction() override;
 
 	static const string getExplanation();
 	static const string detectDevice(const string pathTo_cdrdao);
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const;
+	bool doesWarrantSaving() const override;
 
 private:
 	const string tempSpaceDir;
@@ -61,9 +61,9 @@ class CBurnToCDActionFactory : public AActionFactory
 {
 public:
 	CBurnToCDActionFactory(AActionDialog *channelSelectDialog);
-	virtual ~CBurnToCDActionFactory();
+	~CBurnToCDActionFactory() override;
 
-	CBurnToCDAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CBurnToCDAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif
