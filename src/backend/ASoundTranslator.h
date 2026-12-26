@@ -85,7 +85,7 @@ struct SaveOption
 	int value;		// current value; set to the default before prompting
 	bool fromSound;		// the default describes the sound being saved (e.g. its original sample format), so the value the user chose last time doesn't replace it
 };
-typedef vector<SaveOption> SaveOptions;
+using SaveOptions = vector<SaveOption>;
 
 // returns the option with the given key, or throws
 const SaveOption &findSaveOption(const SaveOptions &options,const string key);

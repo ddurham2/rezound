@@ -12,7 +12,7 @@
 
 using namespace std;
 
-typedef vector<pair<string,pair<sample_pos_t,sample_pos_t> > > segments_t;
+using segments_t = vector<pair<string,pair<sample_pos_t,sample_pos_t> > >;
 
 class FBuildFilename
 {

@@ -34,7 +34,7 @@ class ASoundPlayer;
 #include <map>
 #include <fftw3.h>
 
-typedef double fftw_real;
+using fftw_real = double;
 
 #endif
 

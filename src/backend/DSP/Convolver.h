@@ -90,7 +90,7 @@ private:
 
 #include <vector>
 
-typedef double fftw_real;
+using fftw_real = double;
 
 /*
  *	Written partly from stuff I learned in "The Scientist and 

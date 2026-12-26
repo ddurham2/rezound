@@ -46,7 +46,7 @@
 class CFile
 {
 public:
-	typedef uint64_t l_addr_t;	// address within the file's data (note, this is NOT the l_addr_t given to TPoolFile, it's actually TPoolFile's p_addr_t)
+	using l_addr_t = uint64_t;	// address within the file's data (note, this is NOT the l_addr_t given to TPoolFile, it's actually TPoolFile's p_addr_t)
 
 	CFile();
 	virtual ~CFile();

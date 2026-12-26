@@ -26,7 +26,7 @@
 
 #include "AStatusComm.h"
 
-typedef TPoolAccesser<sample_t,CSound::PoolFile_t > CClipboardPoolAccesser;
+using CClipboardPoolAccesser = TPoolAccesser<sample_t,CSound::PoolFile_t >;
 
 CNativeSoundClipboard::CNativeSoundClipboard(const string description,const string _workingFilename) :
 	ASoundClipboard(description),

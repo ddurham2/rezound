@@ -29,7 +29,7 @@
 
 #include <endian_util.h>
 
-typedef TPoolAccesser<CSound::RCue::PackedChunk,CSound::PoolFile_t> CPackedCueAccesser;
+using CPackedCueAccesser = TPoolAccesser<CSound::RCue::PackedChunk,CSound::PoolFile_t>;
 
 CrezSoundTranslator::CrezSoundTranslator()
 {
@@ -212,7 +212,7 @@ struct RFormatInfo3
 #endif
 	}
 };
-typedef TPoolAccesser<RFormatInfo3::PackedChunk,CSound::PoolFile_t > CFormatInfo3PoolAccesser;
+using CFormatInfo3PoolAccesser = TPoolAccesser<RFormatInfo3::PackedChunk,CSound::PoolFile_t >;
 
 // loads data from poolfile as type src_t and writes into dest as sample_t
 template<typename src_t> inline bool CrezSoundTranslator::load_samples_from_X_to_native(unsigned i,CSound::PoolFile_t &loadFromFile,CSound *sound,const TStaticPoolAccesser<src_t,CSound::PoolFile_t> &src,const sample_pos_t size,CStatusBar &statusBar,Endians endian)

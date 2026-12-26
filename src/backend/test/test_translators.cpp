@@ -44,7 +44,7 @@ public:
 	void endAllProgressBars() override {}
 } quietStatusComm;
 
-typedef ClibavSoundTranslator::Cue Cue;
+using Cue = ClibavSoundTranslator::Cue;
 
 const unsigned rate=44100;
 const sample_pos_t length=rate; // 1 second
@@ -415,7 +415,7 @@ TEST_F(TranslatorTest, LoadsOggSavedThroughLibvorbis)
 
 TEST_F(TranslatorTest, RawRoundTripsEverySampleFormat)
 {
-	typedef AFrontendHooks::RawParameters P;
+	using P = AFrontendHooks::RawParameters;
 	const P::SampleFormats formats[]={P::f8BitSignedPCM,P::f8BitUnsignedPCM,P::f16BitSignedPCM,P::f16BitUnsignedPCM,P::f24BitSignedPCM,P::f24BitUnsignedPCM,P::f32BitSignedPCM,P::f32BitUnsignedPCM,P::f32BitFloatPCM,P::f64BitFloatPCM};
 	std::unique_ptr<CSound> original=makeSound();
 	for(const P::SampleFormats f : formats)
@@ -450,7 +450,7 @@ TEST_F(TranslatorTest, RawRoundTripsEverySampleFormat)
 
 TEST_F(TranslatorTest, RawHonorsOffsetAndLength)
 {
-	typedef AFrontendHooks::RawParameters P;
+	using P = AFrontendHooks::RawParameters;
 	std::unique_ptr<CSound> original=makeSound();
 	P parameters;
 	parameters.channelCount=2;

@@ -38,7 +38,7 @@
 #define REZOUND_POOLFILE_SIGNATURE "ReZoundF"
 #define REZOUND_WORKING_POOLFILE_SIGNATURE "ReZoundW"
 
-typedef TStaticPoolAccesser<sample_t,TPoolFile<sample_pos_t,CFile::l_addr_t> > CRezPoolAccesser;
+using CRezPoolAccesser = TStaticPoolAccesser<sample_t,TPoolFile<sample_pos_t,CFile::l_addr_t> >;
 
 struct RPeakChunk
 { 
@@ -54,7 +54,7 @@ class CSound
 {
 public:
 	// the p_addr_t needs to agree with CSound::getAudioDataSize()'s implementation too
-	typedef TPoolFile<sample_pos_t,uint64_t> PoolFile_t;
+	using PoolFile_t = TPoolFile<sample_pos_t,uint64_t>;
 
 	CSound();
 		// works like createWorkingPoolFile
@@ -416,7 +416,7 @@ private:
 	friend class ASoundRecorder; // so it can backupSAT() on the pool file when recording is done
 
 
-	typedef TPoolAccesser<sample_t,PoolFile_t > CInternalRezPoolAccesser;
+	using CInternalRezPoolAccesser = TPoolAccesser<sample_t,PoolFile_t >;
 
 	CInternalRezPoolAccesser getAudioInternal(unsigned channel);
 	CInternalRezPoolAccesser getTempDataInternal(unsigned tempAudioPoolKey,unsigned channel);
@@ -448,12 +448,12 @@ private:
 		uint32_t sampleRate;
 		uint32_t channelCount;
 	};
-	typedef TPoolAccesser<RFormatInfo,PoolFile_t > CFormatInfoPoolAccesser;
+	using CFormatInfoPoolAccesser = TPoolAccesser<RFormatInfo,PoolFile_t >;
 
 	int metaInfoPoolID;
 	int channelPoolIDs[MAX_CHANNELS];
 
-	typedef TPoolAccesser<RPeakChunk,PoolFile_t > CPeakChunkRezPoolAccesser;
+	using CPeakChunkRezPoolAccesser = TPoolAccesser<RPeakChunk,PoolFile_t >;
 	CPeakChunkRezPoolAccesser *peakChunkAccessers[MAX_CHANNELS];
 
 	unsigned tempAudioPoolKeyCounter;
@@ -461,7 +461,7 @@ private:
 	bool _isModified;
 
 
-	typedef TPoolAccesser<RCue,PoolFile_t> CCuePoolAccesser;
+	using CCuePoolAccesser = TPoolAccesser<RCue,PoolFile_t>;
 	CCuePoolAccesser *cueAccesser;
 	map<sample_pos_t,size_t> cueIndex; // index into cueAccesser by time
 	bool adjustCuesOnSpaceChanges;

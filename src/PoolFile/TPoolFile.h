@@ -59,11 +59,11 @@ template<class pool_element_t,class pool_file_t> class TStaticPoolAccesser;
 template<class _l_addr_t,class _p_addr_t> class TPoolFile
 {
 public:
-	typedef _l_addr_t l_addr_t;
-	typedef _p_addr_t p_addr_t;	// is written to file
-	typedef uint32_t alignment_t;	// is written to file
-	typedef uint32_t blocksize_t;	// is written to file
-	typedef size_t poolId_t;
+	using l_addr_t = _l_addr_t;
+	using p_addr_t = _p_addr_t;	// is written to file
+	using alignment_t = uint32_t;	// is written to file
+	using blocksize_t = uint32_t;	// is written to file
+	using poolId_t = size_t;
 
 
 	TPoolFile(const blocksize_t maxBlockSize=32768,const char *formatSignature="DavyBlox");
@@ -270,7 +270,7 @@ private:
 	};
 
 	// 'char', just to have something since the list needs to hold pointers to all types of TStaticAccesser instantiation
-	typedef TStaticPoolAccesser<char,TPoolFile<l_addr_t,p_addr_t> > CGenericPoolAccesser;
+	using CGenericPoolAccesser = TStaticPoolAccesser<char,TPoolFile<l_addr_t,p_addr_t> >;
 	vector<const CGenericPoolAccesser *> accessers;
 
 	deque<RCachedBlock *> unusedCachedBlocks;	// available, not caching anything
@@ -370,15 +370,15 @@ private:
 		// holeSizeIndex is indexed by the size a hole, the key, and its data is an iterator into holes for that unallocated block
 	
 		//          start,    size
-		typedef map<p_addr_t, blocksize_t> alloced_t;
+		using alloced_t = map<p_addr_t, blocksize_t>;
 		alloced_t alloced;
 
 		//          start,    size
-		typedef map<p_addr_t, p_addr_t> holes_t;
+		using holes_t = map<p_addr_t, p_addr_t>;
 		holes_t holes;
 
 		//               size,    iterator into holes
-		typedef multimap<p_addr_t,typename holes_t::iterator> holeSizeIndex_t;
+		using holeSizeIndex_t = multimap<p_addr_t,typename holes_t::iterator>;
 		holeSizeIndex_t holeSizeIndex;
 
 		typename holeSizeIndex_t::iterator findHoleSizeIndexEntry(const p_addr_t size,const p_addr_t addr);

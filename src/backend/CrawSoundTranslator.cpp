@@ -36,7 +36,7 @@
 #include "CSound.h"
 #include "AStatusComm.h"
 
-typedef AFrontendHooks::RawParameters RawParameters;
+using RawParameters = AFrontendHooks::RawParameters;
 
 CrawSoundTranslator::CrawSoundTranslator()
 {

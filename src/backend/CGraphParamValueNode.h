@@ -41,7 +41,7 @@ public:
 };
 
 //typedef TBasicList<CGraphParamValueNode> CGraphParamValueNodeList;
-typedef vector<CGraphParamValueNode> CGraphParamValueNodeList;
+using CGraphParamValueNodeList = vector<CGraphParamValueNode>;
 
 #include <CNestedDataFile/anytype.h>
 template<> inline const CGraphParamValueNode string_to_anytype<CGraphParamValueNode>(const string &_str,CGraphParamValueNode &ret) 

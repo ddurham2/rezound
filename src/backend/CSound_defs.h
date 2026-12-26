@@ -49,8 +49,8 @@ inline constexpr unsigned MAX_CHANNELS=8;
  */
 #ifdef _LARGEFILE_SOURCE
 	// 64 bit
-	typedef int64_t 	sample_pos_t;	// integer sample position
-	typedef long double 	sample_fpos_t;	// floating-point sample position
+	using sample_pos_t = int64_t;	// integer sample position
+	using sample_fpos_t = long double;	// floating-point sample position
 	inline constexpr sample_pos_t MAX_LENGTH=0x7fffffffffffffffLL-(1024LL*1024LL);
 #else
 	// 32 bit
@@ -84,8 +84,8 @@ inline constexpr sample_pos_t NIL_SAMPLE_POS=~((sample_pos_t)0);
 
 #elif defined(SAMPLE_TYPE_FLOAT) // 32 bit floating point PCM
 
-	typedef float sample_t;
-	typedef float mix_sample_t;
+	using sample_t = float;
+	using mix_sample_t = float;
 	inline constexpr sample_t MAX_SAMPLE=1.0f;
 	inline constexpr sample_t MIN_SAMPLE=-MAX_SAMPLE; // these should stay symetric so I don't have to handle the possibility of them being off center in the frontend rendering
 

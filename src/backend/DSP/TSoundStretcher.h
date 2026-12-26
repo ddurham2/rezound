@@ -197,10 +197,10 @@ private:
 
 
 
-	typedef sample_t (TSoundStretcher<src_type>::*getSample_t)();
+	using getSample_t = sample_t (TSoundStretcher<src_type>::*)();
 	getSample_t _getSample;
 
-	typedef sample_fpos_t (TSoundStretcher<src_type>::*getCurrentSrcPosition_t)() const;
+	using getCurrentSrcPosition_t = sample_fpos_t (TSoundStretcher<src_type>::*)() const;
 	getCurrentSrcPosition_t _getCurrentSrcPosition;
 };
 

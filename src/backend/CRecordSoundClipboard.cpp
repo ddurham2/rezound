@@ -32,7 +32,7 @@
 #include "ASoundRecorder.h"
 #include "ASoundPlayer.h" // to be able to call aboutToRecord and doneRecording
 
-typedef TPoolAccesser<sample_t,CSound::PoolFile_t > CClipboardPoolAccesser;
+using CClipboardPoolAccesser = TPoolAccesser<sample_t,CSound::PoolFile_t >;
 
 CRecordSoundClipboard::CRecordSoundClipboard(const string description,const string _workingFilename,ASoundPlayer *_soundPlayer) :
 	ASoundClipboard(description),
