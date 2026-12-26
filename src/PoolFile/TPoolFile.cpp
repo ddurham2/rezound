@@ -345,7 +345,7 @@ template<class l_addr_t,class p_addr_t>
 
 	try
 	{
-		std::unique_ptr<int8_t> temp(new int8_t[maxBlockSize]);
+		std::unique_ptr<int8_t[]> temp(new int8_t[maxBlockSize]);
 
 		const p_addr_t length=blockFile.getSize();
 
@@ -1237,7 +1237,7 @@ template<class l_addr_t,class p_addr_t>
 		}
 
 		const size_t memSize = SAT[poolId].size()*RLogicalBlock().getMemSize(FORMAT_VERSION);
-		std::unique_ptr<uint8_t> mem(new uint8_t[memSize]);
+		std::unique_ptr<uint8_t[]> mem(new uint8_t[memSize]);
 
 		// write each SAT entry
 		size_t offset=0;
@@ -1321,7 +1321,7 @@ template<class l_addr_t,class p_addr_t>
 
 		// read SAT into mem buffer
 		const size_t memSize = SATSize*RLogicalBlock().getMemSize(formatVersion);
-		std::unique_ptr<uint8_t> mem(new uint8_t[memSize]);
+		std::unique_ptr<uint8_t[]> mem(new uint8_t[memSize]);
 		f->read(mem.get(),memSize,fileHandle);
 
 		const blocksize_t maxBlockSize=poolInfo.isValid ? getMaxBlockSizeFromAlignment(poolInfo.alignment) : 0;
@@ -1500,7 +1500,7 @@ template<class l_addr_t,class p_addr_t>
 	 */
 
 	bool didSomething=false;
-	std::unique_ptr<int8_t> temp(new int8_t[maxBlockSize]);
+	std::unique_ptr<int8_t[]> temp(new int8_t[maxBlockSize]);
 
 	//    addr     size
 	map<p_addr_t,p_addr_t> physicalBlockList;
