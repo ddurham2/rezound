@@ -213,7 +213,7 @@ void ASoundRecorder::onData(sample_t *samples,const size_t _sampleFramesRecorded
 	// give realtime peak data updates
 	for(unsigned i=0;i<channelCount;i++)
 	{
-		auto maxSample=convert_sample<float,sample_t>(lastPeakValues[i]);
+		mix_sample_t maxSample=convert_sample<float,sample_t>(lastPeakValues[i]);
 		const sample_t *_samples=samples+i;
 		for(size_t t=0;t<sampleFramesRecorded;t++)
 		{
