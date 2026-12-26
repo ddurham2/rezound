@@ -411,6 +411,39 @@ TEST_F(TranslatorTest, LoadsOggSavedThroughLibvorbis)
 	EXPECT_EQ(loaded->getUserNotes(),"these are the user notes\nTITLE=old ogg");
 }
 
+// Writes data/old_tpoolfile.rez, a .rez file saved by the pool file code as it was while it was
+// still the template TPoolFile<sample_pos_t,uint64_t>, so later changes can be checked against it.
+// Disabled so it doesn't overwrite the fixture; to regenerate it (only if the format is meant to change):
+//   test_backend --gtest_also_run_disabled_tests --gtest_filter='*WriteRezFixture*'
+TEST_F(TranslatorTest, DISABLED_WriteRezFixture)
+{
+	std::unique_ptr<CSound> original=makeSound();
+	{
+		CSoundLocker sl(original.get(),true);
+		const AFrontendHooks::RezSaveParameters parameters={aetPCMSigned16BitInteger};
+		original->getGeneralDataAccesser<AFrontendHooks::RezSaveParameters>("RezSaveParameters").write(&parameters,1);
+	}
+	const string filename=string(TEST_DATA_DIR)+"/old_tpoolfile.rez";
+	unlink(filename.c_str());
+	ASSERT_TRUE(ASoundTranslator::findTranslator(filename,true,false)->saveSound(filename,original.get(),false));
+}
+
+TEST_F(TranslatorTest, LoadsRezSavedByTheTemplatedPoolFile)
+{
+	std::unique_ptr<CSound> loaded=load(copyFixture("old_tpoolfile.rez"));
+	EXPECT_EQ(loaded->getLength(),length);
+	EXPECT_EQ(loaded->getSampleRate(),rate);
+	ASSERT_EQ(loaded->getChannelCount(),2u);
+	EXPECT_EQ(loaded->getGeneralDataAccesser<AFrontendHooks::RezSaveParameters>("RezSaveParameters")[0].audioEncodingType,aetPCMSigned16BitInteger);
+	const std::vector<Cue> cues=cuesOf(loaded.get());
+	ASSERT_EQ(cues.size(),2u);
+	EXPECT_EQ(cues[0].name,"verse"); EXPECT_EQ(cues[0].time,11025); EXPECT_TRUE(cues[0].isAnchored);
+	EXPECT_EQ(cues[1].name,"chorus; part 2"); EXPECT_EQ(cues[1].time,33075); EXPECT_FALSE(cues[1].isAnchored);
+	EXPECT_EQ(loaded->getUserNotes(),"these are the user notes\nsecond line");
+	for(unsigned c=0;c<2;c++)
+		EXPECT_LT(relativeError(loaded.get(),c),1e-3) << "channel " << c;
+}
+
 // --- raw PCM --------------------------------------------------------------
 
 TEST_F(TranslatorTest, RawRoundTripsEverySampleFormat)
