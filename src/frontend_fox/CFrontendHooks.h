@@ -24,6 +24,8 @@
 #include "../../config/common.h"
 #include "fox_compat.h"
 
+#include <map>
+
 #include "../backend/AFrontendHooks.h"
 
 #ifdef FOX_NO_NAMESPACE
@@ -43,11 +45,9 @@ class CMacroActionParamsDialog;
 class CJACKPortChoiceDialog;
 class CRezSaveParametersDialog;
 class CRawDialog;
-class COggDialog;
-class CMp3Dialog;
 class CVoxDialog;
 class CMIDIDumpSampleIdDialog;
-class ClibaudiofileSaveParametersDialog;
+class CSaveOptionsDialog;
 
 class CFrontendHooks : public AFrontendHooks
 {
@@ -79,8 +79,6 @@ public:
 
 	bool promptForRezSaveParameters(RezSaveParameters &parameters);
 	bool promptForRawParameters(RawParameters &parameters,bool showOffsetAndLengthParameters);
-	bool promptForOggCompressionParameters(OggCompressionParameters &parameters);
-	bool promptForMp3CompressionParameters(Mp3CompressionParameters &parameters);
 	bool promptForVoxParameters(VoxParameters &parameters);
 
 #ifdef ENABLE_LADSPA
@@ -91,7 +89,7 @@ public:
 	bool promptForOpenMIDISampleDump(int &sysExChannel,int &waveformId);
 	bool promptForSaveMIDISampleDump(int &sysExChannel,int &waveformId,int &loopType);
 
-	bool promptForlibaudiofileSaveParameters(libaudiofileSaveParameters &parameters,const string formatName);
+	bool promptForSaveOptions(const SoundFormat &format,SaveOptions &options);
 
 private:
 	FXWindow *mainWindow;
@@ -109,11 +107,9 @@ private:
 	CJACKPortChoiceDialog *JACKPortChoiceDialog;
 	CRezSaveParametersDialog *rezSaveParametersDialog;
 	CRawDialog *rawDialog;
-	COggDialog *oggDialog;
-	CMp3Dialog *mp3Dialog;
 	CVoxDialog *voxDialog;
 	CMIDIDumpSampleIdDialog *MIDIDumpSampleIdDialog;
-	ClibaudiofileSaveParametersDialog *libaudiofileSaveParametersDialog;
+	map<string,CSaveOptionsDialog *> saveOptionsDialogs; // by format id, created when first needed
 };
 
 #endif

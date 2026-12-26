@@ -226,7 +226,7 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 				pos+=chunkSize;
 
 				if(SIGPIPECaught)
-					throw runtime_error(string(__func__)+" -- lame aborted -- check stderr for more information");
+					throw runtime_error(string(__func__)+" -- vox aborted -- check stderr for more information");
 
 				if(fwrite(buffer.data(),sizeof(int16_t)*channelCount,chunkSize,p)!=chunkSize)
 					fprintf(stderr,"%s -- dropped some data while writing\n",__func__);

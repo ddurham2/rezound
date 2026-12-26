@@ -21,8 +21,66 @@
 #include "ASoundTranslator.h"
 #include "CSound.h"
 #include "AStatusComm.h"
+#include "AFrontendHooks.h"
+#include "settings.h"
 
 #include <stdexcept>
+#include <set>
+
+#include <CNestedDataFile/CNestedDataFile.h>
+
+// --- SaveOption --------------------------------------------------
+
+SaveOption SaveOption::choice(const string key,const string label,const vector<string> &choices,int defaultIndex,const string tip)
+{
+	SaveOption o;
+	o.type=tChoice;
+	o.key=key;
+	o.label=label;
+	o.tip=tip;
+	o.choices=choices;
+	o.minValue=0;
+	o.maxValue=(int)choices.size()-1;
+	o.value=defaultIndex;
+	return o;
+}
+
+SaveOption SaveOption::integer(const string key,const string label,int minValue,int maxValue,int defaultValue,const string units,const string tip)
+{
+	SaveOption o;
+	o.type=tInteger;
+	o.key=key;
+	o.label=label;
+	o.tip=tip;
+	o.units=units;
+	o.minValue=minValue;
+	o.maxValue=maxValue;
+	o.value=defaultValue;
+	return o;
+}
+
+SaveOption SaveOption::boolean(const string key,const string label,bool defaultValue,const string tip)
+{
+	SaveOption o;
+	o.type=tBoolean;
+	o.key=key;
+	o.label=label;
+	o.tip=tip;
+	o.minValue=0;
+	o.maxValue=1;
+	o.value=defaultValue ? 1 : 0;
+	return o;
+}
+
+const SaveOption &findSaveOption(const SaveOptions &options,const string key)
+{
+	for(size_t t=0;t<options.size();t++)
+	{
+		if(options[t].key==key)
+			return options[t];
+	}
+	throw runtime_error(string(__func__)+" -- internal error -- no save option with key: "+key);
+}
 
 vector<const ASoundTranslator *> ASoundTranslator::registeredTranslators;
 
@@ -170,74 +228,137 @@ const vector<const ASoundTranslator *> ASoundTranslator::getTranslators()
 
 const vector<string> ASoundTranslator::getFlatFormatList()
 {
+	if(registeredTranslators.size()<=0)
+		buildRegisteredTranslatorsVector();
+
 	vector<string> v;
-	
 	for(size_t t=0;t<registeredTranslators.size();t++)
 	{
-		const vector<string> formatNames=registeredTranslators[t]->getFormatNames();
-		const vector<vector<string> > formatFileMasks=registeredTranslators[t]->getFormatFileMasks();
-		for(size_t i=0;i<formatNames.size();i++)
+		const vector<SoundFormat> formats=registeredTranslators[t]->getFormats();
+		for(size_t i=0;i<formats.size();i++)
 		{
-			for(size_t k=0;k<formatFileMasks[i].size();k++)
-			{
-				// only return formats with masks that are in the form: "*.ext" and trim off the *. in front
-				// this is because existing code used to use this when only extensions were returned by
-				// ASoundTranslator objects and not a generic filemask.  If I need to accomodate things
-				// furthur later, then I will.
-				if(formatFileMasks[i][k].substr(0,2)=="*.")
-					v.push_back(formatFileMasks[i][k].substr(2)+" ["+formatNames[i]+"]");
-			}
+			if(!formats[i].canSave)
+				continue;
+			for(size_t k=0;k<formats[i].extensions.size();k++)
+				v.push_back(formats[i].extensions[k]+" ["+formats[i].name+"]");
 		}
 	}
 
 	return v;
 }
 
+const vector<SoundFormat> ASoundTranslator::getFormats() const
+{
+	const vector<string> names=getFormatNames();
+	const vector<vector<string> > fileMasks=getFormatFileMasks();
+	vector<SoundFormat> formats;
+	for(size_t i=0;i<names.size();i++)
+	{
+		SoundFormat f;
+		f.name=names[i];
+		for(size_t k=0;k<fileMasks[i].size();k++)
+		{
+			// only masks in the form "*.ext" name an extension
+			if(fileMasks[i][k].substr(0,2)=="*.")
+				f.extensions.push_back(fileMasks[i][k].substr(2));
+		}
+		f.id=f.extensions.empty() ? names[i] : f.extensions[0];
+		formats.push_back(f);
+	}
+	return formats;
+}
+
+bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &options,bool useLastUserPrefs)
+{
+	// formats the user has been prompted for during this session
+	static set<string> promptedFormats;
+
+	const string keyPrefix="SaveOptions" DOT format.id;
+
+	// replace the defaults with the values chosen last time
+	if(gSettingsRegistry)
+	{
+		for(size_t t=0;t<options.size();t++)
+		{
+			SaveOption &o=options[t];
+			const string key=keyPrefix DOT o.key;
+			if(o.fromSound || gSettingsRegistry->keyExists(key)!=CNestedDataFile::ktValue)
+				continue;
+			if(o.type==SaveOption::tChoice)
+			{ // choices are remembered by name since the list can differ between builds
+				const string value=gSettingsRegistry->getValue<string>(key);
+				for(size_t i=0;i<o.choices.size();i++)
+				{
+					if(o.choices[i]==value)
+						o.value=(int)i;
+				}
+			}
+			else
+			{
+				const int value=gSettingsRegistry->getValue<int>(key);
+				if(value>=o.minValue && value<=o.maxValue)
+					o.value=value;
+			}
+		}
+	}
+
+	if(options.empty() || !gFrontendHooks)
+		return true;
+
+	if(useLastUserPrefs && promptedFormats.count(format.id))
+		return true;
+
+	if(!gFrontendHooks->promptForSaveOptions(format,options))
+		return false;
+	promptedFormats.insert(format.id);
+
+	if(gSettingsRegistry)
+	{
+		for(size_t t=0;t<options.size();t++)
+		{
+			const SaveOption &o=options[t];
+			const string key=keyPrefix DOT o.key;
+			if(o.type==SaveOption::tChoice)
+			{
+				if(o.value>=0 && (size_t)o.value<o.choices.size())
+					gSettingsRegistry->setValue<string>(key,o.choices[o.value]);
+			}
+			else
+				gSettingsRegistry->setValue<int>(key,o.value);
+		}
+	}
+
+	return true;
+}
+
 
 // === Register Implemented Sound Translators ===========================================
 
 #include "CrezSoundTranslator.h"
-#include "ClibvorbisSoundTranslator.h"
-#include "CFLACSoundTranslator.h"
-#include "ClibaudiofileSoundTranslator.h"
+#include "Cold_rezSoundTranslator.h"
 #include "CMIDISDSSoundTranslator.h"
-#include "ClameSoundTranslator.h"
+#include "ClibavSoundTranslator.h"
 #include "CvoxSoundTranslator.h"
 #include "CrawSoundTranslator.h"
-#include "Cold_rezSoundTranslator.h"
 void ASoundTranslator::buildRegisteredTranslatorsVector()
 {
 	registeredTranslators.clear();
 
+	// the order matters: the first whose supportsFormat() recognizes a file
+	// loads it, so the ones that check for a signature come before libav,
+	// which recognizes almost anything
+
 	static const CrezSoundTranslator rezSoundTranslator;
 	registeredTranslators.push_back(&rezSoundTranslator);
 
-#if defined(HAVE_LIBVORBIS) && defined(HAVE_LIBOGG)
-	static const ClibvorbisSoundTranslator libvorbisSoundTranslator;
-	registeredTranslators.push_back(&libvorbisSoundTranslator);
-#endif
-
-#ifdef HAVE_LIBFLACPP
-	static const CFLACSoundTranslator FLACSoundTranslator;
-	registeredTranslators.push_back(&FLACSoundTranslator);
-#endif
-
-#ifdef HAVE_LIBAUDIOFILE
-	static const ClibaudiofileSoundTranslator libaudiofileSoundTranslator;
-	registeredTranslators.push_back(&libaudiofileSoundTranslator);
-
-	static const CrawSoundTranslator rawSoundTranslator;
-	registeredTranslators.push_back(&rawSoundTranslator);
-#endif
+	static const Cold_rezSoundTranslator old_rezSoundTranslator;
+	registeredTranslators.push_back(&old_rezSoundTranslator);
 
 	static const CMIDISDSSoundTranslator MIDISDSSoundTranslator;
 	registeredTranslators.push_back(&MIDISDSSoundTranslator);
 
-	if(ClameSoundTranslator::checkForApp())
-	{
-		static const ClameSoundTranslator lameSoundTranslator;
-		registeredTranslators.push_back(&lameSoundTranslator);
-	}
+	static const ClibavSoundTranslator libavSoundTranslator;
+	registeredTranslators.push_back(&libavSoundTranslator);
 
 	if(CvoxSoundTranslator::checkForApp())
 	{
@@ -245,7 +366,6 @@ void ASoundTranslator::buildRegisteredTranslatorsVector()
 		registeredTranslators.push_back(&voxSoundTranslator);
 	}
 
-	static const Cold_rezSoundTranslator old_rezSoundTranslator;
-	registeredTranslators.push_back(&old_rezSoundTranslator);
+	static const CrawSoundTranslator rawSoundTranslator;
+	registeredTranslators.push_back(&rawSoundTranslator);
 }
-

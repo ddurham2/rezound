@@ -44,8 +44,6 @@ add_executable(rezound
 	CKeyBindingsDialog.h
 	CLADSPAActionDialog.cpp
 	CLADSPAActionDialog.h
-	ClibaudiofileSaveParametersDialog.cpp
-	ClibaudiofileSaveParametersDialog.h
 	CMacroActionParamsDialog.cpp
 	CMacroActionParamsDialog.h
 	CMainWindow.cpp
@@ -54,12 +52,8 @@ add_executable(rezound
 	CMetersWindow.h
 	CMIDIDumpSampleIdDialog.cpp
 	CMIDIDumpSampleIdDialog.h
-	CMp3Dialog.cpp
-	CMp3Dialog.h
 	CNewSoundDialog.cpp
 	CNewSoundDialog.h
-	COggDialog.cpp
-	COggDialog.h
 	CPasteChannelsDialog.cpp
 	CPasteChannelsDialog.h
 	CProgressDialog.cpp
@@ -72,6 +66,8 @@ add_executable(rezound
 	CRecordMacroDialog.h
 	CRezSaveParametersDialog.cpp
 	CRezSaveParametersDialog.h
+	CSaveOptionsDialog.cpp
+	CSaveOptionsDialog.h
 	CSoundFileManager.cpp
 	CSoundFileManager.h
 	CSoundWindow.cpp

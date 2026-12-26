@@ -177,7 +177,7 @@ set(CPACK_PACKAGE_EXECUTABLES "MyExecutable" "My Executable")
 
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64") # obtained from `dpkg --print-architecture` .. 32bit builds are not recommended any longer
 #set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.0), libgcc1 (>= 1:3.4.2-12)")  TODO figure out a way to use dpkg-shlibdeps  or  continue working on my shell script compute_deb_deps.sh
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "lame;cdrdao")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "cdrdao")
 
 # TODO this cpack stuff is totally cool.. but I will need to work out how the rezound binary can locate the data-dir since these packages all seem to assume relocatability.. perhaps there's a configuration that it writes as to where it installed stuff
 include(CPack)

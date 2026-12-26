@@ -28,6 +28,68 @@
 
 #include "CSound_defs.h"
 
+/*
+ * Describes one file format a translator handles, so the frontend and the
+ * rest of the backend don't need format-specific knowledge.
+ */
+struct SoundFormat
+{
+	enum CueSupport
+	{
+		csNone,		// cues are not saved
+		csApproximate,	// cues are saved, but positions may be rounded (e.g. to milliseconds)
+		csExact		// cues are saved at their exact sample positions
+	};
+
+	SoundFormat() : canLoad(true), canSave(true), cueSupport(csNone), notesSupport(false) {}
+	SoundFormat(const string _id,const string _name,const vector<string> _extensions,bool _canLoad,bool _canSave,CueSupport _cueSupport,bool _notesSupport) :
+		id(_id), name(_name), extensions(_extensions), canLoad(_canLoad), canSave(_canSave), cueSupport(_cueSupport), notesSupport(_notesSupport) {}
+
+	string id;			// stable identifier (e.g. "wav"); used as a settings key
+	string name;			// name shown to the user (e.g. "Wave/RIFF")
+	vector<string> extensions;	// lowercase, without the dot; the first is the preferred one
+	bool canLoad;
+	bool canSave;
+	CueSupport cueSupport;
+	bool notesSupport;
+};
+
+/*
+ * One user-settable parameter for saving a format (e.g. bit rate).  A
+ * translator describes its parameters with these and the frontend renders
+ * them generically (AFrontendHooks::promptForSaveOptions), so a new format
+ * or parameter needs no frontend code.
+ */
+struct SaveOption
+{
+	enum Types
+	{
+		tChoice,	// value is an index into choices
+		tInteger,	// value is in [minValue,maxValue]
+		tBoolean	// value is 0 or 1
+	};
+
+	SaveOption() : type(tBoolean), minValue(0), maxValue(1), value(0), fromSound(false) {}
+
+	static SaveOption choice(const string key,const string label,const vector<string> &choices,int defaultIndex,const string tip="");
+	static SaveOption integer(const string key,const string label,int minValue,int maxValue,int defaultValue,const string units="",const string tip="");
+	static SaveOption boolean(const string key,const string label,bool defaultValue,const string tip="");
+
+	Types type;
+	string key;		// stable identifier (e.g. "bit_rate"); used as a settings key
+	string label;		// shown to the user; must be unique among a format's options
+	string tip;
+	string units;		// tInteger only
+	vector<string> choices;	// tChoice only
+	int minValue,maxValue;	// tInteger only
+	int value;		// current value; set to the default before prompting
+	bool fromSound;		// the default describes the sound being saved (e.g. its original sample format), so the value the user chose last time doesn't replace it
+};
+typedef vector<SaveOption> SaveOptions;
+
+// returns the option with the given key, or throws
+const SaveOption &findSaveOption(const SaveOptions &options,const string key);
+
 class ASoundTranslator
 {
 public:
@@ -56,6 +118,10 @@ public:
 	virtual const vector<string> getFormatNames() const=0;			// return a list of format names than this derivation handles
 	virtual const vector<vector<string> > getFormatFileMasks() const=0;	// return a group of filemasks for each format name that is supported (i.e. "*.wav")
 
+	// describes each format this translator handles; the default builds the list
+	// from getFormatNames() and getFormatFileMasks(), marking each as loadable and saveable
+	virtual const vector<SoundFormat> getFormats() const;
+
 	// returns a translator object that can handle loading the given file (detected either by the file contents or filename extention)
 	// an exception is thrown if no translator can handle it
 	// ??? perhaps I should have some enum here which indicates a desired format incase the extension is non-standard
@@ -63,9 +129,19 @@ public:
 
 	static const ASoundTranslator *findRawTranslator();
 	static const vector<const ASoundTranslator *> getTranslators();
-	static const vector<string> getFlatFormatList(); // returns a flattened list of every supported extension followed by a " [" then the format name then "]'
+	static const vector<string> getFlatFormatList(); // returns a flattened list of every saveable extension followed by a " [" then the format name then "]'
 
 protected:
+
+	/*
+	 * Gets the options for saving the given format.  options holds the
+	 * defaults on entry.  Values the user chose last time (remembered in
+	 * the settings registry) replace the defaults, then the user is
+	 * prompted unless useLastUserPrefs is true and the user was already
+	 * prompted for this format during this session.  Returns false if the
+	 * user cancelled.
+	 */
+	static bool getSaveOptions(const SoundFormat &format,SaveOptions &options,bool useLastUserPrefs);
 
 	// ??? It might make sense to swap the return values of these before anyone codes
 		// these should return true normally, or they should return false if cancelled

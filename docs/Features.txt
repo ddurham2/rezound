@@ -1,13 +1,10 @@
 - File Formats:
 	- Native ReZound
-	- WAVE				(libaudiofile)
-	- AIFF/AIFF-C			(libaudiofile)
-	- NeXT/Sun 			(libaudiofile)
-	- Berkeley/IRCAM/CARL		(libaudiofile)
-	- raw				(libaudiofile)
-	- Ogg Vorbis			(libogg and libvorbis)
-	- MPEG Layer-3,2,1		(lame)
-	- FLAC (preliminary)		(libFLAC LIBFLAC++)
+	- Loading anything FFmpeg can decode
+	- Saving through FFmpeg: WAVE, AIFF, NeXT/Sun, Berkeley/IRCAM/CARL, FLAC,
+	  Ogg Vorbis, Ogg Opus, MPEG Layer-3, MPEG-4 audio (AAC/ALAC), Matroska
+	  audio and WavPack (those FFmpeg has the encoder for)
+	- raw
 	- MIDI Sample Dump Standard	(/dev/midi)
 
 - Audio I/O Interfaces

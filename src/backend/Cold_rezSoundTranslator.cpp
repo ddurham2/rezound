@@ -175,3 +175,13 @@ const vector<vector<string> > Cold_rezSoundTranslator::getFormatFileMasks() cons
 	return list;
 }
 
+const vector<SoundFormat> Cold_rezSoundTranslator::getFormats() const
+{
+	vector<SoundFormat> formats=ASoundTranslator::getFormats();
+	for(size_t t=0;t<formats.size();t++)
+	{
+		formats[t].id="old_rez";
+		formats[t].canSave=false;
+	}
+	return formats;
+}

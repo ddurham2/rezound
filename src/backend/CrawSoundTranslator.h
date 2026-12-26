@@ -23,11 +23,14 @@
 
 #include "../../config/common.h"
 
-#ifdef HAVE_LIBAUDIOFILE
+#include "ASoundTranslator.h"
+#include "AFrontendHooks.h"
 
-#include "ClibaudiofileSoundTranslator.h"
-
-class CrawSoundTranslator : public ClibaudiofileSoundTranslator
+/*
+ * Loads and saves headerless PCM data, asking the user for the layout
+ * (AFrontendHooks::promptForRawParameters).
+ */
+class CrawSoundTranslator : public ASoundTranslator
 {
 public:
 	CrawSoundTranslator();
@@ -40,15 +43,15 @@ public:
 	const vector<string> getFormatNames() const;
 	const vector<vector<string> > getFormatFileMasks() const;
 
+	// these do the work after the parameters are known (exposed for tests)
+	static bool loadRaw(const string filename,CSound *sound,const AFrontendHooks::RawParameters &parameters);
+	static bool saveRaw(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,const AFrontendHooks::RawParameters &parameters);
+
 protected:
 
 	bool onLoadSound(const string filename,CSound *sound) const;
 	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const;
 
-private:
-
 };
-
-#endif // HAVE_LIBAUDIOFILE
 
 #endif

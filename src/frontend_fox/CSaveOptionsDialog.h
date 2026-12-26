@@ -1,5 +1,5 @@
 /* 
- * Copyright (C) 2002 - David W. Durham
+ * Copyright (C) 2026 - David W. Durham
  * 
  * This file is part of ReZound, an audio editing application.
  * 
@@ -18,36 +18,35 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#ifndef __ClibvorbisSoundTranslator_H__
-#define __ClibvorbisSoundTranslator_H__
+#ifndef __CSaveOptionsDialog_H__
+#define __CSaveOptionsDialog_H__
 
 #include "../../config/common.h"
+#include "fox_compat.h"
 
-#if defined(HAVE_LIBVORBIS) && defined(HAVE_LIBOGG)
+#include "CActionParamDialog.h"
 
-#include "ASoundTranslator.h"
+#include "../backend/ASoundTranslator.h"
 
-class ClibvorbisSoundTranslator : public ASoundTranslator
+/*
+ * Renders the SaveOptions a translator describes for one format.  One of
+ * these is created for each format the first time it is saved.
+ */
+class CSaveOptionsDialog : public CActionParamDialog
 {
+	FXDECLARE(CSaveOptionsDialog);
 public:
-	ClibvorbisSoundTranslator();
-	virtual ~ClibvorbisSoundTranslator();
+	CSaveOptionsDialog(FXWindow *mainWindow,const SoundFormat &format,const SaveOptions &options);
+	virtual ~CSaveOptionsDialog(){}
 
-	bool handlesExtension(const string extension,const string filename) const;
-	bool supportsFormat(const string filename) const;
-
-	const vector<string> getFormatNames() const;
-	const vector<vector<string> > getFormatFileMasks() const;
+	// options holds the values to show on entry and the user's choices on return
+	bool show(SaveOptions &options);
 
 protected:
-
-	bool onLoadSound(const string filename,CSound *sound) const;
-	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const;
+	CSaveOptionsDialog() {}
 
 private:
-
+	SaveOptions builtWith; // the options the controls were created for
 };
-
-#endif // HAVE_LIBVORBIS && HAVE_LIBOGG
 
 #endif

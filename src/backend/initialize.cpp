@@ -183,7 +183,6 @@ bool handleMoreBackendArgs(ASoundFileManager *fileManager,int argc,char *argv[])
 			playLoadedWhenDone=true;
 		}
 		else
-#ifdef HAVE_LIBAUDIOFILE
 		// also handle a --raw flag to force the loading of the following argument as a file
 		if(!forceFilenames && strcmp(argv[t],"--raw")==0)
 		{
@@ -206,7 +205,6 @@ bool handleMoreBackendArgs(ASoundFileManager *fileManager,int argc,char *argv[])
 			}
 		}
 		else
-#endif
 		// load as a filename if the first char of the arg is not a '-'
 		if(forceFilenames || argv[t][0]!='-')
 		{ // not a flag
@@ -324,9 +322,7 @@ static void printUsage(const string app)
 {
 	printf("Usage: %s [option | filename]... [-- [filename]...]\n",app.c_str());
 	printf("Options:\n");
-#ifdef HAVE_LIBAUDIOFILE
-	printf("\t--raw filename   load filename interpreted as raw data\n");
-#endif                             
+	printf("\t--raw filename   load filename interpreted as raw data\n");                             
 	printf("\n");              
 	printf("\t--help                   show this help message and exit\n");
 	printf("\t--version                show version information and exit\n");

@@ -780,7 +780,6 @@ bool CMIDISDSSoundTranslator::handlesExtension(const string extension,const stri
 
 bool CMIDISDSSoundTranslator::supportsFormat(const string filename) const
 {
-	printf("file: %s\n",filename.c_str());
 	bool ret=false;
 
 	// this won't get called from ASoundTranslator::findTranslator if filename is a device

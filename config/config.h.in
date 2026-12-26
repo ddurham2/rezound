@@ -21,16 +21,6 @@
 #cmakedefine HAVE_LIBINTL
 
 
-#cmakedefine HAVE_LIBAUDIOFILE
-
-#cmakedefine HAVE_LIBFLAC
-#cmakedefine HAVE_LIBFLACPP
-
-#cmakedefine HAVE_LIBOGG
-#cmakedefine HAVE_LIBVORBIS
-#cmakedefine HAVE_LIBVORBISENC
-#cmakedefine HAVE_LIBVORBISFILE
-
 #cmakedefine HAVE_LIBSOUNDTOUCH
 
 #cmakedefine HAVE_FFTW

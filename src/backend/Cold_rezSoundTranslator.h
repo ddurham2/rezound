@@ -36,6 +36,7 @@ public:
 
 	const vector<string> getFormatNames() const;
 	const vector<vector<string> > getFormatFileMasks() const;
+	const vector<SoundFormat> getFormats() const; // can only be loaded
 
 protected:
 

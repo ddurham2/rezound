@@ -38,3 +38,39 @@ the current implementation.
 
 
 
+
+
+libav (FFmpeg) translator: custom WAV cue and Ogg Vorbis comment code
+---------------------------------------------------------------------
+ClibavSoundTranslator loads and saves every format except .rez, raw and VOX through FFmpeg.
+A few pieces of it work around what FFmpeg doesn't do; this note explains why they exist and
+when they can be removed.
+
+WAV cues (appendWavCueChunks() and readWavCueChunks()):
+FFmpeg's WAV muxer (checked in FFmpeg 6.1 through 9.1) ignores chapters when saving and writes
+only 'fmt ', 'LIST' (INFO tags, where the user notes go as ICMT) and 'data'.  So after libav
+finishes writing a .wav, the translator appends its own 'cue ' and 'LIST adtl' chunks and fixes
+up the RIFF size.  FFmpeg's demuxer does read cues as chapters, but only when the 'cue ' chunk
+comes after the 'fmt ' chunk, and libaudiofile (which ReZound used before) wrote it before
+'fmt ', so the translator also reads the chunks itself.  ReZound's anchored flag is kept in
+the label as a trailing "|+" (anchored) or "|-", as it was with libaudiofile.
+
+To check whether a newer FFmpeg makes this code unnecessary:
+	ffmpeg -i in-with-cues.wav -map_chapters 0 -c copy out.wav
+then look for a 'cue ' chunk in out.wav, and load src/backend/test/data/old_libaudiofile.wav
+with ffprobe -show_chapters.  If FFmpeg writes the chunk (with labels), the writer can go and
+chapters can be saved through libav, keeping the "|+"/"|-" label convention.  If FFmpeg also
+reads the old file's cues, the reader can go too.
+
+Ogg Vorbis comments (readOggVorbisComments()):
+ReZound always saved each line of the user notes as a separate Vorbis comment, even lines
+without a '=', and FFmpeg drops such comments when reading.  So for Ogg Vorbis files the
+translator reads the comment packet from the Ogg pages itself.  FFmpeg is only used to read
+comments of other formats.
+
+Several CUE= comments (ClibavSoundTranslator::onSaveSound()):
+Before 8.0 (libavformat 62) FFmpeg writes only the last of several comments with the same
+key, so with FFmpeg 7.1 the cues are joined with ';' into one CUE= comment.  This can go when
+FFmpeg 8.0 becomes the minimum.
+
+AIFF markers are neither read nor written by FFmpeg; ReZound does not carry cues in AIFF files.
