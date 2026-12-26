@@ -23,6 +23,8 @@
 
 #include "../../config/common.h"
 
+#include <vector>
+
 /* --- TDSPDelay --------------------------------
  *	- This class is uses a circular buffer to delay the input values by a certain delay time
  *	- There are several ways of retrieving samples out of the delay line.
@@ -48,7 +50,6 @@ template<class sample_t> class TDSPDelay
 {
 public:
 	TDSPDelay(const unsigned _maxDelayTime=1) :
-		buffer(nullptr),
 		maxDelayTime(0),
 
 		putPos(0)
@@ -62,23 +63,17 @@ public:
 			_maxDelayTime=1;
 
 		maxDelayTime=_maxDelayTime;
-
-		if(buffer!=nullptr)
-			delete [] buffer;
-
-		buffer=new sample_t[maxDelayTime]; // expecting an exception on error rather than checking for NULL
+		buffer.assign(maxDelayTime,sample_t());
 		clear();
 	}
 
 	virtual ~TDSPDelay()
 	{
-		if(buffer!=nullptr)
-			delete [] buffer;
 	}
 
 	void clear()
 	{
-		memset(buffer,0,maxDelayTime*sizeof(*buffer));
+		std::fill(buffer.begin(),buffer.end(),sample_t());
 		putPos=2*maxDelayTime; // I don't start at zero because getSample(...) subtracts from the positions
 	}
 
@@ -122,7 +117,7 @@ public:
 
 
 PRIVATE:
-	sample_t *buffer;
+	std::vector<sample_t> buffer;
 	unsigned maxDelayTime;
 	size_t putPos;
 };

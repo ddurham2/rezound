@@ -378,7 +378,7 @@ private:
 		tempKernel=nullptr;
 
 		// allocate zeroed-out phase response if it wasn't given
-		auto *phase=new coefficient_t[responseSize];
+		std::vector<coefficient_t> phase(responseSize);
 		if(_phase==nullptr)
 		{ // create all zero phase array
 			for(size_t t=0;t<responseSize;t++)
@@ -469,8 +469,6 @@ private:
 
 		}
 #endif
-
-		delete [] phase;
 
 		return tempKernel;
 	}
