@@ -90,7 +90,9 @@ bool CConvolutionFilter::doActionSizeSafe(CActionSound *actionSound,bool prepare
 
 	// for lack of a better way.. I just make a link of the file and load that temp file incase it's already opened.. perhaps I should use the loaded CSound object if it exists (but right now there's not an easy way to do that)
 	// 	in which case I would need a pointer to the gSoundFileManager which could be passed to the factory object when it's constructed in CMainWindow.cpp
-	symlink(filename.c_str(),tempFilename.c_str());
+	unlink(tempFilename.c_str()); // one left behind by a crash would point at the wrong file
+	if(symlink(filename.c_str(),tempFilename.c_str())!=0)
+		throw runtime_error(string(__func__)+" -- cannot create '"+tempFilename+"' -- "+strerror(errno));
 	try
 	{
 		const ASoundTranslator *translator=ASoundTranslator::findTranslator(tempFilename,false,openFilterKernelAsRaw);

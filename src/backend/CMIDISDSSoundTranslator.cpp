@@ -85,6 +85,20 @@ static int full_read(int fd,unsigned char *buffer,int len)
 	return l;
 }
 
+// writes a 6-byte handshake message (WAIT, ACK, CANCEL, ...) to the device
+static void send_message(int fd,const unsigned char buffer[6])
+{
+	if(write(fd,buffer,6)!=6)
+		throw runtime_error(string(__func__)+" -- error writing to midi device -- "+strerror(errno));
+}
+
+// the same, for a CANCEL sent while giving up anyway: a failure changes nothing
+static void try_send_message(int fd,const unsigned char buffer[6]) noexcept
+{
+	if(write(fd,buffer,6)!=6)
+		{ /* nothing more to do */ }
+}
+
 static void print_hex(unsigned char *buffer,int len)
 {
 	printf("------------\n");fflush(stdout);
@@ -344,7 +358,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			unsigned char buffer[]={0xf0,0x7e,0,0x7c,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=0;
-			write(fd,buffer,6);
+			send_message(fd,buffer);
 		}
 
 #ifdef DEBUG_PRINT
@@ -374,7 +388,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			unsigned char buffer[]={0xf0,0x7e,0,0x7f,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=0;
-			write(fd,buffer,6);
+			send_message(fd,buffer);
 		}
 
 #ifdef DEBUG_PRINT
@@ -463,7 +477,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 				unsigned char buffer[]={0xf0,0x7e,0,0x7f,0,0xf7};
 				buffer[2]=sysExChannel;
 				buffer[4]=expectedPacketNumber;
-				write(fd,buffer,6);
+				send_message(fd,buffer);
 			}
 
 			if(statusBar.update(lengthRead))
@@ -478,7 +492,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 					unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 					buffer[2]=sysExChannel;
 					buffer[4]=expectedPacketNumber;
-					write(fd,buffer,6);
+					try_send_message(fd,buffer);
 				}
 				break;
 			}
@@ -497,7 +511,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=0;
-			write(fd,buffer,6);
+			try_send_message(fd,buffer);
 		}
 		close(fd);
 		throw;
@@ -740,7 +754,7 @@ bool CMIDISDSSoundTranslator::onSaveSound(const string filename,const CSound *so
 					unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 					buffer[2]=sysExChannel;
 					buffer[4]=packetSeq;
-					write(fd,buffer,6);
+					try_send_message(fd,buffer);
 				}
 				ret=false;
 				break;
@@ -758,7 +772,7 @@ bool CMIDISDSSoundTranslator::onSaveSound(const string filename,const CSound *so
 			unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=packetSeq;
-			write(fd,buffer,6);
+			try_send_message(fd,buffer);
 		}
 		close(fd);
 		throw;
@@ -790,8 +804,7 @@ bool CMIDISDSSoundTranslator::supportsFormat(const string filename) const
 	if(f!=nullptr)
 	{
 		uint8_t buffer[21]={0};
-		fread(buffer,21,1,f);
-		if(buffer[0]==0xf0 && buffer[1]==0x7e && buffer[3]==0x01 && buffer[20]==0xf7)
+		if(fread(buffer,21,1,f)==1 && buffer[0]==0xf0 && buffer[1]==0x7e && buffer[3]==0x01 && buffer[20]==0xf7)
 			ret=true;
 		fclose(f);
 	}

@@ -242,7 +242,8 @@ void FXPluginRoutingParamValue::drawSolidNode(FXDCWindow &dc,const RNodeDesc &de
 {
 	REntity *entity;
 	REntity::RNode *node;
-	findNode(desc,entity,node);
+	if(!findNode(desc,entity,node))
+		return;
 
 	FXint x,y;
 	getNodePosition(node,x,y);
@@ -381,7 +382,8 @@ long FXPluginRoutingParamValue::onPaint(FXObject *sender,FXSelector sel,void *pt
 		// figure out output node screen location
 		REntity *srcEntity;
 		REntity::RNode *srcNode;
-		findNode(c.src,srcEntity,srcNode);
+		if(!findNode(c.src,srcEntity,srcNode))
+			continue;
 
 		FXint x1,y1;
 		getNodePosition(srcNode,x1,y1);
@@ -390,7 +392,8 @@ long FXPluginRoutingParamValue::onPaint(FXObject *sender,FXSelector sel,void *pt
 		// figure out input node screen location
 		REntity *destEntity;
 		REntity::RNode *destNode;
-		findNode(c.dest,destEntity,destNode);
+		if(!findNode(c.dest,destEntity,destNode))
+			continue;
 
 		FXint x2,y2;
 		getNodePosition(destNode,x2,y2);

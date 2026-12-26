@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include <atomic>
+#include <filesystem>
 #include <memory>
 #include <thread>
 #include <vector>
@@ -95,7 +96,7 @@ protected:
 	void TearDown() override
 	{
 		player.reset();
-		system(("rm -rf '"+workDir+"'").c_str());
+		std::error_code ec; std::filesystem::remove_all(workDir,ec);
 	}
 
 	// a 2-channel sound whose samples vary so every peak chunk is distinct

@@ -133,12 +133,12 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 			if(dup(pipe_ends[0])!=0)
 			{
 				fprintf(stderr,"dup didn't assign to stdin\n");
-				return(nullptr);
+				_exit(127);
 			}
 			close(pipe_ends[0]);
 			close(pipe_ends[1]);
 			execlp("/bin/sh","/bin/sh","-c",cmd,NULL);
-			return(nullptr); // just to make compiler happy
+			_exit(127); // exec failed: the child must not return into ReZound
 		}
 		else
 		{ /* parent */
@@ -163,16 +163,16 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 		{ /* child */
 
 			// redirect stdout
-			close(1);
-			dup(pipe_ends[1]); // this will replace file descriptor 1
+			if(dup2(pipe_ends[1],1)==-1)
+				_exit(127);
 			close(pipe_ends[1]);
 			close(pipe_ends[0]);
 
 			// redirect stderr
 			if(errStream)
 			{
-				close(2);
-				dup(err_pipe_ends[1]); // this will replace file descriptor 2
+				if(dup2(err_pipe_ends[1],2)==-1)
+					_exit(127);
 				close(err_pipe_ends[1]);
 				close(err_pipe_ends[0]);
 			}
@@ -180,7 +180,7 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 			// close stdin
 			close(0);
 			execlp("/bin/sh","/bin/sh","-c",cmd,NULL);
-			return(nullptr); // just to make compiler happy
+			_exit(127); // exec failed: the child must not return into ReZound
 		}
 		else
 		{ /* parent */

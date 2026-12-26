@@ -5,6 +5,7 @@
 #include "gtest/gtest.h"
 
 #include <numbers>
+#include <filesystem>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -90,7 +91,7 @@ protected:
 
 	void TearDown() override
 	{
-		system(("rm -rf '"+dir+"'").c_str());
+		std::error_code ec; std::filesystem::remove_all(dir,ec);
 	}
 
 	std::unique_ptr<CSound> makeSound()

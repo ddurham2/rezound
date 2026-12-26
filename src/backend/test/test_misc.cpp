@@ -23,6 +23,7 @@
 #include <endian_util.h>
 #include <CNestedDataFile/CNestedDataFile.h>
 #include "../CSound_defs.h"
+#include "../mypopen.h"
 
 namespace old_anytype {
 #define NO_LOCALE(stream) stream.imbue(std::locale::classic());
@@ -309,3 +310,41 @@ TEST(EndianUtil, ConvertsToAndFromTheHostsEndian)
 }
 
 } // namespace
+
+// --- mypopen ---
+
+static string readAll(FILE *f)
+{
+	string out;
+	char buf[256];
+	size_t n;
+	while((n=fread(buf,1,sizeof(buf),f))>0)
+		out.append(buf,n);
+	return out;
+}
+
+TEST(MyPopen, ReadsStdoutAndStderrSeparately)
+{
+	FILE *err=nullptr;
+	FILE *out=mypopen("echo to-stdout; echo to-stderr 1>&2","r",&err);
+	ASSERT_NE(out,nullptr);
+	ASSERT_NE(err,nullptr);
+	EXPECT_EQ(readAll(out),"to-stdout\n");
+	EXPECT_EQ(readAll(err),"to-stderr\n");
+	EXPECT_EQ(mypclose(out),0);
+}
+
+TEST(MyPopen, WritesToTheCommandsStdin)
+{
+	const string file=(std::filesystem::temp_directory_path()/("rezound_mypopen_"+istring(getpid()))).string();
+	FILE *in=mypopen(("cat > '"+file+"'").c_str(),"w");
+	ASSERT_NE(in,nullptr);
+	fputs("piped data\n",in);
+	EXPECT_EQ(mypclose(in),0); // waits for the command to finish
+
+	std::ifstream f(file);
+	string line;
+	std::getline(f,line);
+	EXPECT_EQ(line,"piped data");
+	std::filesystem::remove(file);
+}

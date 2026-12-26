@@ -73,9 +73,9 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool prep
 
 	int state=0;
 	sample_pos_t quietBeginPos=start;
-	sample_pos_t quietEndPos;
-	sample_pos_t quietCounter;
-	sample_pos_t unquietCounter;
+	sample_pos_t quietEndPos=start;	// these three are set on entering the states that use them
+	sample_pos_t quietCounter=0;
+	sample_pos_t unquietCounter=0;
 	CDSPRMSLevelDetector levelDetector(max((sample_pos_t)1,ms_to_samples(detectorWindow,actionSound->sound->getSampleRate())));
 	const CRezPoolAccesser src=actionSound->sound->getAudio(0); // ??? which channel to use or both? (prompt the user!)
 	for(sample_pos_t pos=start;pos<=stop;pos++)

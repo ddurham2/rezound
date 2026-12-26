@@ -87,11 +87,11 @@ bool CShortenQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool p
 
 	int state=0;
 	sample_pos_t dQuietBeginPos=start;
-	sample_pos_t dQuietEndPos;
+	sample_pos_t dQuietEndPos=start;	// the end positions and counters are set on entering the states that use them
 	sample_pos_t sQuietBeginPos=0;
-	sample_pos_t sQuietEndPos;
-	sample_pos_t quietCounter;
-	sample_pos_t unquietCounter;
+	sample_pos_t sQuietEndPos=0;
+	sample_pos_t quietCounter=0;
+	sample_pos_t unquietCounter=0;
 	CDSPRMSLevelDetector levelDetector(max((sample_pos_t)1,ms_to_samples(detectorWindow,actionSound->sound->getSampleRate())));
 
 	std::unique_ptr<const CRezPoolAccesser> srces[MAX_CHANNELS];

@@ -38,6 +38,13 @@ Cold_rezSoundTranslator::~Cold_rezSoundTranslator()
 {
 }
 
+// reads one 32-bit header field; a short read means the file is truncated
+static void readHeaderField(FILE *f,int32_t &v)
+{
+	if(fread(&v,sizeof(v),1,f)!=1)
+		throw runtime_error("Cold_rezSoundTranslator -- error reading the header, or the file is truncated");
+}
+
 bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 {
 	FILE *f=nullptr;
@@ -57,26 +64,25 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		if(f==nullptr)
 			throw runtime_error(string(__func__)+" -- error opening '"+filename+"' -- "+strerror(errno));
 
-		fread(Header,1,4,f);
-		if(strncmp(Header,"sNdF",4)!=0)
+		if(fread(Header,1,4,f)!=4 || strncmp(Header,"sNdF",4)!=0)
 			throw runtime_error(string(__func__)+" -- not a valid sound file or corrupt data");
 
 		int32_t tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		if(tmp>CURRENT_FORMAT_VERSION)
 			throw runtime_error(string(__func__)+" -- version of format is too great");
 		
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		unsigned channelCount=tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		unsigned sampleRate=tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		//unsigned bits=tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		Data_Style=(RezDataStyles)tmp;
 
 		unsigned size=(CPath(filename).getSize()-ftell(f))/(channelCount*sizeof(int16_t));
@@ -147,8 +153,7 @@ bool Cold_rezSoundTranslator::supportsFormat(const string filename) const
 	if(f!=nullptr)
 	{
 		char buffer[5]={0};
-		fread(buffer,1,4,f);
-		if(strncmp(buffer,"sNdF",4)==0)
+		if(fread(buffer,1,4,f)==4 && strncmp(buffer,"sNdF",4)==0)
 			oldFormat=true;
 		fclose(f);
 	}
