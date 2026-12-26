@@ -112,6 +112,23 @@ add_subdirectory(src/frontend_fox)
 add_subdirectory(src/PoolFile/test)
 add_subdirectory(src/backend/test)
 
+# ReZound's own code builds without warnings; keep it that way.  Turn this off
+# if a newer compiler than the ones tested (gcc 11, 12) warns about something.
+# Applied per target so fetched code (googletest) isn't affected.
+option(REZOUND_WERROR "Treat compiler warnings as errors in ReZound's own code" ON)
+if (REZOUND_WERROR)
+	foreach(t misc PoolFile backend rezound test_poolfile test_backend)
+		target_compile_options(${t} PRIVATE -Werror)
+	endforeach()
+endif()
+# gcc 12 at -O2 reports -Wrestrict inside std::string for plain concatenations
+# (GCC bug 105329), dozens of times; nothing in ReZound to fix
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 12 AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+	foreach(t misc PoolFile backend rezound test_poolfile test_backend)
+		target_compile_options(${t} PRIVATE -Wno-restrict)
+	endforeach()
+endif()
+
 configure_file(${CMAKE_CURRENT_LIST_DIR}/config/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h)
 
 
