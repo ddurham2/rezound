@@ -94,7 +94,7 @@ bool CSelectionEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 	sample_pos_t stop=actionSound->stop;
 
 	// convert amount (in seconds) to a number of samples
-	const sample_pos_t samplesAmount=(sample_pos_t)sample_fpos_floor((sample_fpos_t)amount*actionSound->sound->getSampleRate());
+	const auto samplesAmount=(sample_pos_t)sample_fpos_floor((sample_fpos_t)amount*actionSound->sound->getSampleRate());
 
 	switch(selection)
 	{

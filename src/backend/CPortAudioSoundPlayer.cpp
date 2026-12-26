@@ -184,7 +184,7 @@ int CPortAudioSoundPlayer::PortAudioCallback(const void *inputBuffer,void *outpu
 int CPortAudioSoundPlayer::PortAudioCallback(void *inputBuffer,void *outputBuffer,unsigned long framesPerBuffer,PaTimestamp outTime,void *userData)
 #endif
 {
-	CPortAudioSoundPlayer* that = (CPortAudioSoundPlayer *)userData;
+	auto* that = (CPortAudioSoundPlayer *)userData;
 	if(!that->initialized) {
 		return 0;
 	}

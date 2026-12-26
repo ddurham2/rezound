@@ -147,7 +147,7 @@ public:
 
 	const sample_t processSample(const sample_t inputSample)
 	{
-		const sample_t outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
+		const auto outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
 
 		prevOutputSample2=prevOutputSample1;
 		prevOutputSample1=outputSample;
@@ -205,7 +205,7 @@ public:
 
 	const sample_t processSample(const sample_t inputSample)
 	{
-		const sample_t outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
+		const auto outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
 
 		prevOutputSample2=prevOutputSample1;
 		prevOutputSample1=outputSample;

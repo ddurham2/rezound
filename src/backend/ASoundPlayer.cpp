@@ -103,7 +103,7 @@ void ASoundPlayer::removeSoundPlayerChannel(CSoundPlayerChannel *soundPlayerChan
 
 	soundPlayerChannel->stop();
 	
-	set<CSoundPlayerChannel *>::const_iterator i=soundPlayerChannels.find(soundPlayerChannel);
+	auto i=soundPlayerChannels.find(soundPlayerChannel);
 	if(i!=soundPlayerChannels.end())
 		soundPlayerChannels.erase(i);
 }
@@ -504,7 +504,7 @@ ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 	bool initializeThrewException=false;
 	ASoundPlayer *soundPlayer=nullptr;
 
-	vector<string> methods=gSettingsRegistry->getValue<vector<string> >("AudioOutputMethods");
+	auto methods=gSettingsRegistry->getValue<vector<string> >("AudioOutputMethods");
 	
 	// add --audio-method=... to the beginning
 	if(gDefaultAudioMethod!="")

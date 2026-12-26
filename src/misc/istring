@@ -90,7 +90,7 @@
 static std::wstring convertFromString(const std::string &str){
 	std::wstring ret;
 	if(!str.empty()){
-		wchar_t *wtemp=new wchar_t[str.length()+2];
+		auto *wtemp=new wchar_t[str.length()+2];
 #if defined(_WIN32)
 		assert(MultiByteToWideChar(CP_UTF8,0,str.c_str(),(int)str.length(),NULL,0)<(int)(str.length()+1));
 		int count=MultiByteToWideChar(CP_UTF8,0,str.c_str(),(int)str.length(),wtemp,str.length()+1);

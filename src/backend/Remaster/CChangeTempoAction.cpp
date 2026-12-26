@@ -49,7 +49,7 @@ bool CChangeTempoAction::doActionSizeSafe(CActionSound *actionSound,bool prepare
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
 	const sample_pos_t oldLength=actionSound->selectionLength();
-	const sample_pos_t newLength=(sample_pos_t)(oldLength/tempoChange);
+	const auto newLength=(sample_pos_t)(oldLength/tempoChange);
 
 	if(tempoChange==0.0)
 		return false;

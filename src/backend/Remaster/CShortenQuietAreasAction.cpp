@@ -242,7 +242,7 @@ void CShortenQuietAreasAction::alterQuietAreaLength(CActionSound *actionSound,sa
 	if(dQuietAreaLength>1)
 	{ // don't do anything that at least doesn't affect two samples
 
-		const sample_pos_t dDeleteLength=(sample_pos_t)sample_fpos_round((sample_fpos_t)dQuietAreaLength*(1.0-shortenFactor));
+		const auto dDeleteLength=(sample_pos_t)sample_fpos_round((sample_fpos_t)dQuietAreaLength*(1.0-shortenFactor));
 		const sample_pos_t dDeletePos=dQuietBeginPos+((dQuietAreaLength-dDeleteLength)/2); // split the different
 		sample_pos_t sDeletePos=sQuietBeginPos+((dQuietAreaLength-dDeleteLength)/2); // same as dDeletePos except mapped into src space instead of dest space
 

@@ -93,7 +93,7 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 				const unsigned channelCount=srces.size();
 				for(sample_pos_t t=0;t<length;t++)
 				{
-					mix_sample_t s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
+					auto s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
 					for(unsigned i=1;i<channelCount;i++)
 						s+=(mix_sample_t)((*(srces[i]))[t]*_gains[i]);
 					dest[t]=ClipSample(s);
@@ -200,7 +200,7 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 				for(sample_pos_t t=0;t<length;t++)
 				{
 					// make s the mixing of all the srces
-					mix_sample_t s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
+					auto s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
 					for(unsigned i=1;i<srcChannelCount;i++)
 						s+=(mix_sample_t)((*(srces[i]))[t]*_gains[i]);
 

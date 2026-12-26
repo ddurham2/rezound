@@ -659,7 +659,7 @@ void CSoundPlayerChannel::mixOntoBuffer(const unsigned nChannels,sample_t * cons
 
 			if(loopType==ltLoopSkipMost)
 			{ // make the play position appear to skip over the middle
-				const sample_pos_t skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
+				const auto skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
 				const sample_fpos_t pos1=startPosition+skipMiddleMargin;
 				const sample_fpos_t pos2=stopPosition-skipMiddleMargin;
 				if(seekSpeed>0)
@@ -814,7 +814,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 	std::unique_lock<std::mutex> l(prebufferPositionMutex); /* ??? might be renaming this to prebufferWritingMutex */ 
 
 	// used if loopType==ltLoopSkipMost
-	const sample_pos_t skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
+	const auto skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
 	bool queueUpAGap=false;
 
 	sample_t buffer[FRAMES_PER_CHUNK*MAX_CHANNELS];

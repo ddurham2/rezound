@@ -2042,7 +2042,7 @@ bool CSound::containsCue(const string &name,size_t &index) const
 
 bool CSound::findCue(const sample_pos_t time,size_t &index) const
 {
-	const map<sample_pos_t,size_t>::const_iterator i=cueIndex.find(time);
+	const auto i=cueIndex.find(time);
 
 	if(i!=cueIndex.end())
 	{
@@ -2058,7 +2058,7 @@ bool CSound::findNearestCue(const sample_pos_t time,size_t &index,sample_pos_t &
 	if(cueIndex.empty())
 		return false;
 
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.lower_bound(time);
+	auto i=cueIndex.lower_bound(time);
 
 	if(i!=cueIndex.begin())
 	{
@@ -2070,11 +2070,11 @@ bool CSound::findNearestCue(const sample_pos_t time,size_t &index,sample_pos_t &
 		}
 		else
 		{
-			map<sample_pos_t,size_t>::const_iterator pi=i;
+			auto pi=i;
 			pi--;
 
-			const sample_pos_t d1=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)pi->first);
-			const sample_pos_t d2=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)i->first);
+			const auto d1=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)pi->first);
+			const auto d2=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)i->first);
 
 			if(d1<d2)
 			{
@@ -2099,7 +2099,7 @@ bool CSound::findNearestCue(const sample_pos_t time,size_t &index,sample_pos_t &
 
 bool CSound::findPrevCue(const sample_pos_t time,size_t &index) const
 {
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.find(time);
+	auto i=cueIndex.find(time);
 	if(i==cueIndex.end())
 		return false;
 
@@ -2111,7 +2111,7 @@ bool CSound::findPrevCue(const sample_pos_t time,size_t &index) const
 
 bool CSound::findNextCue(const sample_pos_t time,size_t &index) const
 {
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.find(time);
+	auto i=cueIndex.find(time);
 	if(i==cueIndex.end())
 		return false;
 
@@ -2128,7 +2128,7 @@ bool CSound::findPrevCueInTime(const sample_pos_t time,size_t &index) const
 		return false;
 
 	// upper_bound returns the element that is greater than the position where 'time' would be inserted if it were
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.upper_bound(time);
+	auto i=cueIndex.upper_bound(time);
 
 	if(i==cueIndex.end())
 	{
@@ -2149,7 +2149,7 @@ bool CSound::findPrevCueInTime(const sample_pos_t time,size_t &index) const
 bool CSound::findNextCueInTime(const sample_pos_t time,size_t &index) const
 {
 	// upper_bound returns the element that is greater than the position where 'time' would be inserted if it were
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.upper_bound(time);
+	auto i=cueIndex.upper_bound(time);
 
 	if(i!=cueIndex.end())
 	{

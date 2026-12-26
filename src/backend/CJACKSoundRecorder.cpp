@@ -159,7 +159,7 @@ void CJACKSoundRecorder::redo()
 
 int CJACKSoundRecorder::processAudio(jack_nframes_t nframes,void *arg)
 {
-	CJACKSoundRecorder *that=(CJACKSoundRecorder *)arg;
+	auto *that=(CJACKSoundRecorder *)arg;
 	try
 	{
 		sample_t * const tempBuffer=that->tempBuffer.data();

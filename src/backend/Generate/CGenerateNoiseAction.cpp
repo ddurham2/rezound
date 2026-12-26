@@ -140,7 +140,7 @@ bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 {
 	origLength=actionSound->sound->getLength();
 	const sample_pos_t start=actionSound->start;
-	const sample_pos_t sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
+	const auto sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
 
 	if(sampleCount==0) 
 	{
@@ -246,7 +246,7 @@ AAction::CanUndoResults CGenerateNoiseAction::canUndo(const CActionSound *action
 
 void CGenerateNoiseAction::undoActionSizeSafe(const CActionSound *actionSound)
 {
-	const sample_pos_t sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
+	const auto sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
 	actionSound->sound->removeSpace(actionSound->doChannel,actionSound->start,sampleCount,origLength);
 }
 

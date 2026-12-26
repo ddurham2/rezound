@@ -378,7 +378,7 @@ private:
 		tempKernel=nullptr;
 
 		// allocate zeroed-out phase response if it wasn't given
-		coefficient_t *phase=new coefficient_t[responseSize];
+		auto *phase=new coefficient_t[responseSize];
 		if(_phase==nullptr)
 		{ // create all zero phase array
 			for(size_t t=0;t<responseSize;t++)

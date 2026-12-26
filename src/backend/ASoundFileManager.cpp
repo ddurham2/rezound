@@ -512,7 +512,7 @@ const string ASoundFileManager::getUntitledFilename(const string directory,const
 const vector<string> ASoundFileManager::loadFilesInRegistry()
 {
 	vector<string> errors;
-	const vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	const auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
 	for(auto filename : reg)
 	{
 		try
@@ -542,14 +542,14 @@ void ASoundFileManager::registerFilename(const string filename)
 	if(isFilenameRegistered(filename))
 		throw(runtime_error(string(__func__)+" -- file already registered"));
 
-	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
 	reg.push_back(filename);
 	loadedRegistryFile->setValue<vector<string> >(LOADED_REG_KEY,reg);
 }
 
 void ASoundFileManager::unregisterFilename(const string filename)
 {
-	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
 	for(size_t t=0;t<reg.size();t++)
 	{
 		if(reg[t]==filename)
@@ -563,7 +563,7 @@ void ASoundFileManager::unregisterFilename(const string filename)
 
 bool ASoundFileManager::isFilenameRegistered(const string filename)
 {
-	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
 	for(const auto &t : reg)
 	{
 		if(t==filename)
@@ -579,7 +579,7 @@ void ASoundFileManager::updateReopenHistory(const string filename)
 	vector<string> reopenFilenames;
 	for(size_t t=0;gSettingsRegistry->keyExists("ReopenHistory" DOT "item"+istring(t));t++)
 	{
-		const string h=gSettingsRegistry->getValue<string>("ReopenHistory" DOT "item"+istring(t));
+		const auto h=gSettingsRegistry->getValue<string>("ReopenHistory" DOT "item"+istring(t));
 		if(h!=filename)
 			reopenFilenames.push_back(h);
 	}

@@ -38,7 +38,7 @@ CInsertSilenceEdit::~CInsertSilenceEdit()
 bool CInsertSilenceEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
 {
 	origLength=actionSound->sound->getLength();
-	const sample_pos_t sampleCount=(sample_pos_t)(silenceLength*actionSound->sound->getSampleRate());
+	const auto sampleCount=(sample_pos_t)(silenceLength*actionSound->sound->getSampleRate());
 	if(sampleCount>0)
 	{
 		if(actionSound->start==actionSound->sound->getLength()-1)
@@ -59,7 +59,7 @@ AAction::CanUndoResults CInsertSilenceEdit::canUndo(const CActionSound *actionSo
 
 void CInsertSilenceEdit::undoActionSizeSafe(const CActionSound *actionSound)
 {
-	const sample_pos_t sampleCount=(sample_pos_t)(silenceLength*actionSound->sound->getSampleRate());
+	const auto sampleCount=(sample_pos_t)(silenceLength*actionSound->sound->getSampleRate());
 	actionSound->sound->removeSpace(actionSound->doChannel,actionSound->start,sampleCount,origLength);
 }
 

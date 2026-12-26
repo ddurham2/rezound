@@ -52,7 +52,7 @@ bool CAddCuesAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 
 	if(cueCount==0)
 	{ // add a cue every X seconds within the selection
-		const sample_pos_t interval=(sample_pos_t)sample_fpos_round(timeInterval*actionSound->sound->getSampleRate());
+		const auto interval=(sample_pos_t)sample_fpos_round(timeInterval*actionSound->sound->getSampleRate());
 
 		if(interval<=0)
 			throw runtime_error(_("The time interval was zero"));

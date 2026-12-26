@@ -175,7 +175,7 @@ private:
 	sample_t linearInterpolate_frameSize1_GetSample()
 	{
 		const sample_fpos_t fPos=(((sample_fpos_t)(pos++))/toLength*(srcLength))+srcOffset;
-		const sample_pos_t iPos=(sample_pos_t)fPos;
+		const auto iPos=(sample_pos_t)fPos;
 		const float p2=fPos-iPos;
 		const float p1=1.0-p2;
 		return((sample_t)(p1*src[iPos]+p2*src[iPos+1]));
@@ -183,7 +183,7 @@ private:
 	sample_t linearInterpolate_frameSizeN_GetSample()
 	{
 		const sample_fpos_t fPos=(((sample_fpos_t)(pos++))/toLength*(srcLength))+srcOffset;
-		const sample_pos_t iPos=(sample_pos_t)fPos;
+		const auto iPos=(sample_pos_t)fPos;
 		const float p2=fPos-iPos;
 		const float p1=1.0-p2;
 		const sample_pos_t pos=iPos*frameSize+frameOffset;

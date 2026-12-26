@@ -348,7 +348,7 @@ void CFile::setFileSize(const off_t newFileSize)
 			//                                            Petr Vandrovec
 			//                                            vandrove@vc.cvut.cz
 
-			const off_t currentFileSize=(off_t)getActualSize();
+			const auto currentFileSize=(off_t)getActualSize();
 			if(currentFileSize<=newFileSize)
 			{ // write zeros to the end of the file
 				const char buffer[1024]={0};

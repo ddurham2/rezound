@@ -166,7 +166,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	{
 		CStatusBar statusBar(_("Writing Data to Burn"),0,(sample_pos_t)((sample_fpos_t)selectionLength/sampleRate*44100),true);
 		sample_pos_t statusTotal=0;
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+		for(auto i=segments.begin();i!=segments.end();i++)
 		{
 			try
 			{
@@ -175,7 +175,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 				const sample_pos_t srcStop=i->second.second;
 				const sample_pos_t srcLength=srcStop-srcStart;
 				const sample_fpos_t fDestLength=(sample_fpos_t)srcLength/sampleRate*44100;
-				const sample_pos_t destLength=(sample_pos_t)fDestLength;
+				const auto destLength=(sample_pos_t)fDestLength;
 				const bool paddedForInterpolation=srcStop<(fullLength-8);
 		
 				FILE *f=fopen(filename.c_str(),"w");
@@ -288,7 +288,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 			catch(...)
 			{
 				// remove files that were created
-				for(segments_t::iterator i2=segments.begin();i2!=(i+1);i2++)
+				for(auto i2=segments.begin();i2!=(i+1);i2++)
 					unlink(i2->first.c_str());
 				throw;
 			}
@@ -309,7 +309,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 
 		fprintf(f,"CD_DA\n");
 		fprintf(f,"\n");
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+		for(auto i=segments.begin();i!=segments.end();i++)
 		{
 			fprintf(f,"TRACK AUDIO\n");
 			fprintf(f,"TWO_CHANNEL_AUDIO\n");

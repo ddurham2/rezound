@@ -575,8 +575,8 @@ void AAction::prepareForInnerCrossfade(const CActionSound *actionSound)
 		if(!getResultingCrossfadePoints(actionSound,startPos,stopPos))
 			throw EUserMessage("Cannot anticipate certain information necessary to do an inner crossfade for action");
 
-		sample_pos_t crossfadeStartTime=(sample_pos_t)(gCrossfadeStartTime*actionSound->sound->getSampleRate()/1000.0);
-		sample_pos_t crossfadeStopTime=(sample_pos_t)(gCrossfadeStopTime*actionSound->sound->getSampleRate()/1000.0);
+		auto crossfadeStartTime=(sample_pos_t)(gCrossfadeStartTime*actionSound->sound->getSampleRate()/1000.0);
+		auto crossfadeStopTime=(sample_pos_t)(gCrossfadeStopTime*actionSound->sound->getSampleRate()/1000.0);
 
 		// don't go off the end of the sound
 		crossfadeStartTime=min(crossfadeStartTime,actionSound->sound->getLength()-startPos);
@@ -739,7 +739,7 @@ void AAction::crossfadeEdgesOuter(const CActionSound *actionSound)
 	crossfadeMoveMul=2;
 
 	// crossfade at the start position
-	sample_pos_t crossfadeTime=(sample_pos_t)(gCrossfadeStartTime*actionSound->sound->getSampleRate()/1000.0);
+	auto crossfadeTime=(sample_pos_t)(gCrossfadeStartTime*actionSound->sound->getSampleRate()/1000.0);
 		// make crossfadeTime smaller if there isn't room around the start position to fully do the crossfade
 	crossfadeTime=min(crossfadeTime,min(actionSound->start,(actionSound->sound->getLength()-actionSound->start)));
 
@@ -810,7 +810,7 @@ void AAction::crossfadeEdgesOuter(const CActionSound *actionSound)
 	{ // don't do stop crossfade if they're the same point
 	
 		// crossfade at the stop position
-		sample_pos_t crossfadeTime=(sample_pos_t)(gCrossfadeStopTime*actionSound->sound->getSampleRate()/1000.0);
+		auto crossfadeTime=(sample_pos_t)(gCrossfadeStopTime*actionSound->sound->getSampleRate()/1000.0);
 			// make crossfadeTime smaller if there isn't room around the stop position to fully do the crossfade
 		crossfadeTime=min(crossfadeTime,min(actionSound->stop,actionSound->sound->getLength()-(actionSound->stop+1)));
 

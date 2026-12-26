@@ -184,7 +184,7 @@ int CJACKSoundPlayer::processAudio(jack_nframes_t nframes,void *arg)
  * to memory could page fault and cause disk access.  (same goes for the recorder too)
  */
 
-	CJACKSoundPlayer *that=(CJACKSoundPlayer *)arg;
+	auto *that=(CJACKSoundPlayer *)arg;
 	if(!that->initialized) {
 		return 0;
 	}
@@ -199,7 +199,7 @@ int CJACKSoundPlayer::processAudio(jack_nframes_t nframes,void *arg)
 		const unsigned channelCount=that->devices[0].channelCount;
 		for(unsigned i=0;i<channelCount;i++)
 		{
-			jack_default_audio_sample_t *out=(jack_default_audio_sample_t *)jack_port_get_buffer(that->output_ports[i],nframes);
+			auto *out=(jack_default_audio_sample_t *)jack_port_get_buffer(that->output_ports[i],nframes);
 
 			const sample_t *tt=tempBuffer+i;
 			for(unsigned t=0;t<nframes;t++,tt+=channelCount)
@@ -224,7 +224,7 @@ int CJACKSoundPlayer::processAudio(jack_nframes_t nframes,void *arg)
 
 int CJACKSoundPlayer::sampleRateChanged(jack_nframes_t nframes,void *arg)
 {
-	CJACKSoundPlayer *that=(CJACKSoundPlayer *)arg;
+	auto *that=(CJACKSoundPlayer *)arg;
 
 	that->devices[0].sampleRate=nframes; // ??? this is simply always device zero for now
 	CJACKSoundPlayer::hack_sampleRate=nframes;

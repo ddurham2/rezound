@@ -49,7 +49,7 @@ bool CVariedRepeatEffect::doActionSizeSafe(CActionSound *actionSound,bool prepar
 			
 			for(sample_pos_t t=0;t<lTime;t++)
 			{
-				const sample_pos_t repeat=(sample_pos_t)(LFO->getValue(t)*(selectionLength));
+				const auto repeat=(sample_pos_t)(LFO->getValue(t)*(selectionLength));
 				for(sample_pos_t p=0;p<repeat && t<lTime;p++,t++)
 					dest[start+t]=src[p];
 

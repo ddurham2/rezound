@@ -213,7 +213,7 @@ void ASoundRecorder::onData(sample_t *samples,const size_t _sampleFramesRecorded
 	// give realtime peak data updates
 	for(unsigned i=0;i<channelCount;i++)
 	{
-		mix_sample_t maxSample=convert_sample<float,sample_t>(lastPeakValues[i]);
+		auto maxSample=convert_sample<float,sample_t>(lastPeakValues[i]);
 		const sample_t *_samples=samples+i;
 		for(size_t t=0;t<sampleFramesRecorded;t++)
 		{
@@ -469,7 +469,7 @@ ASoundRecorder *ASoundRecorder::createInitializedSoundRecorder(CSound *sound)
 	bool initializeThrewException=false;
 	ASoundRecorder *soundRecorder=nullptr;
 
-	vector<string> methods=gSettingsRegistry->getValue<vector<string> >("AudioInputMethods");
+	auto methods=gSettingsRegistry->getValue<vector<string> >("AudioInputMethods");
 
 	// add --audio-method=... to the beginning
 	if(gDefaultAudioMethod!="")

@@ -111,12 +111,12 @@ public:
 	{
 		// Only the fractional part of the delay uses floating point.  (Computing putPos-delayTime
 		// as a float lost precision once putPos passed 2^24, about 6 minutes of audio.)
-		const unsigned wholeDelay=(unsigned)delayTime; // floored
+		const auto wholeDelay=(unsigned)delayTime; // floored
 		const float fraction=delayTime-wholeDelay;
 
 		const sample_t newer=buffer[(putPos-wholeDelay)%maxDelayTime];
 		const sample_t older=buffer[(putPos-wholeDelay-1)%maxDelayTime];
-		const sample_t s=(sample_t)((1.0f-fraction)*newer + fraction*older);
+		const auto s=(sample_t)((1.0f-fraction)*newer + fraction*older);
 		return(s);
 	}
 

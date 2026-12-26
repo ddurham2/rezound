@@ -84,7 +84,7 @@ static double decodeSample(const uint8_t *p,const SampleLayout &l,bool bigEndian
 	{
 		if(l.bytes==4)
 		{
-			const uint32_t u=(uint32_t)v;
+			const auto u=(uint32_t)v;
 			float f;
 			memcpy(&f,&u,4);
 			return f;
@@ -111,7 +111,7 @@ static void encodeSample(double d,uint8_t *p,const SampleLayout &l,bool bigEndia
 	{
 		if(l.bytes==4)
 		{
-			const float f=(float)d;
+			const auto f=(float)d;
 			uint32_t u;
 			memcpy(&u,&f,4);
 			v=u;

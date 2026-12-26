@@ -934,7 +934,7 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 	 */
 	if(ret && st->duration>0 && in.p->duration_estimation_method==AVFMT_DURATION_FROM_STREAM)
 	{
-		const sample_pos_t declared=(sample_pos_t)av_rescale_q(st->duration,st->time_base,AVRational{1,(int)sampleRate});
+		const auto declared=(sample_pos_t)av_rescale_q(st->duration,st->time_base,AVRational{1,(int)sampleRate});
 		if(declared>0 && declared<pos && pos-declared<=8192)
 			pos=declared;
 	}
@@ -1170,7 +1170,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 				cues.push_back(Cue(sound->getCueName(t),(sample_pos_t)av_rescale(time-saveStart,enc.p->sample_rate,soundRate),sound->isCueAnchored(t)));
 		}
 	}
-	const sample_pos_t savedLength=(sample_pos_t)av_rescale(saveLength,enc.p->sample_rate,soundRate);
+	const auto savedLength=(sample_pos_t)av_rescale(saveLength,enc.p->sample_rate,soundRate);
 
 	// tags
 	AVDictionary **tags=def->tagsInStream ? &st->metadata : &out.p->metadata;
@@ -1240,7 +1240,7 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 			throw runtime_error(string(__func__)+" -- out of memory");
 		for(size_t t=0;t<chapterCues.size();t++)
 		{
-			AVChapter *ch=(AVChapter *)av_mallocz(sizeof(AVChapter));
+			auto *ch=(AVChapter *)av_mallocz(sizeof(AVChapter));
 			if(!ch)
 				throw runtime_error(string(__func__)+" -- out of memory");
 			out.p->chapters[out.p->nb_chapters++]=ch;

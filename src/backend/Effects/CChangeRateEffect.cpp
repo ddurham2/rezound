@@ -100,7 +100,7 @@ bool CChangeRateEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 
 				const sample_fpos_t m=(s2-s1)/(readStop-readStart);
 
-				sample_pos_t _subWriteLength=(sample_pos_t)sample_fpos_round(getWriteLength(oldLength,rateNode1,rateNode2));
+				auto _subWriteLength=(sample_pos_t)sample_fpos_round(getWriteLength(oldLength,rateNode1,rateNode2));
 				if(_subWriteLength>0 && writePos+_subWriteLength>=(dest.getSize()+1)) // fudge fix for the above rounding creating one too many samples
 					_subWriteLength--;
 				const sample_pos_t subWriteLength=_subWriteLength;
@@ -113,7 +113,7 @@ bool CChangeRateEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					for(sample_pos_t t=0;t<subWriteLength;t++)
 					{
 						const sample_fpos_t dReadPos=(sample_fpos_exp(m*(t+c))+b)/m;
-						const sample_pos_t iReadPos=(sample_pos_t)dReadPos;
+						const auto iReadPos=(sample_pos_t)dReadPos;
 						const float p2=dReadPos-iReadPos;	// i.e. 53.4 -> .4 (40%)
 						const float p1=1.0-p2;			// i.e. 53.4 -> .6 (60%)
 
@@ -136,7 +136,7 @@ bool CChangeRateEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 						for(sample_pos_t t=0;t<subWriteLength;t++)
 						{
 							const sample_fpos_t dReadPos=t*subReadLength/subWriteLength+readStart;
-							const sample_pos_t iReadPos=(sample_pos_t)dReadPos;
+							const auto iReadPos=(sample_pos_t)dReadPos;
 							const float p2=dReadPos-iReadPos;	// i.e. 53.4 -> .4 (40%)
 							const float p1=1.0-p2;			// i.e. 53.4 -> .6 (60%)
 
@@ -152,7 +152,7 @@ bool CChangeRateEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					}
 					else
 					{ // just copy the data
-						sample_pos_t copyLength=(sample_pos_t)((readStop-readStart)+1);
+						auto copyLength=(sample_pos_t)((readStop-readStart)+1);
 						if(copyLength>0 && writePos+copyLength>=(dest.getSize()+1)) // fudge fix
 							copyLength--;
 						// whup, can't do status bar ??? unless I were to call copyData in 100 chunks perhaps

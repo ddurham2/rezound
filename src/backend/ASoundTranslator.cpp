@@ -285,7 +285,7 @@ bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &opt
 				continue;
 			if(o.type==SaveOption::tChoice)
 			{ // choices are remembered by name since the list can differ between builds
-				const string value=gSettingsRegistry->getValue<string>(key);
+				const auto value=gSettingsRegistry->getValue<string>(key);
 				for(size_t i=0;i<o.choices.size();i++)
 				{
 					if(o.choices[i]==value)

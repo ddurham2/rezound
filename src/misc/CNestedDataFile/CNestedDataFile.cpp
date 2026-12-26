@@ -264,7 +264,7 @@ const vector<string> CNestedDataFile::prvGetChildKeys(const string &_parentKey,b
 		}
 	}
 
-	for(map<string,CVariant>::const_iterator i=scope->members.begin();i!=scope->members.end();i++)
+	for(auto i=scope->members.begin();i!=scope->members.end();i++)
 		childKeys.push_back(i->first);
 
 	return childKeys;
@@ -284,7 +284,7 @@ bool CNestedDataFile::findVariantNode(CVariant *&retValue,const string &key,int 
 	size_t pos=key.find(delim,offset);
 	if(pos==string::npos)
 	{ // no dot found, then we're now asking for a member of the current scope
-		map<string,CVariant>::const_iterator i=variant->members.find(key.substr(offset));
+		auto i=variant->members.find(key.substr(offset));
 		if(i==variant->members.end())
 			return false;
 		else
@@ -296,7 +296,7 @@ bool CNestedDataFile::findVariantNode(CVariant *&retValue,const string &key,int 
 	else
 	{ // dot found, then we must be asking for a nested scope
 		const string subKey=key.substr(offset,pos-offset);
-		map<string,CVariant>::const_iterator i=variant->members.find(subKey);
+		auto i=variant->members.find(subKey);
 		if(i==variant->members.end())
 			return false;
 		else
@@ -324,7 +324,7 @@ void CNestedDataFile::prvCreateKey(const string &key,int offset,const CVariant &
 			throw runtime_error(string(__func__)+" -- '"+key+"' resolves too soon to a value at: '"+string(key,offset+pos)+"' from "+filename);
 
 		const string subKey=key.substr(offset,pos-offset);
-		map<string,CVariant>::const_iterator i=variant->members.find(subKey);
+		auto i=variant->members.find(subKey);
 		if(i==variant->members.end())
 		{ // create a new scope
 			variant->members[subKey]=CVariant(ktScope);
@@ -518,7 +518,7 @@ void CNestedDataFile::CVariant::readFromFile(const CNestedDataFile *f,const stri
 	// merge their contents with ours
 	type=v->type;
 	stringValue=v->stringValue;
-	for(map<string,CVariant>::const_iterator i=v->members.begin(); i!=v->members.end(); i++)
+	for(auto i=v->members.begin(); i!=v->members.end(); i++)
 		members[i->first]=i->second;
 }
 

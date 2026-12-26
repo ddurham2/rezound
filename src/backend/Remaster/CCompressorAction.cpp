@@ -74,8 +74,8 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					const sample_pos_t _stop=stop-hWindowSize;
 					while(destPos<=_stop)
 					{
-						const mix_sample_t s_level=(mix_sample_t)(src_alt[srcPos+hWindowSize]*inputGain);
-						const mix_sample_t s_input=(mix_sample_t)(src[srcPos++]*inputGain);
+						const auto s_level=(mix_sample_t)(src_alt[srcPos+hWindowSize]*inputGain);
+						const auto s_input=(mix_sample_t)(src[srcPos++]*inputGain);
 						dest[destPos]=ClipSample(compressor.processSample(s_input,s_level)*outputGain);
 
 						if(statusBar.update(destPos))
@@ -98,7 +98,7 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					while(destPos<=stop)
 					{
 						
-						const mix_sample_t s=(mix_sample_t)(src[srcPos++]*inputGain);
+						const auto s=(mix_sample_t)(src[srcPos++]*inputGain);
 						dest[destPos]=ClipSample(compressor.processSample(s,s)*outputGain);
 
 						if(statusBar.update(destPos))

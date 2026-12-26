@@ -112,7 +112,7 @@ static const segments_t parse_segment_cues(const CSound &sound,const sample_pos_
 	
 	// remove segments with the same start and stop
 	startOver:
-	for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+	for(auto i=segments.begin();i!=segments.end();i++)
 	{
 		if(i->second.first==i->second.second)
 		{

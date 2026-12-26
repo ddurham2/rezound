@@ -206,7 +206,7 @@ TEST(ConvertSample, CoversEveryPairOfTypes)
 {
 	for(int32_t v=INT8_MIN;v<=INT8_MAX;v++)
 	{
-		const int8_t s=(int8_t)v;
+		const auto s=(int8_t)v;
 		EXPECT_EQ((convert_sample<int8_t,int24_t>(s)).get(),v*65536);
 		EXPECT_EQ((convert_sample<int8_t,int32_t>(s)),v*16777216);
 		EXPECT_EQ((convert_sample<int8_t,double>(s)),v/127.0);

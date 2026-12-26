@@ -69,7 +69,7 @@ void CMacroRecorder::stopRecording()
 		else
 		{
 			// now add the macro name to the selectable list of macro's to play
-			vector<string> macroNames=file->getValue<vector<string> >("MacroNames");
+			auto macroNames=file->getValue<vector<string> >("MacroNames");
 			macroNames.push_back(macroName);
 
 			// sort the macro names
@@ -169,10 +169,10 @@ void CMacroRecorder::popAction(const string actionName)
 void CMacroRecorder::removeMacro(CNestedDataFile *file,const string macroName)
 {
 	// get the current list of macro names
-	vector<string> macroNames=file->getValue<vector<string> >("MacroNames");
+	auto macroNames=file->getValue<vector<string> >("MacroNames");
 
 	// remove the name from the list
-	for(vector<string>::iterator i=macroNames.begin();i!=macroNames.end();i++)
+	for(auto i=macroNames.begin();i!=macroNames.end();i++)
 	{
 		if((*i)==macroName)
 		{

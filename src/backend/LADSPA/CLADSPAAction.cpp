@@ -169,7 +169,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	for(unsigned t=0;t<actionSound->sound->getChannelCount();t++)
 		destChannelsWrittenTo.push_back(0);
 
-	const sample_pos_t chunkCount=(sample_pos_t)sample_fpos_ceil((sample_fpos_t)selectionLength/BUFFER_SIZE);
+	const auto chunkCount=(sample_pos_t)sample_fpos_ceil((sample_fpos_t)selectionLength/BUFFER_SIZE);
 
 	for(unsigned a=0;a<channelMapping.inputMappings.size();a++)
 	{

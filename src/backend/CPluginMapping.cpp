@@ -116,19 +116,19 @@ void CPluginMapping::readFromFile(const CNestedDataFile *f,const string key)
 	
 	// write inputMappings
 	inputMappings.clear();
-	size_t inputMappingsSize_a=f->getValue<size_t>(key DOT "n_inputMappings0");
+	auto inputMappingsSize_a=f->getValue<size_t>(key DOT "n_inputMappings0");
 	for(size_t a=0;a<inputMappingsSize_a;a++)
 	{
 		vector<vector<RInputDesc> > inputMapping_a;
 
 		const string key_a=key DOT "sub"+istring(a);
-		size_t inputMappingsSize_b=f->getValue<size_t>(key_a DOT "n_inputMappings1");
+		auto inputMappingsSize_b=f->getValue<size_t>(key_a DOT "n_inputMappings1");
 		for(size_t b=0;b<inputMappingsSize_b;b++)
 		{
 			vector<RInputDesc> inputMapping_b;
 
 			const string key_b=key_a DOT "sub"+istring(b);
-			size_t inputMappingsSize_c=f->getValue<size_t>(key_b DOT "n_inputMappings2");
+			auto inputMappingsSize_c=f->getValue<size_t>(key_b DOT "n_inputMappings2");
 			for(size_t c=0;c<inputMappingsSize_c;c++)
 			{
 				RInputDesc inputMapping_c(0,0,(RInputDesc::WhenDataRunsOut)0,(RInputDesc::HowMuch)0,0.0);
@@ -147,19 +147,19 @@ void CPluginMapping::readFromFile(const CNestedDataFile *f,const string key)
 	
 	// write outputMappings
 	outputMappings.clear();
-	size_t outputMappingsSize_a=f->getValue<size_t>(key DOT "n_outputMappings0");
+	auto outputMappingsSize_a=f->getValue<size_t>(key DOT "n_outputMappings0");
 	for(size_t a=0;a<outputMappingsSize_a;a++)
 	{
 		vector<vector<ROutputDesc> > outputMapping_a;
 
 		const string key_a=key DOT "sub"+istring(a);
-		size_t outputMappingsSize_b=f->getValue<size_t>(key_a DOT "n_outputMappings1");
+		auto outputMappingsSize_b=f->getValue<size_t>(key_a DOT "n_outputMappings1");
 		for(size_t b=0;b<outputMappingsSize_b;b++)
 		{
 			vector<ROutputDesc> outputMapping_b;
 
 			const string key_b=key_a DOT "sub"+istring(b);
-			size_t outputMappingsSize_c=f->getValue<size_t>(key_b DOT "n_outputMappings2");
+			auto outputMappingsSize_c=f->getValue<size_t>(key_b DOT "n_outputMappings2");
 			for(size_t c=0;c<outputMappingsSize_c;c++)
 			{
 				ROutputDesc outputMapping_c(0,0.0);
@@ -178,13 +178,13 @@ void CPluginMapping::readFromFile(const CNestedDataFile *f,const string key)
 	
 	// write passThrus
 	passThrus.clear();
-	size_t passThrusSize_a=f->getValue<size_t>(key DOT "n_passThrus0");
+	auto passThrusSize_a=f->getValue<size_t>(key DOT "n_passThrus0");
 	for(size_t a=0;a<passThrusSize_a;a++)
 	{
 		vector<RInputDesc> passThru_a;
 
 		const string key_a=key DOT "sub"+istring(a);
-		size_t passThrusSize_b=f->getValue<size_t>(key_a DOT "n_passThrus1");
+		auto passThrusSize_b=f->getValue<size_t>(key_a DOT "n_passThrus1");
 		for(size_t b=0;b<passThrusSize_b;b++)
 		{
 			RInputDesc passThru_b(0,0,(RInputDesc::WhenDataRunsOut)0,(RInputDesc::HowMuch)0,0.0);

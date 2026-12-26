@@ -96,8 +96,8 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 				const sample_pos_t _stop=stop-hWindowSize;
 				while(destPos<=_stop)
 				{
-					const mix_sample_t s_level=(mix_sample_t)(src_alt[srcPos+hWindowSize]);
-					const mix_sample_t s_input=(mix_sample_t)(src[srcPos++]);
+					const auto s_level=(mix_sample_t)(src_alt[srcPos+hWindowSize]);
+					const auto s_input=(mix_sample_t)(src[srcPos++]);
 					const mix_sample_t currentLevel=detector.readLevel(s_level);
 
 					if(normalizationLevel>(maxGain*currentLevel))
@@ -160,7 +160,7 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 			// prime the level detector
 			for(sample_pos_t t=0;t<windowSize && (srcPos+hWindowSize+t)<srcs_alt[0]->getSize();t++)
 			{
-				mix_sample_t s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize+t]);
+				auto s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize+t]);
 				for(unsigned i=1;i<nChannels;i++)
 					s_level=max((mix_sample_t)((*(srcs_alt[i]))[srcPos+hWindowSize+t]),s_level);
 				detector.updateLevel(s_level);
@@ -170,14 +170,14 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 			const sample_pos_t _stop=stop-hWindowSize;
 			while(destPos<=_stop)
 			{
-				mix_sample_t s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize]);
+				auto s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize]);
 				for(unsigned i=1;i<nChannels;i++)
 					s_level=max((mix_sample_t)((*(srcs_alt[i]))[srcPos+hWindowSize]),s_level);
 
 				const mix_sample_t currentLevel=detector.readLevel(s_level);
 				for(unsigned i=0;i<nChannels;i++)
 				{
-					const mix_sample_t s_input=(mix_sample_t)((*(srcs[i]))[srcPos]);
+					const auto s_input=(mix_sample_t)((*(srcs[i]))[srcPos]);
 					if(normalizationLevel>(maxGain*currentLevel))
 						(*(dests[i]))[destPos]=ClipSample(s_input*maxGain);
 					else

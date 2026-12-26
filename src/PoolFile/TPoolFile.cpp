@@ -698,7 +698,7 @@ template<class l_addr_t,class p_addr_t>
 template<class l_addr_t,class p_addr_t>
 	const bool TPoolFile<l_addr_t,p_addr_t>::prvGetPoolIdByName(const string poolName,poolId_t &poolId) const
 {
-	map<const string,poolId_t>::const_iterator i=poolNames.find(poolName);
+	auto i=poolNames.find(poolName);
 	if(i==poolNames.end())
 		return false;
 
@@ -733,7 +733,7 @@ template<class l_addr_t,class p_addr_t>
 	if(index>=poolNames.size())
 		throw runtime_error(string(__func__)+" -- index out of bounds: "+istring(index));
 
-	map<const string,poolId_t>::const_iterator i=poolNames.begin();
+	auto i=poolNames.begin();
 	advance(i,index);
 	return i->second;
 }
@@ -879,13 +879,13 @@ template<class l_addr_t,class p_addr_t>
 
 	while(!unreferencedCachedBlocks.empty())
 	{
-		typename set<RCachedBlock *>::iterator i=unreferencedCachedBlocks.begin();
+		auto i=unreferencedCachedBlocks.begin();
 		delete *i;
 		unreferencedCachedBlocks.erase(i);
 	}
 	while(!activeCachedBlocks.empty())
 	{
-		typename set<RCachedBlock *>::iterator i=activeCachedBlocks.begin();
+		auto i=activeCachedBlocks.begin();
 		delete *i;
 		activeCachedBlocks.erase(i);
 	}
@@ -1596,7 +1596,7 @@ template<class l_addr_t,class p_addr_t>
 					// find a new place to put b (look backwards, because we're building up the beginning)
 					for(auto i=physicalBlockList.rbegin();i!=physicalBlockList.rend();i++)
 					{
-						typename map<p_addr_t,p_addr_t>::reverse_iterator prev_i=i; prev_i++;
+						auto prev_i=i; prev_i++;
 						if(prev_i!=physicalBlockList.rend())
 						{
 							const p_addr_t holeStart=prev_i->first+prev_i->second;
@@ -2378,7 +2378,7 @@ template<class l_addr_t,class p_addr_t>
 	}
 
 	// the cached block structure is now unreferenced and unused
-	typename set<RCachedBlock *>::iterator i=unreferencedCachedBlocks.find(cachedBlock);
+	auto i=unreferencedCachedBlocks.find(cachedBlock);
 	if(i!=unreferencedCachedBlocks.end())
 	{
 		unreferencedCachedBlocks.erase(i);
@@ -2386,7 +2386,7 @@ template<class l_addr_t,class p_addr_t>
 	}
 	else
 	{
-		typename set<RCachedBlock *>::iterator i=activeCachedBlocks.find(cachedBlock);
+		auto i=activeCachedBlocks.find(cachedBlock);
 		if(i!=activeCachedBlocks.end())
 		{
 			activeCachedBlocks.erase(i);
@@ -2410,7 +2410,7 @@ template<class l_addr_t,class p_addr_t>
 		cachedBlock->referenceCount--;
 		if(cachedBlock->referenceCount==0)
 		{	// move cachedBlock from activeQueue to unreferencedQueue
-			typename set<RCachedBlock *>::iterator i=activeCachedBlocks.find(cachedBlock);
+			auto i=activeCachedBlocks.find(cachedBlock);
 			if(i!=activeCachedBlocks.end())
 				activeCachedBlocks.erase(i);
 			unreferencedCachedBlocks.insert(cachedBlock);
@@ -2426,14 +2426,14 @@ template<class l_addr_t,class p_addr_t>
 
 	for(auto i=activeCachedBlocks.begin();i!=activeCachedBlocks.end();)
 	{
-		typename set<RCachedBlock *>::iterator ii=i;
+		auto ii=i;
 		i++;
 		if(allPools || (*ii)->poolId==poolId)
 			invalidateCachedBlock(*ii);
 	}
 	for(auto i=unreferencedCachedBlocks.begin();i!=unreferencedCachedBlocks.end();)
 	{
-		typename set<RCachedBlock *>::iterator ii=i;
+		auto ii=i;
 		i++;
 		if(allPools || (*ii)->poolId==poolId)
 			invalidateCachedBlock(*ii);
@@ -2455,7 +2455,7 @@ template<class l_addr_t,class p_addr_t>
 	invalidateAccesser(accesser);
 
 	//						??? see about changing this to lower_bound... figure out just if lower_bound-1 or upper_bound-1 should be used
-	typename vector<const CGenericPoolAccesser *>::iterator i=find(accessers.begin(),accessers.end(),(const CGenericPoolAccesser *)accesser);
+	auto i=find(accessers.begin(),accessers.end(),(const CGenericPoolAccesser *)accesser);
 	if(i!=accessers.end())
 		accessers.erase(i);
 }
@@ -2717,7 +2717,7 @@ dprintf("alloc: case 1.5\n");
 			lastAllocAppended=false;
 
 			// check the largest hole
-			typename holeSizeIndex_t::iterator i=holeSizeIndex.end();
+			auto i=holeSizeIndex.end();
 			i--;
 		
 			if(i->first>size)
@@ -2733,7 +2733,7 @@ dprintf("alloc: case 2\n");
 				holes.erase(i->second);
 				holeSizeIndex.erase(i);
 				
-				typename holes_t::iterator hole_i=holes.insert(make_pair(newHoleStart,newHoleSize)).first;
+				auto hole_i=holes.insert(make_pair(newHoleStart,newHoleSize)).first;
 				holeSizeIndex.insert(make_pair(newHoleSize,hole_i));
 		
 				return addr;
@@ -2762,7 +2762,7 @@ template<class l_addr_t,class p_addr_t>
 	p_addr_t TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::split_block(p_addr_t addr,blocksize_t newBlockStartsAt)
 {
 dprintf("split_block: case 1\n");
-	typename alloced_t::iterator i=alloced.find(addr);
+	auto i=alloced.find(addr);
 	if(i==alloced.end())
 		throw runtime_error(string(__func__)+" -- addr is not an alloced block: "+istring(addr));
 
@@ -2785,7 +2785,7 @@ dprintf("split_block: case 1\n");
 template<class l_addr_t,class p_addr_t>
 	p_addr_t TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::partial_free(p_addr_t addr,p_addr_t newAddr,blocksize_t newSize)
 {
-	typename alloced_t::iterator i=alloced.find(addr);
+	auto i=alloced.find(addr);
 	if(i==alloced.end())
 		throw runtime_error(string(__func__)+" -- addr is not an alloced block: "+istring(addr));
 
@@ -2810,8 +2810,8 @@ template<class l_addr_t,class p_addr_t>
 		if(i!=alloced.begin())
 		{
 			// find the hole left of i
-			typename alloced_t::iterator prev_i=i; prev_i--;
-			typename holes_t::iterator holes_i=holes.find(prev_i->first+prev_i->second);
+			auto prev_i=i; prev_i--;
+			auto holes_i=holes.find(prev_i->first+prev_i->second);
 			if(holes_i==holes.end())
 			{ // (case 1) no hole to join with, so create one
 dprintf("partial_free: case 1\n");
@@ -2830,12 +2830,12 @@ dprintf("partial_free: case 2\n");
 		else
 		{ // i is the first alloced block, so check the left most hole or create a new left-most hole
 
-			typename holes_t::iterator holes_i=holes.begin();
+			auto holes_i=holes.begin();
 			if(!holes.empty() && holes_i->first<addr)
 			{ // (case 3) join with this hole
 dprintf("partial_free: case 3\n");
 				// remove the holeSizeIndex entry for the hole at addr 0
-				typename holeSizeIndex_t::iterator holeSizeIndex_i=findHoleSizeIndexEntry(holes_i->second,0);
+				auto holeSizeIndex_i=findHoleSizeIndexEntry(holes_i->second,0);
 				holeSizeIndex.erase(holeSizeIndex_i);
 
 				// update the hole at addr 0
@@ -2848,7 +2848,7 @@ dprintf("partial_free: case 3\n");
 			else
 			{ // (case 4) create a new left-most hole
 dprintf("partial_free: case 4\n");
-				typename holes_t::iterator holes_i=holes.insert(holes.begin(),make_pair(addr,newHoleSize));
+				auto holes_i=holes.insert(holes.begin(),make_pair(addr,newHoleSize));
 				holeSizeIndex.insert(make_pair(newHoleSize,holes_i));
 			}
 		}
@@ -2860,7 +2860,7 @@ dprintf("partial_free: case 4\n");
 		const p_addr_t newHoleAddr=newAddr+newSize;
 		const p_addr_t newHoleSize=(addr+i->second)-newHoleAddr;
 
-		typename holes_t::iterator holes_i=holes.find(addr+i->second);
+		auto holes_i=holes.find(addr+i->second);
 		if(holes_i==holes.end())
 		{ // (case 5) no hole found right of original allocated block, so create one
 dprintf("partial_free: case 5\n");
@@ -2873,7 +2873,7 @@ dprintf("partial_free: case 6\n");
 			const p_addr_t joinHoleAddr=holes_i->first;
 			const p_addr_t joinHoleSize=holes_i->second;
 
-			typename holes_t::iterator holes_i2=holes.insert(holes_i,make_pair(newHoleAddr,joinHoleSize+newHoleSize));
+			auto holes_i2=holes.insert(holes_i,make_pair(newHoleAddr,joinHoleSize+newHoleSize));
 			holeSizeIndex.insert(make_pair(joinHoleSize+newHoleSize,holes_i2));
 
 			// remove the index entry before erasing the hole: findHoleSizeIndexEntry() dereferences
@@ -2893,7 +2893,7 @@ dprintf("partial_free: case 6\n");
 template<class l_addr_t,class p_addr_t>
 	typename TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::holeSizeIndex_t::iterator TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::findHoleSizeIndexEntry(const p_addr_t size,const p_addr_t addr)
 {
-	typename holeSizeIndex_t::iterator holeSizeIndex_i=holeSizeIndex.find(size);
+	auto holeSizeIndex_i=holeSizeIndex.find(size);
 	while(holeSizeIndex_i!=holeSizeIndex.end())
 	{
 		if(holeSizeIndex_i->first!=size)
@@ -2916,7 +2916,7 @@ template<class l_addr_t,class p_addr_t>
 template<class l_addr_t,class p_addr_t>
 	void TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::free(p_addr_t addr)
 {
-	typename alloced_t::iterator alloced_i=alloced.find(addr);
+	auto alloced_i=alloced.find(addr);
 	if(alloced_i==alloced.end())
 		throw runtime_error(string(__func__)+" -- attempting to free something that was allocated");
 
@@ -2935,31 +2935,31 @@ template<class l_addr_t,class p_addr_t>
 	}
 	else
 	{
-		typename alloced_t::iterator prev_i=alloced_i; prev_i--;
+		auto prev_i=alloced_i; prev_i--;
 		leftwardHole=holes.find(prev_i->first+prev_i->second);
 	}
 
 	// find hole on right (set to holes.end() if there is no hole on the right)
-	typename holes_t::iterator rightwardHole=holes.find(alloced_i->first+alloced_i->second);
+	auto rightwardHole=holes.find(alloced_i->first+alloced_i->second);
 
 	if(leftwardHole==holes.end())
 	{ // no hole on the left
 		if(rightwardHole==holes.end())
 		{ // (case 1) no hole on the right either, so just make alloced the first hole
 dprintf("free: case 1\n");
-			typename holes_t::iterator hole_i=holes.insert(make_pair(alloced_i->first,alloced_i->second)).first;
+			auto hole_i=holes.insert(make_pair(alloced_i->first,alloced_i->second)).first;
 			holeSizeIndex.insert(make_pair(alloced_i->second,hole_i));
 		}
 		else
 		{ // (case 2) there is a hole only on the right, so join the free block with it
 dprintf("free: case 2\n");
 			// remove holeSizeIndex entry for rightward hole we just removed
-			typename holeSizeIndex_t::iterator holeSizeIndex_i=findHoleSizeIndexEntry(rightwardHole->second,rightwardHole->first);
+			auto holeSizeIndex_i=findHoleSizeIndexEntry(rightwardHole->second,rightwardHole->first);
 			holeSizeIndex.erase(holeSizeIndex_i);
 
 			const p_addr_t newHoleSize=alloced_i->second+rightwardHole->second;
 
-			typename holes_t::iterator hole_i=holes.insert(make_pair(alloced_i->first,newHoleSize)).first;
+			auto hole_i=holes.insert(make_pair(alloced_i->first,newHoleSize)).first;
 			holeSizeIndex.insert(make_pair(newHoleSize,hole_i));
 
 			// remove rightward hole because we've created a new hole that accounts for its space
@@ -2977,7 +2977,7 @@ dprintf("free: case 3\n");
 			leftwardHole->second+=alloced_i->second;
 
 			// remove holeSizeIndex entry for leftward hole we just updated and re-add it with new size
-			typename holeSizeIndex_t::iterator holeSizeIndex_i=findHoleSizeIndexEntry(oldHoleSize,leftwardHole->first);
+			auto holeSizeIndex_i=findHoleSizeIndexEntry(oldHoleSize,leftwardHole->first);
 			holeSizeIndex.erase(holeSizeIndex_i);
 			holeSizeIndex.insert(make_pair(leftwardHole->second,leftwardHole));
 		}
@@ -2990,7 +2990,7 @@ dprintf("free: case 4\n");
 			leftwardHole->second+=alloced_i->second+rightwardHole->second;
 
 			// remove holeSizeIndex entry for leftward hole we just updated and re-add it with the new size
-			typename holeSizeIndex_t::iterator holeSizeIndex_i=findHoleSizeIndexEntry(oldHoleSize,leftwardHole->first);
+			auto holeSizeIndex_i=findHoleSizeIndexEntry(oldHoleSize,leftwardHole->first);
 			holeSizeIndex.erase(holeSizeIndex_i);
 			holeSizeIndex.insert(make_pair(leftwardHole->second,leftwardHole));
 
@@ -3022,8 +3022,8 @@ template<class l_addr_t,class p_addr_t>
 template<class l_addr_t,class p_addr_t>
 	void TPoolFile<l_addr_t,p_addr_t>::CPhysicalAddressSpaceManager::join_blocks(p_addr_t addr1,p_addr_t addr2)
 {
-	typename alloced_t::iterator i1=alloced.find(addr1);
-	typename alloced_t::iterator i2=alloced.find(addr2);
+	auto i1=alloced.find(addr1);
+	auto i2=alloced.find(addr2);
 
 	if(i1==alloced.end())
 		throw runtime_error(string(__func__)+" -- addr1 is not allocated");
@@ -3068,7 +3068,7 @@ template<class l_addr_t,class p_addr_t>
 		// create holes that are between any alloced blocks
 		for(auto i=alloced.begin();i!=alloced.end();i++)
 		{
-			typename alloced_t::const_iterator next_i=i; next_i++;
+			auto next_i=i; next_i++;
 			if(next_i!=alloced.end())
 			{
 				const p_addr_t right_addr=i->first+i->second;
@@ -3114,7 +3114,7 @@ template<class l_addr_t,class p_addr_t>
 		set_file_size(lastAddr);
 
 		// update holes if necessary (by removing the last hole that was at lastAddr)
-		typename holes_t::iterator i=holes.find(lastAddr);
+		auto i=holes.find(lastAddr);
 		if(i!=holes.end())
 		{
 			holeSizeIndex.erase(findHoleSizeIndexEntry(i->second,i->first));
@@ -3152,7 +3152,7 @@ template<class l_addr_t,class p_addr_t>
 	// make sure no alloced blocks overlap
 	for(auto alloced_i=alloced.begin();alloced_i!=alloced.end();alloced_i++)
 	{
-		typename alloced_t::const_iterator next_alloced_i=alloced_i; next_alloced_i++;
+		auto next_alloced_i=alloced_i; next_alloced_i++;
 		if(next_alloced_i!=alloced.end())
 		{
 			if(alloced_i->first+alloced_i->second>next_alloced_i->first)
@@ -3163,7 +3163,7 @@ template<class l_addr_t,class p_addr_t>
 	// make sure no holes overlap or are consecutive(needing joining)
 	for(auto holes_i=holes.begin();holes_i!=holes.end();holes_i++)
 	{
-		typename holes_t::const_iterator next_holes_i=holes_i; next_holes_i++;
+		auto next_holes_i=holes_i; next_holes_i++;
 		if(next_holes_i!=holes.end())
 		{
 			if(holes_i->first+holes_i->second>=next_holes_i->first)

@@ -191,7 +191,7 @@ void CRecordSoundClipboard::temporarilyShortenLength(unsigned sampleRate,sample_
 	if(changeTo==getLength(sampleRate))
 		return;
 
-	sample_pos_t newLength=(sample_pos_t)sample_fpos_floor((sample_fpos_t)changeTo/(sample_fpos_t)workingFile->getSampleRate()*(sample_fpos_t)sampleRate);
+	auto newLength=(sample_pos_t)sample_fpos_floor((sample_fpos_t)changeTo/(sample_fpos_t)workingFile->getSampleRate()*(sample_fpos_t)sampleRate);
 	origLength=workingFile->getLength();
 
 	tempAudioPoolKey=workingFile->moveDataToTemp(whichChannels,newLength,workingFile->getLength()-newLength);

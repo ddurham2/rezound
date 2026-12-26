@@ -145,14 +145,14 @@ public:
 		window.putSample(newSample);
 	
 		// remove the oldest sample from the histogram
-		map<sample_t,size_t>::iterator i1=histogram.find(oldestSample);
+		auto i1=histogram.find(oldestSample);
 		if(i1->second<=1)
 			histogram.erase(i1);
 		else
 			i1->second--;
 
 		// add the new sample to the hisogram
-		map<sample_t,size_t>::iterator i2=histogram.find(newSample);
+		auto i2=histogram.find(newSample);
 		if(i2!=histogram.end())
 			i2->second++;
 		else

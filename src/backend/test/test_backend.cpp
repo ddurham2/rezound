@@ -99,7 +99,7 @@ protected:
 	// a 2-channel sound whose samples vary so every peak chunk is distinct
 	CSound *makeSound(sample_pos_t length)
 	{
-		CSound *sound=new CSound(workDir+"/test.wav",44100,2,length);
+		auto *sound=new CSound(workDir+"/test.wav",44100,2,length);
 		CSoundLocker sl(sound,false);
 		for(unsigned c=0;c<sound->getChannelCount();c++)
 		{
