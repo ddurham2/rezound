@@ -24,215 +24,77 @@
 #include "../../config/common.h"
 
 /*
- * This header files given functionality to convenient change endian-ness of values
- * and through the use of very few function names regardless of the type.
+ * Endian conversion for values read from or written to files, by type:
  *
- * To use this header file, WORDS_BIGENDIAN must be #defined if the platform is a 
- * big-endian platform and NOT defined if it's a little-endian platform.
+ *   lethe(v)  little-endian to host-endian      hetle(v)  host-endian to little-endian
+ *   bethe(v)  big-endian to host-endian         hetbe(v)  host-endian to big-endian
  *
- * Though there is only one function name with the use of C++ templates the compiler 
- * automatically chooses the implementation depending on the size of the type of the 
- * value given.  It should even be free to call the functions on say a 1 byte value 
- * that doesn't need conversion just to be complete in the code.
+ * Given a value, each returns the converted value; given a pointer, each
+ * converts the value it points to in place.  swap_endian() does the same
+ * unconditionally, and swap_endian_many(values,count) converts an array.
+ * Any trivially copyable type works (including int24_t and float).
  *
- * Having one function name for all types makes mantenence easier since for instance: 
- * changing the type size of a variable won't break the endian conversion when someone 
- * forgets to look further down the code at the specific uses of that variable.
- *
- * As a word of advice, whenever writing data to stable storage or to a network, use
- * the types defined in the now standard header file, stdint.h   It defines fixed 
- * sized typenames so that you don't have to assume the sizes of int, long, short, etc 
- *
- * float and doubles should be implemented as the same size on any ANSI C compiler that
- * has them as types.  They are supposed to follow  IEEE standards.
- *
- *
- *
- * 4 macros are defined to do endian conversion
- *
- *   lethe - given a little-endian value returns the same value in the host endian
- *   lethe - given a pointer to a little-endian value modifies the value to be the host endian
- *
- *   hetle - reverse of lethe
- *
- *   bethe - given a big-endian value returns the same value in the host endian
- *   bethe - given a pointer to a big-endian value modifies the value to be the host endian
- *
- *   hetbe - reverse of bethe
- *
- * These macros both call on swap_endian() which does the work.  This function will swap the
- * endian of the given value, or swap the endian of the value at the given pointer.  Again,
- * the parameter type determines the correct implmenation.
- *
- * There are also xxx_many() version of these macros which should accept a pointer to many
- * values and secondly a count of how many values the pointer points to.  Each value will 
- * have the endian swapped if necessary.
- *
+ * WORDS_BIGENDIAN (from config/common.h) is still there for code that must
+ * choose at preprocessing time, such as an audio device's sample format.
  */
 
-
-/* 'lethe' means little-endian to host-endian */
-/* 'hetle' means host-endian to little-endian */
-#ifdef WORDS_BIGENDIAN
-	#define lethe(value) swap_endian(value)
-	#define hetle(value) swap_endian(value)
-
-	#define lethe_many(value,count) swap_endian_many((value),(count))
-	#define hetle_many(value,count) swap_endian_many((value),(count))
-#else // assuming now a little-endian platform
-	#define lethe(value) (value)
-	#define hetle(value) (value)
-
-	#define lethe_many(value,count) (value)
-	#define hetle_many(value,count) (value)
-#endif
-
-/* 'bethe' means big-endian to host-endian */
-/* 'hetbe' means host-endian to big-endian */
-#ifdef WORDS_BIGENDIAN
-	#define bethe(value) (value)
-	#define hetbe(value) (value)
-
-	#define bethe_many(value,count) (value)
-	#define hetbe_many(value,count) (value)
-
-#else // assuming now a little-endian platform
-	#define bethe(value) swap_endian(value)
-	#define hetbe(value) swap_endian(value)
-
-	#define bethe_many(value,count) swap_endian_many((value),(count))
-	#define hetbe_many(value,count) swap_endian_many((value),(count))
-#endif
-
-#ifndef __cplusplus
-	#error this header file requires a C++ compiler
-#endif
-
-
-
-
-
 #include <stdint.h>
+
+#include <algorithm>
+#include <bit>
+#include <cstring>
+#include <type_traits>
+
+#ifdef WORDS_BIGENDIAN
+static_assert(std::endian::native==std::endian::big,"WORDS_BIGENDIAN is defined on a little-endian host");
+#else
+static_assert(std::endian::native==std::endian::little,"WORDS_BIGENDIAN is not defined on a big-endian host");
+#endif
+
 namespace endian_util
 {
-	/*
-	 * Implementations that swap the endian of a value at a memory location 
-	 */
-
-	// --- generic implementation
-	template<unsigned Size> inline static void really_swap_endian_ptr(void *_value,const unsigned size)
+	template<typename Type> inline Type byteswap(Type value)
 	{
-		uint8_t * const value=(uint8_t *)_value;
-		int k=(size+1)/2;
-		for(int t=(size/2)-1;t>=0;t--,k++)
+		static_assert(std::is_trivially_copyable_v<Type>,"only plain data can have its bytes swapped");
+		unsigned char bytes[sizeof(Type)];
+		memcpy(bytes,&value,sizeof(Type));
+		std::reverse(bytes,bytes+sizeof(Type));
+		memcpy(&value,bytes,sizeof(Type));
+		return value;
+	}
+
+	// converts value (or what it points to) when the host's endian isn't fileEndian
+	template<std::endian fileEndian,typename Type> inline Type to_from_host(Type value)
+	{
+		if constexpr(std::endian::native==fileEndian)
+			return value;
+		else if constexpr(std::is_pointer_v<Type>)
 		{
-			const uint8_t temp=value[t];
-			value[k]=value[t];
-			value[k]=temp;
+			*value=byteswap(*value);
+			return value;
 		}
+		else
+			return byteswap(value);
 	}
-
-	// --- implementation for 1 byte quantities (nothing)
-	template<> inline STATIC_TPL void really_swap_endian_ptr<1>(void *value,const unsigned size)
-	{
-		// nothing to do
-	}
-
-	// --- implementation for 2 byte quantities
-	template<> inline STATIC_TPL void really_swap_endian_ptr<2>(void *value,const unsigned size)
-	{
-		const uint16_t v=((uint16_t *)value)[0];
-		((uint16_t *)value)[0]=
-		// of 2, swap upper and lower 8 octets
-		   ((v>>8)&0x00ff) | ((v<<8)&0xff00);
-		
-	}
-
-	// --- implementation for 4 byte quantities
-	template<> inline STATIC_TPL void really_swap_endian_ptr<4>(void *value,const unsigned size)
-	{
-		const uint32_t v=((uint32_t *)value)[0];
-		((uint32_t *)value)[0]=
-		// of 4, swap upper most and lower most octets then swap two middle octets
-		   ((v>>24)&0x000000ff) | ((v<<24)&0xff000000) | 
-		   ((v>> 8)&0x0000ff00) | ((v<< 8)&0x00ff0000);
-	}
-
-	// --- implementation for 8 byte quantities
-	template<> inline STATIC_TPL void really_swap_endian_ptr<8>(void *value,const unsigned size)
-	{
-		const uint64_t v=((uint64_t *)value)[0];
-		// of 8, swap upper most and lower most octets then the next two inward, and so on ..
-		((uint64_t *)value)[0]=
-		   ((v>>56)&0x00000000000000ffLL) | ((v<<56)&0xff00000000000000LL) | 
-		   ((v>>40)&0x000000000000ff00LL) | ((v<<40)&0x00ff000000000000LL) |
-		   ((v>>24)&0x0000000000ff0000LL) | ((v<<24)&0x0000ff0000000000LL) |
-		   ((v>> 8)&0x00000000ff000000LL) | ((v<< 8)&0x000000ff00000000LL);
-	}
-
-}; // namespace endian_util
-
-
-/* 
- * These two are implemented so that if you pass it a pointer, it modifies the data 
- * you're pointing to but if you pass it a value, then it returns the modified value 
- */
-
-template<typename Type> inline static void swap_endian(Type *value)
-{
-	endian_util::really_swap_endian_ptr<sizeof(Type)>(value,sizeof(Type));
 }
 
-#include <stdint.h>
-template<typename Type> inline static const Type swap_endian(uint8_t value)
-{
-	return value;
-}
-template<typename Type> inline static const Type swap_endian(int8_t value) { return swap_endian<uint8_t>((uint8_t)value); }
+template<typename Type> inline void swap_endian(Type *value) { *value=endian_util::byteswap(*value); }
+template<typename Type> inline Type swap_endian(Type value) { return endian_util::byteswap(value); }
 
-template<typename Type> inline static const Type swap_endian(uint16_t value)
-{
-	return 
-		((value>>8)&0x00ff) | ((value<<8)&0xff00);
-}
-template<typename Type> inline static const Type swap_endian(int16_t value) { return swap_endian<uint16_t>((uint16_t)value); }
-
-template<typename Type> inline static const Type swap_endian(uint32_t value)
-{
-	return 
-	// of 4, swap upper most and lower most octets then swap two middle octets
-	   ((value>>24)&0x000000ff) | ((value<<24)&0xff000000) | 
-	   ((value>> 8)&0x0000ff00) | ((value<< 8)&0x00ff0000);
-}
-template<typename Type> inline static const Type swap_endian(int32_t value) { return swap_endian<uint32_t>((uint32_t)value); }
-template<typename Type> inline static const Type swap_endian(float value) { return swap_endian<uint32_t>(*reinterpret_cast<uint32_t *>(&value)); }
-
-template<typename Type> inline static const Type swap_endian(uint64_t value)
-{
-	return
-	   ((value>>56)&0x00000000000000ffLL) | ((value<<56)&0xff00000000000000LL) | 
-	   ((value>>40)&0x000000000000ff00LL) | ((value<<40)&0x00ff000000000000LL) |
-	   ((value>>24)&0x0000000000ff0000LL) | ((value<<24)&0x0000ff0000000000LL) |
-	   ((value>> 8)&0x00000000ff000000LL) | ((value<< 8)&0x000000ff00000000LL);
-}
-template<typename Type> inline static const Type swap_endian(int64_t value) { return swap_endian<uint64_t>((uint64_t)value); }
-template<typename Type> inline static const Type swap_endian(double value) { return swap_endian<uint64_t>(*reinterpret_cast<uint64_t *>(&value)); }
-
-
-/* generic value implementation which just uses the ptr version (which is slower) */
-template<typename Type> inline static const Type swap_endian(Type value)
-{
-	endian_util::really_swap_endian_ptr<sizeof(Type)>(&value,sizeof(Type));
-	return value;
-}
-
-
-/* this implementation takes a pointer to an array of values, the size is also given as a parameter */
-template<typename Type> inline static void swap_endian_many(Type *values,const size_t count)
+template<typename Type> inline void swap_endian_many(Type *values,const size_t count)
 {
 	for(size_t t=0;t<count;t++)
-		endian_util::really_swap_endian_ptr<sizeof(Type)>(values+t,sizeof(Type));
+		values[t]=endian_util::byteswap(values[t]);
 }
 
+template<typename Type> inline Type lethe(Type value) { return endian_util::to_from_host<std::endian::little>(value); }
+template<typename Type> inline Type hetle(Type value) { return endian_util::to_from_host<std::endian::little>(value); }
+template<typename Type> inline Type bethe(Type value) { return endian_util::to_from_host<std::endian::big>(value); }
+template<typename Type> inline Type hetbe(Type value) { return endian_util::to_from_host<std::endian::big>(value); }
+
+template<typename Type> inline void lethe_many(Type *values,const size_t count) { if constexpr(std::endian::native!=std::endian::little) swap_endian_many(values,count); }
+template<typename Type> inline void hetle_many(Type *values,const size_t count) { lethe_many(values,count); }
+template<typename Type> inline void bethe_many(Type *values,const size_t count) { if constexpr(std::endian::native!=std::endian::big) swap_endian_many(values,count); }
+template<typename Type> inline void hetbe_many(Type *values,const size_t count) { bethe_many(values,count); }
 
 #endif

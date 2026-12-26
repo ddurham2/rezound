@@ -4,6 +4,7 @@
 
 #include "gtest/gtest.h"
 
+#include <numbers>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +18,7 @@
 
 #include "../CSound.h"
 #include "../ASoundTranslator.h"
+#include "../AFrontendHooks.h"
 #include "../ClibavSoundTranslator.h"
 #include "../CrawSoundTranslator.h"
 #include "../AStatusComm.h"
@@ -51,7 +53,7 @@ const sample_pos_t length=rate; // 1 second
 // to 16 bits so that 16 bit formats reproduce it exactly
 double signal(unsigned channel,sample_pos_t t)
 {
-	const double v=channel==0 ? 0.5*sin(2*M_PI*441*t/rate) : 0.25*sin(2*M_PI*882*t/rate);
+	const double v=channel==0 ? 0.5*sin(2*std::numbers::pi*441*t/rate) : 0.25*sin(2*std::numbers::pi*882*t/rate);
 	return round(v*32768.0)/32768.0;
 }
 
@@ -327,6 +329,58 @@ TEST_F(TranslatorTest, SavingDefaultsToTheLoadedFilesBitDepth)
 	ASSERT_TRUE(loaded->containsGeneralDataPool("libav sample bits"));
 	EXPECT_EQ(loaded->getGeneralDataAccesser<int>("libav sample bits")[0],24);
 }
+
+// --- the native .rez format --------------------------------------------
+
+class RezRoundTrip : public TranslatorTest, public ::testing::WithParamInterface<AudioEncodingTypes> {};
+
+// .rez files go through the endian functions and convert_sample() for each audio encoding
+TEST_P(RezRoundTrip, AudioCuesAndNotes)
+{
+	const AudioEncodingTypes encoding=GetParam();
+	std::unique_ptr<CSound> original=makeSound();
+	{
+		CSoundLocker sl(original.get(),true);
+		const AFrontendHooks::RezSaveParameters parameters={encoding};
+		original->getGeneralDataAccesser<AFrontendHooks::RezSaveParameters>("RezSaveParameters").write(&parameters,1);
+	}
+	const string filename=dir+"/out.rez";
+	const ASoundTranslator *translator=ASoundTranslator::findTranslator(filename,true,false);
+	ASSERT_TRUE(translator->saveSound(filename,original.get(),false)); // false: read the encoding from the sound each time
+	std::unique_ptr<CSound> loaded=load(filename);
+
+	EXPECT_EQ(loaded->getLength(),length);
+	EXPECT_EQ(loaded->getSampleRate(),rate);
+	ASSERT_EQ(loaded->getChannelCount(),2u);
+	EXPECT_EQ(loaded->getGeneralDataAccesser<AFrontendHooks::RezSaveParameters>("RezSaveParameters")[0].audioEncodingType,encoding);
+
+	const double tolerance= encoding==aetPCMSigned8BitInteger ? 0.05 : encoding==aetPCMSigned16BitInteger ? 1e-3 : 1e-5;
+	for(unsigned c=0;c<2;c++)
+		EXPECT_LT(relativeError(loaded.get(),c),tolerance) << "channel " << c;
+
+	const std::vector<Cue> want=cuesOf(original.get()),got=cuesOf(loaded.get());
+	ASSERT_EQ(got.size(),want.size());
+	for(size_t t=0;t<want.size();t++)
+	{
+		EXPECT_EQ(got[t].name,want[t].name);
+		EXPECT_EQ(got[t].time,want[t].time);
+		EXPECT_EQ(got[t].isAnchored,want[t].isAnchored);
+	}
+	EXPECT_EQ(loaded->getUserNotes(),original->getUserNotes());
+}
+
+INSTANTIATE_TEST_SUITE_P(Encodings,RezRoundTrip,::testing::Values(aetPCMSigned16BitInteger,aetPCM32BitFloat,aetPCMSigned8BitInteger,aetPCMSigned24BitInteger,aetPCMSigned32BitInteger),
+	[](const ::testing::TestParamInfo<AudioEncodingTypes> &info){
+		switch(info.param)
+		{
+		case aetPCMSigned16BitInteger: return string("int16");
+		case aetPCM32BitFloat: return string("float");
+		case aetPCMSigned8BitInteger: return string("int8");
+		case aetPCMSigned24BitInteger: return string("int24");
+		case aetPCMSigned32BitInteger: return string("int32");
+		}
+		return string("unknown");
+	});
 
 // --- files saved by ReZound before it used FFmpeg -----------------------
 

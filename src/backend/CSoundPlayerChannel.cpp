@@ -20,6 +20,7 @@
 
 #include "CSoundPlayerChannel.h"
 
+#include <numbers>
 #include <math.h>
 
 #include <stdexcept>
@@ -1122,11 +1123,11 @@ void CSoundPlayerChannel::createGapSignal()
 		for(unsigned t=0;t<gapSignalLength;t++)
 		{
 			gapSignalBuffer[t*channelCount+i]=convert_sample<float,sample_t>(
-			(0.5-0.5*cos(2*M_PI*t/gapSignalLength))*	// fade in/out window
+			(0.5-0.5*cos(2*std::numbers::pi*t/gapSignalLength))*	// fade in/out window
 			((						// produce the tone
-				sin(t*freq1/sampleRate*2.0*M_PI)+
-				sin(t*freq2/sampleRate*2.0*M_PI)+
-				sin(t*freq3/sampleRate*2.0*M_PI)
+				sin(t*freq1/sampleRate*2.0*std::numbers::pi)+
+				sin(t*freq2/sampleRate*2.0*std::numbers::pi)+
+				sin(t*freq3/sampleRate*2.0*std::numbers::pi)
 			)/20.0));
 		}
 	}

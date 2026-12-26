@@ -20,6 +20,7 @@
 
 #include "ASoundPlayer.h"
 
+#include <numbers>
 #include <stdexcept>
 #include <algorithm>
 
@@ -324,7 +325,7 @@ printf("creating for length %d\n",windowSize);
 	auto&& h = std::make_unique<std::vector<fftw_real>>(windowSize);
 	
 	for(size_t t=0;t<windowSize;t++)
-		(*h)[t]=0.54-0.46*cos(2.0*M_PI*t/windowSize);
+		(*h)[t]=0.54-0.46*cos(2.0*std::numbers::pi*t/windowSize);
 
 	return std::move(h);
 }
@@ -376,8 +377,8 @@ for(size_t t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 /*
 for(int t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 {
-	frequencyAnalysisBuffer[t]=sin(5.0*(t*M_PI*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
-	frequencyAnalysisBuffer[t]+=0.5*sin(15.0*(t*M_PI*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
+	frequencyAnalysisBuffer[t]=sin(5.0*(t*std::numbers::pi*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
+	frequencyAnalysisBuffer[t]+=0.5*sin(15.0*(t*std::numbers::pi*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
 }
 */
 

@@ -22,6 +22,7 @@
 
 #include <stddef.h>
 #include <stdlib.h> // for getenv
+#include <sys/stat.h> // for mkdir
 
 #include <istring>
 

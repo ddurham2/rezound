@@ -1,5 +1,6 @@
 #include "gtest/gtest.h"
 
+#include <numbers>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -31,9 +32,9 @@ TEST(DSPDelay, fractional_delay_stays_accurate_after_long_running)
 		for(long n=0;n<5000;n++)
 		{
 			const float out=d.getSample(delay); // called before putSample, so the actual delay is delay+1
-			d.putSample((float)sin(2*M_PI*f*n));
+			d.putSample((float)sin(2*std::numbers::pi*f*n));
 			if(n>200)
-				worst=std::max(worst,fabs(out-sin(2*M_PI*f*(n-1-delay))));
+				worst=std::max(worst,fabs(out-sin(2*std::numbers::pi*f*(n-1-delay))));
 		}
 		EXPECT_LT(worst,0.002) << "after " << startPos << " samples";
 	}

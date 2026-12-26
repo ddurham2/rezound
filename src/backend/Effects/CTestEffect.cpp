@@ -20,6 +20,7 @@
 
 #include "CTestEffect.h"
 
+#include <numbers>
 #include <vector>
 
 #include "../DSP/Convolver.h"
@@ -65,9 +66,9 @@ bool CTestEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 	for(sample_pos_t i=0;i<M;i++) 
 	{
 		if(i!=M/2)
-			filter_kernel[i]=sinf(2*M_PI*freq*(i-M/2))/(i-M/2);
+			filter_kernel[i]=sinf(2*std::numbers::pi*freq*(i-M/2))/(i-M/2);
 		else // avoid div by 0
-			filter_kernel[i]=2*M_PI*freq;
+			filter_kernel[i]=2*std::numbers::pi*freq;
 	}
 #elif 0
 	
@@ -78,7 +79,7 @@ bool CTestEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 	{
 		filter_kernel[i]=(sinf((i+10)/50.0)/3.0)*cos((i-13)/10.0)/3;
 		//filter_kernel[i]=(sinf(i/50.0)/3.0)*(cos(i/10.0)/(i/(M/10.0)+1));
-		//filter_kernel[i]=sinf(i/50.0)*cos(i/10.0)/(cos((float)i/M*M_PI)+2.0);
+		//filter_kernel[i]=sinf(i/50.0)*cos(i/10.0)/(cos((float)i/M*std::numbers::pi)+2.0);
 	}
 #else
 	
@@ -93,7 +94,7 @@ bool CTestEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 
 	// apply the blackman window to the kernel
 	for(sample_pos_t i=0;i<M;i++) 
-		filter_kernel[i]*=(0.42-0.5*cos(2*M_PI*i/M)+0.08*cos(4*M_PI*i/M));
+		filter_kernel[i]*=(0.42-0.5*cos(2*std::numbers::pi*i/M)+0.08*cos(4*std::numbers::pi*i/M));
 
 
 #if 1

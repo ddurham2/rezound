@@ -21,7 +21,6 @@
 #include <chrono>
 #include "../../misc/CPath.h"
 
-DECLARE_STATIC_CPATH // defines CPath::dirDelim, as main.cpp does
 
 namespace {
 

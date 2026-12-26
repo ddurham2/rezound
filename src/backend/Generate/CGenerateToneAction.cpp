@@ -23,6 +23,7 @@
 
 #include "../CActionParameters.h"
 
+#include <numbers>
 #include <istring>
 
 CGenerateToneAction::CGenerateToneAction(const AActionFactory *factory,const CActionSound *actionSound,const float _length,const float _volume,const float _frequency,const ToneTypes _toneType):
@@ -85,7 +86,7 @@ bool CGenerateToneAction::doActionSizeSafe(CActionSound *actionSound,bool prepar
 			switch(toneType)
 			{
 			case ttSineWave: {
-				const float freq=(2.0*M_PI)/(actionSound->sound->getSampleRate()/frequency);
+				const float freq=(2.0*std::numbers::pi)/(actionSound->sound->getSampleRate()/frequency);
 				for(sample_pos_t t=0;t<sampleCount;t++)
 				{
 					dest[t+start]=convert_sample<float,sample_t>(sinf(t*freq)*volume);
@@ -95,7 +96,7 @@ bool CGenerateToneAction::doActionSizeSafe(CActionSound *actionSound,bool prepar
 			}
 
 			case ttSquareWave: {
-				const float freq=(2.0*M_PI)/(actionSound->sound->getSampleRate()/frequency);
+				const float freq=(2.0*std::numbers::pi)/(actionSound->sound->getSampleRate()/frequency);
 				const sample_t s_pos=convert_sample<float,sample_t>(volume);
 				const sample_t s_neg=convert_sample<float,sample_t>(-volume);
 				for(sample_pos_t t=0;t<sampleCount;t++)

@@ -628,7 +628,7 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 				(AFrontendHooks::RezSaveParameters){aetPCM32BitFloat}
 			;
 
-		if(!gFrontendHooks->promptForRezSaveParameters(parameters))
+		if(gFrontendHooks && !gFrontendHooks->promptForRezSaveParameters(parameters)) // no frontend (e.g. in tests): use the sound's or the default parameters
 			return false;
 		parametersGotten=true;
 	}

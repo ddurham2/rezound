@@ -16,24 +16,11 @@ using namespace std;
 
 #include <stddef.h>
 
-#if defined(__clang__)
-#	define STATIC_TPL
-
-#elif defined(__GNUC__)
-#	ifndef GCC_VERSION
-#		define GCC_VERSION (__GNUC__ * 100 + __GNUC_MINOR__)
-#	endif
-
-// requirement of static template functions changed in gcc-4.3
-#	if GCC_VERSION >= 403
-#		define STATIC_TPL
-#	else
-#		define STATIC_TPL static
-#	endif
+// WORDS_BIGENDIAN is defined on big-endian hosts, for code that must choose
+// at preprocessing time (misc/endian_util.h checks it against std::endian)
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__==__ORDER_BIG_ENDIAN__
+#	define WORDS_BIGENDIAN 1
 #endif
-
-
-
 
 #ifdef __GNUC__ //Using gcc
 # define __func__ __PRETTY_FUNCTION__

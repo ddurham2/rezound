@@ -50,6 +50,7 @@ reinstantiates the LFO for both channels it won't have to recalculate the table.
 
 #include "ALFO.h"
 
+#include <numbers>
 #include <math.h>
 
 #include <stdexcept>
@@ -117,7 +118,7 @@ public:
 	// sampleRate is given to know how often nextValue will be called per cycle
 	CSinLFO(float _frequency,float initialAngle,unsigned sampleRate) :
 			// convert from herz to scalar to mul with counter
-		frequency((1.0/((float)sampleRate/_frequency))*(2.0*M_PI)),
+		frequency((1.0/((float)sampleRate/_frequency))*(2.0*std::numbers::pi)),
 		initial(degrees_to_radians(initialAngle)/frequency),
 
 			// initialize the counter to return the initial angle
@@ -402,7 +403,7 @@ The formulas: (target IS in degrees)
 	R1Mul=90.0/target
 	
 	R2Mul=1.0/(2.0-(1.0/R1Mul))
-	R2Phase=0.75*M_PI - M_PI/(2.0*R1Mul)
+	R2Phase=0.75*std::numbers::pi - std::numbers::pi/(2.0*R1Mul)
 
 //I derived these on paper which looks really nasty.. so I'll just use them
 	
@@ -416,7 +417,7 @@ public:
 	// sampleRate is given to know how often nextValue will be called per cycle
 	CDeformableSinLFO(float _frequency,float initialAngle,float peakAngle,unsigned sampleRate) :
 			// convert from herz to scalar to mul with counter
-		frequency((1.0/((float)sampleRate/_frequency))*(2.0*M_PI)),
+		frequency((1.0/((float)sampleRate/_frequency))*(2.0*std::numbers::pi)),
 		initial(degrees_to_radians(initialAngle)/frequency),
 
 			// initialize the counter to return the initial angle

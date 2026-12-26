@@ -23,6 +23,7 @@
 
 #include "../../config/common.h"
 
+#include <numbers>
 #include <stdexcept>
 
 #include <istring>
@@ -438,7 +439,7 @@ private:
 		for(size_t t=0;t<W;t++)
 		{
 			if(t<=M)
-				tempKernel[t]=temp[t]*(0.54-0.46*cos(2.0*M_PI*t/M));
+				tempKernel[t]=temp[t]*(0.54-0.46*cos(2.0*std::numbers::pi*t/M));
 			else
 				tempKernel[t]=0;
 
@@ -488,8 +489,8 @@ static float rec_to_polar_phase(float real,float img)
 {
 	if(real==0) real=1e-20;
 	float phase=atan(img/real);
-	if(real<0 && img<0) phase=phase-M_PI;
-	else if(real<0 && img>=0) phase=phase+M_PI;
+	if(real<0 && img<0) phase=phase-std::numbers::pi;
+	else if(real<0 && img>=0) phase=phase+std::numbers::pi;
 	return phase;
 }
 

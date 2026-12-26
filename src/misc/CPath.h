@@ -23,89 +23,54 @@
 
 #include "../../config/common.h"
 
-/*
-	This was first written and tested under linux, however a few provisions
-	have been made for a win32 port.  
-	Also, several functions used are probably only available under linux, i.e.
-		realpath, dirname, basename
-	But there should be some equivalent under other unices, and implementation
-	changes should be made when this file is compiled under these other platforms.
- */
+#include <fcntl.h>
+#include <libgen.h> // for basename and dirname
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
-#ifndef WIN32
-	#include <sys/types.h>
-	#include <sys/stat.h>
-
-	#include <errno.h>
-	#include <unistd.h>
-
-	#include <fcntl.h>
-
-	#include <limits.h>
-	#include <stdlib.h>
-
-	#include <string.h>
-
-	#include <libgen.h>  // for basename and dirname
-#else
-	#error unimplemented for win32 platform (yet)
-#endif
-
-#include <stdio.h> /* for popen/pclose */
-
+#include <cerrno>
+#include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <system_error>
+#include <vector>
 
-
-// this needs to be placed somewhere once in the application
-#ifdef WIN32
-#define DECLARE_STATIC_CPATH const char CPath::dirDelim='\\';
-#else
-#define DECLARE_STATIC_CPATH const char CPath::dirDelim='/';
-#endif
-
-
-
+/*
+ * Information about a path name, gathered when it's constructed or set.
+ */
 class CPath
 {
 public:
-	static const char dirDelim; 
+	static constexpr char dirDelim='/';
 
-	CPath(const string &_path="") :
-		path(NULL),
-		_exists(false),
-		_permDenied(false)
+	CPath(const string &_path="")
 	{
 		setPath(_path);
 	}
 
-	virtual ~CPath()
-	{
-		free(path);
-	}
+	virtual ~CPath()=default;
 
 	/*
 		changes the path from what it was constructed with
 	*/
 	void setPath(const string &_path)
 	{
-		if(_path.size()>=PATH_MAX)
-			throw runtime_error(string(__func__)+" -- path is >= than PATH_MAX -- '"+path+"'");
+		namespace fs=std::filesystem;
 
-		if(path!=NULL)
-			free(path);
-		path=strdup(_path.c_str());
-
-		if(stat(path,&statBuf)!=0)
+		path=_path;
+		std::error_code ec;
+		status=fs::status(path,ec);
+		if(ec)
 		{
 			_exists=false;
-			_permDenied= (errno==EACCES);
-			if(errno!=ENOENT && errno!=EACCES)
-				throw runtime_error(string(__func__)+" -- error stat-ing path name -- '"+path+"' -- "+strerror(errno));
+			_permDenied= (ec==std::errc::permission_denied);
+			if(!_permDenied && ec!=std::errc::no_such_file_or_directory)
+				throw runtime_error(string(__func__)+" -- error stat-ing path name -- '"+path+"' -- "+ec.message());
 		}
 		else
 		{
-			_exists=true;
+			_exists=fs::exists(status);
 			_permDenied=false;
 		}
 	}
@@ -115,7 +80,7 @@ public:
 	*/
 	const char *getPath() const
 	{
-		return(path);
+		return path.c_str();
 	}
 
 	/*
@@ -124,7 +89,7 @@ public:
 	*/
 	bool exists() const
 	{
-		return(_exists);
+		return _exists;
 	}
 
 	/*
@@ -132,7 +97,7 @@ public:
 	*/
 	bool permDenied() const
 	{
-		return(_permDenied);
+		return _permDenied;
 	}
 
 	/*
@@ -140,34 +105,17 @@ public:
 	*/
 	bool touch(bool canCreate=true,bool throwIfError=true) const
 	{
-		if(canCreate)
+		const int fd=open(path.c_str(),O_WRONLY | O_NONBLOCK | O_NOCTTY | (canCreate ? O_CREAT : 0),S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH);
+		if(fd==-1)
 		{
-			int fd = open (path, O_WRONLY | O_CREAT | O_NONBLOCK | O_NOCTTY,S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH);
-			if (fd == -1)
-			{	
-				if(throwIfError)
-					throw runtime_error(string(__func__)+" -- error touching path name '"+path+"' -- "+strerror(errno));
-				else
-					return(false);
-			}
-			close(fd);
+			if(!canCreate && errno==ENOENT)
+				return true;
+			if(throwIfError)
+				throw runtime_error(string(__func__)+" -- error touching path name '"+path+"' -- "+strerror(errno));
+			return false;
 		}
-		else
-		{
-			int fd = open (path, O_WRONLY | O_NONBLOCK | O_NOCTTY,S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH);
-			if (fd == -1 && errno!=ENOENT)
-			{	
-				if(throwIfError)
-					throw runtime_error(string(__func__)+" -- error touching path name '"+path+"'-- "+strerror(errno));
-				else
-					return(false);
-			}
-
-			if(fd!=-1)
-				close(fd);
-		}
-
-		return(true);
+		close(fd);
+		return true;
 	}
 
 	/*
@@ -176,14 +124,10 @@ public:
 	const string realPath() const
 	{
 		if(!_exists)
-			return("");
-
-		char resolvedPath[PATH_MAX];
-		char *result=realpath(path,resolvedPath);
-		if(result!=NULL)
-			return(result);
-		else
-			return("");
+			return "";
+		std::error_code ec;
+		const std::filesystem::path p=std::filesystem::canonical(path,ec);
+		return ec ? string() : p.string();
 	}
 
 	/*
@@ -191,47 +135,36 @@ public:
 	*/
 	const string extension() const
 	{
-		// find the right-most '.' which is also after the right-most dirDelim 
-
-		char *lastDot=strrchr(path,'.');
-		if(lastDot==NULL) // go ahead and bail if there wasn't even a '.' in the path
-			return("");
-
-		char *lastDirDelim=strrchr(path,CPath::dirDelim);
-
-		if(lastDot>lastDirDelim)
-			return(lastDot+1);
-		else
-			return("");
-		
+		// the right-most '.' which is also after the right-most dirDelim
+		const size_t lastDot=path.rfind('.');
+		if(lastDot==string::npos)
+			return "";
+		const size_t lastDirDelim=path.rfind(dirDelim);
+		if(lastDirDelim==string::npos || lastDot>lastDirDelim)
+			return path.substr(lastDot+1);
+		return "";
 	}
 
 	/*
-		returns just the directory name(s) part of the path (i.e. returns "/dir1/dir2" for "/dir1/dir2/file.ext")
+		returns just the directory name(s) part of the path (i.e. returns "/dir1/dir2" for "/dir1/dir2/file.ext"), as dirname(3) does
 	*/
 	const string dirName() const
 	{
-		// make a copy because the function modifies the contents
-		char tmp[PATH_MAX];
-		strcpy(tmp,path);
-
-		return(dirname(tmp));
+		std::vector<char> tmp(path.c_str(),path.c_str()+path.size()+1); // dirname() may modify its argument
+		return dirname(tmp.data());
 	}
-	
+
 	/*
-		returns just the filename part of the path (i.e. returns "file.ext" for "/dir1/dir2/file.ext")
+		returns just the filename part of the path (i.e. returns "file.ext" for "/dir1/dir2/file.ext"), as basename(3) does
 	*/
 	const string baseName() const
 	{
-		// make a copy because the function modifies the contents
-		char tmp[PATH_MAX];
-		strcpy(tmp,path);
-
-		return(basename(tmp));
+		std::vector<char> tmp(path.c_str(),path.c_str()+path.size()+1); // basename() may modify its argument
+		return basename(tmp.data());
 	}
 
 	/*
-		returns the number of bytes allocated for the file
+		returns the size of a regular file
 		either returns 0 or throws an exception if it doesn't exist or wasn't accessible
 	*/
 	long getSize(bool throwIfError=true) const
@@ -239,86 +172,64 @@ public:
 		if(!_exists)
 		{
 			if(throwIfError)
-				throw(runtime_error(string(__func__)+" -- path did not exist or was inaccessible -- '"+path+"'"));
-			else
-				return(0);
+				throw runtime_error(string(__func__)+" -- path did not exist or was inaccessible -- '"+path+"'");
+			return 0;
 		}
-
-		return(statBuf.st_size);
+		std::error_code ec;
+		const uintmax_t size=std::filesystem::file_size(path,ec);
+		return ec ? 0 : (long)size;
 	}
-
-	// many other things could be returned from the stat
-	//time_t get ... Time() const;
-
 
 	// returns true even if it's a link to a regular file
 	bool isRegularFile() const
 	{
-		return S_ISREG(statBuf.st_mode);
+		return std::filesystem::is_regular_file(status);
 	}
 
 	// returns true if the path is a directory
 	bool isDirectory() const
 	{
-		return S_ISDIR(statBuf.st_mode);
+		return std::filesystem::is_directory(status);
 	}
 
 	bool isLink() const
 	{
-		return S_ISLNK(statBuf.st_mode);
+		std::error_code ec;
+		return std::filesystem::is_symlink(std::filesystem::symlink_status(path,ec));
 	}
 
 	bool isDevice() const
 	{
-		return S_ISCHR(statBuf.st_mode) || S_ISBLK(statBuf.st_mode);
+		return std::filesystem::is_character_file(status) || std::filesystem::is_block_file(status);
 	}
 
-	/* returns a string containing the first time the executable 'exeName' is found on $PATH */
+	/* returns where the executable 'exeName' is first found on $PATH, or "" */
 	static const string which(const string exeName)
 	{
-		/*??? would have to change implementation if WIN32 was ACTUALLY supported */
-		string ret;
-		FILE *p=popen(("which '"+exeName+"' 2>/dev/null").c_str(),"r");
-
-		char buffer[4096+1];
-		redo:
-		buffer[0]=0;
-		if(p!=NULL && fgets(buffer,4096,p))
+		const char *PATH=getenv("PATH");
+		if(exeName.empty() || PATH==NULL)
+			return "";
+		const string dirs=PATH;
+		for(size_t begin=0;begin<=dirs.size();)
 		{
-			// remove \n at end
-			if(strlen(buffer)>0)
-				buffer[strlen(buffer)-1]=0;
-
-#if defined(rez_OS_LINUX)
-			// on linux which simply returns no stdout when not found
-			ret=buffer;
-#elif defined(rez_OS_BSD)
-			// on bsd which returns "XXX: Command not found." when not found
-			if(strstr(buffer,": Command not found.")==NULL)
-				ret=buffer;
-#elif defined(rez_OS_SOLARIS)
-			// on solaris if the path is really long it puts "Warning: ..." on the first line
-			if(strncmp(buffer,"Warning: ",9)==0)
-				goto redo;
-
-			// on solaris which returns "no XXX in ..." when not found
-			if(strncmp(buffer,"no ",3)!=0)
-				ret=buffer;
-#else
-			#error CPath::which needs to be implemented on this platform
-#endif
+			size_t end=dirs.find(':',begin);
+			if(end==string::npos)
+				end=dirs.size();
+			const string dir= end>begin ? dirs.substr(begin,end-begin) : string(".");
+			const string candidate=dir+dirDelim+exeName;
+			std::error_code ec;
+			if(std::filesystem::is_regular_file(candidate,ec) && access(candidate.c_str(),X_OK)==0)
+				return candidate;
+			begin=end+1;
 		}
-		pclose(p);
-
-		return ret;
+		return "";
 	}
 
 private:
-	char *path;
-	bool _exists;
-	bool _permDenied;
-	struct stat statBuf;
-
+	string path;
+	std::filesystem::file_status status;
+	bool _exists=false;
+	bool _permDenied=false;
 };
 
 #endif
