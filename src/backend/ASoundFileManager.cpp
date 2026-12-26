@@ -64,37 +64,28 @@ CLoadedSound *ASoundFileManager::prvCreateNew(sample_pos_t _length,bool askForLe
 
 CLoadedSound *ASoundFileManager::createNew(const string filename,unsigned channelCount,unsigned sampleRate,sample_pos_t length,bool rawFormat)
 {
-	CSound *sound=nullptr;
-	CSoundPlayerChannel *channel=nullptr;
-	CLoadedSound *loaded=nullptr;
-
 	if(isFilenameRegistered(filename))
 		throw runtime_error(string(__func__)+" -- a file named '"+filename+"' is already opened");
 
 	// should get based on extension
 	const ASoundTranslator *translator=ASoundTranslator::findTranslator(filename,true,rawFormat);
 
+	auto sound=std::make_unique<CSound>(filename,sampleRate,channelCount,length);
+	std::unique_ptr<CSoundPlayerChannel> channel(soundPlayer->newSoundPlayerChannel(sound.get()));
+	auto loaded=std::make_unique<CLoadedSound>(filename,std::move(sound),std::move(channel),false,translator);
 	try
 	{
-		sound=new CSound(filename,sampleRate,channelCount,length);
-		channel=soundPlayer->newSoundPlayerChannel(sound);
-		loaded=new CLoadedSound(filename,channel,false,translator);
-
-		createWindow(loaded);
+		createWindow(loaded.get());
 	}
 	catch(...)
 	{
-		if(loaded!=nullptr)
-			destroyWindow(loaded);
-		delete loaded;
-		delete channel;
-		delete sound;
+		destroyWindow(loaded.get());
 		throw;
 	}
 
 	registerFilename(filename);
 
-	return loaded;
+	return loaded.release(); // close() deletes it
 }
 
 bool ASoundFileManager::open(const string filename,bool openAsRaw)
@@ -143,39 +134,28 @@ bool ASoundFileManager::prvOpen(const string filename,bool readOnly,bool doRegis
 	if(readOnly)
 		throw(runtime_error(string(__func__)+" -- readOnly is true -- read only loading is not implemented yet"));
 
-	CSound *sound=nullptr;
-	CSoundPlayerChannel *channel=nullptr;
-	CLoadedSound *loaded=nullptr;
+	if(!CPath(filename).exists())
+		throw runtime_error(string(__func__)+" -- file does not exist: "+filename);
 
+	if(translatorToUse==nullptr)
+		translatorToUse=ASoundTranslator::findTranslator(filename,false,asRaw);
+
+	auto sound=std::make_unique<CSound>();
+	if(!translatorToUse->loadSound(filename,sound.get()))
+		return false; // cancelled
+
+	std::unique_ptr<CSoundPlayerChannel> channel(soundPlayer->newSoundPlayerChannel(sound.get()));
+	auto loaded=std::make_unique<CLoadedSound>(filename,std::move(sound),std::move(channel),readOnly,translatorToUse);
 	try
 	{
-		if(!CPath(filename).exists())
-			throw runtime_error(string(__func__)+" -- file does not exist: "+filename);
-
-		if(translatorToUse==nullptr)
-			translatorToUse=ASoundTranslator::findTranslator(filename,false,asRaw);
-		sound=new CSound;
-
-		if(!translatorToUse->loadSound(filename,sound))
-		{ // cancelled
-			delete sound;
-			return false;
-		}
-
-		channel=soundPlayer->newSoundPlayerChannel(sound);
-		loaded=new CLoadedSound(filename,channel,readOnly,translatorToUse);
-
-		createWindow(loaded);
+		createWindow(loaded.get());
 	}
 	catch(...)
 	{
-		if(loaded!=nullptr)
-			destroyWindow(loaded);
-		delete loaded;
-		delete channel;
-		delete sound;
+		destroyWindow(loaded.get());
 		throw;
 	}
+	loaded.release(); // close() deletes it
 
 	if(doRegisterFilename)
 		registerFilename(filename);
@@ -385,7 +365,7 @@ bool ASoundFileManager::close(CloseTypes closeType,CLoadedSound *closeWhichSound
 		destroyWindow(loaded);
 
 		loaded->sound->closeSound();
-		delete loaded; // also deletes channel
+		delete loaded; // also deletes the channel and the sound
 	}
 	return true;
 }
