@@ -130,25 +130,26 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 		);
 
 		sample_pos_t srcPos=prepareForUndo ? 0 : start;
-		const CRezPoolAccesser *srces[MAX_CHANNELS]; // ??? I could be more efficient by being able to call operator= for elements of an existing array of accessors so I didn't have to do the extra dereference
-		const CRezPoolAccesser *alt_srces[MAX_CHANNELS]; // ??? I could be more efficient by being able to call operator= for elements of an existing array of accessors so I didn't have to do the extra dereference
+		std::unique_ptr<const CRezPoolAccesser> srces[MAX_CHANNELS];
+		std::unique_ptr<const CRezPoolAccesser> alt_srces[MAX_CHANNELS];
 
 		sample_pos_t destPos=start;
-		CRezPoolAccesser *dests[MAX_CHANNELS]; // ??? I could be more efficient by being able to call operator= for elements of an existing array of accessors so I didn't have to do the extra dereference
+		std::unique_ptr<CRezPoolAccesser> dests[MAX_CHANNELS];
 
+		unsigned channels[MAX_CHANNELS]; // the sound's channel number for each of the accessers above
 		size_t channelCount=0;
 		for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
 		{
 			if(actionSound->doChannel[i])
 			{
-				srces[channelCount]=new CRezPoolAccesser(prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i));
-				alt_srces[channelCount]=new CRezPoolAccesser(prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i));
-				dests[channelCount]=new CRezPoolAccesser(actionSound->sound->getAudio(i));
+				srces[channelCount]=std::make_unique<const CRezPoolAccesser>(prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i));
+				alt_srces[channelCount]=std::make_unique<const CRezPoolAccesser>(prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i));
+				dests[channelCount]=std::make_unique<CRezPoolAccesser>(actionSound->sound->getAudio(i));
+				channels[channelCount]=i;
 				channelCount++;
 			}
 		}
 
-		try
 		{
 			CStatusBar statusBar(_("Compressor "),start,stop,true);
 
@@ -179,14 +180,10 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					{ // cancelled
 						if(prepareForUndo)
 							undoActionSizeSafe(actionSound);
-						// cleanup
-						for(size_t t=0;t<channelCount;t++)
+						else
 						{
-							if(!prepareForUndo)
-								actionSound->sound->invalidatePeakData(t,actionSound->start,destPos);
-
-							delete srces[t];
-							delete dests[t];
+							for(size_t t=0;t<channelCount;t++)
+								actionSound->sound->invalidatePeakData(channels[t],actionSound->start,destPos);
 						}
 						return false;
 					}
@@ -219,14 +216,10 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 					{ // cancelled
 						if(prepareForUndo)
 							undoActionSizeSafe(actionSound);
-						// cleanup
-						for(size_t t=0;t<channelCount;t++)
+						else
 						{
-							if(!prepareForUndo)
-								actionSound->sound->invalidatePeakData(t,actionSound->start,destPos);
-
-							delete srces[t];
-							delete dests[t];
+							for(size_t t=0;t<channelCount;t++)
+								actionSound->sound->invalidatePeakData(channels[t],actionSound->start,destPos);
 						}
 						return false;
 					}
@@ -235,23 +228,11 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 				}
 			}
 
-			for(size_t t=0;t<channelCount;t++)
+			if(!prepareForUndo)
 			{
-				if(!prepareForUndo)
-					actionSound->sound->invalidatePeakData(t,actionSound->start,actionSound->stop);
-
-				delete srces[t];
-				delete dests[t];
+				for(size_t t=0;t<channelCount;t++)
+					actionSound->sound->invalidatePeakData(channels[t],actionSound->start,actionSound->stop);
 			}
-		}
-		catch(...)
-		{
-			for(size_t t=0;t<channelCount;t++)
-			{
-				delete srces[t];
-				delete dests[t];
-			}
-			throw;
 		}
 	}
 
