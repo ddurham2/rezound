@@ -33,52 +33,20 @@
 #include <istring>
 
 template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::TStaticPoolAccesser(CPoolFile * _poolFile,poolId_t _poolId) :
-	poolFile(_poolFile),
-	poolId(_poolId),
-
+	CPoolAccesserBase(_poolFile,_poolId),
 	position(0)
 {
-	init();
-
-	poolFile->addAccesser(this);
 }
 
 template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::TStaticPoolAccesser(const TStaticPoolAccesser<pool_element_t> &src) :
-	poolFile(src.poolFile),
-	poolId(src.poolId),
-
+	CPoolAccesserBase(src),
 	position(0)
 {
-	init();
-	poolFile->addAccesser(this);
-}
-
-template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::init() const
-{
-	startAddress=1;
-	endAddress=0;
-
-	cacheBuffer=nullptr;
-	dirty=false;
-
-	cachedBlock=nullptr;
 }
 
 template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::~TStaticPoolAccesser()
 {
-	if(poolFile!=nullptr)
-	{
-		try
-		{
-			std::unique_lock<std::mutex> lock(poolFile->accesserInfoMutex);
-			poolFile->unreferenceCachedBlock(this);
-		}
-		catch(...)
-		{
-			// ignore
-		}
-		poolFile->removeAccesser(this);
-	}
+	// CPoolAccesserBase unregisters from the pool file
 }
 
 template <class pool_element_t> TStaticPoolAccesser<pool_element_t> &TStaticPoolAccesser<pool_element_t>::operator=(const TStaticPoolAccesser<pool_element_t> &rhs)
@@ -114,7 +82,7 @@ template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::read(p
 		if(count<itemsToRead)
 			itemsToRead=count;
 
-		memcpy(buffer+i,cacheBuffer+(position-startAddress),itemsToRead*sizeof(pool_element_t));
+		memcpy(buffer+i,elements()+(position-startAddress),itemsToRead*sizeof(pool_element_t));
 
 		count-=itemsToRead;
 		position+=itemsToRead;
@@ -153,7 +121,7 @@ template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::overfl
 		if(count<itemsToWrite)
 			itemsToWrite=count;
 
-		memcpy(cacheBuffer+(position-startAddress),buffer+i,itemsToWrite*sizeof(pool_element_t));
+		memcpy(elements()+(position-startAddress),buffer+i,itemsToWrite*sizeof(pool_element_t));
 
 		dirty=true;
 		count-=itemsToWrite;
@@ -202,7 +170,7 @@ template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::zeroDa
 
 template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::cacheBlock(l_addr_t where) const
 {
-	poolFile->cacheBlock(where,this);
+	poolFile->cacheBlock(where,sizeof(pool_element_t),this);
 }
 
 

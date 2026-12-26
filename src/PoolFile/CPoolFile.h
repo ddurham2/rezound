@@ -40,6 +40,7 @@
 #include "CFile.h"
 
 template<class pool_element_t> class TStaticPoolAccesser;
+class CPoolAccesserBase;
 
 // ??? perhaps rename the word 'pool' it's more of a line  that doesn't change order.. pool implies almost that the order doesnt matter
 
@@ -173,6 +174,7 @@ private:
 
 	template <class T> friend class TPoolAccesser;
 	template <class T> friend class TStaticPoolAccesser;
+	friend class CPoolAccesserBase;
 
 	friend struct RLogicalBlock;
 
@@ -270,22 +272,22 @@ private:
 		void init(const poolId_t _poolId,const l_addr_t _logicalStart,const blocksize_t _size);
 	};
 
-	// 'char', just to have something since the list needs to hold pointers to all types of TStaticAccesser instantiation
-	using CGenericPoolAccesser = TStaticPoolAccesser<char>;
-	vector<const CGenericPoolAccesser *> accessers;
+	// every accesser of any element type, so cached blocks can be detached from them
+	vector<const CPoolAccesserBase *> accessers;
 
 	deque<RCachedBlock *> unusedCachedBlocks;	// available, not caching anything
 	set<RCachedBlock *> unreferencedCachedBlocks;	// is caching data, but is not currently referenced by any PoolAccesser object
 	set<RCachedBlock *> activeCachedBlocks;		// is caching data, and is currently being used by one or more PoolAccesser objects
 
 
-	template<class pool_element_t> void cacheBlock(const l_addr_t byteWhere,const TStaticPoolAccesser<pool_element_t> *accesser);
-	template<class pool_element_t> void invalidateAccesser(const TStaticPoolAccesser<pool_element_t> *accesser);
+		// makes accesser's cache the block containing element peWhere (of elementSize bytes each)
+	void cacheBlock(const l_addr_t peWhere,const size_t elementSize,const CPoolAccesserBase *accesser);
+	void invalidateAccesser(const CPoolAccesserBase *accesser);
 	void invalidateCachedBlock(RCachedBlock *cachedBlock);
-	template<class pool_element_t> void unreferenceCachedBlock(const TStaticPoolAccesser<pool_element_t> *accesser);
+	void unreferenceCachedBlock(const CPoolAccesserBase *accesser);
 	void invalidateAllCachedBlocks(bool allPools=true,poolId_t poolId=0);
-	template<class pool_element_t> void addAccesser(const TStaticPoolAccesser<pool_element_t> *accesser);
-	template<class pool_element_t> void removeAccesser(const TStaticPoolAccesser<pool_element_t> *accesser);
+	void addAccesser(const CPoolAccesserBase *accesser);
+	void removeAccesser(const CPoolAccesserBase *accesser);
 
 	bool physicallyMoveBlock(RLogicalBlock &block,p_addr_t physicallyWhere,map<p_addr_t,p_addr_t> &physicalBlockList,int8_t *temp);
 
@@ -402,6 +404,45 @@ private:
 };
 
 
+/*
+ * The part of an accesser that CPoolFile manages, the same for every element
+ * type: which pool, which cached block it references and the range of elements
+ * that block covers.  CPoolFile keeps a list of these to detach accessers from
+ * blocks it has to drop or write back.  TStaticPoolAccesser<T> derives from it.
+ */
+class CPoolAccesserBase
+{
+PROTECTED:
+	friend class CPoolFile;
+
+	using l_addr_t = CPoolFile::l_addr_t;
+	using poolId_t = CPoolFile::poolId_t;
+
+	// registers with poolFile; the copy refers to the same pool but caches nothing yet
+	CPoolAccesserBase(CPoolFile *poolFile,poolId_t poolId);
+	CPoolAccesserBase(const CPoolAccesserBase &src);
+	CPoolAccesserBase &operator=(const CPoolAccesserBase &rhs)=delete;
+	~CPoolAccesserBase(); // unregisters; not virtual: never deleted through this type
+
+	// forget the cached block (CPoolFile does this when it detaches one)
+	void init() const
+	{
+		startAddress=1;
+		endAddress=0;
+		cacheBuffer=nullptr;
+		dirty=false;
+		cachedBlock=nullptr;
+	}
+
+	CPoolFile * const poolFile;
+	const poolId_t poolId;
+
+	mutable l_addr_t startAddress,endAddress;	// elements of the pool that are cached (empty when startAddress>endAddress)
+	mutable void *cacheBuffer;			// the cached block's data; startAddress is its first element
+	mutable bool dirty;				// written through this accesser since it was cached
+	mutable CPoolFile::RCachedBlock *cachedBlock;
+};
+
 // --- member templates (on the pool's element type) ---
 
 #include <stdexcept>
@@ -452,146 +493,6 @@ template<class pool_element_t> TStaticPoolAccesser<pool_element_t> CPoolFile::cr
 	prvCreatePool(poolName,sizeof(pool_element_t),throwOnExistance);
 
 	return getPoolAccesser<pool_element_t>(poolName);
-}
-
-template<class pool_element_t> void CPoolFile::cacheBlock(const l_addr_t peWhere,const TStaticPoolAccesser<pool_element_t> *accesser)
-{
-	std::unique_lock<std::mutex> lock(accesserInfoMutex);
-
-		// assume is valid
-	const poolId_t poolId=accesser->poolId;
-
-	if(peWhere>=maxLogicalAddress/(l_addr_t)sizeof(pool_element_t))
-		throw runtime_error(string(__func__)+" -- invalid peWhere "+istring(peWhere)+" for pool ("+getPoolDescription(poolId)+")");
-
-	const l_addr_t byteWhere=peWhere*sizeof(pool_element_t);
-
-	unreferenceCachedBlock(accesser);
-
-	RCachedBlock *found=nullptr;
-
-	// look to see if this block is already cached in the active cached blocks
-	for(auto i=activeCachedBlocks.begin();i!=activeCachedBlocks.end();i++)
-	{
-		RCachedBlock *cachedBlock=(*i);
-		if(cachedBlock->poolId==poolId && cachedBlock->containsAddress(byteWhere))
-		{
-			found=cachedBlock;
-			break;
-		}
-	}
-
-	// if not found then look to see if this block is already cached in the unreferenced cached blocks
-	if(found==nullptr)
-	{
-		for(auto i=unreferencedCachedBlocks.begin();i!=unreferencedCachedBlocks.end();i++)
-		{
-			RCachedBlock *cachedBlock=(*i);
-			if(cachedBlock->poolId==poolId && cachedBlock->containsAddress(byteWhere))
-			{
-				found=cachedBlock;
-				unreferencedCachedBlocks.erase(i);
-				break;
-			}
-		}
-
-		if(found==nullptr)
-		{	// use an unused block if available or take the LRUed unreferenced cached block if available or finally create a new one
-
-			// validate address
-			if(byteWhere>=getPoolSize(poolId))
-			{
-				accesser->init();
-				throw runtime_error(string(__func__)+" -- invalid peWhere "+istring(peWhere)+" for pool ("+getPoolDescription(poolId)+")");
-			}
-
-			bool dummy;
-			const size_t SATIndex=findSATBlockContaining(poolId,byteWhere,dummy);
-
-			// use an unused one if available
-			if(!unusedCachedBlocks.empty())
-			{
-				found=unusedCachedBlocks.front();
-				unusedCachedBlocks.pop_front();
-			}
-
-			if(found==nullptr)
-			{	// invalidate an unreferenced one or create a new one if none are available
-				if(!unreferencedCachedBlocks.empty())
-				{	// create an unused one from the unreferencedCachedBlocks
-					invalidateCachedBlock(*unreferencedCachedBlocks.begin());
-					// ??? sanity check
-					if(unusedCachedBlocks.empty())
-					{
-						printf("what? one's supposed to be there now...\n");
-						exit(0);
-					}
-					found=unusedCachedBlocks.front();
-					unusedCachedBlocks.pop_front();
-				}
-				else
-					found=new RCachedBlock(maxBlockSize);
-			}
-
-			// could check of found==NULL here... error if so
-
-			blockFile.read(found->buffer,SAT[poolId][SATIndex].size,SAT[poolId][SATIndex].physicalStart+leadingDataSize);
-
-			// initialize the cachedBlock
-			found->init(poolId,SAT[poolId][SATIndex].logicalStart,SAT[poolId][SATIndex].size);
-		}
-		activeCachedBlocks.insert(found);
-	}
-
-	found->referenceCount++;
-	accesser->startAddress=(found->logicalStart)/sizeof(pool_element_t);
-	accesser->endAddress=((found->logicalStart+found->size)/sizeof(pool_element_t))-1;
-	accesser->cacheBuffer=(pool_element_t *)(found->buffer);
-	accesser->dirty=false;
-	accesser->cachedBlock=found;
-}
-
-template<class pool_element_t> void CPoolFile::invalidateAccesser(const TStaticPoolAccesser<pool_element_t> *accesser)
-{
-	RCachedBlock *cachedBlock=accesser->cachedBlock;
-	if(cachedBlock!=nullptr)
-		unreferenceCachedBlock(accesser);
-}
-
-template<class pool_element_t> void CPoolFile::unreferenceCachedBlock(const TStaticPoolAccesser<pool_element_t> *accesser)
-{
-	RCachedBlock *cachedBlock=accesser->cachedBlock;
-	if(cachedBlock!=nullptr)
-	{
-		cachedBlock->dirty |= accesser->dirty;
-		cachedBlock->referenceCount--;
-		if(cachedBlock->referenceCount==0)
-		{	// move cachedBlock from activeQueue to unreferencedQueue
-			auto i=activeCachedBlocks.find(cachedBlock);
-			if(i!=activeCachedBlocks.end())
-				activeCachedBlocks.erase(i);
-			unreferencedCachedBlocks.insert(cachedBlock);
-		}
-		accesser->init();
-	}
-}
-
-template<class pool_element_t> void CPoolFile::addAccesser(const TStaticPoolAccesser<pool_element_t> *accesser)
-{
-	std::unique_lock<std::mutex> lock(accesserInfoMutex);
-	accessers.push_back((const CGenericPoolAccesser *)accesser);
-		// ??? I used to make sure that it wasn't already there
-}
-
-template<class pool_element_t> void CPoolFile::removeAccesser(const TStaticPoolAccesser<pool_element_t> *accesser)
-{
-	std::unique_lock<std::mutex> lock(accesserInfoMutex);
-	invalidateAccesser(accesser);
-
-	//						??? see about changing this to lower_bound... figure out just if lower_bound-1 or upper_bound-1 should be used
-	auto i=find(accessers.begin(),accessers.end(),(const CGenericPoolAccesser *)accesser);
-	if(i!=accessers.end())
-		accessers.erase(i);
 }
 
 template<class C,class I> void CPoolFile::sortedInsert(C &c,const I &i)

@@ -30,7 +30,7 @@
 
 #include "CPoolFile.h"
 
-template <class pool_element_t> class TStaticPoolAccesser
+template <class pool_element_t> class TStaticPoolAccesser : public CPoolAccesserBase
 {
 	// elements are copied to and from the pool file's blocks with memcpy
 	static_assert(std::is_trivially_copyable_v<pool_element_t>,"pool elements must be trivially copyable");
@@ -64,7 +64,7 @@ public:
 				throw runtime_error(string(__func__)+" -- CPoolFile object no longer exists");
 		}
 		dirty=true;
-		return cacheBuffer[where-startAddress];
+		return elements()[where-startAddress];
 	}
 
 	/* !!! NOTE !!!
@@ -83,7 +83,7 @@ public:
 			else
 				throw runtime_error(string(__func__)+" const -- CPoolFile object no longer exists");
 		}
-		return cacheBuffer[where-startAddress];
+		return elements()[where-startAddress];
 	}
 
 
@@ -104,12 +104,8 @@ public:
 
 //protected:
 
-	CPoolFile * const poolFile;
-	const poolId_t poolId;
-
-	mutable l_addr_t startAddress,endAddress;
-	mutable pool_element_t *cacheBuffer;
-	mutable bool dirty;
+	// the cached block's data as elements (see CPoolAccesserBase)
+	pool_element_t *elements() const { return static_cast<pool_element_t *>(cacheBuffer); }
 
 	mutable l_addr_t position;
 
@@ -121,11 +117,7 @@ public:
 //private:
 
 
-	// stuff managed by CPoolFile
-	mutable CPoolFile::RCachedBlock *cachedBlock;
 	TStaticPoolAccesser(CPoolFile * _poolFile,poolId_t _poolId);
-
-	void init() const;
 
 };
 

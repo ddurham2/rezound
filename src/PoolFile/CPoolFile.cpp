@@ -2970,4 +2970,175 @@ void CPoolFile::writeString(const string &s,CFile *f,CFile::RHandle &fileHandle)
 	f->write(s.c_str(),len,fileHandle);
 }
 
+// --- accessers ---
+
+CPoolAccesserBase::CPoolAccesserBase(CPoolFile *_poolFile,poolId_t _poolId) :
+	poolFile(_poolFile),
+	poolId(_poolId)
+{
+	init();
+	poolFile->addAccesser(this);
+}
+
+CPoolAccesserBase::CPoolAccesserBase(const CPoolAccesserBase &src) :
+	CPoolAccesserBase(src.poolFile,src.poolId)
+{
+}
+
+CPoolAccesserBase::~CPoolAccesserBase()
+{
+	if(poolFile!=nullptr)
+	{
+		try
+		{
+			std::unique_lock<std::mutex> lock(poolFile->accesserInfoMutex);
+			poolFile->unreferenceCachedBlock(this);
+		}
+		catch(...)
+		{
+			// ignore
+		}
+		poolFile->removeAccesser(this);
+	}
+}
+
+void CPoolFile::cacheBlock(const l_addr_t peWhere,const size_t elementSize,const CPoolAccesserBase *accesser)
+{
+	std::unique_lock<std::mutex> lock(accesserInfoMutex);
+
+		// assume is valid
+	const poolId_t poolId=accesser->poolId;
+
+	if(peWhere>=maxLogicalAddress/(l_addr_t)elementSize)
+		throw runtime_error(string(__func__)+" -- invalid peWhere "+istring(peWhere)+" for pool ("+getPoolDescription(poolId)+")");
+
+	const l_addr_t byteWhere=peWhere*elementSize;
+
+	unreferenceCachedBlock(accesser);
+
+	RCachedBlock *found=nullptr;
+
+	// look to see if this block is already cached in the active cached blocks
+	for(auto i=activeCachedBlocks.begin();i!=activeCachedBlocks.end();i++)
+	{
+		RCachedBlock *cachedBlock=(*i);
+		if(cachedBlock->poolId==poolId && cachedBlock->containsAddress(byteWhere))
+		{
+			found=cachedBlock;
+			break;
+		}
+	}
+
+	// if not found then look to see if this block is already cached in the unreferenced cached blocks
+	if(found==nullptr)
+	{
+		for(auto i=unreferencedCachedBlocks.begin();i!=unreferencedCachedBlocks.end();i++)
+		{
+			RCachedBlock *cachedBlock=(*i);
+			if(cachedBlock->poolId==poolId && cachedBlock->containsAddress(byteWhere))
+			{
+				found=cachedBlock;
+				unreferencedCachedBlocks.erase(i);
+				break;
+			}
+		}
+
+		if(found==nullptr)
+		{	// use an unused block if available or take the LRUed unreferenced cached block if available or finally create a new one
+
+			// validate address
+			if(byteWhere>=getPoolSize(poolId))
+			{
+				accesser->init();
+				throw runtime_error(string(__func__)+" -- invalid peWhere "+istring(peWhere)+" for pool ("+getPoolDescription(poolId)+")");
+			}
+
+			bool dummy;
+			const size_t SATIndex=findSATBlockContaining(poolId,byteWhere,dummy);
+
+			// use an unused one if available
+			if(!unusedCachedBlocks.empty())
+			{
+				found=unusedCachedBlocks.front();
+				unusedCachedBlocks.pop_front();
+			}
+
+			if(found==nullptr)
+			{	// invalidate an unreferenced one or create a new one if none are available
+				if(!unreferencedCachedBlocks.empty())
+				{	// create an unused one from the unreferencedCachedBlocks
+					invalidateCachedBlock(*unreferencedCachedBlocks.begin());
+					// ??? sanity check
+					if(unusedCachedBlocks.empty())
+					{
+						printf("what? one's supposed to be there now...\n");
+						exit(0);
+					}
+					found=unusedCachedBlocks.front();
+					unusedCachedBlocks.pop_front();
+				}
+				else
+					found=new RCachedBlock(maxBlockSize);
+			}
+
+			// could check of found==NULL here... error if so
+
+			blockFile.read(found->buffer,SAT[poolId][SATIndex].size,SAT[poolId][SATIndex].physicalStart+leadingDataSize);
+
+			// initialize the cachedBlock
+			found->init(poolId,SAT[poolId][SATIndex].logicalStart,SAT[poolId][SATIndex].size);
+		}
+		activeCachedBlocks.insert(found);
+	}
+
+	found->referenceCount++;
+	accesser->startAddress=(found->logicalStart)/elementSize;
+	accesser->endAddress=((found->logicalStart+found->size)/elementSize)-1;
+	accesser->cacheBuffer=found->buffer;
+	accesser->dirty=false;
+	accesser->cachedBlock=found;
+}
+
+void CPoolFile::invalidateAccesser(const CPoolAccesserBase *accesser)
+{
+	RCachedBlock *cachedBlock=accesser->cachedBlock;
+	if(cachedBlock!=nullptr)
+		unreferenceCachedBlock(accesser);
+}
+
+void CPoolFile::unreferenceCachedBlock(const CPoolAccesserBase *accesser)
+{
+	RCachedBlock *cachedBlock=accesser->cachedBlock;
+	if(cachedBlock!=nullptr)
+	{
+		cachedBlock->dirty |= accesser->dirty;
+		cachedBlock->referenceCount--;
+		if(cachedBlock->referenceCount==0)
+		{	// move cachedBlock from activeQueue to unreferencedQueue
+			auto i=activeCachedBlocks.find(cachedBlock);
+			if(i!=activeCachedBlocks.end())
+				activeCachedBlocks.erase(i);
+			unreferencedCachedBlocks.insert(cachedBlock);
+		}
+		accesser->init();
+	}
+}
+
+void CPoolFile::addAccesser(const CPoolAccesserBase *accesser)
+{
+	std::unique_lock<std::mutex> lock(accesserInfoMutex);
+	accessers.push_back(accesser);
+		// ??? I used to make sure that it wasn't already there
+}
+
+void CPoolFile::removeAccesser(const CPoolAccesserBase *accesser)
+{
+	std::unique_lock<std::mutex> lock(accesserInfoMutex);
+	invalidateAccesser(accesser);
+
+	//						??? see about changing this to lower_bound... figure out just if lower_bound-1 or upper_bound-1 should be used
+	auto i=find(accessers.begin(),accessers.end(),accesser);
+	if(i!=accessers.end())
+		accessers.erase(i);
+}
 
