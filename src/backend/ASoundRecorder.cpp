@@ -31,8 +31,8 @@ ASoundRecorder::ASoundRecorder() :
 	clipCount(0),
 	sound(nullptr)
 {
-	for(unsigned i=0;i<MAX_CHANNELS;i++)
-		lastPeakValues[i]=0.0f;
+	for(float &lastPeakValue : lastPeakValues)
+		lastPeakValue=0.0f;
 }
 
 ASoundRecorder::~ASoundRecorder()
@@ -122,8 +122,8 @@ void ASoundRecorder::done()
 
 		try
 		{
-			for(size_t t=0;t<addedCues.size();t++)
-				sound->addCue(addedCues[t].name,addedCues[t].time,addedCues[t].isAnchored);
+			for(auto &addedCue : addedCues)
+				sound->addCue(addedCue.name,addedCue.time,addedCue.isAnchored);
 		}
 		catch(exception &e)
 		{	
@@ -377,9 +377,9 @@ string ASoundRecorder::getRecordLimitS() const
 
 bool ASoundRecorder::cueNameExists(const string name) const
 {
-	for(size_t t=0;t<addedCues.size();t++)
+	for(const auto &addedCue : addedCues)
 	{
-		if(strcmp(addedCues[t].name,name.c_str())==0)
+		if(strcmp(addedCue.name,name.c_str())==0)
 			return true;
 	}
 	return false;
@@ -477,9 +477,8 @@ ASoundRecorder *ASoundRecorder::createInitializedSoundRecorder(CSound *sound)
 
 	// for each requested method in registry.AudioInputMethods try each until one succeeds
 	// 'suceeding' is true if the method was enabled at build time and it can initialize now at run-time
-	for(size_t t=0;t<methods.size();t++)
+	for(auto method : methods)
 	{
-		const string method=methods[t];
 		try
 		{
 #define INITIALIZE_RECORDER(ClassName) 					\

@@ -69,8 +69,8 @@ static const string avError(int e)
 
 static const string lowercase(string s)
 {
-	for(size_t t=0;t<s.size();t++)
-		s[t]=tolower(s[t]);
+	for(char &t : s)
+		t=tolower(t);
 	return s;
 }
 
@@ -160,9 +160,9 @@ bool SaveFormatDef::isAvailable() const
 {
 	if(!av_guess_format(muxer.c_str(),nullptr,nullptr))
 		return false;
-	for(size_t t=0;t<encodings.size();t++)
+	for(const auto &encoding : encodings)
 	{
-		if(avcodec_find_encoder_by_name(encodings[t].encoder.c_str()))
+		if(avcodec_find_encoder_by_name(encoding.encoder.c_str()))
 			return true;
 	}
 	return false;
@@ -200,10 +200,10 @@ static const vector<LoadFormatDef> &getLoadOnlyFormatDefs()
 static const SaveFormatDef *findSaveFormatDef(const string &extension)
 {
 	const vector<SaveFormatDef> &defs=getSaveFormatDefs();
-	for(size_t t=0;t<defs.size();t++)
+	for(const auto &def : defs)
 	{
-		if(find(defs[t].extensions.begin(),defs[t].extensions.end(),extension)!=defs[t].extensions.end())
-			return &defs[t];
+		if(find(def.extensions.begin(),def.extensions.end(),extension)!=def.extensions.end())
+			return &def;
 	}
 	return nullptr;
 }
@@ -236,7 +236,7 @@ struct Samples { uint8_t **p=nullptr; ~Samples() { if(p) av_freep(&p[0]); av_fre
 struct Accessers
 {
 	CRezPoolAccesser *a[MAX_CHANNELS]={nullptr};
-	~Accessers() { for(unsigned t=0;t<MAX_CHANNELS;t++) delete a[t]; }
+	~Accessers() { for(auto &t : a) delete t; }
 };
 
 } // namespace
@@ -257,18 +257,18 @@ const vector<SoundFormat> ClibavSoundTranslator::getFormats() const
 	vector<SoundFormat> formats;
 
 	const vector<SaveFormatDef> &saveDefs=getSaveFormatDefs();
-	for(size_t t=0;t<saveDefs.size();t++)
+	for(const auto &saveDef : saveDefs)
 	{
-		const SoundFormat f=toSoundFormat(saveDefs[t]);
+		const SoundFormat f=toSoundFormat(saveDef);
 		if(f.canLoad || f.canSave)
 			formats.push_back(f);
 	}
 
 	const vector<LoadFormatDef> &loadDefs=getLoadOnlyFormatDefs();
-	for(size_t t=0;t<loadDefs.size();t++)
+	for(const auto &loadDef : loadDefs)
 	{
-		if(av_find_input_format(loadDefs[t].demuxer.c_str()))
-			formats.push_back(SoundFormat(loadDefs[t].extensions[0],loadDefs[t].name,loadDefs[t].extensions,true,false,SoundFormat::csNone,false));
+		if(av_find_input_format(loadDef.demuxer.c_str()))
+			formats.push_back(SoundFormat(loadDef.extensions[0],loadDef.name,loadDef.extensions,true,false,SoundFormat::csNone,false));
 	}
 
 	return formats;
@@ -278,8 +278,8 @@ const vector<string> ClibavSoundTranslator::getFormatNames() const
 {
 	const vector<SoundFormat> formats=getFormats();
 	vector<string> names;
-	for(size_t t=0;t<formats.size();t++)
-		names.push_back(formats[t].name);
+	for(const auto &format : formats)
+		names.push_back(format.name);
 	return names;
 }
 
@@ -287,11 +287,11 @@ const vector<vector<string> > ClibavSoundTranslator::getFormatFileMasks() const
 {
 	const vector<SoundFormat> formats=getFormats();
 	vector<vector<string> > masks;
-	for(size_t t=0;t<formats.size();t++)
+	for(const auto &format : formats)
 	{
 		vector<string> m;
-		for(size_t i=0;i<formats[t].extensions.size();i++)
-			m.push_back("*."+formats[t].extensions[i]);
+		for(size_t i=0;i<format.extensions.size();i++)
+			m.push_back("*."+format.extensions[i]);
 		masks.push_back(m);
 	}
 	return masks;
@@ -300,9 +300,9 @@ const vector<vector<string> > ClibavSoundTranslator::getFormatFileMasks() const
 bool ClibavSoundTranslator::handlesExtension(const string extension,const string filename) const
 {
 	const vector<SoundFormat> formats=getFormats();
-	for(size_t t=0;t<formats.size();t++)
+	for(const auto &format : formats)
 	{
-		if(find(formats[t].extensions.begin(),formats[t].extensions.end(),extension)!=formats[t].extensions.end())
+		if(find(format.extensions.begin(),format.extensions.end(),extension)!=format.extensions.end())
 			return true;
 	}
 	return false;
@@ -540,11 +540,11 @@ bool ClibavSoundTranslator::readWavCueChunks(const string &filename,vector<Cue> 
 			break;
 	}
 
-	for(size_t t=0;t<positions.size();t++)
+	for(auto &position : positions)
 	{
 		Cue cue;
-		parseCueLabel(labels[positions[t].first],cue.name,cue.isAnchored);
-		cue.time=positions[t].second;
+		parseCueLabel(labels[position.first],cue.name,cue.isAnchored);
+		cue.time=position.second;
 		cues.push_back(cue);
 	}
 	return true;
@@ -662,12 +662,12 @@ static bool isIgnoredTag(const string &key)
 
 static void addCues(CSound *sound,const vector<ClibavSoundTranslator::Cue> &cues,const string &filename)
 {
-	for(size_t t=0;t<cues.size();t++)
+	for(const auto &cue : cues)
 	{
-		const string name=cues[t].name.empty() ? sound->getUnusedCueName("cue") : cues[t].name;
+		const string name=cue.name.empty() ? sound->getUnusedCueName("cue") : cue.name;
 		try
 		{
-			sound->addCue(name,cues[t].time,cues[t].isAnchored);
+			sound->addCue(name,cue.time,cue.isAnchored);
 		}
 		catch(exception &e)
 		{ // don't let a bad cue keep the file from loading
@@ -687,9 +687,8 @@ static void loadCuesAndNotes(const string &filename,CSound *sound,AVFormatContex
 	if(st->codecpar->codec_id==AV_CODEC_ID_VORBIS && strcmp(fc->iformat->name,"ogg")==0 && readOggVorbisComments(filename,vorbisComments))
 	{ // exactly as ReZound has always read Ogg Vorbis
 		string tagLines;
-		for(size_t t=0;t<vorbisComments.size();t++)
+		for(const auto &c : vorbisComments)
 		{
-			const string &c=vorbisComments[t];
 			string key,value;
 			if(isTagLine(c,key,value) && lowercase(key)=="cue")
 				ClibavSoundTranslator::parseCueComment(value,cues);
@@ -1011,10 +1010,10 @@ static int pickSampleRate(const AVCodec *encoder,int rate)
 static const vector<Encoding> availableEncodings(const SaveFormatDef &def)
 {
 	vector<Encoding> v;
-	for(size_t t=0;t<def.encodings.size();t++)
+	for(const auto &encoding : def.encodings)
 	{
-		if(avcodec_find_encoder_by_name(def.encodings[t].encoder.c_str()))
-			v.push_back(def.encodings[t]);
+		if(avcodec_find_encoder_by_name(encoding.encoder.c_str()))
+			v.push_back(encoding);
 	}
 	return v;
 }
@@ -1026,8 +1025,8 @@ static const SaveOptions buildSaveOptions(const SaveFormatDef &def,const vector<
 	if(encodings.size()>1)
 	{
 		vector<string> labels;
-		for(size_t t=0;t<encodings.size();t++)
-			labels.push_back(encodings[t].label);
+		for(const auto &encoding : encodings)
+			labels.push_back(encoding.label);
 
 		// default to the loaded file's bit depth if it is one of the choices
 		int defaultIndex=0;
@@ -1082,10 +1081,10 @@ static const SaveOptions buildSaveOptions(const SaveFormatDef &def,const vector<
 
 static int optionValue(const SaveOptions &options,const string key,int ifMissing)
 {
-	for(size_t t=0;t<options.size();t++)
+	for(const auto &option : options)
 	{
-		if(options[t].key==key)
-			return options[t].value;
+		if(option.key==key)
+			return option.value;
 	}
 	return ifMissing;
 }
@@ -1214,8 +1213,8 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 		 */
 		if((avformat_version()>>16)>=62)
 		{
-			for(size_t t=0;t<cues.size();t++)
-				av_dict_set(tags,"CUE",formatCueComment(cues[t]).c_str(),AV_DICT_MULTIKEY);
+			for(const auto &cue : cues)
+				av_dict_set(tags,"CUE",formatCueComment(cue).c_str(),AV_DICT_MULTIKEY);
 		}
 		else
 		{

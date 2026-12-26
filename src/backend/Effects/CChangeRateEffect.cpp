@@ -40,10 +40,10 @@ CChangeRateEffect::CChangeRateEffect(const AActionFactory *factory,const CAction
 {
 	// we must truncate rateCurves values to some practical limits
 	// truncate <0.01 to 0.01
-	for(unsigned t=0;t<rateCurve.size();t++)
+	for(auto &t : rateCurve)
 	{
-		if(rateCurve[t].y<0.01)
-			rateCurve[t].y=0.01;
+		if(t.y<0.01)
+			t.y=0.01;
 	}
 }
 

@@ -136,13 +136,13 @@ protected:
 	static const SoundFormat formatFor(const string &extension)
 	{
 		const vector<const ASoundTranslator *> translators=ASoundTranslator::getTranslators();
-		for(size_t t=0;t<translators.size();t++)
+		for(auto translator : translators)
 		{
-			const vector<SoundFormat> formats=translators[t]->getFormats();
-			for(size_t i=0;i<formats.size();i++)
+			const vector<SoundFormat> formats=translator->getFormats();
+			for(const auto &format : formats)
 			{
-				if(formats[i].canSave && std::find(formats[i].extensions.begin(),formats[i].extensions.end(),extension)!=formats[i].extensions.end())
-					return formats[i];
+				if(format.canSave && std::find(format.extensions.begin(),format.extensions.end(),extension)!=format.extensions.end())
+					return format;
 			}
 		}
 		SoundFormat none;
@@ -258,8 +258,8 @@ TEST_P(FormatRoundTrip, AudioCuesAndNotes)
 		const std::vector<Cue> want=cuesOf(original.get());
 		const std::vector<Cue> got=cuesOf(loaded.get());
 		string gotList;
-		for(size_t t=0;t<got.size();t++)
-			gotList+=" '"+got[t].name+"'@"+istring(got[t].time)+(got[t].isAnchored ? "+" : "-");
+		for(const auto &t : got)
+			gotList+=" '"+t.name+"'@"+istring(t.time)+(t.isAnchored ? "+" : "-");
 		ASSERT_EQ(got.size(),want.size()) << "loaded cues:" << gotList;
 		for(size_t t=0;t<want.size();t++)
 		{

@@ -197,7 +197,7 @@ bool CrawSoundTranslator::loadRaw(const string filename,CSound *sound,const RawP
 	sound->createWorkingPoolFile(filename,parameters.sampleRate,channelCount,length);
 
 	vector<CRezPoolAccesser *> accessers;
-	struct Deleter { vector<CRezPoolAccesser *> &v; ~Deleter() { for(size_t t=0;t<v.size();t++) delete v[t]; } } deleter{accessers};
+	struct Deleter { vector<CRezPoolAccesser *> &v; ~Deleter() { for(auto &t : v) delete t; } } deleter{accessers};
 	for(unsigned t=0;t<channelCount;t++)
 		accessers.push_back(new CRezPoolAccesser(sound->getAudio(t)));
 
@@ -258,7 +258,7 @@ bool CrawSoundTranslator::saveRaw(const string filename,const CSound *sound,cons
 	unique_ptr<FILE,int(*)(FILE *)> closer(f,fclose);
 
 	vector<const CRezPoolAccesser *> accessers;
-	struct Deleter { vector<const CRezPoolAccesser *> &v; ~Deleter() { for(size_t t=0;t<v.size();t++) delete v[t]; } } deleter{accessers};
+	struct Deleter { vector<const CRezPoolAccesser *> &v; ~Deleter() { for(auto &t : v) delete t; } } deleter{accessers};
 	for(unsigned t=0;t<channelCount;t++)
 		accessers.push_back(new CRezPoolAccesser(sound->getAudio(t)));
 

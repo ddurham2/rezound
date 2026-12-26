@@ -111,21 +111,21 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 						else
 							actionSound->sound->invalidatePeakData(0u,0,t);
 
-						for(size_t t=0;t<srces.size();t++)
-							delete srces[t];
+						for(auto &srce : srces)
+							delete srce;
 
 						return false;
 					}
 				}
 			}
 		
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
+			for(auto &srce : srces)
+				delete srce;
 		}
 		catch(...)
 		{
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
+			for(auto &srce : srces)
+				delete srce;
 			throw;
 		}
 
@@ -217,8 +217,8 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 						else
 							actionSound->sound->invalidatePeakData(actionSound1.doChannel,0,t);
 
-						for(size_t t=0;t<srces.size();t++)
-							delete srces[t];
+						for(auto &srce : srces)
+							delete srce;
 
 						return false;
 					}
@@ -229,13 +229,13 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 					actionSound->sound->mixSound(i,0,dest,0,actionSound->sound->getSampleRate(),actionSound->sound->getLength(),mmOverwrite,sftNone,true,true);
 			}
 			
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
+			for(auto &srce : srces)
+				delete srce;
 		}
 		catch(...)
 		{
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
+			for(auto &srce : srces)
+				delete srce;
 			throw;
 		}
 

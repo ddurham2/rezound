@@ -42,8 +42,8 @@ CJACKSoundRecorder::CJACKSoundRecorder() :
 	initialized(false),
 	client(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		input_ports[t]=nullptr;
+	for(auto &input_port : input_ports)
+		input_port=nullptr;
 }
 
 CJACKSoundRecorder::~CJACKSoundRecorder()

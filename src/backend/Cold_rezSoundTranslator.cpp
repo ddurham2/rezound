@@ -108,10 +108,10 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			}
 		}
 		
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
+		for(auto &accesser : accessers)
 		{
-			delete accessers[t];
-			accessers[t]=nullptr;
+			delete accesser;
+			accesser=nullptr;
 		}
 
 		fclose(f);f=nullptr;
@@ -121,8 +121,8 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		if(f!=nullptr)
 			fclose(f);
 
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 		throw;
 	}
 	return true;
@@ -178,10 +178,10 @@ const vector<vector<string> > Cold_rezSoundTranslator::getFormatFileMasks() cons
 const vector<SoundFormat> Cold_rezSoundTranslator::getFormats() const
 {
 	vector<SoundFormat> formats=ASoundTranslator::getFormats();
-	for(size_t t=0;t<formats.size();t++)
+	for(auto &format : formats)
 	{
-		formats[t].id="old_rez";
-		formats[t].canSave=false;
+		format.id="old_rez";
+		format.canSave=false;
 	}
 	return formats;
 }

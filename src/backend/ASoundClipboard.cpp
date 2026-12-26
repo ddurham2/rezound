@@ -37,8 +37,8 @@ const string ASoundClipboard::getDescription() const
 
 void ASoundClipboard::clearWhichChannels()
 {
-	for(size_t t=0;t<MAX_CHANNELS;t++)
-		whichChannels[t]=false;
+	for(bool &whichChannel : whichChannels)
+		whichChannel=false;
 }
 
 const bool *ASoundClipboard::getWhichChannels() const

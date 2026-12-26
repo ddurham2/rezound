@@ -61,8 +61,8 @@ void ASoundPlayer::initialize()
 
 #ifdef HAVE_FFTW
 	frequencyAnalysisBufferPrepared=false;
-	for(size_t t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
-		frequencyAnalysisBuffer[t]=0.0;
+	for(double &t : frequencyAnalysisBuffer)
+		t=0.0;
 
 	analyzerPlan = fftw_plan_r2r_1d(ASP_ANALYSIS_BUFFER_SIZE, frequencyAnalysisBuffer, data, FFTW_HC2R, FFTW_ESTIMATE);
 
@@ -117,8 +117,8 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 
 	{
 		std::unique_lock<std::mutex> ml(m);
-		for(set<CSoundPlayerChannel *>::iterator i=soundPlayerChannels.begin();i!=soundPlayerChannels.end();i++)
-			(*i)->mixOntoBuffer(nChannels,buffer,bufferSize);
+		for(auto soundPlayerChannel : soundPlayerChannels)
+			soundPlayerChannel->mixOntoBuffer(nChannels,buffer,bufferSize);
 	}
 
 
@@ -202,8 +202,8 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 void ASoundPlayer::stopAll()
 {
 	std::unique_lock<std::mutex> ml(m);
-	for(set<CSoundPlayerChannel *>::iterator i=soundPlayerChannels.begin();i!=soundPlayerChannels.end();i++)
-		(*i)->stop();
+	for(auto soundPlayerChannel : soundPlayerChannels)
+		soundPlayerChannel->stop();
 }
 
 const sample_t ASoundPlayer::getRMSLevel(unsigned channel) const
@@ -515,9 +515,8 @@ ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 
 	// for each requested method in registry.AudioOutputMethods try each until one succeeds
 	// 'suceeding' is true if the method was enabled at build time and it can initialize now at run-time
-	for(size_t t=0;t<methods.size();t++)
+	for(auto method : methods)
 	{
-		const string method=methods[t];
 		try
 		{
 #define INITIALIZE_PLAYER(ClassName)					\

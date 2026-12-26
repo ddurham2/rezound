@@ -143,15 +143,15 @@ bool CvoxSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 		if(sound->getLength()>pos)
 			sound->removeSpace(pos,sound->getLength()-pos);
 
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 	}
 	catch(...)
 	{
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 	
@@ -243,8 +243,8 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 
 		cancelled:
 
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 
@@ -252,8 +252,8 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 	}
 	catch(...)
 	{
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 	

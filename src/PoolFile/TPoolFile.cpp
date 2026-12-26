@@ -744,10 +744,10 @@ template<class l_addr_t,class p_addr_t>
 	if(!isValidPoolId(poolId))
 		throw runtime_error(string(__func__)+" -- poolId parameter out of bounds: "+istring(poolId));
 
-	for(auto i=poolNames.begin();i!=poolNames.end();i++)
+	for(const auto &poolName : poolNames)
 	{
-		if(i->second==poolId)
-			return i->first;
+		if(poolName.second==poolId)
+			return poolName.first;
 	}
 
 	printf("uh oh.. pool name not found for pool id: %u\n",(unsigned)poolId);

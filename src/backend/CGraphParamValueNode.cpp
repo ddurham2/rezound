@@ -132,8 +132,8 @@ const CGraphParamValueNodeList flipGraphNodesHorizontally(const CGraphParamValue
 const CGraphParamValueNodeList flipGraphNodesVertically(const CGraphParamValueNodeList &_nodes)
 {
 	CGraphParamValueNodeList nodes=_nodes;
-	for(unsigned t=0;t<nodes.size();t++)
-		nodes[t].y=1.0-nodes[t].y;
+	for(auto &node : nodes)
+		node.y=1.0-node.y;
 	return nodes;
 }
 
@@ -198,9 +198,9 @@ const CGraphParamValueNodeList smoothGraphNodes(const CGraphParamValueNodeList &
 	// maintain the same endpoint
 	tmp.push_back(nodes[nodes.size()-1]);
 
-	for(size_t t=0;t<tmp.size();t++)
+	for(auto &t : tmp)
 	{
-		tmp[t].y=max(min(tmp[t].y,1.0),0.0);
+		t.y=max(min(t.y,1.0),0.0);
 	}
 
 	return tmp;

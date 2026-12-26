@@ -301,18 +301,18 @@ const CPluginMapping CPluginMapping::getDefaultMapping(const string pluginName,u
 
 bool CPluginMapping::somethingMappedToAnOutput() const
 {
-	for(size_t t=0;t<outputMappings.size();t++)
+	for(const auto &outputMapping : outputMappings)
 	{
-		for(size_t i=0;i<outputMappings[t].size();i++)
+		for(size_t i=0;i<outputMapping.size();i++)
 		{
-			if(outputMappings[t][i].size()>0)
+			if(outputMapping[i].size()>0)
 				return true;
 		}
 	}
 
-	for(size_t t=0;t<passThrus.size();t++)
+	for(const auto &passThru : passThrus)
 	{
-		if(passThrus[t].size()>0)
+		if(passThru.size()>0)
 			return true;
 	}
 	return false;

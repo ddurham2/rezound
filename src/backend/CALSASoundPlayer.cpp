@@ -151,14 +151,14 @@ void CALSASoundPlayer::initialize()
 	#endif
 #endif
 			bool found=false;
-			for(size_t t=0;t<formatsToTry.size();t++)
+			for(auto &t : formatsToTry)
 			{
-				if((err = snd_pcm_hw_params_set_format(playback_handle, hw_params, formatsToTry[t])) < 0)
+				if((err = snd_pcm_hw_params_set_format(playback_handle, hw_params, t)) < 0)
 					continue; // try the next one
 				else
 				{
 					found=true;
-					playback_format=formatsToTry[t];
+					playback_format=t;
 					break;
 				}
 			}

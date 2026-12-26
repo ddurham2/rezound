@@ -92,8 +92,8 @@ CSound::CSound() :
 	cueAccesser(nullptr),
 	adjustCuesOnSpaceChanges(true)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		peakChunkAccessers[t]=nullptr;
+	for(auto &peakChunkAccesser : peakChunkAccessers)
+		peakChunkAccesser=nullptr;
 }
 
 CSound::CSound(const string &_filename,const unsigned _sampleRate,const unsigned _channelCount,const sample_pos_t _size) :
@@ -111,8 +111,8 @@ CSound::CSound(const string &_filename,const unsigned _sampleRate,const unsigned
 
 	cueAccesser(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		peakChunkAccessers[t]=nullptr;
+	for(auto &peakChunkAccesser : peakChunkAccessers)
+		peakChunkAccesser=nullptr;
 
 	try
 	{
@@ -1575,9 +1575,8 @@ const string findWorkDir(const string filename)
 		workingDirs.push_back(CPath(filename).dirName()); // first try the dirname of the given filename
 		workingDirs.push_back(gFallbackWorkDir); // next try to fallback working dir (in the future, this may be a list)
 
-	for(size_t t=0;t<workingDirs.size();t++)
+	for(auto workDir : workingDirs)
 	{ 
-		const string workDir=workingDirs[t];
 		const string testFilename=workDir+CPath::dirDelim+"rezrez842rezrez";
 		FILE *f=fopen(testFilename.c_str(),"wb");
 		if(f!=nullptr)
@@ -1674,9 +1673,9 @@ bool CSound::createFromWorkingPoolFileIfExists(const string originalFilename,boo
 
 		// look in all possible working spaces 
 		string workingFilename="";
-		for(size_t t=0;t<workingDirs.size();t++)
+		for(const auto &workingDir : workingDirs)
 		{
-			const string f=GET_WORKING_FILENAME(workingDirs[t],originalFilename);
+			const string f=GET_WORKING_FILENAME(workingDir,originalFilename);
 				// ??? and we need to know that if this file is being used by any other loaded file.. then this is not the file and we need to alter the working filename at that point some how.. or just refuse to load the file at all
 			if(CPath(f).exists())
 			{
@@ -1832,10 +1831,10 @@ void CSound::deletePeakChunkAccessers()
 {
 	if(poolFile.isOpen())
 	{
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
+		for(auto &peakChunkAccesser : peakChunkAccessers)
 		{
-			delete peakChunkAccessers[t];
-			peakChunkAccessers[t]=nullptr;
+			delete peakChunkAccesser;
+			peakChunkAccesser=nullptr;
 		}
 	}
 }

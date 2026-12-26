@@ -100,10 +100,10 @@ bool CTestEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 #if 1
 	// normalize the time-domain filter kernel
 	double sum=0;
-	for(sample_pos_t i=0;i<M;i++)
-		sum+=filter_kernel[i];
-	for(sample_pos_t i=0;i<M;i++)
-		filter_kernel[i]/=sum;
+	for(float i : filter_kernel)
+		sum+=i;
+	for(float &i : filter_kernel)
+		i/=sum;
 #endif
 
 #if 0

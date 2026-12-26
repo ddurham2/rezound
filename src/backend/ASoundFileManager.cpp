@@ -114,12 +114,12 @@ bool ASoundFileManager::open(const vector<string> &_filenames,bool openAsRaw)
 			return false;
 	}
 
-	for(size_t t=0;t<filenames.size();t++)
+	for(const auto &filename : filenames)
 	{
 		try
 		{
-			prvOpen(filenames[t],readOnly,true,openAsRaw);
-			updateReopenHistory(filenames[t]);
+			prvOpen(filename,readOnly,true,openAsRaw);
+			updateReopenHistory(filename);
 		}
 		catch(runtime_error &e)
 		{
@@ -493,9 +493,9 @@ const string ASoundFileManager::getUntitledFilename(const string directory,const
 {
 	// return "/dir/untitled#.ext" where # is 0-99, then 'newfile#', then 'default#'
 	static const char *prefixes[]={"untitled","newfile","default"};
-	for(size_t i=0;i<(sizeof(prefixes)/sizeof(*prefixes));i++)
+	for(const auto &prefix : prefixes)
 	{
-		const string filename=directory+CPath::dirDelim+prefixes[i];
+		const string filename=directory+CPath::dirDelim+prefix;
 		for(size_t t=0;t<100;t++)
 		{
 			const string temp=filename+istring(t)+"."+extension;
@@ -513,9 +513,8 @@ const vector<string> ASoundFileManager::loadFilesInRegistry()
 {
 	vector<string> errors;
 	const vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
-	for(size_t t=0;t<reg.size();t++)
+	for(auto filename : reg)
 	{
-		const string filename=reg[t];
 		try
 		{
 			if(Question(_("Load sound from previous session?")+string("\n   ")+filename,yesnoQues)==yesAns)
@@ -565,9 +564,9 @@ void ASoundFileManager::unregisterFilename(const string filename)
 bool ASoundFileManager::isFilenameRegistered(const string filename)
 {
 	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
-	for(size_t t=0;t<reg.size();t++)
+	for(const auto &t : reg)
 	{
-		if(reg[t]==filename)
+		if(t==filename)
 			return true;
 	}
 	return false;

@@ -74,10 +74,10 @@ SaveOption SaveOption::boolean(const string key,const string label,bool defaultV
 
 const SaveOption &findSaveOption(const SaveOptions &options,const string key)
 {
-	for(size_t t=0;t<options.size();t++)
+	for(const auto &option : options)
 	{
-		if(options[t].key==key)
-			return options[t];
+		if(option.key==key)
+			return option;
 	}
 	throw runtime_error(string(__func__)+" -- internal error -- no save option with key: "+key);
 }
@@ -182,20 +182,20 @@ const ASoundTranslator *ASoundTranslator::findTranslator(const string filename,b
 		CPath path(filename);
 		if(path.exists() && path.isRegularFile())
 		{ // try to determine from the contents of the file
-			for(size_t t=0;t<ASoundTranslator::registeredTranslators.size();t++)
+			for(auto &registeredTranslator : ASoundTranslator::registeredTranslators)
 			{
-				if(ASoundTranslator::registeredTranslators[t]->supportsFormat(filename))
-					return ASoundTranslator::registeredTranslators[t];
+				if(registeredTranslator->supportsFormat(filename))
+					return registeredTranslator;
 			}
 		}
 	}
 
 	// either file doesn't exist or no supportsFormat was implemented and recognized it, so attempt to determine the translater based on the file extension
 	const string extension=istring(CPath(filename).extension()).lower();
-	for(size_t t=0;t<ASoundTranslator::registeredTranslators.size();t++)
+	for(auto &registeredTranslator : ASoundTranslator::registeredTranslators)
 	{
-		if(ASoundTranslator::registeredTranslators[t]->handlesExtension(extension,filename))
-			return ASoundTranslator::registeredTranslators[t];
+		if(registeredTranslator->handlesExtension(extension,filename))
+			return registeredTranslator;
 	}
 
 	// if raw translator exists, ask the user if they want to use it
@@ -211,10 +211,10 @@ const ASoundTranslator *ASoundTranslator::findTranslator(const string filename,b
 // find a translator that handles raw formats, or return NULL if none is found
 const ASoundTranslator *ASoundTranslator::findRawTranslator()
 {
-	for(size_t t=0;t<ASoundTranslator::registeredTranslators.size();t++)
+	for(auto &registeredTranslator : ASoundTranslator::registeredTranslators)
 	{
-		if(ASoundTranslator::registeredTranslators[t]->handlesRaw())
-			return ASoundTranslator::registeredTranslators[t];
+		if(registeredTranslator->handlesRaw())
+			return registeredTranslator;
 	}
 	return nullptr;
 }
@@ -232,15 +232,15 @@ const vector<string> ASoundTranslator::getFlatFormatList()
 		buildRegisteredTranslatorsVector();
 
 	vector<string> v;
-	for(size_t t=0;t<registeredTranslators.size();t++)
+	for(auto &registeredTranslator : registeredTranslators)
 	{
-		const vector<SoundFormat> formats=registeredTranslators[t]->getFormats();
-		for(size_t i=0;i<formats.size();i++)
+		const vector<SoundFormat> formats=registeredTranslator->getFormats();
+		for(const auto &format : formats)
 		{
-			if(!formats[i].canSave)
+			if(!format.canSave)
 				continue;
-			for(size_t k=0;k<formats[i].extensions.size();k++)
-				v.push_back(formats[i].extensions[k]+" ["+formats[i].name+"]");
+			for(size_t k=0;k<format.extensions.size();k++)
+				v.push_back(format.extensions[k]+" ["+format.name+"]");
 		}
 	}
 
@@ -256,11 +256,11 @@ const vector<SoundFormat> ASoundTranslator::getFormats() const
 	{
 		SoundFormat f;
 		f.name=names[i];
-		for(size_t k=0;k<fileMasks[i].size();k++)
+		for(const auto &k : fileMasks[i])
 		{
 			// only masks in the form "*.ext" name an extension
-			if(fileMasks[i][k].substr(0,2)=="*.")
-				f.extensions.push_back(fileMasks[i][k].substr(2));
+			if(k.substr(0,2)=="*.")
+				f.extensions.push_back(k.substr(2));
 		}
 		f.id=f.extensions.empty() ? names[i] : f.extensions[0];
 		formats.push_back(f);
@@ -278,9 +278,8 @@ bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &opt
 	// replace the defaults with the values chosen last time
 	if(gSettingsRegistry)
 	{
-		for(size_t t=0;t<options.size();t++)
+		for(auto &o : options)
 		{
-			SaveOption &o=options[t];
 			const string key=keyPrefix DOT o.key;
 			if(o.fromSound || gSettingsRegistry->keyExists(key)!=CNestedDataFile::ktValue)
 				continue;
@@ -314,9 +313,8 @@ bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &opt
 
 	if(gSettingsRegistry)
 	{
-		for(size_t t=0;t<options.size();t++)
+		for(const auto &o : options)
 		{
-			const SaveOption &o=options[t];
 			const string key=keyPrefix DOT o.key;
 			if(o.type==SaveOption::tChoice)
 			{

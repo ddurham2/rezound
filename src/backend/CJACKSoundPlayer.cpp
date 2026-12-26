@@ -51,8 +51,8 @@ CJACKSoundPlayer::CJACKSoundPlayer() :
 	initialized(false),
 	client(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		output_ports[t]=nullptr;
+	for(auto &output_port : output_ports)
+		output_port=nullptr;
 }
 
 CJACKSoundPlayer::~CJACKSoundPlayer()

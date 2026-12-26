@@ -40,8 +40,8 @@ void CTrigger::unset(TriggerFunc triggerFunc,void *data)
 void CTrigger::trip()
 {
 	std::unique_lock<std::mutex> l(mutex);
-	for(size_t t=0;t<events.size();t++)
-		events[t].triggerFunc(events[t].data);
+	for(auto &event : events)
+		event.triggerFunc(event.data);
 }
 
 

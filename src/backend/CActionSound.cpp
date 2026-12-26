@@ -68,9 +68,9 @@ CActionSound::CActionSound(const CActionSound &src)
 unsigned CActionSound::countChannels() const
 {
 	unsigned i=0;
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
+	for(bool t : doChannel)
 	{
-		if(doChannel[t])
+		if(t)
 			i++;
 	}
 	return i;
@@ -86,8 +86,8 @@ void CActionSound::allChannels()
 
 void CActionSound::noChannels()
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		doChannel[t]=false;
+	for(bool &t : doChannel)
+		t=false;
 }
 
 sample_pos_t CActionSound::selectionLength() const

@@ -102,10 +102,10 @@ private:
 
 	static const CGraphParamValueNodeList dBFS_to_scalar(CGraphParamValueNodeList nodes)
 	{
-		for(size_t t=0;t<nodes.size();t++)
+		for(auto &node : nodes)
 		{
-			nodes[t].x=dB_to_scalar(nodes[t].x);
-			nodes[t].y=dB_to_scalar(nodes[t].y);
+			node.x=dB_to_scalar(node.x);
+			node.y=dB_to_scalar(node.y);
 		}
 		return nodes;
 	}

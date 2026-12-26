@@ -108,10 +108,10 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 		int counter=1;
 #warning cues on top of each other cause this to get confused
 		sample_fpos_t totalBurnLength=0;
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+		for(auto &segment : segments)
 		{
-			const sample_pos_t start=i->second.first;
-			const sample_pos_t stop=i->second.second;
+			const sample_pos_t start=segment.second.first;
+			const sample_pos_t stop=segment.second.second;
 			const sample_pos_t length=stop-start;
 
 			const string trackStr="from "+sound.getTimePosition(start)+" to "+sound.getTimePosition(stop)+" ("+sound.getTimePosition(length)+") as track "+istring(counter++)+"\n";
@@ -336,8 +336,8 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 		unlink(TOCFilename.c_str());
 
 		// cleanup files
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
-			unlink(i->first.c_str());
+		for(auto &segment : segments)
+			unlink(segment.first.c_str());
 		throw;
 	}
 
@@ -378,8 +378,8 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 
 	// cleanup
 	unlink(TOCFilename.c_str());
-	for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
-		unlink(i->first.c_str());
+	for(auto &segment : segments)
+		unlink(segment.first.c_str());
 
 	return true;
 }

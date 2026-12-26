@@ -268,8 +268,8 @@ public:
 		static const size_t num_sizes=sizeof(fftw_good_sizes)/sizeof(*fftw_good_sizes);
 
 		vector<size_t> v;
-		for(unsigned t=0;t<num_sizes;t++)
-			v.push_back(fftw_good_sizes[t]);
+		for(unsigned long fftw_good_size : fftw_good_sizes)
+			v.push_back(fftw_good_size);
 		return v;
 	}
 

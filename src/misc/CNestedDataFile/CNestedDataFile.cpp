@@ -501,8 +501,8 @@ void CNestedDataFile::CVariant::writeToFile(CNestedDataFile *f,const string key)
 	// merge our contents into theirs
 	v->type=type;
 	v->stringValue=stringValue;
-	for(map<string,CVariant>::const_iterator i=members.begin(); i!=members.end(); i++)
-		v->members[i->first]=i->second;
+	for(const auto &member : members)
+		v->members[member.first]=member.second;
 	
 	// remove the value we created to make sure key existed
 	f->removeKey(key DOT "__bogus__");
@@ -548,10 +548,10 @@ void CNestedDataFile::CVariant::asString(string &acc,int indent,const string &_n
 
 		// write non scopes first (just to look nicer)
 		bool more=false;
-		for(map<string,CVariant>::const_iterator i=members.begin();i!=members.end();i++)
+		for(const auto &member : members)
 		{
-			if(i->second.type!=ktScope)
-				i->second.asString(acc,indent+1,i->first);
+			if(member.second.type!=ktScope)
+				member.second.asString(acc,indent+1,member.first);
 			else
 				more=true;
 		}
@@ -559,10 +559,10 @@ void CNestedDataFile::CVariant::asString(string &acc,int indent,const string &_n
 			acc+='\n';
 
 		// write scopes after non-scopes
-		for(map<string,CVariant>::const_iterator i=members.begin();i!=members.end();i++)
+		for(const auto &member : members)
 		{
-			if(i->second.type==ktScope)
-				i->second.asString(acc,indent+1,i->first);
+			if(member.second.type==ktScope)
+				member.second.asString(acc,indent+1,member.first);
 		}
 
 		if(indent>=0) // not root scope

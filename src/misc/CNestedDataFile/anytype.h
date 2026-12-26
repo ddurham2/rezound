@@ -196,8 +196,8 @@ template<class Type> inline const vector<Type> &string_to_anytype(const string &
 	if(!cfg_parse())
 	{       // successful
 		Type temp;
-		for(size_t t=0;t<CNestedDataFile::s2at_return_value.size();t++)
-			ret.push_back(string_to_anytype(CNestedDataFile::s2at_return_value[t],temp));
+		for(auto &t : CNestedDataFile::s2at_return_value)
+			ret.push_back(string_to_anytype(t,temp));
 	}
 	return ret;
 }

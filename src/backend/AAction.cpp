@@ -452,8 +452,8 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 
 			// restore the cues
 			actionSound->sound->clearCues();
-			for(size_t t=0;t<restoreCues.size();t++)
-				actionSound->sound->addCue(restoreCues[t].name,restoreCues[t].time,restoreCues[t].isAnchored);
+			for(auto &restoreCue : restoreCues)
+				actionSound->sound->addCue(restoreCue.name,restoreCue.time,restoreCue.isAnchored);
 			restoreCues.clear();
 
 
@@ -568,8 +568,8 @@ void AAction::prepareForInnerCrossfade(const CActionSound *actionSound)
 	if(actionSound->doCrossfadeEdges==cetInner)
 	{
 		bool allChannels[MAX_CHANNELS];
-		for(size_t t=0;t<MAX_CHANNELS;t++)
-			allChannels[t]=true;
+		for(bool &allChannel : allChannels)
+			allChannel=true;
 
 		sample_pos_t startPos,stopPos;
 		if(!getResultingCrossfadePoints(actionSound,startPos,stopPos))
@@ -628,8 +628,8 @@ void AAction::prepareForInnerCrossfade(const CActionSound *actionSound)
 void AAction::crossfadeEdgesInner(const CActionSound *actionSound)
 {
 	bool allChannels[MAX_CHANNELS];
-	for(size_t t=0;t<MAX_CHANNELS;t++)
-		allChannels[t]=true;
+	for(bool &allChannel : allChannels)
+		allChannel=true;
 
 	crossfadeMoveMul=1;
 
@@ -733,8 +733,8 @@ run-through on paper would help
 void AAction::crossfadeEdgesOuter(const CActionSound *actionSound)
 {
 	bool allChannels[MAX_CHANNELS];
-	for(size_t t=0;t<MAX_CHANNELS;t++)
-		allChannels[t]=true;
+	for(bool &allChannel : allChannels)
+		allChannel=true;
 
 	crossfadeMoveMul=2;
 
@@ -877,8 +877,8 @@ void AAction::uncrossfadeEdges()
 	if(didCrossfadeEdges==cetOuter || didCrossfadeEdges==cetInner)
 	{
 		bool allChannels[MAX_CHANNELS];
-		for(size_t t=0;t<MAX_CHANNELS;t++)
-			allChannels[t]=true;
+		for(bool &allChannel : allChannels)
+			allChannel=true;
 
 		if(crossfadeStopLength>0)
 			actionSound->sound->removeSpaceAndMoveDataFromTemp(allChannels,crossfadeStop,crossfadeStopLength,tempCrossfadePoolKeyStop,crossfadeStop,crossfadeStopLength*crossfadeMoveMul,false);
