@@ -38,23 +38,18 @@
  */
 
 
-// ??? I should make these vectors instead of arrays
 CDelayEffect::CDelayEffect(const AActionFactory *factory,const CActionSound *actionSound,size_t _tapCount,float *_tapTimes,float *_tapGains,float *_tapFeedbacks) :
 	AAction(factory,actionSound),
 
 	tapCount(_tapCount),
 
-	tapTimes(nullptr),
-	tapGains(nullptr),
-	tapFeedbacks(nullptr)
+	tapTimes(_tapCount),
+	tapGains(_tapCount),
+	tapFeedbacks(_tapCount)
 {
 
 	if(tapCount<=0)
 		throw(runtime_error(string(__func__)+" -- invalid tapCount: "+istring(tapCount)));
-
-	tapTimes=new float[tapCount];
-	tapGains=new float[tapCount];
-	tapFeedbacks=new float[tapCount];
 
 	for(size_t t=0;t<tapCount;t++)
 	{
@@ -66,9 +61,6 @@ CDelayEffect::CDelayEffect(const AActionFactory *factory,const CActionSound *act
 
 CDelayEffect::~CDelayEffect()
 {
-	delete [] tapTimes;
-	delete [] tapGains;
-	delete [] tapFeedbacks;
 }
 
 bool CDelayEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
@@ -91,9 +83,9 @@ bool CDelayEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUnd
 
 			CDSPDelayEffect delayEffect(
 				tapCount,
-				tapTimes,
-				tapGains,
-				tapFeedbacks
+				tapTimes.data(),
+				tapGains.data(),
+				tapFeedbacks.data()
 				);
 
 			sample_pos_t srcP=prepareForUndo ? 0 : start;

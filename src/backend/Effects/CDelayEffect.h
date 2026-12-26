@@ -41,9 +41,9 @@ protected:
 private:
 	const size_t tapCount;
 
-	float *tapTimes; // in samples
-	float *tapGains;
-	float *tapFeedbacks;
+	vector<float> tapTimes; // in samples
+	vector<float> tapGains;
+	vector<float> tapFeedbacks;
 };
 
 class CSimpleDelayEffectFactory : public AActionFactory

@@ -15,6 +15,8 @@
 #include "../settings.h"
 #include "../AStatusComm.h"
 #include "../Effects/CChangeAmplitudeEffect.h"
+#include "../Effects/CDelayEffect.h"
+#include "../Remaster/CCompressorAction.h"
 #include "../Edits/CCopyCutDeleteEdit.h"
 #include "../Edits/CInsertSilenceEdit.h"
 #include "../Edits/CCueAction.h"
@@ -209,6 +211,84 @@ TEST_F(BackendTest, peak_data_is_correct_after_undo)
 	expectPeaksMatchAudio(sound.get());
 
 	action->undoAction(channel.get());
+	expectPeaksMatchAudio(sound.get());
+}
+
+// one tap with no feedback adds a delayed, scaled copy; undo restores the original
+TEST_F(BackendTest, delay_effect_adds_an_echo)
+{
+	std::unique_ptr<CSound> sound(makeSound(100000));
+	std::unique_ptr<CSoundPlayerChannel> channel(player->newSoundPlayerChannel(sound.get()));
+	const sample_pos_t start=12345,stop=67890;
+	channel->setStartPosition(start);
+	channel->setStopPosition(stop);
+	const auto before0=snapshot(sound.get(),0);
+	const auto before1=snapshot(sound.get(),1);
+
+	CSimpleDelayEffectFactory factory(nullptr,nullptr);
+	CActionSound as(channel.get(),cetNone);
+	float times[]={10}; // ms: 441 samples at 44100Hz
+	float gains[]={0.5};
+	float feedbacks[]={0};
+	std::unique_ptr<AAction> action(new CDelayEffect(&factory,&as,1,times,gains,feedbacks));
+	ASSERT_TRUE(action->doAction(channel.get(),true,true,false));
+
+	const sample_pos_t delay=441;
+	const double tolerance=std::is_floating_point_v<sample_t> ? 1e-5 : 1.0;
+	for(unsigned c=0;c<2;c++)
+	{
+		const auto &before= c==0 ? before0 : before1;
+		const auto after=snapshot(sound.get(),c);
+		for(sample_pos_t t=start;t<start+delay;t++)
+			ASSERT_EQ(after[t],before[t]) << "channel "<<c<<" sample "<<t;
+		for(sample_pos_t t=start+delay;t<=stop;t++)
+			ASSERT_NEAR(after[t],ClipSample(before[t]+before[t-delay]*0.5),tolerance) << "channel "<<c<<" sample "<<t;
+		EXPECT_EQ(after[stop+1],before[stop+1]);
+	}
+	expectPeaksMatchAudio(sound.get());
+
+	action->undoAction(channel.get());
+	EXPECT_EQ(snapshot(sound.get(),0),before0);
+	EXPECT_EQ(snapshot(sound.get(),1),before1);
+}
+
+// the compressor with linked channels once refreshed the peaks of the wrong channel when not all were selected
+TEST_F(BackendTest, compressor_on_one_channel_keeps_peak_data_correct)
+{
+	std::unique_ptr<CSound> sound(makeSound(100000));
+	std::unique_ptr<CSoundPlayerChannel> channel(player->newSoundPlayerChannel(sound.get()));
+	channel->setStartPosition(12345);
+	channel->setStopPosition(67890);
+	expectPeaksMatchAudio(sound.get()); // compute and cache them
+	const auto before0=snapshot(sound.get(),0);
+	const auto before1=snapshot(sound.get(),1);
+
+	for(const bool lookAhead : {false,true})
+	{
+		CCompressorActionFactory factory(nullptr,nullptr);
+		CActionSound as(channel.get(),cetNone);
+		as.noChannels();
+		as.doChannel[1]=true;
+		std::unique_ptr<AAction> action(new CCompressorAction(&factory,&as,10,-20,4,5,50,1,1,true,lookAhead));
+		ASSERT_TRUE(action->doAction(channel.get(),true,true,false));
+		EXPECT_EQ(snapshot(sound.get(),0),before0);
+		EXPECT_NE(snapshot(sound.get(),1),before1);
+		expectPeaksMatchAudio(sound.get());
+
+		action->undoAction(channel.get());
+		EXPECT_EQ(snapshot(sound.get(),1),before1);
+		expectPeaksMatchAudio(sound.get());
+	}
+
+	// without undo the action marks the changed peaks itself
+	CCompressorActionFactory factory(nullptr,nullptr);
+	CActionSound as(channel.get(),cetNone);
+	as.noChannels();
+	as.doChannel[1]=true;
+	std::unique_ptr<AAction> action(new CCompressorAction(&factory,&as,10,-20,4,5,50,1,1,true,false));
+	ASSERT_TRUE(action->doAction(channel.get(),false,true,false));
+	EXPECT_EQ(snapshot(sound.get(),0),before0);
+	EXPECT_NE(snapshot(sound.get(),1),before1);
 	expectPeaksMatchAudio(sound.get());
 }
 
