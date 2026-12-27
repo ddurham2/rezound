@@ -161,7 +161,8 @@
       <string>Record Macro</string>
      </property>
      <property name="icon" >
-      <iconset>../images/OffLED1.png</iconset>
+      <iconset resource="resources.qrc">
+       <normaloff>:/images/OffLED1.png</normaloff>:/images/OffLED1.png</iconset>
      </property>
     </widget>
    </item>

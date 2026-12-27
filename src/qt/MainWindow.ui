@@ -31,8 +31,8 @@
    <string>ReZound</string>
   </property>
   <property name="windowIcon" >
-   <iconset>
-    <normaloff>../../../../.designer/images/icon_logo_16.png</normaloff>../../../../.designer/images/icon_logo_16.png</iconset>
+   <iconset resource="resources.qrc">
+    <normaloff>:/images/icon_logo_32.png</normaloff>:/images/icon_logo_32.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget" >
    <property name="geometry" >

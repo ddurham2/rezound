@@ -470,10 +470,7 @@
             <item row="1" column="0" >
              <widget class="QLabel" name="label_4" >
               <property name="text" >
-               <string/>
-              </property>
-              <property name="pixmap" >
-               <pixmap/>
+               <string>Playing:</string>
               </property>
               <property name="alignment" >
                <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -536,7 +533,7 @@
                    <string/>
                   </property>
                   <property name="pixmap" >
-                   <pixmap>../images/OffLED1.png</pixmap>
+                   <pixmap resource="resources.qrc">:/images/OffLED1.png</pixmap>
                   </property>
                  </widget>
                 </item>
@@ -565,7 +562,7 @@
                    <string/>
                   </property>
                   <property name="pixmap" >
-                   <pixmap>../images/GreenLED1.png</pixmap>
+                   <pixmap resource="resources.qrc">:/images/GreenLED1.png</pixmap>
                   </property>
                  </widget>
                 </item>
@@ -619,7 +616,7 @@
                    <string/>
                   </property>
                   <property name="pixmap" >
-                   <pixmap>../images/OffLED1.png</pixmap>
+                   <pixmap resource="resources.qrc">:/images/OffLED1.png</pixmap>
                   </property>
                  </widget>
                 </item>
@@ -648,7 +645,7 @@
                    <string/>
                   </property>
                   <property name="pixmap" >
-                   <pixmap>../images/YellowLED1.png</pixmap>
+                   <pixmap resource="resources.qrc">:/images/YellowLED1.png</pixmap>
                   </property>
                  </widget>
                 </item>

@@ -1610,7 +1610,7 @@ void SoundWindow::updatePlayPositionStatusInfo()
 	if(loadedSound->channel->isPlaying())
 		playPositionLabel->setText((_("Playing: ")+getLengthString(loadedSound->channel->getPosition(),tuSeconds)).c_str());
 	else
-		playPositionLabel->setText(_("Playing:"));
+		playPositionLabel->setText(""); // only shown while playing, as in FOX; the LED beside "Playing:" shows the state
 
 	if(loadedSound->channel->isPlaying() && !playingLEDOn)
 	{
