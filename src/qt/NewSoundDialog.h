@@ -75,7 +75,7 @@ protected:
 			filenameEdit->setText("");
 
 		int channelCount=channelCountComboBox->currentText().toInt();
-		if(channelCount<0 || channelCount>MAX_CHANNELS)
+		if(channelCount<0 || channelCount>(int)MAX_CHANNELS)
 		{
 			Error(_("Invalid number of channels"));
 			return false;

@@ -404,7 +404,7 @@ private:
 };
 
 #if 0
-#warning try creating a QLayout subclass instead of a QWidget subclass.. see http://doc.trolltech.com/4.3/layouts-flowlayout-flowlayout-cpp.html for example
+// TODO: try creating a QLayout subclass instead of a QWidget subclass.. see http://doc.trolltech.com/4.3/layouts-flowlayout-flowlayout-cpp.html for example
 class QLabelContainer : public QWidget
 {
 public:

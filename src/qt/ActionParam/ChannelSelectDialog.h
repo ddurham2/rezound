@@ -37,7 +37,7 @@ class ChannelSelectDialog;
 
 extern ChannelSelectDialog *gChannelSelectDialog;
 
-#warning see about getting this put into a tab on all applicable ActionParamDialogs .. there may be a challenge if the selection of channels comes first and then that determines how the action param dialog looks.. I could use a wizard style dialog for that
+// TODO: see about getting this put into a tab on all applicable ActionParamDialogs .. there may be a challenge if the selection of channels comes first and then that determines how the action param dialog looks.. I could use a wizard style dialog for that
 /*
  * This is the implementation of AActionDialog that the backend
  * asks to show whenever there is a question of what channels to 

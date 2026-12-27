@@ -239,7 +239,7 @@ ComboTextParamValue *ActionParamDialog::addComboTextEntry(QWidget *parent,const 
 ComboTextParamValue *ActionParamDialog::getComboText(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptComboText);
+	if(parameters[index].first==ptComboText)
 		return (ComboTextParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not a combobox");
 }
@@ -319,7 +319,7 @@ LFOParamValue *ActionParamDialog::addLFO(QWidget *parent,const string name,const
 LFOParamValue *ActionParamDialog::getLFOParam(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptLFO);
+	if(parameters[index].first==ptLFO)
         return (LFOParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not an LFO");
 }
@@ -339,7 +339,7 @@ PluginRoutingParamValue *ActionParamDialog::addPluginRoutingParam(QWidget *paren
 PluginRoutingParamValue *ActionParamDialog::getPluginRoutingParam(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptPluginRouting);
+	if(parameters[index].first==ptPluginRouting)
         return (PluginRoutingParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not a Plugin Routing");
 }

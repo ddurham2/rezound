@@ -32,7 +32,7 @@ RawParametersDialog::RawParametersDialog(QWidget *mainWindow) :
 
 	QWidget *p=newVertPanel(NULL);
 		vector<string> channels;
-		for(int t=1;t<=MAX_CHANNELS;t++)
+		for(unsigned t=1;t<=MAX_CHANNELS;t++)
 			channels.push_back(istring(t));
 		channelsCombo=addComboTextEntry(p,N_("Channels:"),channels,ActionParamDialog::cpvtAsInteger,"",true);
 		channelsCombo->setCurrentItem(1);

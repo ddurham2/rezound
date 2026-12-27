@@ -18,7 +18,7 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#warning there are sizing glitches with this implementation.. it was ported from the FOX implementation and some things did not work right in Qt.  I want to create a more modern-behaving interface anyway (animations, animated splines for patch cables, arbitrary layout, etc).  Therefore, I will not take time to fix these issues now.
+// TODO: there are sizing glitches with this implementation.. it was ported from the FOX implementation and some things did not work right in Qt.  I want to create a more modern-behaving interface anyway (animations, animated splines for patch cables, arbitrary layout, etc).  Therefore, I will not take time to fix these issues now.
 
 #include "PluginRoutingParamValue.h"
 
@@ -489,7 +489,7 @@ void PluginRoutingParamValue::mouseMoveEvent(QMouseEvent *ev)
 	int x=ev->pos().x();
 	int y=ev->pos().y();
 
-#warning ??? reimplement me
+// TODO: ??? reimplement me
 #if 0
 	if(draggingWire)
 	{
@@ -541,7 +541,7 @@ void PluginRoutingParamValue::mouseReleaseEvent(QMouseEvent *ev)
 {
 	if(ev->button()==Qt::LeftButton)
 	{ // left button up
-#warning reimplement me ???
+// TODO: reimplement me ???
 #if 0
 		scrollArea->stopAutoScroll();
 #endif

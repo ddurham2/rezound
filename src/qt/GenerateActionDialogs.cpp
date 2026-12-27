@@ -105,7 +105,7 @@ void GenerateNoiseDialog::on_noiseColor_changed()
 GenerateToneDialog::GenerateToneDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-#warning make some presets
+// TODO: make some presets
 	QWidget *p0=newVertPanel(NULL);
 		QWidget *p1=newHorzPanel(p0);
 			addSlider(p1,

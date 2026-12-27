@@ -228,7 +228,8 @@ private:
 			RNode(REntity *_entity,QWidget *_window,Types _type) :
 				entity(_entity),
 				window(_window),
-				type(_type)
+				type(_type),
+				u()
 			{
 			}
 

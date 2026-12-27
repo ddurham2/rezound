@@ -54,7 +54,7 @@ static int zoomFactorToZoomSlider(sample_fpos_t zoomFactor)
 	return (int)(zoomFactor*(100.0*ZOOM_MUL));
 }
 
-#warning many of the methods need to affect the range and position of the scroll areas scrollbars
+// TODO: many of the methods need to affect the range and position of the scroll areas scrollbars
 
 /* TODO:
  *
@@ -1221,7 +1221,7 @@ private:
 	CRemoveCueActionFactory *removeCueActionFactory;
 	CReplaceCueActionFactory *replaceCueActionFactory;
 };
-#warning search FXRezWaveView for all places that rulerPanel was updated
+// TODO: search FXRezWaveView for all places that rulerPanel was updated
 
 void drawWaveRuler(IWaveDrawing *wd,QWidget *w,QPaintEvent *e,int offsetX,int totalWidth,const QFont &rulerFont,const QPalette &pal,CSound *sound,bool hasFocus,size_t focusedCueIndex,sample_pos_t focusedCueTime)
 {
@@ -1471,7 +1471,7 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 	parent->addWidget(this);
 
 #if 0
-	if I can't figure out the spinner stuff... I might just leave it off.. implementing it will likely prove just to be an exercize more than it is useful to users
+	// if I can't figure out the spinner stuff... I might just leave it off.. implementing it will likely prove just to be an exercize more than it is useful to users
 	// setup spinners and such
 	{
 		selectStartSpinBox=new CSamplePosSpinBox(this);

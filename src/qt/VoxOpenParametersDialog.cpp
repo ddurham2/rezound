@@ -34,7 +34,7 @@ VoxOpenParametersDialog::VoxOpenParametersDialog(QWidget *mainWindow) :
 
 
 	vector<string> ch;
-	for(int t=1;t<=MAX_CHANNELS;t++)
+	for(unsigned t=1;t<=MAX_CHANNELS;t++)
 		ch.push_back(istring(t));
 
 	m_channels=addComboTextEntry(p,N_("Channels:"),ch,ActionParamDialog::cpvtAsInteger,"",false);
