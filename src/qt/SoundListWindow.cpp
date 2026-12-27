@@ -49,6 +49,7 @@ void SoundListWindow::rebuildSoundWindowList()
 		fields.push_back(CPath(p.realPath()).dirName().c_str());
 
 		QTreeWidgetItem *twi=new QTreeWidgetItem(fields);
+		twi->setData(0,Qt::DisplayRole,(int)t+1); // a number, so that sorting by # puts 10 after 9
 		twi->setData(0,Qt::UserRole,QVariant::fromValue(win));
 
 		loadedSoundsList->addTopLevelItem(twi);
@@ -75,11 +76,9 @@ void SoundListWindow::rebuildSoundWindowList()
 
 void SoundListWindow::switchToWindow(int index)
 {
-	if(index>=0 && index<loadedSoundsList->topLevelItemCount())
-	{
-		loadedSoundsList->setCurrentItem(loadedSoundsList->topLevelItem(index));
-		loadedSoundsList->scrollToItem(loadedSoundsList->topLevelItem(index));
-	}
+	// index is the file's number (# column) less one, not its row, since the list can be sorted any way
+	if(index>=0 && (size_t)index<gSoundFileManager->getOpenedCount())
+		switchToWindow(gSoundFileManager->getSoundWindow(index));
 }
 
 void SoundListWindow::switchToWindow(SoundWindow *window)
@@ -89,9 +88,11 @@ void SoundListWindow::switchToWindow(SoundWindow *window)
 
 	for(int index=0;index<loadedSoundsList->topLevelItemCount();index++)
 	{ // find the index in the sound list of the window and set it to be the current item
-		if(loadedSoundsList->topLevelItem(index)->data(0,Qt::UserRole).value<SoundWindow *>()==window)
+		QTreeWidgetItem *item=loadedSoundsList->topLevelItem(index);
+		if(item->data(0,Qt::UserRole).value<SoundWindow *>()==window)
 		{
-			switchToWindow(index);
+			loadedSoundsList->setCurrentItem(item);
+			loadedSoundsList->scrollToItem(item);
 			break;
 		}
 	}

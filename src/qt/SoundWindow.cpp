@@ -190,7 +190,6 @@ protected:
 
 	void paintEvent(QPaintEvent *e) override
 	{
-		printf("paintEvent width: %d\n",e->rect().width());
 		QPainter p(viewport());
 
 
@@ -454,7 +453,6 @@ private:
 
 	void onAutoScroll(){
 		// do widget maintenance stuff n autoscroll
-		printf("onAutoScroll\n");
 		int dx=0;
 		int dy=0;
 

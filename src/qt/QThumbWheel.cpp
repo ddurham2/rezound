@@ -182,7 +182,6 @@ void QThumbWheel::focusOutEvent( QFocusEvent *e )
 
 void QThumbWheel::paintEvent(QPaintEvent *e)
 {
-	printf("HELLO...............\n");
     QPainter pt(this);
 
     QRect cr = e->rect();

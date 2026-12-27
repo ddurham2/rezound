@@ -535,7 +535,6 @@ bool ActionParamDialog::show(CActionSound *actionSound,CActionParameters *action
 reshow:
 
 	int r=exec();
-	printf("dialog exec returned r: %d\n",r);
 	if(r)
 	{
 		vector<string> addedParameters;

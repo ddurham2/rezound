@@ -115,7 +115,6 @@ bool TransportWindow::eventFilter(QObject *watched, QEvent *event)
 
 void TransportWindow::on_playAllButton_clicked()
 {
-printf("mainWindow: 0x%p\n",m_mainWindow);
 	m_mainWindow->levelMeters()->resetGrandMaxPeakLevels();
 	play(gSoundFileManager,CSoundPlayerChannel::ltLoopNone,false);
 }

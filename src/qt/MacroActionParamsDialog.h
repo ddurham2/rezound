@@ -80,7 +80,7 @@ public:
 			stopPosPositioningGroupBox->setEnabled(false);
 		}
 
-		actionNameLabel->setText(("Action: "+actionName).c_str());
+		actionNameLabel->setText(actionName.c_str()); // the form labels it "Action:"
 
 	reshow:
 		

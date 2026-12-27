@@ -577,7 +577,6 @@ void LevelMeters::resizeEvent(QResizeEvent *e)
 /*
 void LevelMeters::setGeometry(const QRect &r)
 {
-printf("hello from LevelMeters::setGeometry\n");
 	QWidget::setGeometry(r);
 	recreateLevelLabels();
 }
@@ -589,7 +588,6 @@ bool LevelMeters::recreateLevelLabels(int containerWidth)
 	int labelWidth=qMax(1,m.horizontalAdvance("-100.0"));
 	int nLabels=qMax(2,containerWidth/labelWidth*7/8); // calculate how many labels need to be shown
 
-printf("nLabels: %d  width: %d\n",nLabels,containerWidth);
 	if(nLabels==levelMeterTickCount)
 		return false; // no need to do anything
 	levelMeterTickCount=nLabels;

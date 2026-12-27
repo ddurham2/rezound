@@ -40,7 +40,7 @@ SaveOptionsDialog::SaveOptionsDialog(QWidget *mainWindow,const SoundFormat &form
 			addComboTextEntry(p,o.label,o.choices,ActionParamDialog::cpvtAsInteger,o.tip);
 			break;
 		case SaveOption::tInteger:
-			addNumericTextEntry(p,o.label,o.units,o.value,o.minValue,o.maxValue,o.tip);
+			addNumericTextEntry(p,o.label,o.units,o.value,o.minValue,o.maxValue,o.tip)->setDecimals(0);
 			break;
 		case SaveOption::tBoolean:
 			addCheckBoxEntry(p,o.label,o.value!=0,o.tip);

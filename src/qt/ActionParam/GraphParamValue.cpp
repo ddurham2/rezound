@@ -167,7 +167,6 @@ void GraphParamValue::setVertParameters(const string vertAxisLabel,const string 
 	this->vertUnits=vertUnits;
 	vertValueMapper=_vertValueMapper;
 
-printf("setting range: %d %d\nsetting defaut: %d\n",vertValueMapper->getMinScalar(),vertValueMapper->getMaxScalar(),vertValueMapper->getDefaultScalar());
 	scalarSpinner->setRange(vertValueMapper->getMinScalar(),vertValueMapper->getMaxScalar());
 	setScalar(vertValueMapper->getDefaultScalar());
 

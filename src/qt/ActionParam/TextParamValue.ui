@@ -45,7 +45,7 @@
        <widget class="QLineEdit" name="valueTextBox" />
       </item>
       <item>
-       <widget class="QDoubleSpinBox" name="valueSpinner" >
+       <widget class="TrimmedDoubleSpinBox" name="valueSpinner" >
         <property name="suffix" >
          <string>Hz</string>
         </property>
@@ -56,6 +56,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>TrimmedDoubleSpinBox</class>
+   <extends>QDoubleSpinBox</extends>
+   <header>ActionParam/TrimmedDoubleSpinBox.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

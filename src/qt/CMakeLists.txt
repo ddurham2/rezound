@@ -62,6 +62,7 @@ set(srcs
 	ActionParam/PluginRoutingParamValue.h
 	ActionParam/TextParamValue.cpp
 	ActionParam/TextParamValue.h
+	ActionParam/TrimmedDoubleSpinBox.h
 	CrossfadeEdgesDialog.cpp
 	CueDialog.cpp
 	CueDialog.h
