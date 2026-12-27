@@ -50,7 +50,6 @@ class NewSoundDialog;
 class RecordDialog;
 class RecordMacroDialog;
 class MacroActionParamsDialog;
-class JACKPortChoiceDialog;
 class RezSaveParametersDialog;
 class RawParametersDialog;
 class VoxOpenParametersDialog;
@@ -112,7 +111,6 @@ private:
     RecordDialog *recordDialog;
     MacroActionParamsDialog *macroActionParamsDialog;
     RezSaveParametersDialog *rezSaveParametersDialog;
-	//CJACKPortChoiceDialog *JACKPortChoiceDialog;
     RawParametersDialog *rawParametersDialog;
     VoxOpenParametersDialog *voxDialog;
     MIDISampleDumpParametersDialog *midiSampleDumpParametersDialog;

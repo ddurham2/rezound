@@ -20,6 +20,7 @@
 
 #include "FrontendHooks.h"
 
+#include <QInputDialog>
 #include <QFileDialog>
 #include <QDir>
 
@@ -37,7 +38,6 @@
 #include "RezSaveParametersDialog.h"
 //#include "RecordMacroDialog.h"
 #include "MacroActionParamsDialog.h"
-//#include "JACKPortChoiceDialog.h"
 #include "RawParametersDialog.h"
 #include "VoxOpenParametersDialog.h"
 #include "MIDISampleDumpParametersDialog.h"
@@ -57,14 +57,10 @@ FrontendHooks::FrontendHooks(MainWindow *_mainWindow) :
 	recordDialog(nullptr),
 	macroActionParamsDialog(nullptr),
 	rezSaveParametersDialog(nullptr),
-	//JACKPortChoiceDialog(NULL),
 	rawParametersDialog(nullptr),
 	voxDialog(nullptr),
     midiSampleDumpParametersDialog(nullptr)
 {
-	/*
-	JACKPortChoiceDialog=new CJACKPortChoiceDialog(mainWindow);
-	*/
 }
 
 FrontendHooks::~FrontendHooks()
@@ -76,7 +72,6 @@ FrontendHooks::~FrontendHooks()
 	delete recordDialog;
 	delete macroActionParamsDialog;
 	delete rezSaveParametersDialog;
-	//delete JACKPortChoiceDialog;
 	delete rawParametersDialog;
 	delete voxDialog;
     delete midiSampleDumpParametersDialog;
@@ -353,13 +348,15 @@ bool FrontendHooks::showMacroActionParamsDialog(const AActionFactory *actionFact
 
 const string FrontendHooks::promptForJACKPort(const string message,const vector<string> portNames)
 {
-	return "";
-	/*
-	if(JACKPortChoiceDialog->show(message,portNames))
-		return JACKPortChoiceDialog->getPortName();
-	else
+	QStringList items;
+	for(const string &portName : portNames)
+		items.append(QString::fromStdString(portName));
+
+	bool ok=false;
+	const QString portName=QInputDialog::getItem(mainWindow,_("JACK Port Selection"),QString::fromStdString(message),items,0,false,&ok);
+	if(!ok)
 		throw runtime_error(string(__func__)+" -- choice aborted");
-		*/
+	return portName.toStdString();
 }
 
 bool FrontendHooks::promptForRezSaveParameters(RezSaveParameters &parameters)
