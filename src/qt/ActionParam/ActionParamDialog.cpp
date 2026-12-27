@@ -901,6 +901,7 @@ void ActionParamDialog::buildPresetLists()
 		if(gSysPresetsFile->keyExists(presetPrefix+getOrigTitle().toStdString() DOT "names"))
 		{
 			apdc.nativePresetList->show();
+			apdc.useNativePresetButton->show();
 			try
 			{
 				buildPresetList(gSysPresetsFile,apdc.nativePresetList);
@@ -914,7 +915,10 @@ void ActionParamDialog::buildPresetLists()
 			}
 		}
 		else
+		{
 			apdc.nativePresetList->hide();
+			apdc.useNativePresetButton->hide();
+		}
 	
 		try
 		{

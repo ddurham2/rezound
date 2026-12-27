@@ -403,51 +403,6 @@ private:
 	QList<QLayoutItem *> itemList;
 };
 
-#if 0
-// TODO: try creating a QLayout subclass instead of a QWidget subclass.. see http://doc.trolltech.com/4.3/layouts-flowlayout-flowlayout-cpp.html for example
-class QLabelContainer : public QWidget
-{
-public:
-	QLabelContainer(QWidget *parent) :
-		QWidget(parent)
-	{
-		setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-	}
-
-	virtual ~QLabelContainer()
-	{
-	}
-
-	/*override*/ QSize sizeHint() const
-	{
-		//printf("%s: %d\n",__func__,((QWidget *)children()[0])->minimumSizeHint().height());
-		return ((QWidget *)children()[0])->minimumSizeHint();
-	}
-
-
-//protected:
-	//void resizeEvent(QResizeEvent *)
-	void setGeometry(const QRect &r)
-	{
-printf("heloo\n");
-		QWidget::setGeometry(r);
-
-		// re-layout labels
-		for(int t=0;t<children().size();t++)
-		{
-			QWidget *child=(QWidget *)children()[t];
-
-			const int x=(width()-1)*t/(children().size()-1);
-
-			int w= t==0 ? 0 : child->minimumSizeHint().width();
-			if(t!=children().size()-1)
-				w/=2;
-
-			child->move(x-w,height()-child->minimumSizeHint().height());
-		}
-	}
-};
-#endif
 
 LevelMeters::LevelMeters(QWidget *parent) :
 	QWidget(parent),

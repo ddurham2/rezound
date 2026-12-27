@@ -489,19 +489,7 @@ void PluginRoutingParamValue::mouseMoveEvent(QMouseEvent *ev)
 	int x=ev->pos().x();
 	int y=ev->pos().y();
 
-// TODO: ??? reimplement me
-#if 0
-	if(draggingWire)
-	{
-		/* ??? I don't know what, but this autoscrolling stuff isn't working correctly, although I can't see any difference between this situation and the on in FXWaveScrollArea which works fine */
-#if REZ_FOX_VERSION>=10125
-		if(scrollArea->startAutoScroll(ev))
-#else
-		if(scrollArea->startAutoScroll(x,y))
-#endif
-			return 0;
-	}
-#endif
+// TODO: auto-scroll the canvas while dragging a wire near its edge, as FOX did
 
 	const bool oldMouseIsOverNode=mouseIsOverNode;
 	mouseIsOverNode=(ev->buttons()&Qt::LeftButton) && whereNode(x,y,mouseOverNode);
@@ -541,10 +529,6 @@ void PluginRoutingParamValue::mouseReleaseEvent(QMouseEvent *ev)
 {
 	if(ev->button()==Qt::LeftButton)
 	{ // left button up
-// TODO: reimplement me ???
-#if 0
-		scrollArea->stopAutoScroll();
-#endif
 
 		if(draggingWire && mouseIsOverNode)
 		{ // make a connection
@@ -886,17 +870,6 @@ void PluginRoutingParamValue::prvSetSound(CSound *_actionSound)
 	// setup output parent
 	createOutput();
 
-#if 0
-	/* ZZZ
-	 * This is a stupid way to do it, but I can't figure out how else to do it:
-	 * but the second time the widget is shown on a dialog the children of the 
-	 * scroll window aren't sized or positioned right, but this makes it work
-	 * I've tried calling recalc() and layout() in several combinations but i 
-	 * couldn't get it to work... this worked...
-	 */
-	resize(getWidth()+1,getHeight()+1);
-	resize(getWidth()-1,getHeight()-1);
-#endif
 	initialLayout();
 }
 
@@ -1835,12 +1808,6 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 	}
 
 
-#if 0
-	// see note ZZZ
-	resize(getWidth()+1,getHeight()+1);
-	resize(getWidth()-1,getHeight()-1);
-	canvas->update();
-#endif
 	initialLayout();
 }
 

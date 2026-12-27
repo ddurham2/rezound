@@ -53,30 +53,6 @@ public:
 	PluginRoutingParamValue(const char *name,const LADSPA_Descriptor *desc);
 	~PluginRoutingParamValue() override;
 
-#if 0
-	long onPaint(FXObject *sender,FXSelector sel,void *ptr);
-	long onMouseMove(FXObject *sender,FXSelector sel,void *ptr);
-	long onMouseDown(FXObject *sender,FXSelector sel,void *ptr);
-	long onMouseUp(FXObject *sender,FXSelector sel,void *ptr);
-
-	long onConfigure(FXObject *sender,FXSelector sel,void *ptr);
-
-	long onNewInstanceButton(FXObject *sender,FXSelector sel,void *ptr);
-	long onAddSourceButton(FXObject *sender,FXSelector sel,void *ptr);
-
-	long onRemoveInstance(FXObject *sender,FXSelector sel,void *ptr);
-	long onRemoveSource(FXObject *sender,FXSelector sel,void *ptr);
-
-	long onRemoveConnection(FXObject *sender,FXSelector sel,void *ptr);
-	long onSetConnectionGainSlider(FXObject *sender,FXSelector sel,void *ptr);
-
-	long onOutputPopup(FXObject *sender,FXSelector sel,void *ptr);
-	long onAppendNewOutputChannel(FXObject *sender,FXSelector sel,void *ptr);
-	long onRemoveLastOutputChannel(FXObject *sender,FXSelector sel,void *ptr);
-
-	long onResetButton(FXObject *sender,FXSelector sel,void *ptr);
-	long onDefaultButton(FXObject *sender,FXSelector sel,void *ptr);
-#endif
 
 	const string getName() const;
 
@@ -91,35 +67,6 @@ public:
 	void readFromFile(const string &prefix,CNestedDataFile *f);
 	void writeToFile(const string &prefix,CNestedDataFile *f) const;
 
-#if 0
-	enum
-	{
-		ID_CANVAS=FXPacker::ID_LAST,
-		ID_NEW_INSTANCE_BUTTON,
-		ID_ADD_SOURCE_BUTTON,
-
-		ID_INSTANCE,
-		ID_INSTANCE_TITLE,
-		ID_INSTANCE_PORT,
-
-		ID_SOURCE,
-		ID_SOURCE_TITLE,
-		ID_SOURCE_CHANNEL,
-
-		ID_REMOVE_CONNECTION,
-		ID_SET_CONNECTION_GAIN,
-		ID_SET_CONNECTION_GAIN_SLIDER,
-
-		ID_OUTPUT,
-			ID_APPEND_NEW_OUTPUT_CHANNEL,
-			ID_REMOVE_LAST_OUTPUT_CHANNEL,
-
-		ID_RESET_BUTTON,
-		ID_DEFAULT_BUTTON,
-
-		ID_LAST
-	};
-#endif
 
 	void drawCanvas(QPaintEvent *e);
 
@@ -164,14 +111,6 @@ private:
 
 	bool firstTime; /* this is true at the beginning, but after the first time the widget has been show, then ->create and ->show need to be called on the stuff in the canvas */
 
-#if 0
-	FXPacker *contents;
-		FXMyScrollWindow *scrollWindow;
-			FXPacker *canvasParent;
-				FXComposite *canvas;
-
-	FXList *soundList;
-#endif
 
 	QScrollArea *scrollArea;
 
@@ -180,17 +119,6 @@ private:
 		struct RNode
 		{
 			void draw(QPainter &p);
-#if 0
-			class CMyWidget : public QWidget
-			{
-			public:
-				CMyWidget(RNode *_node) : node(_node) {}
-			protected:
-				RNode *node;
-				void onPaint(QPaintEvent *e);
-			};
-			CMyWidget *window;
-#endif
 
 			REntity *entity;
 

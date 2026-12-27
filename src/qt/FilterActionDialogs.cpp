@@ -334,25 +334,6 @@ void ArbitraryFIRFilterDialog::on_frequencyRange_changed()
 }
 
 
-#if 0
-
-
-// --- morphing arbitrary FIR filter --------------
-
-FXDEFMAP(CMorphingArbitraryFIRFilterDialog) CMorphingArbitraryFIRFilterDialogMap[]=
-{
-	//Message_Type			ID								Message_Handler
-
-	FXMAPFUNC(SEL_COMMAND,		CMorphingArbitraryFIRFilterDialog::ID_BASE_FREQUENCY,		CMorphingArbitraryFIRFilterDialog::onFrequencyRangeChange),
-	FXMAPFUNC(SEL_COMMAND,		CMorphingArbitraryFIRFilterDialog::ID_NUMBER_OF_OCTAVES,	CMorphingArbitraryFIRFilterDialog::onFrequencyRangeChange),
-	FXMAPFUNC(SEL_COMMAND,		CMorphingArbitraryFIRFilterDialog::ID_USE_LFO_CHECKBOX,		CMorphingArbitraryFIRFilterDialog::onUseLFOCheckBox),
-	FXMAPFUNC(SEL_COMMAND,		CMorphingArbitraryFIRFilterDialog::ID_COPY_1_TO_2,		CMorphingArbitraryFIRFilterDialog::on1To2Button),
-	FXMAPFUNC(SEL_COMMAND,		CMorphingArbitraryFIRFilterDialog::ID_COPY_2_TO_1,		CMorphingArbitraryFIRFilterDialog::on1To2Button),
-	FXMAPFUNC(SEL_COMMAND,		CMorphingArbitraryFIRFilterDialog::ID_SWAP_1_AND_2,		CMorphingArbitraryFIRFilterDialog::on1To2Button),
-};
-
-FXIMPLEMENT(CMorphingArbitraryFIRFilterDialog,ActionParamDialog,CMorphingArbitraryFIRFilterDialogMap,ARRAYNUMBER(CMorphingArbitraryFIRFilterDialogMap))
-#endif
 
 MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)

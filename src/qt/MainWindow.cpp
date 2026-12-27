@@ -869,10 +869,9 @@ void MainWindow::createMenus()
 	}
 
 
-	//??? add me back! (but make me faster) 
-	//buildLADSPAMenus();
+	buildLADSPAMenus();
 
-	//setupKeyBindings();
+	setupKeyBindings(); // again, now that the LADSPA actions are registered
 
 	//create(); // it is necessary to call create again which will call it for all new child windows
 }

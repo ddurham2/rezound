@@ -193,14 +193,6 @@ protected:
 		printf("paintEvent width: %d\n",e->rect().width());
 		QPainter p(viewport());
 
-#if 0
-		// ??? why?
-		if(first)
-		{ // draw black while data is drawing the first time
-			p.fillRect(e->rect(),backGroundColor);
-			first=false;
-		}
-#endif
 
 		drawPortion(e->rect().left(),e->rect().width(),&p);
 	}
@@ -633,121 +625,6 @@ public:
 
 
 protected:
-#if 0 // before replacing with a call to drawWaveRuler
-	void paintEvent(QPaintEvent *e)
-	{
-		QPainter dc;
-		dc.begin(this);
-
-		#define LABEL_TICK_FREQ 80
-		/*
-		 * Here, we draw the ruler
-		 * 	We want to always put 1 labeled position every LABELED_TICK_FREQ pixels 
-		 * 	And draw ruler ticks also
-		 */
-
-		int lastX=wv->wvsa->viewport()->width();
-
-		/*
-		const int left=0;
-		const int right=left+lastX;
-		*/
-
-		int start=e->rect().left();
-		start-=LABEL_TICK_FREQ-1;
-
-		int end=start+e->rect().width();
-		end+=LABEL_TICK_FREQ-1;
-
-		if(end>lastX)
-			end=lastX;
-
-		dc.setFont(rulerFont);
-		for(int x=start;x<=end;x++)
-		{
-			dc.setPen(palette().color(QPalette::Text));
-			if((x%LABEL_TICK_FREQ)==0)
-			{
-				dc.drawLine(x,0,x,10);
-
-				const string time=wv->loadedSound->sound->getTimePosition(wv->getSamplePosForScreenX(x));
-
-				dc.drawText(x+2,14,time.c_str());
-
-				// draw ligher ticks around main long tickmark
-				dc.setPen(palette().color(QPalette::Mid));
-				dc.drawLine(x-1,0,x-1,7);
-				dc.drawLine(x+1,0,x+1,7);
-			}
-			else if(((x+(LABEL_TICK_FREQ/2))%(LABEL_TICK_FREQ))==0)
-				dc.drawLine(x,0,x,4); // half way tick between labeled ticks
-			else if((x%(LABEL_TICK_FREQ/10))==0)
-				dc.drawLine(x,0,x,2); // small tenth ticks
-		}
-
-		// render cues
-		const size_t cueCount=wv->loadedSound->sound->getCueCount();
-		for(size_t t=0;t<cueCount;t++)
-		{
-			// ??? I could figure out the min and max screen-visible time and make sure that is in range before testing every cue
-			int cueXPosition=wv->getCueScreenX(t);
-
-			if(cueXPosition!=CUE_OFF_SCREEN)
-			{
-				const string cueName=wv->loadedSound->sound->getCueName(t);
-
-				if(hasFocus() && focusedCueIndex!=NIL_CUE_INDEX && focusedCueTime==wv->loadedSound->sound->getCueTime(t))
-				{ // draw focus rectangle (before drawing everything else)
-
-					// rect around cue symbol
-					QRect cueRect(cueXPosition-CUE_RADIUS,CUE_Y(this)-CUE_RADIUS, CUE_RADIUS*2,CUE_RADIUS*2);
-
-					// rect around text
-					QRect textRect=fontMetrics().boundingRect(cueName.c_str());
-					textRect.moveTo(cueXPosition+CUE_RADIUS+2, height()-2-textRect.height());
-
-					{ // I don't know why, but this hack is here because boundingRect() returns something that is almost twice as tall as it needs to be
-						textRect.adjust(0,textRect.height()/2-1,0,0); 
-					}
-
-					// unite the two rects
-					QRect focusRect=cueRect.united(textRect);
-
-					/*
-					// draw the focus rect
-					focusRect.adjust(-1,-1,1,1);
-					QPen p(palette().color(QPalette::Dark));
-					p.setStyle(Qt::DotLine);
-					dc.setPen(p);
-					dc.drawRect(focusRect);
-					*/
-					
-					// draw the focus rect using the current style
-					QStyleOptionFocusRect option;
-					option.initFrom(this);
-					option.rect=focusRect;
-					option.rect.adjust(-2,-2,2,2);
-					option.backgroundColor = palette().color(QPalette::Background);
-					style()->drawPrimitive(QStyle::PE_FrameFocusRect, &option, &dc, this);
-				}
-
-				dc.setPen(palette().color(QPalette::Text));
-				dc.drawText(cueXPosition+CUE_RADIUS+2,height()-2,cueName.c_str());
-
-				//#warning drawArc sux at drawing small circles, report this to Trolltech
-				//dc.drawArc(cueXPosition-CUE_RADIUS,CUE_Y(this)-CUE_RADIUS,CUE_RADIUS*2,CUE_RADIUS*2,0*16,360*16);
-				dc.drawEllipse(QRect(cueXPosition-CUE_RADIUS,CUE_Y(this)-CUE_RADIUS,CUE_RADIUS*2,CUE_RADIUS*2));
-
-				dc.setPen(wv->loadedSound->sound->isCueAnchored(t) ? QColor(0,0,255) : QColor(255,0,0));
-				dc.drawLine(cueXPosition-1,height()-4,cueXPosition-1,CUE_Y(this)-1);
-				dc.drawLine(cueXPosition,height()-1,cueXPosition,CUE_Y(this));
-				dc.drawLine(cueXPosition+1,height()-4,cueXPosition+1,CUE_Y(this)-1);
-			}
-		}
-
-		dc.end();
-	}
-#endif
 
 	void paintEvent(QPaintEvent *e) override
 	{
@@ -811,17 +688,6 @@ protected:
 			if(gDrawVerticalCuePositions) 
 				wv->wvsa->viewport()->update(last_x-5,0,10,wv->wvsa->height()); 
 
-#if 0 // not sure what this is for exactly
-			if(object==NULL) // simulated event from auto-scrolling
-			{
-				// get where the dragCueHint appears on the wave view canvas
-				FXint hint_win_x,hint_win_y;
-				dragCueHint->getParent()->translateCoordinatesTo(hint_win_x,hint_win_y,this,dragCueHint->getX(),dragCueHint->getY());
-		
-				// redraw what was under the dragCueHint (necessary when auto-scrolling)
-				wv->wvsa->viewport()->update(hint_win_x+(last_x-event->win_x),0,dragCueHint->width()+2,wv->wvsa->height()); /* +2 I guess because of some border? I dunno exactly, but it fixed the prob; except I did still see the problem once when dragging a cue way off to the side and wiggling it around sometimes going back over the window letting it autoscroll ??? */
-			}
-#endif
 
 
 			sample_pos_t newTime=wv->getSamplePosForScreenX(e->pos().x()-cueClickedOffset);
@@ -962,20 +828,6 @@ protected:
 		e->accept();
 	}
 
-#if 0 // unneccessary now
-
-	long onFocusIn(FXObject* sender,FXSelector sel,void* ptr){
-		FXComposite::onFocusIn(sender,sel,ptr);
-		update();
-		return 1;
-	}
-
-	long onFocusOut(FXObject* sender,FXSelector sel,void* ptr){
-		FXComposite::onFocusOut(sender,sel,ptr);
-		update();
-		return 1;
-	}
-#endif
 
 	/* ???
 	 * If possible, make plus and minus keys nudge the cue to the left and right.. add acceleration 
@@ -2283,29 +2135,9 @@ void SoundWindow::on_horzZoomSlider_valueChanged()
 		
 	setHorzZoom(zoomSliderToZoomFactor(horzZoomSlider->value()),horzRecenterType);
 
-#if 0
-	horzZoomSlider->blockSignals(true);
-	// ??? for some reason, this does not behave quite like the original (before rewrite), but it is acceptable for now... perhaps look at it later
-	setHorzZoom(zoomSliderToZoomFactor(horzZoomSlider->value()),horzRecenterType);
-	horzZoomSlider->blockSignals(false);
-
-	horzZoomValueLabel->setText(("  "+istring(horzZoomSlider->value()/(double)ZOOM_MUL,3,1,true)+"%").c_str());
-	horzZoomValueLabel->repaint(); // make it update now
-
-	updateAllStatusInfo(); // in case the number of drawn decimal places needs to change
-#endif
 
 }
 
-#if 0
-void SoundWindow::updateHorzZoomDial()
-{
-	horzZoomSlider->setValue(zoomFactorToZoomDial(waveView->getHorzZoom()));
-	/* should call slot above
-	horzZoomValueLabel->setText(("  "+istring(horzZoomSlider->getValue()/(double)ZOOM_MUL,3,1,true)+"%").c_str());
-	*/
-}
-#endif
 
 // --- vert zoom stuff --------
 

@@ -136,46 +136,6 @@ private:
 
 	float m_zoom;
 
-	#if 0  // I think this could be defined in the StereoPhaseMeters window instead of in each stereo meter
-	vector<int> unrotateMapping; // width*height number of pixels mapping
-
-	void recalcRotateLookup()
-	{
-		const int width=width();
-		const int height=height();
-
-		unrotateMapping.resize(width*height);
-
-		const double ang=-M_PI_4; // -45 degrees
-
-		for(int sx=0;sx<width;sx++)
-		for(int sy=0;sy<height;sy++)
-		{
-			double wx=sx-width/2;
-			double wy=sy-height/2;
-
-			// shrink square so that the corners aren't cut off when rotated 
-			// (this also fixes the gaps between pixels if I don't shrink it)
-			wx*=(sqrt(2.0)/2.0); 
-			wy*=(sqrt(2.0)/2.0);
-
-			double rot_wx=wx*cos(ang)-wy*sin(ang);
-			double rot_wy=wx*sin(ang)+wy*cos(ang);
-
-			rot_wx+=width/2;
-			rot_wy+=height/2;
-
-			rot_wx=round(rot_wx);
-			rot_wy=round(rot_wy);
-			int offset=(int)(rot_wy*width+rot_wx);
-			if((rot_wx>=0 && rot_wx<width && rot_wy>=0 && rot_wy<height) && (offset>=0 && offset<(width*height)))
-				unrotateMapping[sy*width+sx]=offset;
-			else
-				unrotateMapping[sy*width+sx]=0;
-		}
-		
-	}
-	#endif
 };
 
 StereoPhaseMeters::StereoPhaseMeters(QWidget *parent) :
