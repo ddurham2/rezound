@@ -39,8 +39,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC") # for qt6
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_LDFLAGS_FLAGS} -Xlinker --allow-multiple-definition")
 
+#add_compile_definitions(QT_DISABLE_DEPRECATED_BEFORE=0x060200)
 
 	# TODO see about eliminating all but this first one and let everything include src/...
 include_directories("${SRC_ROOT}")
@@ -107,7 +109,7 @@ add_subdirectory(po)
 add_subdirectory(src/misc)
 add_subdirectory(src/PoolFile)
 add_subdirectory(src/backend)
-add_subdirectory(src/frontend_fox)
+add_subdirectory(src/qt)
 
 add_subdirectory(src/PoolFile/test)
 add_subdirectory(src/backend/test)
@@ -141,7 +143,7 @@ install(
 		share/menu.dat
 		share/key_bindings.dat
 		share/impulse_hall1.wav
-		src/images/icon_logo_32.gif
+		src/qt/images/icon_logo_32.png
 	DESTINATION share/${REZOUND_PACKAGE}
 )
 
@@ -151,7 +153,7 @@ install(
 		LICENSE
 		docs/NEWS
 		docs/README
-		docs/FrontendFoxFeatures.txt
+		docs/FrontendFeatures.txt
 		docs/Features.txt
 	DESTINATION doc/${REZOUND_PACKAGE}
 )

@@ -1,7 +1,7 @@
 
 - This will be written more fully later - 
 
-- See the FrontendFoxFeatures.txt for some no-so-obvious features
+- See the FrontendFeatures.txt for some no-so-obvious features
 
 - the $REZ_SHARE_DIR environment variable, if set, can be used to override the install_dir_prefix/share/ReZound path
 	where install_dir_prefix is normally /usr or /usr/local

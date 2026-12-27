@@ -26,7 +26,6 @@
 #cmakedefine HAVE_FFTW
 
 
-#cmakedefine HAVE_LIBFOX
 
 
 #cmakedefine SAMPLE_TYPE_FLOAT

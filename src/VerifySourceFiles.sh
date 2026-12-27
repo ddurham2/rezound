@@ -77,6 +77,5 @@ function checkFilesForInclude # $1 is path to recur on; $2 is file to check for;
 }
 
 checkFilesForInclude . common.h 1
-checkFilesForInclude ./frontend_fox fox_compat.h 2
 
 echo "done"

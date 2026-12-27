@@ -1,0 +1,10 @@
+The LFOs.xcf file is the original gimp file for creating the LFO shape icons.
+
+To generate the icons: 
+	- opened the LFOs.xcf file
+	- rclick->image->scale to 45x25
+	- used the layer window and did a show only of the background, guide, and the shape's layer to create
+		- did save-as "<LFO name>.png" for each shape, in src/qt/images, and listed it in src/qt/resources.qrc
+
+LFOParamValue loads "<LFO name>.png" for each LFO in the registry (an LFO without one gets no icon).
+
