@@ -71,7 +71,6 @@ RezAction::RezAction(AActionFactory *_actionFactory,const QIcon &ic) :
 	setText((string(gettext(m_actionFactory->getName().c_str()))+(m_actionFactory->hasDialog() ? "..." : "")).c_str());
 	setIcon(ic);
 	setToolTip(m_actionFactory->getDescription().c_str());
-	// ??? could look up hot-key in key_bindings.dat here
 
 	connect(this,&QAction::triggered,this,&RezAction::onTriggered);
 }
@@ -85,7 +84,6 @@ RezAction::RezAction(const string untranslatedText,const QIcon &ic) :
 	setText(gettext(untranslatedText.c_str()));
 	setIcon(ic);
 
-	// ??? could look up hot-key in key_bindings.dat here
 }
 
 RezAction::RezAction(QAbstractButton *abstractButton) :

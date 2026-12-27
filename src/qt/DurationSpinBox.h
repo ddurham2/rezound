@@ -27,7 +27,42 @@ protected:
 	// text to 1000ths of a second
 	int valueFromText(const QString &text) const override
 	{
-		return (int)(string_to_seconds(text.toStdString())*1000);
+		double seconds=0;
+		parse(text,seconds);
+		return (int)(seconds*1000+0.5);
+	}
+
+	QValidator::State validate(QString &text,int &pos) const override
+	{
+		double seconds;
+		if(!parse(text,seconds))
+			return QValidator::Intermediate;
+		const double ms=seconds*1000;
+		return (ms>=minimum() && ms<=maximum()) ? QValidator::Acceptable : QValidator::Intermediate;
+	}
+
+private:
+	// accepts SS.sss, MM:SS.sss or HH:MM:SS.sss, with an optional trailing 's', as CSound::getPositionFromTime() does
+	static bool parse(QString text,double &seconds)
+	{
+		text=text.trimmed();
+		if(text.endsWith('s'))
+			text.chop(1);
+		const QStringList fields=text.split(':');
+		if(fields.size()>3)
+			return false;
+
+		seconds=0;
+		for(int t=0;t<fields.size();t++)
+		{
+			bool ok;
+			const bool last= t==fields.size()-1;
+			const double v= last ? fields[t].toDouble(&ok) : fields[t].toUInt(&ok);
+			if(!ok || v<0)
+				return false;
+			seconds=seconds*60+v;
+		}
+		return true;
 	}
 };
 

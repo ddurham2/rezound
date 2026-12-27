@@ -125,10 +125,11 @@ protected:
 		sample_t DCOffset=recorder->getDCOffset(0);
 		for(unsigned i=1;i<channelCount;i++)
 		{
-			if(fabsf(DCOffset)>fabsf(recorder->getDCOffset(i)))
+			if(fabs((double)recorder->getDCOffset(i))>fabs((double)DCOffset))
 				DCOffset=recorder->getDCOffset(i);
 		}
-		DCOffsetLabel->setText((_("DC Offset: ")+istring(amp_to_dBFS(recorder->getDCOffset(1)))+"dBFS").c_str());
+		// (the form labels this field already)
+		DCOffsetLabel->setText((istring(amp_to_dBFS(DCOffset))+"dBFS").c_str());
 	}
 
 private Q_SLOTS:
@@ -174,26 +175,6 @@ private Q_SLOTS:
 		clearClipCount();
 	}
 
-	void on_durationSpinBox_valueChanged()
-	{
-#if 0 // ??? do me
-		bool wasInvalid;
-		sample_fpos_t d=recorder->getSound()->getPositionFromTime(durationSpinBox->getText().text(),wasInvalid);
-		if(wasInvalid)
-			d=0;
-
-		d+=((sample_fpos_t)durationSpinner->getValue()*(sample_fpos_t)recorder->getSound()->getSampleRate());
-		if(d<0.0)
-			d=0;
-
-		durationSpinner->setValue(0);
-
-		durationEdit->setText(recorder->getSound()->getTimePosition((sample_pos_t)d,3,false).c_str());
-		if(d!=0)
-			setDurationButton->setCheck(true);
-#endif
-	}
-
 	void on_DCOffsetCompensateButton_clicked()
 	{
 		recorder->compensateForDCOffset();
@@ -209,26 +190,16 @@ private:
 
 	const sample_pos_t getMaxDuration()
 	{
-#if 0 // ??? do me
 		if(limitDurationCheckBox->isChecked())
 		{
-			bool wasInvalid;
-			const sample_pos_t d=recorder->getSound()->getPositionFromTime(durationSpinBox->getText().text(),wasInvalid);
-			if(wasInvalid)
-			{
-				Error(_("Invalid record time limit -- Should be in the form of HH:MM:SS.sss, MM:SS.sss or SS.sss"));
-				return 1;
-			}
-
+			const sample_pos_t d=(sample_pos_t)((sample_fpos_t)durationSpinBox->value()/1000.0*recorder->getSound()->getSampleRate());
 			if(d==0)
 			{
-				limitDuratioinCheckBox->setChecked(false);
+				limitDurationCheckBox->setChecked(false);
 				return NIL_SAMPLE_POS;
 			}
-			else
-				return d;
+			return d;
 		}
-#endif
 		return NIL_SAMPLE_POS;
 	}
 
