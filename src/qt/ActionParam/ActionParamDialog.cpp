@@ -75,11 +75,6 @@ ActionParamDialog::ActionParamDialog(QWidget *mainWindow,bool _showPresetPanel,c
 	sizes.push_back(apdc.presetsFrame->minimumHeight());
 	apdc.splitter->setSizes(sizes);
 
-#if 0
-	disableFrameDecor();
-
-	setHeight(getHeight()+100); // since we're adding this presets section, make the dialog taller
-#endif
 
 	// make sure the dialog has at least a minimum height and width
 	//ASSURE_HEIGHT(this,10);
@@ -344,13 +339,6 @@ PluginRoutingParamValue *ActionParamDialog::getPluginRoutingParam(const string n
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not a Plugin Routing");
 }
 
-#if 0
-void ActionParamDialog::setMargin(int margin)
-{
-	leftMargin->setWidth(margin);
-	rightMargin->setWidth(margin);
-}
-#endif
 
 void ActionParamDialog::setValue(size_t index,const double value)
 {
@@ -904,48 +892,9 @@ void ActionParamDialog::buildPresetLists()
 {
 	if(showPresetPanel)
 	{
-#if 0
-		bool firstTime=presetsFrame==NULL;
-
-		int currentNativePresetItem=nativePresetList ? nativePresetList->getCurrentItem() : 0;
-		int currentUserPresetItem=userPresetList ? userPresetList->getCurrentItem() : 0;
-
-		// delete previous stuff
-		delete presetsFrame;
-			nativePresetList=NULL;
-			userPresetList=NULL;
-
-		// (re)create GUI widgets
-		presetsFrame=new FXHorizontalFrame(splitter,FRAME_RAISED|FRAME_THICK | LAYOUT_FILL_X, 0,0,0,0, 2,2,2,2);
-		try
-		{
-			if(gSysPresetsFile->getValue<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names").size()>0)
-			{
-				// native preset stuff
-				FXPacker *listFrame=new FXPacker(presetsFrame,FRAME_SUNKEN|FRAME_THICK|LAYOUT_FIX_WIDTH | LAYOUT_FILL_Y, 0,0,210,0, 0,0,0,0, 0,0); // had to do this because FXList won't take that frame style
-					nativePresetList=new FXList(listFrame,this,ID_NATIVE_PRESET_LIST,LIST_BROWSESELECT | LAYOUT_FILL_X|LAYOUT_FILL_Y);
-					nativePresetList->setNumVisible(4);
-				new FXButton(presetsFrame,_("&Use\tOr Double-Click an Item in the List"),NULL,this,ID_NATIVE_PRESET_BUTTON);
-			}
-		}
-		catch(exception &e)
-		{
-			nativePresetList=NULL;
-			Error(e.what());
-		}
-
-		// user preset stuff
-		FXPacker *listFrame=new FXPacker(presetsFrame,FRAME_SUNKEN|FRAME_THICK|LAYOUT_FIX_WIDTH | LAYOUT_FILL_Y, 0,0,210,0, 0,0,0,0, 0,0); // had to do this because FXList won't take that frame style
-			userPresetList=new FXList(listFrame,this,ID_USER_PRESET_LIST,LIST_BROWSESELECT | LAYOUT_FILL_X|LAYOUT_FILL_Y);
-			userPresetList->setNumVisible(4);
-		FXPacker *buttonGroup=new FXVerticalFrame(presetsFrame);
-			new FXButton(buttonGroup,_("&Use\tOr Double-Click an Item in the List"),NULL,this,ID_USER_PRESET_USE_BUTTON,BUTTON_NORMAL|LAYOUT_FILL_X);
-			new FXButton(buttonGroup,_("&Save"),NULL,this,ID_USER_PRESET_SAVE_BUTTON,BUTTON_NORMAL|LAYOUT_FILL_X);
-			new FXButton(buttonGroup,_("&Remove"),NULL,this,ID_USER_PRESET_REMOVE_BUTTON,BUTTON_NORMAL|LAYOUT_FILL_X);
-
-#endif
-
-
+		// keep the selections across rebuilding the lists (e.g. after saving a user preset)
+		const int currentNativePresetItem=max(0,apdc.nativePresetList->currentRow());
+		const int currentUserPresetItem=max(0,apdc.userPresetList->currentRow());
 
 		// load presets from file
 
@@ -955,10 +904,8 @@ void ActionParamDialog::buildPresetLists()
 			try
 			{
 				buildPresetList(gSysPresetsFile,apdc.nativePresetList);
-				/*
-				if(currentNativePresetItem<nativePresetList->count())
-					nativePresetList->setCurrentItem(currentNativePresetItem);
-				*/
+				if(currentNativePresetItem<apdc.nativePresetList->count())
+					apdc.nativePresetList->setCurrentRow(currentNativePresetItem);
 			}
 			catch(exception &e)
 			{
@@ -972,10 +919,8 @@ void ActionParamDialog::buildPresetLists()
 		try
 		{
 			buildPresetList(gUserPresetsFile,apdc.userPresetList);
-			/*
-			if(currentUserPresetItem<userPresetList->count())
-				userPresetList->setCurrentItem(currentUserPresetItem);
-			*/
+			if(currentUserPresetItem<apdc.userPresetList->count())
+				apdc.userPresetList->setCurrentRow(currentUserPresetItem);
 		}
 		catch(exception &e)
 		{
@@ -983,11 +928,6 @@ void ActionParamDialog::buildPresetLists()
 			apdc.userPresetList->clear();
 		}
 
-		/*
-		// have to do this after the first showing, otherwise the presets won't show up until you resize the dialog
-		if(!firstTime)
-			presetsFrame->create();
-		*/
 	}
 	else
 		apdc.presetsFrame->hide();

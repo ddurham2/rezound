@@ -107,24 +107,6 @@ public:
 
 	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 	void hide() override;
-#if 0
-
-	enum 
-	{
-		ID_NATIVE_PRESET_BUTTON=FXModalDialogBox::ID_LAST,
-		ID_NATIVE_PRESET_LIST,
-
-		ID_USER_PRESET_LIST,
-		ID_USER_PRESET_USE_BUTTON,
-		ID_USER_PRESET_SAVE_BUTTON,
-		ID_USER_PRESET_REMOVE_BUTTON,
-
-		ID_EXPLAIN_BUTTON,
-
-		ID_LAST
-	};
-
-#endif
 	
 	//void create();
 
@@ -132,11 +114,6 @@ public:
 
 	void setMargin(int margin) { apdc.leftMargin->setFixedWidth(margin); apdc.rightMargin->setFixedWidth(margin); }
 
-#if 0
-
-protected:
-	ActionParamDialog() {}
-#endif
 
 	// can be overridden to return an explanation of the action which will cause the appearance of an 'explain' button on the dialog
 	virtual const string getExplanation() const { return ""; }

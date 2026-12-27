@@ -8,6 +8,7 @@
 #include "../backend/CSound_defs.h"
 #include "settings.h"
 
+class QAbstractSpinBox;
 class QCheckBox;
 class CLoadedSound;
 class SoundWindowScrollArea;
@@ -102,6 +103,7 @@ public:
 	void setSelectStartFromScreen(sample_pos_t X);
 	void setSelectStopFromScreen(sample_pos_t X);
 	void updateFromSelectionChange(LastChangedPositions _lastChangedPosition=lcpNone);
+	void nudgeSelection(LastChangedPositions which,int samples); // moves the start or stop position
 	void drawPlayPosition(sample_pos_t dataPosition,bool justErasing,bool scrollToMakeVisible);
 
 
@@ -180,8 +182,8 @@ private:
 	QLabel *selectStartLabels[TIME_UNITS_COUNT];
 	QLabel *selectStopLabels[TIME_UNITS_COUNT];
 
-	//CSamplePosSpinBox *selectStartSpinBox;
-	//CSamplePosSpinBox *selectStopSpinBox;
+	QAbstractSpinBox *selectStartSpinBox;
+	QAbstractSpinBox *selectStopSpinBox;
 
 	void recreateMuteButtons();
 	QCheckBox *muteButtons[MAX_CHANNELS];

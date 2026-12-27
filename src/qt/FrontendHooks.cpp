@@ -386,16 +386,6 @@ AActionDialog *FrontendHooks::getChannelSelectDialog()
 AActionDialog *FrontendHooks::getLADSPAActionDialog(const LADSPA_Descriptor *desc)
 {
 	return new LADSPAActionDialog(mainWindow,desc);
-#if 0 // nah
-	// only return a dialog if there is at least one input control ports
-	for(unsigned t=0;t<desc->PortCount;t++)
-	{
-		const LADSPA_PortDescriptor portDesc=desc->PortDescriptors[t];
-		if(LADSPA_IS_PORT_CONTROL(portDesc) && LADSPA_IS_PORT_INPUT(portDesc))
-			return new LADSPAActionDialog(mainWindow,desc);
-	}
-	return NULL;
-#endif
 }
 #endif
 

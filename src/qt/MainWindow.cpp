@@ -244,24 +244,7 @@ void MainWindow::positionShuttleGivenSpeed(double seekSpeed,const string shuttle
 }
 
 
-#if 0
-void MainWindow::on_action_Open_triggered()
-{
-	/*
-	SoundWindow *wv=new SoundWindow;
-	contentFrame->layout()->addWidget(wv);
-	*/
-	CActionParameters ap(gSoundFileManager);
-	openAudioFileFactory->performAction(NULL,&ap,false);
-}
-#endif
 
-/*
-void MainWindow::on_action_Quit_triggered()
-{
-	close();
-}
-*/
 
 void MainWindow::onViewMenu_aboutToShow()
 {

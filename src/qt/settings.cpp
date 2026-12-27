@@ -73,31 +73,6 @@ void writeFrontendSettings()
 	gSettingsRegistry->setValue<vector<bool> >("FOX" DOT "showTimeUnits",gShowTimeUnits);
 }
 
-#if 0
-void popupTimeUnitsSelectionMenu(FXWindow *owner,FXEvent *ev)
-{
-#if REZ_FOX_VERSION>=10119 /* nah.. don't support prior .. is pain (with setting up event handlers) */
-	FXMenuPane timeUnitsMenu(owner);
-		// ??? make sure these get deleted when timeUnitsMenu gets deleted
-		new FXMenuCaption(&timeUnitsMenu,_("Show Time Units in..."),NULL,JUSTIFY_LEFT);
-		new FXMenuSeparator(&timeUnitsMenu);
-			FXMenuCheck *secondsItem=new FXMenuCheck(&timeUnitsMenu,_("Seconds"));
-				secondsItem->setCheck(gShowTimeUnits[0]);
-			FXMenuCheck *framesItem=new FXMenuCheck(&timeUnitsMenu,_("Frames"));
-				framesItem->setCheck(gShowTimeUnits[1]);
-			FXMenuCheck *bytesItem=new FXMenuCheck(&timeUnitsMenu,_("Bytes"));
-				bytesItem->setCheck(gShowTimeUnits[2]);
-
-		timeUnitsMenu.create();
-		timeUnitsMenu.popup(NULL,ev->root_x,ev->root_y);
-		owner->getApp()->runModalWhileShown(&timeUnitsMenu);
-
-	gShowTimeUnits[0]=secondsItem->getCheck();
-	gShowTimeUnits[1]=framesItem->getCheck();
-	gShowTimeUnits[2]=bytesItem->getCheck();
-#endif
-}
-#endif
 
 const QIcon loadIcon(const string baseFilename)
 {

@@ -2,6 +2,7 @@
 
 #include <QAbstractScrollArea>
 #include <QSpinBox>
+#include <functional>
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QPainter>
@@ -1342,102 +1343,48 @@ void drawWaveRuler(IWaveDrawing *wd,QWidget *w,QPaintEvent *e,int offsetX,int to
 
 // ------------------------------
 
-#if 0
-class CSamplePosSpinBox : public QAbstractSpinBox
-{
-	Q_OBJECT
 
-public:
-	CSamplePosSpinBox(SoundWindow *_sw) :
-		sw(_sw)
-	{
-		setButtonSymbols(QAbstractSpinBox::PlusMinus);
-	}
-
-	virtual ~CSamplePosSpinBox()
-	{
-	}
-
-	void setValue(sample_pos_t v) { _value=v; }
-	sample_pos_t value() const { return _value; }
-
-	/*override*/ void stepBy(int steps)
-	{
-		_value+=steps;
-		sw->updateSelectionStatusInfo();
-	}
-
-private:
-	SoundWindow *sw;
-
-	sample_pos_t _value;
-};
-#endif
-
-#if 0 
-class CSamplePosSpinBoxEdit : public QLineEdit
-{
-public:
-	CSamplePosSpinBoxEdit() :
-		QLineEdit()
-	{
-	}
-
-	virtual ~CSamplePosSpinBoxEdit()
-	{
-	}
-
-	QSize sizeHint() const
-	{
-		//return QSize(fontMetrics()->width(text()),fontMetrics->height());
-		//return fontMetrics().size(Qt::TextSingleLine,text());
-		return QSize(500,20);
-	}
-
-	QSize minimumSizeHint() const
-	{
-		return sizeHint();
-	}
-};
-
-class CSamplePosSpinBox : public QSpinBox
-{
-	Q_OBJECT
-public:
-	CSamplePosSpinBox(SoundWindow *_sw) :
-		sw(_sw)
-	{
-		setReadOnly(true);
-		setFocusPolicy(Qt::NoFocus);
-		setLineEdit(new CSamplePosSpinBoxEdit);
-		setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Fixed);
-		lineEdit()->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Fixed);
-	}
-
-	virtual ~CSamplePosSpinBox()
-	{
-	}
-
-	/*override*/ QString textFromValue(int v) const
-	{
-		QString s;
-		for(size_t t=(TimeUnits)0;t<TIME_UNITS_COUNT;t++)
-		{
-			if(gShowTimeUnits[t])
-				s+=(sw->getLengthString(sw->loadedSound->channel->getStartPosition(),(TimeUnits)t)+"  ").c_str();
-		}
-		return s;
-	}
-
-	SoundWindow *sw;
-};
-#endif
 
 // ------------------------------
 
 #include "SoundWindow.moc"
 
 static void playTrigger(void *Pthis);
+// arrows only: each step calls back with +1 or -1 (auto-repeat and the mouse wheel step too)
+class NudgeSpinBox : public QAbstractSpinBox
+{
+public:
+	NudgeSpinBox(function<void(int)> _nudge) :
+		nudge(std::move(_nudge))
+	{
+		setAccelerated(true);
+		lineEdit()->setReadOnly(true);
+		setFixedWidth(sizeHint().height()); // just the arrows
+	}
+
+	void stepBy(int steps) override { nudge(steps); }
+
+protected:
+	StepEnabled stepEnabled() const override { return StepUpEnabled|StepDownEnabled; }
+
+private:
+	function<void(int)> nudge;
+};
+
+void SoundWindow::nudgeSelection(LastChangedPositions which,int samples)
+{
+	CSoundPlayerChannel *channel=loadedSound->channel;
+	const sample_fpos_t length=loadedSound->sound->getLength();
+	sample_fpos_t pos=(sample_fpos_t)(which==lcpStart ? channel->getStartPosition() : channel->getStopPosition())+samples;
+	pos=max<sample_fpos_t>(0,min(pos,length-1));
+
+	if(which==lcpStart)
+		channel->setStartPosition((sample_pos_t)pos);
+	else
+		channel->setStopPosition((sample_pos_t)pos);
+	updateFromSelectionChange(which);
+}
+
 SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 	loadedSound(_loadedSound),
 	isActive(false),
@@ -1475,17 +1422,16 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 		
 	parent->addWidget(this);
 
-#if 0
-	// if I can't figure out the spinner stuff... I might just leave it off.. implementing it will likely prove just to be an exercize more than it is useful to users
-	// setup spinners and such
+	// the arrows beside the start and stop positions move them by one sample, as in FOX
 	{
-		selectStartSpinBox=new CSamplePosSpinBox(this);
+		selectStartSpinBox=new NudgeSpinBox([this](int samples) { nudgeSelection(lcpStart,samples); });
+		selectStartSpinBox->setToolTip(_("Increase/Decrease Start Position by One Sample"));
 		((QBoxLayout *)selectStartFrame->layout())->insertWidget(0,selectStartSpinBox);
 
-		selectStopSpinBox=new CSamplePosSpinBox(this);
+		selectStopSpinBox=new NudgeSpinBox([this](int samples) { nudgeSelection(lcpStop,samples); });
+		selectStopSpinBox->setToolTip(_("Increase/Decrease Stop Position by One Sample"));
 		((QBoxLayout *)selectStopFrame->layout())->insertWidget(0,selectStopSpinBox);
 	}
-#endif
 
 	// add scroll area and ruler
 	{
