@@ -94,6 +94,17 @@ static inline float sample_to_y(sample_t sampleValue,float vertZoomFactor,int ve
  * MAX_WAVE_HEIGHT number of sample values.
  *
  */
+// Fill rows y1..y2 (inclusive, either order, as drawLine() covered them) of column x.  A fill
+// covers exactly the column's own pixels; a 1-pixel line is centered on x, so with a fractional
+// device pixel ratio it spilled into the pixel left of the column, which a later repaint of just
+// that column didn't clear (moving the selection start left lines of selection color behind).
+static void drawColumn(QPainter *dc,int x,int y1,int y2,const QColor &color)
+{
+	if(y2<y1)
+		std::swap(y1,y2);
+	dc->fillRect(x,y1,1,y2-y1+1,color);
+}
+
 void drawPortion(int left,int width,QPainter *dc,CSound *sound,int canvasWidth,int canvasHeight,int drawSelectStart,int drawSelectStop,double horzZoomFactor,sample_pos_t hOffset,float vertZoomFactor,int vOffset,bool darkened,bool invertColors)
 {
 	vertZoomFactor*=(float)sound->getChannelCount();
@@ -215,7 +226,6 @@ void drawPortion(int left,int width,QPainter *dc,CSound *sound,int canvasWidth,i
 							wfc=clippedWaveformColor;
 						}
 
-// ??? 3 drawLines() calls might be better so we don't st the pen 15,000 times
 						// Doing it by drawing the background as a line above and below the min and max 
 						// sample position pretty much eliminates the flicker I used to get when 
 						// painting the entire background and then drawing the waveform on top of that.
@@ -224,19 +234,15 @@ void drawPortion(int left,int width,QPainter *dc,CSound *sound,int canvasWidth,i
 						const int _max_y=(int)round(max_y);
 						
 						// draw the background
-						dc->setPen(invertColors ? invertColor(bgc,darkened) : bgc);
-						dc->drawLine(x,channelTop,x,_min_y-1);
-						dc->drawLine(x,_max_y+1,x,(int)round(channelTop+channelHeight));
+						const QColor bg=invertColors ? invertColor(bgc,darkened) : bgc;
+						drawColumn(dc,x,channelTop,_min_y-1,bg);
+						drawColumn(dc,x,_max_y+1,(int)round(channelTop+channelHeight),bg);
 
 						// draw the waveform
-						dc->setPen(invertColors ? invertColor(wfc,darkened) : wfc);
-						dc->drawLine(x,_min_y,x,_max_y);
+						drawColumn(dc,x,_min_y,_max_y,invertColors ? invertColor(wfc,darkened) : wfc);
 					}
 					else
-					{
-						dc->setPen(invertColors ? invertColor(backGroundColor,false) : backGroundColor);
-						dc->drawLine(x,(int)round(channelTop),x,(int)round(channelTop+channelHeight));
-					}
+						drawColumn(dc,x,(int)round(channelTop),(int)round(channelTop+channelHeight),invertColors ? invertColor(backGroundColor,false) : backGroundColor);
 				}
 
 				//dc->setFunction(BLT_SRC_XOR_DST); // xor the axis on so it doesn't cover up waveform

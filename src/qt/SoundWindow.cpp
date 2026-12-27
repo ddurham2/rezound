@@ -99,6 +99,11 @@ public:
 		autoScrollTimerID(-1)
 	{
 		setFrameStyle(QFrame::NoFrame);
+		// the wave view paints every pixel itself; without this Qt paints the parent's background
+		// underneath first, and with a fractional device pixel ratio that background showed
+		// through as thin lines where a repaint's edge fell inside a screen pixel
+		viewport()->setAttribute(Qt::WA_OpaquePaintEvent);
+		viewport()->setAutoFillBackground(false);
 		setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 		setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 
@@ -156,9 +161,37 @@ protected:
 		wv->renderedStartPosition=wv->loadedSound->channel->getStartPosition();
 		wv->renderedStopPosition=wv->loadedSound->channel->getStopPosition();
 
-		const int vOffset=((wv->getVertSize()-viewport()->height())/2)-wv->vertOffset;
-		::drawPortion(left,width,dc,wv->loadedSound->sound,viewport()->width(),viewport()->height(),(int)wv->getDrawSelectStart(),(int)wv->getDrawSelectStop(),wv->horzZoomFactor,wv->horzOffset,wv->vertZoomFactor,vOffset);
-		//printf("hoffset: %d hzoom: %f   voffset: %d vzoom: %f\n",wv->horzOffset,wv->horzZoomFactor,vOffset,wv->vertZoomFactor);
+		// Draw in screen pixels.  With a fractional device pixel ratio (Qt takes 1.15 from
+		// Xft.dpi=110) a logical pixel is 1.15 screen pixels, so neighboring logical columns
+		// share screen pixels, and repainting part of the view left pixels behind that the
+		// rounding of the damaged area and of the drawing disagreed about (lines of the old
+		// selection color, or of the viewport's white background).  Every screen column in the
+		// damaged area is drawn exactly once here.  Positions stay in logical pixels everywhere
+		// else and are converted only for drawing.
+		const qreal dpr=viewport()->devicePixelRatioF();
+		const auto toScreen=[dpr](double v) { return (int)lround(v*dpr); };
+		const int viewWidth=viewport()->width();
+		const int canvasWidth=(int)ceil(viewWidth*dpr);
+		const int canvasHeight=(int)ceil(viewport()->height()*dpr);
+
+		// the selected logical columns drawSelectStart..drawSelectStop cover screen columns
+		// from the left edge of the first to just before the left edge of the one after the last
+		// (clamped first, since they can be far off screen when zoomed in)
+		const auto clampX=[viewWidth](sample_fpos_t x) { return (double)max((sample_fpos_t)-2,min((sample_fpos_t)viewWidth+2,x)); };
+		const int selectStart=toScreen(clampX(wv->getDrawSelectStart()));
+		const int selectStop=toScreen(clampX(wv->getDrawSelectStop())+1)-1;
+
+		const double horzZoomFactor=wv->horzZoomFactor/dpr;
+		const sample_pos_t horzOffset=(sample_pos_t)llround(wv->horzOffset*dpr);
+		const float vertZoomFactor=wv->vertZoomFactor/dpr;
+		const int vOffset=toScreen(((wv->getVertSize()-viewport()->height())/2)-wv->vertOffset);
+
+		dc->save();
+		dc->scale(1.0/dpr,1.0/dpr);
+
+		const int screenLeft=(int)floor(left*dpr)-1;
+		const int screenRight=(int)ceil((left+width)*dpr)+1;
+		::drawPortion(screenLeft,screenRight-screenLeft,dc,wv->loadedSound->sound,canvasWidth,canvasHeight,selectStart,selectStop,horzZoomFactor,horzOffset,vertZoomFactor,vOffset);
 
 		if(gDrawVerticalCuePositions)
 		{	// draw cue positions as inverted colors
@@ -174,30 +207,25 @@ protected:
 				const sample_pos_t cueTime=wv->loadedSound->sound->getCueTime(t);
 				if(cueTime>=minTime && cueTime<=maxTime)
 				{
-					const int x=wv->getCueScreenX(t);
-					::drawPortion(x,1,dc,wv->loadedSound->sound,viewport()->width(),viewport()->height(),(int)wv->getDrawSelectStart(),(int)wv->getDrawSelectStop(),wv->horzZoomFactor,wv->horzOffset,wv->vertZoomFactor,vOffset,false,true);
+					const int x=toScreen(wv->getCueScreenX(t));
+					::drawPortion(x,1,dc,wv->loadedSound->sound,canvasWidth,canvasHeight,selectStart,selectStop,horzZoomFactor,horzOffset,vertZoomFactor,vOffset,false,true);
 				}
 			}
 		}
 
 		if(wv->m_drawPlayPositionAt<MAX_LENGTH)
 		{
-			int x=(int)((sample_fpos_t)wv->m_drawPlayPositionAt/wv->horzZoomFactor-wv->horzOffset);
-			dc->setPen(playStatusColor);
-			dc->drawLine(x,0,x,height());
+			const int x=(int)((sample_fpos_t)wv->m_drawPlayPositionAt/wv->horzZoomFactor-wv->horzOffset);
+			dc->fillRect(toScreen(x),0,max(1,toScreen(1)),canvasHeight,playStatusColor);
 		}
+
+		dc->restore();
 	}
 
 	void paintEvent(QPaintEvent *e) override
 	{
 		QPainter p(viewport());
-
-		// Draw a column more on each side than asked: with a fractional device pixel ratio
-		// (e.g. 1.15 from Xft.dpi=110) Qt rounds the damaged area out to whole screen pixels,
-		// and the edge pixel beyond the last logical column showed the viewport's white
-		// background, leaving white lines when the selection moved and next to the play
-		// cursor.  The painter clips to the damaged area, so the extra columns cost little.
-		drawPortion(e->rect().left()-1,e->rect().width()+2,&p);
+		drawPortion(e->rect().left(),e->rect().width(),&p);
 	}
 
 	void wheelEvent(QWheelEvent *e) override
@@ -2065,20 +2093,19 @@ void SoundWindow::updateFromSelectionChange(LastChangedPositions _lastChangedPos
 	const sample_fpos_t oldDrawSelectStop=getRenderedDrawSelectStop();
 	const sample_fpos_t drawSelectStop=getDrawSelectStop();
 
+	// Repaint the columns between the old and new edge, plus one on each side: with a fractional
+	// device pixel ratio (e.g. 1.15) neighboring columns share a screen pixel, and Qt may round
+	// the repainted area so that a pixel shared with the column next to it is left out, keeping
+	// the old selection color there.
+	const auto updateColumns=[this](int x1,int x2) { // x1..x2 inclusive, either order
+		if(x2<x1)
+			std::swap(x1,x2);
+		wvsa->viewport()->update(x1-1,0,(x2-x1+1)+2,wvsa->viewport()->height());
+	};
 	if(oldDrawSelectStart!=drawSelectStart)
-	{
-		if(drawSelectStart>oldDrawSelectStart)
-			wvsa->viewport()->update((int)oldDrawSelectStart,0,(int)(drawSelectStart-oldDrawSelectStart),wvsa->viewport()->height()); // shortening
-		else
-			wvsa->viewport()->update((int)drawSelectStart,0,(int)(oldDrawSelectStart-drawSelectStart),wvsa->viewport()->height()); // lengthening
-	}
+		updateColumns((int)oldDrawSelectStart,(int)drawSelectStart);
 	if(oldDrawSelectStop!=drawSelectStop)
-	{
-		if(drawSelectStop>oldDrawSelectStop)
-			wvsa->viewport()->update((int)oldDrawSelectStop+1,0,(int)(drawSelectStop-oldDrawSelectStop),wvsa->viewport()->height()); // lengthening
-		else
-			wvsa->viewport()->update((int)drawSelectStop+1,0,(int)(oldDrawSelectStop-drawSelectStop),wvsa->viewport()->height()); // shortening
-	}
+		updateColumns((int)oldDrawSelectStop,(int)drawSelectStop);
 
 	updateSelectionStatusInfo();
 }
