@@ -38,7 +38,7 @@ public:
 		connect(addAnchoredCueButton,SIGNAL(clicked()),this,SLOT(on_addCueButton_clicked()));
 	}
 
-	virtual ~RecordDialog()
+	~RecordDialog() override
 	{
 	}
 
@@ -63,29 +63,29 @@ public:
 			if(QDialog::exec() && recorder->getRecordedLength()>0)
 			{
 				killTimer(statusTimerID);
-				levelMeters->setSoundRecorder(NULL);
+				levelMeters->setSoundRecorder(nullptr);
 				return true;
 			}
 			killTimer(statusTimerID);
-			levelMeters->setSoundRecorder(NULL);
+			levelMeters->setSoundRecorder(nullptr);
 			return false;
 		}
 		catch(...)
 		{	
 			killTimer(statusTimerID);
-			levelMeters->setSoundRecorder(NULL);
+			levelMeters->setSoundRecorder(nullptr);
 			throw;
 		}
 	}
 
 protected:
 
-	/*override*/ bool validateOnOkay()
+	/*override*/ bool validateOnOkay() override
 	{
 		return true;
 	}
 
-	void timerEvent(QTimerEvent *e)
+	void timerEvent(QTimerEvent *e) override
 	{
 		if(e->timerId()!=statusTimerID)
 		{

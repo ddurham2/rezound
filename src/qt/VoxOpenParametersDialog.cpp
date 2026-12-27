@@ -30,7 +30,7 @@ VoxOpenParametersDialog::VoxOpenParametersDialog(QWidget *mainWindow) :
 {
 	setTitle(N_("Vox Parameters"));
 
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 
 
 	vector<string> ch;
@@ -58,11 +58,11 @@ VoxOpenParametersDialog::VoxOpenParametersDialog(QWidget *mainWindow) :
 
 bool VoxOpenParametersDialog::show(AFrontendHooks::VoxParameters &parameters)
 {
-	CActionParameters actionParameters(NULL);
+	CActionParameters actionParameters(nullptr);
 
 	// set from defaults ??
 
-	if(ActionParamDialog::show(NULL,&actionParameters))
+	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
 		parameters.channelCount=m_channels->getIntegerValue()+1;
 		parameters.sampleRate=m_sampleRate->getIntegerValue();

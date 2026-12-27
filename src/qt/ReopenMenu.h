@@ -20,10 +20,10 @@ public:
 	{
 		connect(this,SIGNAL(aboutToShow()),this,SLOT(onAboutToShow()));
 
-		reopenActionFactory=new COpenAudioFileActionFactory(NULL);
+		reopenActionFactory=new COpenAudioFileActionFactory(nullptr);
 	}
 
-    virtual ~ReopenMenu()
+    ~ReopenMenu() override
 	{
 	}
 
@@ -56,7 +56,7 @@ private Q_SLOTS:
 		CActionParameters actionParameters(gSoundFileManager);
 		actionParameters.setValue<vector<string> >("filenames",filenames);
 
-		reopenActionFactory->performAction(NULL,&actionParameters,false);
+		reopenActionFactory->performAction(nullptr,&actionParameters,false);
 	}
 
 private:

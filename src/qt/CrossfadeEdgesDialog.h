@@ -38,7 +38,7 @@ class CrossfadeEdgesDialog : public ActionParamDialog
 {
 public:
     CrossfadeEdgesDialog(QWidget *mainWindow);
-    virtual ~CrossfadeEdgesDialog();
+    ~CrossfadeEdgesDialog() override;
 
 	void showIt();
 };

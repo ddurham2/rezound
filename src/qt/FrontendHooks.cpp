@@ -49,18 +49,18 @@
 FrontendHooks::FrontendHooks(MainWindow *_mainWindow) :
 	mainWindow(_mainWindow),
 
-	openDialog(NULL),
-	saveDialog(NULL),
-	dirDialog(NULL),
+	openDialog(nullptr),
+	saveDialog(nullptr),
+	dirDialog(nullptr),
 
-	newSoundDialog(NULL),
-	recordDialog(NULL),
-	macroActionParamsDialog(NULL),
-	rezSaveParametersDialog(NULL),
+	newSoundDialog(nullptr),
+	recordDialog(nullptr),
+	macroActionParamsDialog(nullptr),
+	rezSaveParametersDialog(nullptr),
 	//JACKPortChoiceDialog(NULL),
-	rawParametersDialog(NULL),
-	voxDialog(NULL),
-    midiSampleDumpParametersDialog(NULL)
+	rawParametersDialog(nullptr),
+	voxDialog(nullptr),
+    midiSampleDumpParametersDialog(nullptr)
 {
 	/*
 	JACKPortChoiceDialog=new CJACKPortChoiceDialog(mainWindow);
@@ -339,7 +339,7 @@ bool FrontendHooks::promptForRecord(ASoundRecorder *recorder)
 bool FrontendHooks::showRecordMacroDialog(string &macroName)
 {
 	QString t=macroName.c_str();
-	t=QInputDialog::getText(NULL,_("Record Macro"),_("Macro Name:"),QLineEdit::Normal,t).trimmed();
+	t=QInputDialog::getText(nullptr,_("Record Macro"),_("Macro Name:"),QLineEdit::Normal,t).trimmed();
 	if(t=="")
 		return false;
 	macroName=t.toStdString();

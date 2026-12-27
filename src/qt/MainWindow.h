@@ -32,8 +32,8 @@ class MainWindow : public QMainWindow, private Ui::MainWindow
 	Q_OBJECT
 
 public:
-    MainWindow(QWidget * parent = 0);
-    virtual ~MainWindow();
+    MainWindow(QWidget * parent = nullptr);
+    ~MainWindow() override;
 
 	void backendInitialized();
 	void createMenus();
@@ -54,9 +54,9 @@ public:
 	void setSoundPlayerForMeters(ASoundPlayer *player);
 
 protected:
-	void showEvent(QShowEvent *e);
-	void closeEvent(QCloseEvent *e);
-	void timerEvent(QTimerEvent *ev);
+	void showEvent(QShowEvent *e) override;
+	void closeEvent(QCloseEvent *e) override;
+	void timerEvent(QTimerEvent *ev) override;
 
 private Q_SLOTS:
 

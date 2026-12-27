@@ -33,7 +33,7 @@ class ConvolutionFilterDialog : public ActionParamDialog
 {
 public:
     ConvolutionFilterDialog(QWidget *mainWindow);
-    virtual ~ConvolutionFilterDialog(){}
+    ~ConvolutionFilterDialog() override{}
 };
 
 
@@ -45,7 +45,7 @@ class ArbitraryFIRFilterDialog : public ActionParamDialog
 	Q_OBJECT
 public:
     ArbitraryFIRFilterDialog(QWidget *mainWindow);
-    virtual ~ArbitraryFIRFilterDialog(){}
+    ~ArbitraryFIRFilterDialog() override{}
 
 	//long onFrequencyRangeChange(FXObject *sender,FXSelector sel,void *ptr);
 private Q_SLOTS:
@@ -72,7 +72,7 @@ class MorphingArbitraryFIRFilterDialog : public ActionParamDialog
 	Q_OBJECT
 public:
     MorphingArbitraryFIRFilterDialog(QWidget *mainWindow);
-    virtual ~MorphingArbitraryFIRFilterDialog(){}
+    ~MorphingArbitraryFIRFilterDialog() override{}
 
 private Q_SLOTS:
 	void on_frequencyRange_changed();
@@ -83,9 +83,9 @@ private Q_SLOTS:
 
 protected:
 	// gets called by ModalDialog before the okay button is accepted
-	bool validateOnOkay();
+	bool validateOnOkay() override;
 
-	const string getExplanation() const;
+	const string getExplanation() const override;
 
     ActionParamMapper_arbitraryFIRFilter_freq *freqMapper;
 };
@@ -97,7 +97,7 @@ class SinglePoleLowpassFilterDialog : public ActionParamDialog
 {
 public:
     SinglePoleLowpassFilterDialog(QWidget *mainWindow);
-    virtual ~SinglePoleLowpassFilterDialog(){}
+    ~SinglePoleLowpassFilterDialog() override{}
 };
 
 
@@ -107,7 +107,7 @@ class SinglePoleHighpassFilterDialog : public ActionParamDialog
 {
 public:
     SinglePoleHighpassFilterDialog(QWidget *mainWindow);
-    virtual ~SinglePoleHighpassFilterDialog(){}
+    ~SinglePoleHighpassFilterDialog() override{}
 };
 
 
@@ -117,7 +117,7 @@ class BandpassFilterDialog : public ActionParamDialog
 {
 public:
     BandpassFilterDialog(QWidget *mainWindow);
-    virtual ~BandpassFilterDialog(){}
+    ~BandpassFilterDialog() override{}
 };
 
 
@@ -127,7 +127,7 @@ class NotchFilterDialog : public ActionParamDialog
 {
 public:
     NotchFilterDialog(QWidget *mainWindow);
-    virtual ~NotchFilterDialog(){}
+    ~NotchFilterDialog() override{}
 };
 
 
@@ -137,7 +137,7 @@ class BiquadResLowpassFilterDialog : public ActionParamDialog
 {
 public:
     BiquadResLowpassFilterDialog(QWidget *mainWindow);
-    virtual ~BiquadResLowpassFilterDialog(){}
+    ~BiquadResLowpassFilterDialog() override{}
 };
 
 // --- biquad resonant highpass ----------
@@ -146,7 +146,7 @@ class BiquadResHighpassFilterDialog : public ActionParamDialog
 {
 public:
     BiquadResHighpassFilterDialog(QWidget *mainWindow);
-    virtual ~BiquadResHighpassFilterDialog(){}
+    ~BiquadResHighpassFilterDialog() override{}
 };
 
 // --- biquad resonant bandpass ----------
@@ -155,7 +155,7 @@ class BiquadResBandpassFilterDialog : public ActionParamDialog
 {
 public:
     BiquadResBandpassFilterDialog(QWidget *mainWindow);
-    virtual ~BiquadResBandpassFilterDialog(){}
+    ~BiquadResBandpassFilterDialog() override{}
 };
 
 

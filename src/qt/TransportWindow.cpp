@@ -13,7 +13,7 @@
 
 TransportWindow::TransportWindow(QWidget *parent) :
 	QWidget(parent),
-	m_mainWindow(NULL)
+	m_mainWindow(nullptr)
 {
 	setupUi(this);
 
@@ -217,7 +217,7 @@ void TransportWindow::on_shuttleDial_sliderReleased()
 void TransportWindow::on_shuttleDial_valueChanged(int value)
 {
 	SoundWindow *w=gSoundFileManager->getActiveWindow();
-	if(w!=NULL)
+	if(w!=nullptr)
 	{
 		CLoadedSound *s=w->loadedSound;
 

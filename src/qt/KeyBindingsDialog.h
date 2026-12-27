@@ -26,7 +26,7 @@ public:
 		QMetaObject::connectSlotsByName(this);
 	}
 
-    virtual ~KeyBindingsDialog()
+    ~KeyBindingsDialog() override
 	{
 	}
 
@@ -94,7 +94,7 @@ public:
 	}
 
 protected:
-	bool eventFilter(QObject *obj,QEvent *ev)
+	bool eventFilter(QObject *obj,QEvent *ev) override
 	{
 		if(ev->type()==QEvent::KeyPress)
 		{
@@ -139,7 +139,7 @@ private Q_SLOTS:
             Qt::Popup);
 		QAbstractButton *noneButton=mb->addButton(_("Assign No Key"),QMessageBox::NoRole);
 		QAbstractButton *cancelButton=mb->addButton(_("Cancel"),QMessageBox::RejectRole);
-		mb->setDefaultButton(NULL);
+		mb->setDefaultButton(nullptr);
 		mb->installEventFilter(this);
 		pressed=QKeySequence();
 		mb->exec();

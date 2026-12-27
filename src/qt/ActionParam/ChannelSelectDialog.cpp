@@ -28,7 +28,7 @@
 #include "../../backend/CSound.h"
 
 
-ChannelSelectDialog *gChannelSelectDialog=NULL;
+ChannelSelectDialog *gChannelSelectDialog=nullptr;
 
 
 // ----------------------------------------

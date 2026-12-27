@@ -24,7 +24,7 @@
 
 #include "../backend/CActionParameters.h"
 
-CrossfadeEdgesDialog *gCrossfadeEdgesDialog=NULL;
+CrossfadeEdgesDialog *gCrossfadeEdgesDialog=nullptr;
 
 
 CrossfadeEdgesDialog::CrossfadeEdgesDialog(QWidget *mainWindow) :
@@ -34,7 +34,7 @@ CrossfadeEdgesDialog::CrossfadeEdgesDialog(QWidget *mainWindow) :
 
 	setMargin(130);
 
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		addNumericTextEntry(p,N_("Crossfade Start Edge"),"ms",gCrossfadeStartTime,0,10000,_("milliseconds"));
 		addNumericTextEntry(p,N_("Crossfade Stop Edge"),"ms",gCrossfadeStopTime,0,10000,_("milliseconds"));
 		
@@ -52,11 +52,11 @@ CrossfadeEdgesDialog::~CrossfadeEdgesDialog()
 
 void CrossfadeEdgesDialog::showIt()
 {
-	CActionParameters actionParameters(NULL);
+	CActionParameters actionParameters(nullptr);
 	setValue(0,gCrossfadeStartTime);
 	setValue(1,gCrossfadeStopTime);
 	setValue(2,gCrossfadeFadeMethod);
-    if(ActionParamDialog::show(NULL,&actionParameters))
+    if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
 		gCrossfadeStartTime=actionParameters.getValue<double>("Crossfade Start Edge");
 		gCrossfadeStopTime=actionParameters.getValue<double>("Crossfade Stop Edge");

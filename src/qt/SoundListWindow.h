@@ -12,8 +12,8 @@ class SoundListWindow : public QWidget, private Ui::SoundListWindow
 	Q_OBJECT
 
 public:
-    SoundListWindow(QWidget * parent = 0);
-    virtual ~SoundListWindow();
+    SoundListWindow(QWidget * parent = nullptr);
+    ~SoundListWindow() override;
 
 	void rebuildSoundWindowList();
 
@@ -23,7 +23,7 @@ public:
 
 protected:
 	// this makes the initial size of the top doc area sane
-	QSize sizeHint() const;
+	QSize sizeHint() const override;
 
 
 private Q_SLOTS:

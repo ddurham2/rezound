@@ -45,7 +45,7 @@ public:
 	// the next of the button should aready be translated
     RezAction(QAbstractButton *abstractButton);
 
-    virtual ~RezAction();
+    ~RezAction() override;
 
 	const string getStrippedText() const;
 	const string getUntranslatedText() const { return m_untranslatedText; }

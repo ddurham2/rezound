@@ -36,21 +36,21 @@ class StatusComm : public AStatusComm
 {
 public:
     StatusComm(MainWindow *mainWindow);
-    virtual ~StatusComm();
+    ~StatusComm() override;
 
-	virtual void error(const string &message,VSeverity severity=none,bool reformatIfNeeded=true);
-	virtual void warning(const string &message,bool reformatIfNeeded=true);
-	virtual void message(const string &message,bool reformatIfNeeded=true);
-	virtual VAnswer question(const string &message,/*VQuestion*/int options,bool reformatIfNeeded=true);
+	void error(const string &message,VSeverity severity=none,bool reformatIfNeeded=true) override;
+	void warning(const string &message,bool reformatIfNeeded=true) override;
+	void message(const string &message,bool reformatIfNeeded=true) override;
+	VAnswer question(const string &message,/*VQuestion*/int options,bool reformatIfNeeded=true) override;
 
-	virtual void beep();
+	void beep() override;
 
-	virtual int beginProgressBar(const string &title,bool showCancelButton=false);
-	virtual bool updateProgressBar(int handle,int progress,const string timeElapsed,const string timeRemaining);
-	virtual void endProgressBar(int handle);
-	virtual void endAllProgressBars();
+	int beginProgressBar(const string &title,bool showCancelButton=false) override;
+	bool updateProgressBar(int handle,int progress,const string timeElapsed,const string timeRemaining) override;
+	void endProgressBar(int handle) override;
+	void endAllProgressBars() override;
 
-	void noMainWindow() { mainWindow=NULL; }
+	void noMainWindow() { mainWindow=nullptr; }
 
 private:
 	MainWindow *mainWindow;

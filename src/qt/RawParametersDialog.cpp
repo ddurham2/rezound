@@ -30,7 +30,7 @@ RawParametersDialog::RawParametersDialog(QWidget *mainWindow) :
 {
 	setTitle(N_("Raw Parameters"));
 
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		vector<string> channels;
 		for(unsigned t=1;t<=MAX_CHANNELS;t++)
 			channels.push_back(istring(t));
@@ -93,11 +93,11 @@ bool RawParametersDialog::show(AFrontendHooks::RawParameters &parameters,bool sh
 		dataLengthEdit->hide();
 	}
 
-	CActionParameters actionParameters(NULL);
+	CActionParameters actionParameters(nullptr);
 
 	// ??? set controls according to given CRawParameters?
 
-	if(ActionParamDialog::show(NULL,&actionParameters))
+	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
 		parameters.channelCount=channelsCombo->getIntegerValue();
 		parameters.sampleRate=sampleRateCombo->getIntegerValue();

@@ -103,7 +103,7 @@ public:
 		connect(verticalScrollBar(), SIGNAL(valueChanged(int)), this, SLOT(onVertScroll()));
 	}
 
-	virtual ~SoundWindowScrollArea()
+	~SoundWindowScrollArea() override
 	{
 	}
 
@@ -185,7 +185,7 @@ protected:
 		}
 	}
 
-	void paintEvent(QPaintEvent *e)
+	void paintEvent(QPaintEvent *e) override
 	{
 		printf("paintEvent width: %d\n",e->rect().width());
 		QPainter p(viewport());
@@ -202,7 +202,7 @@ protected:
 		drawPortion(e->rect().left(),e->rect().width(),&p);
 	}
 
-	void wheelEvent(QWheelEvent *e)
+	void wheelEvent(QWheelEvent *e) override
 	{
 		int delta=9;
 		// scroll by 5 pages if control is pressed
@@ -225,7 +225,7 @@ protected:
 		e->accept();
 	}
 
-	void resizeEvent(QResizeEvent *e)
+	void resizeEvent(QResizeEvent *e) override
 	{
 		//printf("%s: resizeEvent: old: %dx%d  new: %dx%d\n",__func__,e->oldSize().width(),e->oldSize().height(),e->size().width(),e->size().height());
 		// recalc horz zoom since the width has changed
@@ -233,7 +233,7 @@ protected:
 		wv->setVertZoom(wv->getVertZoom(),true);
 	}
 
-	void scrollContentsBy(int dx,int dy)
+	void scrollContentsBy(int dx,int dy) override
 	{
 		if(dy==0)
 			viewport()->scroll(dx,dy);
@@ -241,7 +241,7 @@ protected:
 			viewport()->update();
 	}
 
-	void mousePressEvent(QMouseEvent *e)
+	void mousePressEvent(QMouseEvent *e) override
 	{
 		e->ignore();
 		const sample_pos_t X=e->pos().x();
@@ -265,7 +265,7 @@ protected:
 		{
 			const sample_pos_t position=wv->getSamplePosForScreenX(X);
 
-			CActionParameters actionParameters(NULL);
+			CActionParameters actionParameters(nullptr);
 
 			actionParameters.setValue<string>("name",gAddCueAtClick_CueName);
 			actionParameters.setValue<sample_pos_t>("position",position);
@@ -316,7 +316,7 @@ protected:
 		wv->updateFromSelectionChange();
 	}
 
-	void mouseReleaseEvent(QMouseEvent *e)
+	void mouseReleaseEvent(QMouseEvent *e) override
 	{
 		e->ignore();
 		if(e->button()==Qt::RightButton && momentaryPlaying)
@@ -372,7 +372,7 @@ protected:
 		}
 	}
 
-	void mouseMoveEvent(QMouseEvent *e)
+	void mouseMoveEvent(QMouseEvent *e) override
 	{
 		e->ignore();
 		if(draggingSelectStart || draggingSelectStop)
@@ -451,7 +451,7 @@ private:
 		}
 	}
 
-	/*override*/ void timerEvent(QTimerEvent *e)
+	/*override*/ void timerEvent(QTimerEvent *e) override
 	{
 		if(e->timerId()==autoScrollTimerID)
 			onAutoScroll();
@@ -520,7 +520,7 @@ public:
 		selectionEditPositionFactory=new CSelectionEditPositionFactory;
 		moveCueActionFactory=new CMoveCueActionFactory;
 		removeCueActionFactory=new CRemoveCueActionFactory;
-		replaceCueActionFactory=new CReplaceCueActionFactory(/*???FIXME gCueDialog*/NULL);
+		replaceCueActionFactory=new CReplaceCueActionFactory(/*???FIXME gCueDialog*/nullptr);
 
 		setAutoFillBackground(true);
 		setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
@@ -529,7 +529,7 @@ public:
 		connect(this, SIGNAL(customContextMenuRequested(const QPoint &)), this, SLOT(onCustomContextMenuRequested(const QPoint &)));
 	}
 
-	virtual ~WaveRuler()
+	~WaveRuler() override
 	{
 		delete selectionEditPositionFactory;
 		delete moveCueActionFactory;
@@ -537,7 +537,7 @@ public:
 		delete replaceCueActionFactory;
 	}
 
-	QSize sizeHint() const
+	QSize sizeHint() const override
 	{
 		return QSize(0,19+9); // ??? might should base this on the font height.. but the fontmetrics::height()*2+5 was way too tall
 	}
@@ -744,13 +744,13 @@ protected:
 	}
 #endif
 
-	void paintEvent(QPaintEvent *e)
+	void paintEvent(QPaintEvent *e) override
 	{
 		drawWaveRuler(wv,this,e,0,wv->wvsa->viewport()->width(),rulerFont,palette(),wv->loadedSound->sound,hasFocus(),focusedCueIndex,focusedCueTime);
 	}
 
 	/* ??? when I have keyboard event handling for doing something with the focused cue,  make it so that if you press esc while dragging a cue that it moves back to the original location */
-	void mousePressEvent(QMouseEvent *e)
+	void mousePressEvent(QMouseEvent *e) override
 	{
 		if(e->button()!=Qt::LeftButton)
 			return;
@@ -783,7 +783,7 @@ protected:
 		e->accept();
 	}
 
-	void mouseMoveEvent(QMouseEvent *e)
+	void mouseMoveEvent(QMouseEvent *e) override
 	{
 		if(e->buttons()&Qt::LeftButton && cueClicked<wv->loadedSound->sound->getCueCount())
 		{	// dragging a cue around
@@ -895,7 +895,7 @@ protected:
 		e->accept();
 	}
 
-	void mouseReleaseEvent(QMouseEvent *e)
+	void mouseReleaseEvent(QMouseEvent *e) override
 	{
 		if(cueClicked<wv->loadedSound->sound->getCueCount() && wv->loadedSound->sound->getCueTime(cueClicked)!=origCueClickedTime)
 		{	// was dragging a cue around
@@ -905,7 +905,7 @@ protected:
 			wv->loadedSound->sound->setCueTime(cueClicked,origCueClickedTime);
 
 			// set cue to new position except use an AAction object so it goes on the undo stack
-			CActionParameters actionParameters(NULL);
+			CActionParameters actionParameters(nullptr);
 			actionParameters.setValue<unsigned>("index",cueClicked);
 			actionParameters.setValue<sample_pos_t>("position",newCueTime);
 			actionParameters.setValue<sample_pos_t>("restoreStartPosition",origStartPosition);
@@ -921,7 +921,7 @@ protected:
 		e->accept();
 	}
 
-	void mouseDoubleClickEvent(QMouseEvent *e)
+	void mouseDoubleClickEvent(QMouseEvent *e) override
 	{
 		e->ignore();
 		if(e->button()!=Qt::LeftButton)
@@ -946,7 +946,7 @@ protected:
 			if(stopPos<startPos) // safety
 				stopPos=startPos;
 
-			CActionParameters actionParameters(NULL);
+			CActionParameters actionParameters(nullptr);
 			selectionEditPositionFactory->selectStart=startPos;
 			selectionEditPositionFactory->selectStop=stopPos;
 			selectionEditPositionFactory->performAction(wv->loadedSound,&actionParameters,false);
@@ -978,7 +978,7 @@ protected:
 	 * some given time I guess (because I dont want every little nudge to be undoable)
 	 */
 
-	void keyPressEvent(QKeyEvent *ev)
+	void keyPressEvent(QKeyEvent *ev) override
 	{
 		ev->ignore();
 		if(ev->key()==Qt::Key_Left)
@@ -1011,7 +1011,7 @@ protected:
 
 			focusNextCue();
 
-			CActionParameters actionParameters(NULL);
+			CActionParameters actionParameters(nullptr);
 			actionParameters.setValue<unsigned>("index",removeCueIndex);
 			removeCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 			if(removeCueIndex<focusedCueIndex)
@@ -1121,7 +1121,7 @@ private Q_SLOTS:
 
 	void addCue(sample_pos_t position)
 	{
-		CActionParameters actionParameters(NULL);
+		CActionParameters actionParameters(nullptr);
 
 		actionParameters.setValue<string>("name",gAddCueAtClick_CueName);
 		actionParameters.setValue<sample_pos_t>("position",position);
@@ -1170,7 +1170,7 @@ private Q_SLOTS:
 
 	void onEditCue()
 	{
-		CActionParameters actionParameters(NULL);
+		CActionParameters actionParameters(nullptr);
 
 		// add the parameters for the dialog to display initially
 		actionParameters.setValue<unsigned>("index",cueClicked);
@@ -1186,7 +1186,7 @@ private Q_SLOTS:
 
 	void onRemoveCue()
 	{
-		CActionParameters actionParameters(NULL);
+		CActionParameters actionParameters(nullptr);
 		actionParameters.setValue<unsigned>("index",cueClicked);
 		removeCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 
@@ -1454,7 +1454,7 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 
 	muteButtonCount(0),
 
-	addCueActionFactory(new CAddCueActionFactory(NULL)),
+	addCueActionFactory(new CAddCueActionFactory(nullptr)),
 
 	playingLEDOn(false),
 	pausedLEDOn(false)

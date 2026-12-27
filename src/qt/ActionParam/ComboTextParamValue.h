@@ -42,7 +42,7 @@ class ComboTextParamValue : public QWidget, public Ui::ComboTextParamValue
 	Q_OBJECT
 public:
     ComboTextParamValue(const char *name,const vector<string> &items,bool isEditable);
-    virtual ~ComboTextParamValue();
+    ~ComboTextParamValue() override;
 
 	const int getIntegerValue(); // returns the index into the items given at construction of the selected item (or if isEditable it returns the numeric representation of the current string value in the combo box.. this needs to be changed really)
 	void setIntegerValue(const int value);

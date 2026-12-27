@@ -61,41 +61,41 @@ class FrontendHooks : public AFrontendHooks
 {
 public:
     FrontendHooks(MainWindow *mainWindow);
-    virtual ~FrontendHooks();
+    ~FrontendHooks() override;
 
 	void doSetupAfterBackendIsSetup();
 
-	void setWhichClipboard(size_t whichClipboard);
+	void setWhichClipboard(size_t whichClipboard) override;
 
 	const QStringList getQtFileTypes() const; // returns a string to pass as the file types drop-down in FOX file dialogs
 
-	bool promptForOpenSoundFilename(string &filename,bool &readOnly,bool &openAsRaw);
-	bool promptForOpenSoundFilenames(vector<string> &filenames,bool &readOnly,bool &openAsRaw);
-	bool promptForSaveSoundFilename(string &filename,bool &saveAsRaw);
+	bool promptForOpenSoundFilename(string &filename,bool &readOnly,bool &openAsRaw) override;
+	bool promptForOpenSoundFilenames(vector<string> &filenames,bool &readOnly,bool &openAsRaw) override;
+	bool promptForSaveSoundFilename(string &filename,bool &saveAsRaw) override;
 
-	bool promptForNewSoundParameters(string &filename,bool &rawFormat,bool hideFilename,unsigned &channelCount,bool hideChannelCount,unsigned &sampleRate,bool hideSampleRate,sample_pos_t &length,bool hideLength);
+	bool promptForNewSoundParameters(string &filename,bool &rawFormat,bool hideFilename,unsigned &channelCount,bool hideChannelCount,unsigned &sampleRate,bool hideSampleRate,sample_pos_t &length,bool hideLength) override;
 
-	bool promptForDirectory(string &dirname,const string title);
+	bool promptForDirectory(string &dirname,const string title) override;
 
-	bool promptForRecord(ASoundRecorder *recorder);
+	bool promptForRecord(ASoundRecorder *recorder) override;
 
-	bool showRecordMacroDialog(string &macroName);
+	bool showRecordMacroDialog(string &macroName) override;
 
-    bool showMacroActionParamsDialog(const AActionFactory *actionFactory,MacroActionParameters &macroActionParameters,CLoadedSound *loadedSound);
+    bool showMacroActionParamsDialog(const AActionFactory *actionFactory,MacroActionParameters &macroActionParameters,CLoadedSound *loadedSound) override;
 
-	const string promptForJACKPort(const string message,const vector<string> portNames);
+	const string promptForJACKPort(const string message,const vector<string> portNames) override;
 
-	bool promptForRezSaveParameters(RezSaveParameters &parameters);
-	bool promptForRawParameters(RawParameters &parameters,bool showOffsetAndLengthParameters);
-	bool promptForVoxParameters(VoxParameters &parameters);
+	bool promptForRezSaveParameters(RezSaveParameters &parameters) override;
+	bool promptForRawParameters(RawParameters &parameters,bool showOffsetAndLengthParameters) override;
+	bool promptForVoxParameters(VoxParameters &parameters) override;
 
 #if defined(ENABLE_LADSPA)
-	AActionDialog *getChannelSelectDialog();
-	AActionDialog *getLADSPAActionDialog(const LADSPA_Descriptor *desc);
+	AActionDialog *getChannelSelectDialog() override;
+	AActionDialog *getLADSPAActionDialog(const LADSPA_Descriptor *desc) override;
 #endif
 
-	bool promptForOpenMIDISampleDump(int &sysExChannel,int &waveformId);
-	bool promptForSaveMIDISampleDump(int &sysExChannel,int &waveformId,int &loopType);
+	bool promptForOpenMIDISampleDump(int &sysExChannel,int &waveformId) override;
+	bool promptForSaveMIDISampleDump(int &sysExChannel,int &waveformId,int &loopType) override;
 
 	bool promptForSaveOptions(const SoundFormat &format,SaveOptions &options) override;
 

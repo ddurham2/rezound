@@ -30,7 +30,7 @@ class StereoPhaseMeter : public QWidget
 public:
 	StereoPhaseMeter(sample_t *_samplingBuffer,size_t _samplingNFrames,unsigned _samplingNChannels,unsigned _samplingLeftChannel,unsigned _samplingRightChannel) :
 		QWidget(),
-		qimage(NULL),
+		qimage(nullptr),
 		m_samplingBuffer(_samplingBuffer),
 		m_samplingNFrames(_samplingNFrames),
 		m_samplingNChannels(_samplingNChannels),
@@ -47,7 +47,7 @@ public:
 		qimage=new QImage(m_pixelBuffer.data(),width(),height(),QImage::Format_RGB32);
 	}
 
-	virtual ~StereoPhaseMeter()
+	~StereoPhaseMeter() override
 	{
 		delete qimage;
 	}
@@ -113,7 +113,7 @@ public:
 
 
 protected:
-	/*override*/ void paintEvent(QPaintEvent *e)
+	/*override*/ void paintEvent(QPaintEvent *e) override
 	{
 		QPainter p;
 		p.begin(this);
@@ -181,7 +181,7 @@ private:
 StereoPhaseMeters::StereoPhaseMeters(QWidget *parent) :
 	QWidget(parent),
 	m_timerId(-1),
-	m_soundPlayer(NULL)
+	m_soundPlayer(nullptr)
 {
 	//setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Expanding);
 	setAutoFillBackground(false);
@@ -267,7 +267,7 @@ void StereoPhaseMeters::timerEvent(QTimerEvent *e)
 {
 	if(
 		e->timerId()==m_timerId && 
-		m_soundPlayer!=NULL && 
+		m_soundPlayer!=nullptr && 
 		m_stereoPhaseMeters.size()>0 && 
 		m_soundPlayer->isInitialized()
 	)

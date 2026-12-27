@@ -41,9 +41,9 @@ class LADSPAActionDialog : public ActionParamDialog
 {
 public:
     LADSPAActionDialog(QWidget *mainWindow,const LADSPA_Descriptor *desc);
-    virtual ~LADSPAActionDialog();
+    ~LADSPAActionDialog() override;
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 private:
 	const LADSPA_Descriptor *pluginDesc;
 	vector<pair<string, AActionParamMapper *> > sampleRateMappers;

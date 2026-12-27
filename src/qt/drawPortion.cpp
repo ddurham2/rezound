@@ -136,7 +136,7 @@ void drawPortion(int left,int width,QPainter *dc,CSound *sound,int canvasWidth,i
 		//printf("draw: c: %d   left: %d right: %d width: %d\n",g++,left,right,width);
 
 		// Draw the waveform and axies
-		if(sound!=NULL && !sound->isEmpty())
+		if(sound!=nullptr && !sound->isEmpty())
 		{
 			float _channelTop=0;
 			const float channelHeight=(float)canvasHeight/(float)sound->getChannelCount();

@@ -18,15 +18,15 @@ class StereoPhaseMeters : public QWidget
 	Q_OBJECT
 public:
     StereoPhaseMeters(QWidget *parent);
-    virtual ~StereoPhaseMeters();
+    ~StereoPhaseMeters() override;
 
 	void setSoundPlayer(ASoundPlayer *soundPlayer);
 
 protected:
 
-	bool eventFilter(QObject *watched, QEvent *ev);
+	bool eventFilter(QObject *watched, QEvent *ev) override;
 
-	void timerEvent(QTimerEvent *e);
+	void timerEvent(QTimerEvent *e) override;
 
 	//void resizeEvent()
 

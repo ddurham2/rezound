@@ -54,7 +54,7 @@ int main(int argc, char** argv)
 		// from here on we can create error messages
 		//   ??? I suppose I could atleast print to strerr if gStatusComm was not created yet
 
-		ASoundPlayer *soundPlayer=NULL;
+		ASoundPlayer *soundPlayer=nullptr;
 		if(!initializeBackend(soundPlayer,argc,argv))
 			return 0;
 
@@ -97,7 +97,7 @@ int main(int argc, char** argv)
 	catch(exception &e)
 	{
 // ??? I think it does no good to use statuscomm here
-		if(gStatusComm!=NULL)
+		if(gStatusComm!=nullptr)
 		{
 			((StatusComm*)gStatusComm)->noMainWindow();
 			Error(e.what());
@@ -109,7 +109,7 @@ int main(int argc, char** argv)
 	}
 	catch(...)
 	{
-		if(gStatusComm!=NULL)
+		if(gStatusComm!=nullptr)
 		{
 			((StatusComm*)gStatusComm)->noMainWindow();
 			Error("unknown exception caught\n");

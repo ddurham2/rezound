@@ -18,9 +18,9 @@ class LevelMeters : public QWidget
 	//Q_OBJECT
 public:
 	LevelMeters(QWidget *parent);
-	virtual ~LevelMeters();
+	~LevelMeters() override;
 
-	bool eventFilter(QObject *watched, QEvent *event);
+	bool eventFilter(QObject *watched, QEvent *event) override;
 
 //public Q_SLOTS:
 
@@ -30,7 +30,7 @@ protected:
 
 	void initialize(unsigned channelCount,bool justCleanup);
 
-	void timerEvent(QTimerEvent *e);
+	void timerEvent(QTimerEvent *e) override;
 
 /*
 	void resizeEvent(QResizeEvent *e);
@@ -62,12 +62,12 @@ class PlaybackLevelMeters : public LevelMeters
 {
 public:
 	PlaybackLevelMeters(QWidget *parent);
-	virtual ~PlaybackLevelMeters();
+	~PlaybackLevelMeters() override;
 
 	void setSoundPlayer(ASoundPlayer *soundPlayer);
 
 protected:
-	void updateMeters();
+	void updateMeters() override;
 
 private:
 	ASoundPlayer *m_soundPlayer;
@@ -77,12 +77,12 @@ class RecordLevelMeters : public LevelMeters
 {
 public:
 	RecordLevelMeters(QWidget *parent);
-	virtual ~RecordLevelMeters();
+	~RecordLevelMeters() override;
 
 	void setSoundRecorder(ASoundRecorder *soundRecorder);
 
 protected:
-	void updateMeters();
+	void updateMeters() override;
 
 private:
 	ASoundRecorder *m_soundRecorder;

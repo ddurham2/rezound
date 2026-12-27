@@ -54,11 +54,11 @@ class ActionParamDialog : public ModalDialog, public AActionDialog
 {
 	Q_OBJECT
 public:
-	typedef const double (*f_at_x)(const double x);
+	using f_at_x = double (*)(const double x);
 
 	// the presetPrefix value will get prefixed to all the read/writes on the presets file
 	ActionParamDialog(QWidget *mainWindow,bool showPresetPanel=true,const string presetPrefix="",ModalDialog::ShowTypes showType=ModalDialog::stRememberSizeAndPosition);
-	virtual ~ActionParamDialog();
+	~ActionParamDialog() override;
 
 	// these are used to create new parents for the controls
 	// or something to lay other FOX widgets on (but not controls since they won't be saved in presets)
@@ -105,8 +105,8 @@ public:
 	// don't like this, but it will do for now... someday I've got to come up with just how to specify placement of the added wigets
 //	void setMargin(int margin); // will add a margin the left and right of all the controls
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
-	void hide();
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
+	void hide() override;
 #if 0
 
 	enum 
@@ -128,7 +128,7 @@ public:
 	
 	//void create();
 
-	void setTitle(const string title) { ModalDialog::setTitle(title.c_str()); }
+	void setTitle(const string title) override { ModalDialog::setTitle(title.c_str()); }
 
 	void setMargin(int margin) { apdc.leftMargin->setFixedWidth(margin); apdc.rightMargin->setFixedWidth(margin); }
 

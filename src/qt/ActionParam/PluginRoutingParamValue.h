@@ -44,14 +44,14 @@ class CSound;
 
 
 /* ??? don't want 'LADSPA' specific references in here at some point */
-typedef struct _LADSPA_Descriptor LADSPA_Descriptor;
+using LADSPA_Descriptor = struct _LADSPA_Descriptor;
 
 class PluginRoutingParamValue : public QWidget, public Ui::PluginRoutingParamValue
 {
 	Q_OBJECT
 public:
 	PluginRoutingParamValue(const char *name,const LADSPA_Descriptor *desc);
-	virtual ~PluginRoutingParamValue();
+	~PluginRoutingParamValue() override;
 
 #if 0
 	long onPaint(FXObject *sender,FXSelector sel,void *ptr);
@@ -127,13 +127,13 @@ protected:
 	//PluginRoutingParamValue() {}
 	
 	//void paintEvent(QPaintEvent *e);
-	void mouseMoveEvent(QMouseEvent *e);
-	void mousePressEvent(QMouseEvent *e);
-	void mouseReleaseEvent(QMouseEvent *e);
+	void mouseMoveEvent(QMouseEvent *e) override;
+	void mousePressEvent(QMouseEvent *e) override;
+	void mouseReleaseEvent(QMouseEvent *e) override;
 
-	void resizeEvent(QResizeEvent *e);
+	void resizeEvent(QResizeEvent *e) override;
 
-	bool eventFilter(QObject *watched,QEvent *e);
+	bool eventFilter(QObject *watched,QEvent *e) override;
 
 private Q_SLOTS:
 
@@ -275,7 +275,7 @@ private:
 		REntity(PluginRoutingParamValue *_paramValue,QWidget *_window) :
 			paramValue(_paramValue),
 			window(_window),
-			howMuch(NULL)
+			howMuch(nullptr)
 		{
 		}
 

@@ -15,11 +15,11 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_linear() {}
+	~CActionParamMapper_linear() override {}
 
 	void floorTheValue(bool _doFloor) { doFloor=_doFloor; }
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [0,s] 
 		if(doFloor)
 			return floor(x*getScalar());
@@ -27,7 +27,7 @@ public:
 			return x*getScalar();
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [0,s] -> [0,1] 
 		if(doFloor)
 			return floor(x)/getScalar();
@@ -52,14 +52,14 @@ public:
 	void setMultiplier(double _mul) { mul=_mul; }
 
 
-	virtual ~CActionParamMapper_linear_bipolar() {}
+	~CActionParamMapper_linear_bipolar() override {}
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [-s,s]*mul
 		return unitRange_to_otherRange_linear(x,-getScalar(),getScalar())*mul;
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [-s,s]*mul -> [0,1] 
 		return otherRange_to_unitRange_linear(x/mul,-getScalar(),getScalar());
 	}
@@ -80,11 +80,11 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_linear_range_scaled() {}
+	~CActionParamMapper_linear_range_scaled() override {}
 
 	void floorTheValue(bool _doFloor) { doFloor=_doFloor; }
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [minValue,maxValue]*scalar 
 		if(doFloor)
 			return floor(unitRange_to_otherRange_linear(x,minValue,maxValue)*getScalar());
@@ -92,7 +92,7 @@ public:
 			return unitRange_to_otherRange_linear(x,minValue,maxValue)*getScalar();
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [minValue,maxValue]*scalar -> [0,1] 
 		if(doFloor)
 			return otherRange_to_unitRange_linear(floor(x)/getScalar(),minValue,maxValue);
@@ -114,7 +114,7 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_linear_range() {}
+	~CActionParamMapper_linear_range() override {}
 };
 
 // maps the unit range to [min,scalar]
@@ -128,11 +128,11 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_linear_min_to_scalar() {}
+	~CActionParamMapper_linear_min_to_scalar() override {}
 
 	void floorTheValue(bool _doFloor) { doFloor=_doFloor; }
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [minValue,scalar]
 		if(doFloor)
 			return floor(unitRange_to_otherRange_linear(x,minValue,getScalar()));
@@ -140,7 +140,7 @@ public:
 			return unitRange_to_otherRange_linear(x,minValue,getScalar());
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [minValue,scalar] -> [0,1] 
 		if(doFloor)
 			return otherRange_to_unitRange_linear(x,minValue,getScalar());
@@ -164,14 +164,14 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_parabola_range() {}
+	~CActionParamMapper_parabola_range() override {}
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [minValue,maxValue] 
 		return unitRange_to_otherRange_linear(unitRange_to_unitRange_squared(x),minValue,maxValue);
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [minValue,maxValue] -> [0,1] 
 		return unitRange_to_unitRange_unsquared(otherRange_to_unitRange_linear(x,minValue,maxValue));
 	}
@@ -189,14 +189,14 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_recipsym() {}
+	~CActionParamMapper_recipsym() override {}
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [1/s,s] 
 		return unitRange_to_recipsymRange_exp(x,getScalar());
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [1/s,s] -> [0,1] 
 		return recipsymRange_to_unitRange_exp(x,getScalar());
 	}
@@ -210,14 +210,14 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_dBFS() {}
+	~CActionParamMapper_dBFS() override {}
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ // [0,1] -> [-inf,0]
 		return amp_to_dBFS(x,1.0);
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{ // [-inf,0] -> [0,1] 
 		return dBFS_to_amp(x,1.0);
 	}

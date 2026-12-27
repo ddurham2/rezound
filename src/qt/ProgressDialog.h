@@ -25,7 +25,7 @@ public:
 		cancelButton->setVisible(showCancelButton);
 	}
 
-    virtual ~ProgressDialog()
+    ~ProgressDialog() override
 	{
 	}
 

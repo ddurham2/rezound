@@ -33,7 +33,7 @@ class InsertSilenceDialog : public ActionParamDialog
 {
 public:
     InsertSilenceDialog(QWidget *mainWindow);
-    virtual ~InsertSilenceDialog(){}
+    ~InsertSilenceDialog() override{}
 };
 
 
@@ -44,7 +44,7 @@ class RotateDialog : public ActionParamDialog
 {
 public:
     RotateDialog(QWidget *mainWindow);
-    virtual ~RotateDialog(){}
+    ~RotateDialog() override{}
 };
 
 
@@ -55,9 +55,9 @@ class SwapChannelsDialog : public ActionParamDialog
 {
 public:
     SwapChannelsDialog(QWidget *mainWindow);
-    virtual ~SwapChannelsDialog(){}
+    ~SwapChannelsDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 
@@ -68,7 +68,7 @@ class AddChannelsDialog : public ActionParamDialog
 {
 public:
     AddChannelsDialog(QWidget *mainWindow);
-    virtual ~AddChannelsDialog(){}
+    ~AddChannelsDialog() override{}
 };
 
 
@@ -79,9 +79,9 @@ class DuplicateChannelDialog : public ActionParamDialog
 {
 public:
     DuplicateChannelDialog(QWidget *mainWindow);
-    virtual ~DuplicateChannelDialog(){}
+    ~DuplicateChannelDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 
@@ -92,7 +92,7 @@ class GrowOrSlideSelectionDialog : public ActionParamDialog
 {
 public:
     GrowOrSlideSelectionDialog(QWidget *mainWindow);
-    virtual ~GrowOrSlideSelectionDialog(){}
+    ~GrowOrSlideSelectionDialog() override{}
 };
 
 

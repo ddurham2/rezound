@@ -12,7 +12,7 @@ public:
     PluginRoutingCanvas(QWidget *parent) : QWidget(parent) {}
 
 protected:
-	void paintEvent(QPaintEvent *ev);
+	void paintEvent(QPaintEvent *ev) override;
 };
 
 #endif

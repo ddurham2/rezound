@@ -47,7 +47,7 @@ public:
 	enum ShowTypes { stRememberSizeAndPosition,stNoChange,stShrinkWrap };
 
 	ModalDialog(QWidget *parent,const QString title/*,int w,int h*/,FrameTypes frameType=ftHorizontal,ShowTypes showType=stRememberSizeAndPosition);
-	virtual ~ModalDialog();
+	~ModalDialog() override;
 
 	QWidget *getFrame();
 	QWidget *getButtonFrame();
@@ -61,8 +61,8 @@ protected:
 	// a derived class can override this to validate stuff before the okay button closes the window
 	virtual bool validateOnOkay() { return true; }
 
-	virtual void showEvent(QShowEvent *event);
-	virtual void hideEvent(QHideEvent *event);
+	void showEvent(QShowEvent *event) override;
+	void hideEvent(QHideEvent *event) override;
 
 private Q_SLOTS:
 

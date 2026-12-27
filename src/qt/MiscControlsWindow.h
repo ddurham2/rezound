@@ -14,7 +14,7 @@ class MiscControlsWindow : public QWidget, public Ui::MiscControlsWindow
 
 public:
     MiscControlsWindow(QWidget *parent);
-    virtual ~MiscControlsWindow();
+    ~MiscControlsWindow() override;
 
 	void setMainWindow(MainWindow *mainWindow);
 

@@ -74,17 +74,17 @@ GraphParamValue::GraphParamValue(const char *_name) :
 	draggingNode(-1),
 	dragOffsetX(0),dragOffsetY(0),
 
-	sound(NULL),
+	sound(nullptr),
 	start(0),
 	stop(0),
 
 	horzAxisLabel(""),
 	horzUnits(""),
-	horzValueMapper(NULL),
+	horzValueMapper(nullptr),
 
 	vertAxisLabel(""),
 	vertUnits(""),
-	vertValueMapper(NULL),
+	vertValueMapper(nullptr),
 
 	background(new QImage),
 	hScalar(1.0),
@@ -183,10 +183,10 @@ void GraphParamValue::clearNodes()
 	nodes.clear();
 
 	// add endpoints
-	CGraphParamValueNode first(0.0,vertValueMapper==NULL ? 0.5 : vertValueMapper->uninterpretValue(vertValueMapper->getDefaultValue()));
+	CGraphParamValueNode first(0.0,vertValueMapper==nullptr ? 0.5 : vertValueMapper->uninterpretValue(vertValueMapper->getDefaultValue()));
 	nodes.push_back(first);
 
-	CGraphParamValueNode last(1.0,vertValueMapper==NULL ? 0.5 : vertValueMapper->uninterpretValue(vertValueMapper->getDefaultValue()));
+	CGraphParamValueNode last(1.0,vertValueMapper==nullptr ? 0.5 : vertValueMapper->uninterpretValue(vertValueMapper->getDefaultValue()));
 	nodes.push_back(last);
 
 	graphCanvas->update();
@@ -584,7 +584,7 @@ void GraphParamValue::onGraphCanvasResize(QResizeEvent *e)
 	delete background;
 	background=new QImage(graphCanvas->size(),QImage::Format_RGB32);
 	QPainter p(background);
-	if(sound!=NULL)
+	if(sound!=nullptr)
 	{
 		const int canvasWidth=e->size().width();
 		const int canvasHeight=e->size().height();
@@ -873,9 +873,9 @@ const CGraphParamValueNodeList &GraphParamValue::getNodes() const
 		retNodes[t].x=deformNodeX(retNodes[t].x,horzDeformSlider->value());
 		retNodes[t].y=deformNodeX(retNodes[t].y,vertDeformSlider->value());
 
-		if(horzValueMapper!=NULL)
+		if(horzValueMapper!=nullptr)
 			retNodes[t].x=horzValueMapper->interpretValue(retNodes[t].x);
-		if(vertValueMapper!=NULL)
+		if(vertValueMapper!=nullptr)
 			retNodes[t].y=vertValueMapper->interpretValue(retNodes[t].y);
 	}
 
@@ -949,7 +949,7 @@ const string GraphParamValue::getVertValueString(double vertValue) const
 
 const string GraphParamValue::getHorzValueString(double horzValue) const
 {
-	if(sound==NULL)
+	if(sound==nullptr)
 		return istring(horzValueMapper->interpretValue(horzValue),5,3);
 	else
 		return sound->getTimePosition((sample_pos_t)((sample_fpos_t)(stop-start+1)*horzValue+start),3,false);

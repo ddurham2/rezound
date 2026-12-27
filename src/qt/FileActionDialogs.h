@@ -33,9 +33,9 @@ class NewAudioFileActionDialog : public ActionParamDialog
 {
 public:
     NewAudioFileActionDialog(QWidget *mainWindow);
-    virtual ~NewAudioFileActionDialog(){}
+    ~NewAudioFileActionDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 
@@ -45,9 +45,9 @@ class OpenAudioFileActionDialog : public ActionParamDialog
 {
 public:
     OpenAudioFileActionDialog(QWidget *mainWindow);
-    virtual ~OpenAudioFileActionDialog(){}
+    ~OpenAudioFileActionDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 // --- save as -----------------
@@ -56,9 +56,9 @@ class SaveAsAudioFileActionDialog : public ActionParamDialog
 {
 public:
     SaveAsAudioFileActionDialog(QWidget *mainWindow);
-    virtual ~SaveAsAudioFileActionDialog(){}
+    ~SaveAsAudioFileActionDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 // --- save as multiple filenames --------
@@ -67,10 +67,10 @@ class SaveAsMultipleFilesDialog : public ActionParamDialog
 {
 public:
     SaveAsMultipleFilesDialog(QWidget *mainWindow);
-    virtual ~SaveAsMultipleFilesDialog(){}
+    ~SaveAsMultipleFilesDialog() override{}
 
 protected:
-	const string getExplanation() const;
+	const string getExplanation() const override;
 };
 
 // --- burn to CD ------------------------
@@ -80,10 +80,10 @@ class BurnToCDDialog : public ActionParamDialog
 	Q_OBJECT
 public:
     BurnToCDDialog(QWidget *mainWindow);
-    virtual ~BurnToCDDialog(){}
+    ~BurnToCDDialog() override{}
 
 protected:
-	const string getExplanation() const;
+	const string getExplanation() const override;
 
 private Q_SLOTS:
 	void onDetectDeviceClicked();
@@ -96,9 +96,9 @@ class RunMacroDialog : public ActionParamDialog
 	Q_OBJECT
 public:
     RunMacroDialog(QWidget *mainWindow);
-    virtual ~RunMacroDialog(){}
+    ~RunMacroDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 
 private Q_SLOTS:
 	void onRemoveClicked();

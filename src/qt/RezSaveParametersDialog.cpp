@@ -30,7 +30,7 @@ RezSaveParametersDialog::RezSaveParametersDialog(QWidget *mainWindow) :
 {
 	setTitle(N_("ReZound Save Parameters"));
 
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		vector<string> sampleFormats;
 			sampleFormats.push_back(_("8 Bit Integer"));
 			sampleFormats.push_back(_("16 Bit Integer"));
@@ -68,12 +68,12 @@ static int sampleFormatToIndex(AudioEncodingTypes fmt)
 
 bool RezSaveParametersDialog::show(AFrontendHooks::RezSaveParameters &parameters)
 {
-	CActionParameters actionParameters(NULL);
+	CActionParameters actionParameters(nullptr);
 
 	// set from defaults
 	getComboText("Sample Format")->setCurrentItem(sampleFormatToIndex(parameters.audioEncodingType));
 
-	if(ActionParamDialog::show(NULL,&actionParameters))
+	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
 		parameters.audioEncodingType=indexToSampleFormat(actionParameters.getValue<unsigned>("Sample Format"));
 		return true;

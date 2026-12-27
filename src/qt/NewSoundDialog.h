@@ -23,11 +23,11 @@ public:
 		QMetaObject::connectSlotsByName(this);
 	}
 
-	virtual ~NewSoundDialog()
+	~NewSoundDialog() override
 	{
 	}
 
-	int exec()
+	int exec() override
 	{
 		restoreDefault();
 		return QDialog::exec();
@@ -47,7 +47,7 @@ public:
 
 protected:
 
-	/*override*/ bool validateOnOkay()
+	/*override*/ bool validateOnOkay() override
 	{
 		if(!filenameEdit->isHidden())
 		{

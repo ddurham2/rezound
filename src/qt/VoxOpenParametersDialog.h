@@ -36,7 +36,7 @@ class VoxOpenParametersDialog : public ActionParamDialog
 	Q_OBJECT
 public:
 	VoxOpenParametersDialog(QWidget *mainWindow);
-	virtual ~VoxOpenParametersDialog(){}
+	~VoxOpenParametersDialog() override{}
 
 	bool show(AFrontendHooks::VoxParameters &parameters);
 

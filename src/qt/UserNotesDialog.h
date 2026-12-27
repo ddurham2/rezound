@@ -16,7 +16,7 @@ public:
 		QMetaObject::connectSlotsByName(this);
 	}
 
-    virtual ~UserNotesDialog()
+    ~UserNotesDialog() override
 	{
 	}
 

@@ -59,7 +59,7 @@ void SoundListWindow::rebuildSoundWindowList()
 
 	// if it isn't visible make the active sound visible in the sound list
 	SoundWindow *active=gSoundFileManager->getActiveWindow();
-	if(active!=NULL)
+	if(active!=nullptr)
 	{
 		for(int t=0;t<loadedSoundsList->topLevelItemCount();t++)
 		{

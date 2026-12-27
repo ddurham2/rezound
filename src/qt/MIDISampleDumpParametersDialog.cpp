@@ -30,7 +30,7 @@ MIDISampleDumpParametersDialog::MIDISampleDumpParametersDialog(QWidget *mainWind
 {
 	setTitle(N_("MIDI Sample Dump"));
 
-	QWidget *p0=newVertPanel(NULL);
+	QWidget *p0=newVertPanel(nullptr);
 
 	m_waitForDump=addCheckBoxEntry(p0,N_("Wait for Dump"),true);
 	connect(m_waitForDump,SIGNAL(changed()),this,SLOT(onWaitForDumpCheckBox_changed()));
@@ -50,7 +50,7 @@ MIDISampleDumpParametersDialog::MIDISampleDumpParametersDialog(QWidget *mainWind
 
 bool MIDISampleDumpParametersDialog::showForOpen(int &sysExChannel,int &waveformId)
 {
-	CActionParameters actionParameters(NULL);
+	CActionParameters actionParameters(nullptr);
 
 	m_waitForDump->setValue(waveformId<0);
 	m_waitForDump->show();
@@ -65,7 +65,7 @@ bool MIDISampleDumpParametersDialog::showForOpen(int &sysExChannel,int &waveform
 
 	onWaitForDumpCheckBox_changed();
 
-	if(ActionParamDialog::show(NULL,&actionParameters))
+	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
 
 		if(m_waitForDump->getValue())
@@ -85,7 +85,7 @@ bool MIDISampleDumpParametersDialog::showForOpen(int &sysExChannel,int &waveform
 
 bool MIDISampleDumpParametersDialog::showForSave(int &sysExChannel,int &waveformId,int &loopType)
 {
-	CActionParameters actionParameters(NULL);
+	CActionParameters actionParameters(nullptr);
 
 	m_waitForDump->setValue(false);
 	m_waitForDump->hide();
@@ -102,7 +102,7 @@ bool MIDISampleDumpParametersDialog::showForSave(int &sysExChannel,int &waveform
 
 	onWaitForDumpCheckBox_changed();
 
-	if(ActionParamDialog::show(NULL,&actionParameters))
+	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
 		waveformId=(int)m_sampleID->getValue();
 		sysExChannel=(int)m_sysexChannel->getValue();

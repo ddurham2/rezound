@@ -45,24 +45,24 @@ class SoundFileManager : public ASoundFileManager
 {
 public:
     SoundFileManager(MainWindow *mainWindow,ASoundPlayer *soundPlayer,CNestedDataFile *loadedRegistryFile);
-    virtual ~SoundFileManager();
+    ~SoundFileManager() override;
 
     void untoggleActiveForAllSoundWindows(SoundWindow *exceptThisOne);
 	
-	const size_t getOpenedCount() const;
-    CLoadedSound *getSound(size_t index);
+	const size_t getOpenedCount() const override;
+    CLoadedSound *getSound(size_t index) override;
     SoundWindow *getSoundWindow(size_t index);
-	void setActiveSound(size_t index);
+	void setActiveSound(size_t index) override;
     void setActiveSoundWindow(SoundWindow *win);
 
     SoundWindow *getSoundWindow(CLoadedSound *loadedSound);
 
-    CLoadedSound *getActive();
+    CLoadedSound *getActive() override;
     SoundWindow *getActiveWindow();
-    void updateAfterEdit(CLoadedSound *soundToUpdate=NULL,bool undoing=false); // if NULL, then use the active one
+    void updateAfterEdit(CLoadedSound *soundToUpdate=nullptr,bool undoing=false) override; // if NULL, then use the active one
 
-    const map<string,string> getPositionalInfo(CLoadedSound *sound=NULL);
-    void setPositionalInfo(const map<string,string> positionalInfo,CLoadedSound *sound=NULL);
+    const map<string,string> getPositionalInfo(CLoadedSound *sound=nullptr) override;
+    void setPositionalInfo(const map<string,string> positionalInfo,CLoadedSound *sound=nullptr) override;
 
     bool isValidLoadedSound(const CLoadedSound *sound) const;
 
@@ -75,8 +75,8 @@ public:
     SoundWindow *previousActiveWindow;
 
 protected:
-    void createWindow(CLoadedSound *loaded);
-    void destroyWindow(CLoadedSound *loaded);
+    void createWindow(CLoadedSound *loaded) override;
+    void destroyWindow(CLoadedSound *loaded) override;
 
 private:
 	MainWindow *mainWindow;

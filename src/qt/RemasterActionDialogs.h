@@ -33,18 +33,18 @@ class SimpleBalanceActionDialog : public ActionParamDialog
 {
 public:
     SimpleBalanceActionDialog(QWidget *mainWindow);
-    virtual ~SimpleBalanceActionDialog(){}
+    ~SimpleBalanceActionDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 class CurvedBalanceActionDialog : public ActionParamDialog
 {
 public:
     CurvedBalanceActionDialog(QWidget *mainWindow);
-    virtual ~CurvedBalanceActionDialog(){}
+    ~CurvedBalanceActionDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 
@@ -55,9 +55,9 @@ class MonoizeActionDialog : public ActionParamDialog
 {
 public:
     MonoizeActionDialog(QWidget *mainWindow);
-    virtual ~MonoizeActionDialog(){}
+    ~MonoizeActionDialog() override{}
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 };
 
 
@@ -68,9 +68,9 @@ class NoiseGateDialog : public ActionParamDialog
 {
 public:
     NoiseGateDialog(QWidget *mainWindow);
-    virtual ~NoiseGateDialog(){}
+    ~NoiseGateDialog() override{}
 
-	const string getExplanation() const;
+	const string getExplanation() const override;
 };
 
 
@@ -81,10 +81,10 @@ class CompressorDialog : public ActionParamDialog
 {
 public:
     CompressorDialog(QWidget *mainWindow);
-    virtual ~CompressorDialog(){}
+    ~CompressorDialog() override{}
 
 protected:
-	const string getExplanation() const;
+	const string getExplanation() const override;
 };
 
 
@@ -95,7 +95,7 @@ class NormalizeDialog : public ActionParamDialog
 {
 public:
     NormalizeDialog(QWidget *mainWindow);
-    virtual ~NormalizeDialog(){}
+    ~NormalizeDialog() override{}
 };
 
 
@@ -106,10 +106,10 @@ class AdaptiveNormalizeDialog : public ActionParamDialog
 {
 public:
     AdaptiveNormalizeDialog(QWidget *mainWindow);
-    virtual ~AdaptiveNormalizeDialog(){}
+    ~AdaptiveNormalizeDialog() override{}
 
 protected:
-	const string getExplanation() const;
+	const string getExplanation() const override;
 };
 
 
@@ -120,7 +120,7 @@ class MarkQuietAreasDialog : public ActionParamDialog
 {
 public:
     MarkQuietAreasDialog(QWidget *mainWindow);
-    virtual ~MarkQuietAreasDialog(){}
+    ~MarkQuietAreasDialog() override{}
 };
 
 
@@ -131,7 +131,7 @@ class ShortenQuietAreasDialog : public ActionParamDialog
 {
 public:
     ShortenQuietAreasDialog(QWidget *mainWindow);
-    virtual ~ShortenQuietAreasDialog(){}
+    ~ShortenQuietAreasDialog() override{}
 };
 
 
@@ -142,7 +142,7 @@ class ResampleDialog : public ActionParamDialog
 {
 public:
     ResampleDialog(QWidget *mainWindow);
-    virtual ~ResampleDialog(){}
+    ~ResampleDialog() override{}
 };
 
 
@@ -153,7 +153,7 @@ class ChangePitchDialog : public ActionParamDialog
 {
 public:
     ChangePitchDialog(QWidget *mainWindow);
-    virtual ~ChangePitchDialog(){}
+    ~ChangePitchDialog() override{}
 };
 
 
@@ -164,7 +164,7 @@ class ChangeTempoDialog : public ActionParamDialog
 {
 public:
     ChangeTempoDialog(QWidget *mainWindow);
-    virtual ~ChangeTempoDialog(){}
+    ~ChangeTempoDialog() override{}
 };
 
 

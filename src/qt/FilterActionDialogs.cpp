@@ -40,14 +40,14 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_dB_gain() {}
+	~CActionParamMapper_dB_gain() override {}
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{ 
 		return unitRange_to_otherRange_linear(pow(x,froo),-80,24);
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{
 		return pow(otherRange_to_unitRange_linear(x,-80,24),1.0/froo);
 	}
@@ -58,13 +58,13 @@ ConvolutionFilterDialog::ConvolutionFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
 	// ??? still need predelay sliders
-	QWidget *p0=newVertPanel(NULL,true);
+	QWidget *p0=newVertPanel(nullptr,true);
 			QWidget *p1=newHorzPanel(p0,false);
 				addSlider(p1,
 					N_("Wet/Dry Mix"),
 					"%",
 					new CActionParamMapper_linear_range(50,-100,100),
-					NULL,
+					nullptr,
 					true
 				);
 
@@ -72,7 +72,7 @@ ConvolutionFilterDialog::ConvolutionFilterDialog(QWidget *mainWindow) :
 					N_("Input Lowpass"),
 					"Hz",
 					new CActionParamMapper_linear(25000.0,25000,5,100000),
-					NULL,
+					nullptr,
 					false
 				);
 
@@ -96,7 +96,7 @@ ConvolutionFilterDialog::ConvolutionFilterDialog(QWidget *mainWindow) :
 					N_("Predelay"),
 					"ms",
 					new CActionParamMapper_linear(50.0,100,1,500),
-					NULL,
+					nullptr,
 					false
 				);
 
@@ -109,7 +109,7 @@ ConvolutionFilterDialog::ConvolutionFilterDialog(QWidget *mainWindow) :
 							N_("FK Gain"),
 							"x",
 							new CActionParamMapper_recipsym(0.06667,30,1,50),
-							NULL,
+							nullptr,
 							true
 						);
 
@@ -117,7 +117,7 @@ ConvolutionFilterDialog::ConvolutionFilterDialog(QWidget *mainWindow) :
 							N_("FK Lowpass"),
 							"Hz",
 							new CActionParamMapper_linear(25000.0,25000,5,1000000),
-							NULL,
+							nullptr,
 							false
 						);
 
@@ -126,7 +126,7 @@ ConvolutionFilterDialog::ConvolutionFilterDialog(QWidget *mainWindow) :
 								N_("FK Rate"),
 								"x",
 								new CActionParamMapper_recipsym(1.0,2,2,10),
-								NULL,
+								nullptr,
 								true
 							);
 
@@ -156,14 +156,14 @@ public:
 	{
 	}
 
-    virtual ~ActionParamMapper_arbitraryFIRFilter_freq() {}
+    ~ActionParamMapper_arbitraryFIRFilter_freq() override {}
 
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{
 		return octave_to_freq(x*numberOfOctaves,baseFrequency);
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{
 		return freq_to_octave(x,baseFrequency)/numberOfOctaves;
 	}
@@ -177,15 +177,15 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_arbitraryFIRFilter_amp() {}
+	~CActionParamMapper_arbitraryFIRFilter_amp() override {}
 
 	// intention: 0dB change is always in the middle, and the range above/below the gets wider or narrower depending on s (but that s is really only a tenth of what it would normally be)
-	double interpretValue(const double x)
+	double interpretValue(const double x) override
 	{
 		return scalar_to_dB(x*2)*(getScalar()/10.0);
 	}
 
-	double uninterpretValue(const double x)
+	double uninterpretValue(const double x) override
 	{
 		return dB_to_scalar(x/(getScalar()/10.0))/2;
 	}
@@ -204,7 +204,7 @@ public:
 	{
 	}
 
-	virtual ~CActionParamMapper_arbitraryFIRFilter_kernelLength() {}
+	~CActionParamMapper_arbitraryFIRFilter_kernelLength() override {}
 
 #ifdef HAVE_LIBFFTW
 	double interpretValue(const double x)
@@ -230,8 +230,8 @@ public:
 	}
 #else 
 	// just for show
-	double interpretValue(const double x) { return floor(x*1024.0); }
-	double uninterpretValue(const double x) { return x/1024.0; }
+	double interpretValue(const double x) override { return floor(x*1024.0); }
+	double uninterpretValue(const double x) override { return x/1024.0; }
 #endif
 
 private:
@@ -255,12 +255,12 @@ FXIMPLEMENT(CArbitraryFIRFilterDialog,ActionParamDialog,CArbitraryFIRFilterDialo
 ArbitraryFIRFilterDialog::ArbitraryFIRFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p0=newHorzPanel(NULL);
+	QWidget *p0=newHorzPanel(nullptr);
 		addSlider(p0,
 			N_("Wet/Dry Mix"),
 			"%",
 			new CActionParamMapper_linear_range(100.0,-100,100),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -306,7 +306,7 @@ ArbitraryFIRFilterDialog::ArbitraryFIRFilterDialog(QWidget *mainWindow) :
 				N_("Kernel Length"),
 				"",
 				new CActionParamMapper_arbitraryFIRFilter_kernelLength(1024),
-				NULL,
+				nullptr,
 				false
 			); 
 			setTipText("Kernel Length",_("This is the Size of the Filter Kernel Computed (in samples) From Your Curve to be Convolved with the Audio"));
@@ -359,7 +359,7 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 {
 	QWidget *p0,*p1,*p2,*p3;
 
-	p0=newVertPanel(NULL);
+	p0=newVertPanel(nullptr);
 		p1=newHorzPanel(p0,false);
 			GraphParamValue *g1=addGraph(p1,
 				N_("Frequency Response 1"),
@@ -421,7 +421,7 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 					N_("Wet/Dry Mix"),
 					"%",
 					new CActionParamMapper_linear_range(100.0,-100,100),
-					NULL,
+					nullptr,
 					true
 				);
 				wetdryMix->setMinSize(0,150);
@@ -451,7 +451,7 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 						N_("Kernel Length"),
 						"",
 						new CActionParamMapper_arbitraryFIRFilter_kernelLength(1024),
-						NULL,
+						nullptr,
 						false
 					); 
 					setTipText("Kernel Length",_("This is the Size of the Filter Kernel Computed (in samples) From Your Curve to be Convolved with the Audio"));
@@ -559,12 +559,12 @@ const string MorphingArbitraryFIRFilterDialog::getExplanation() const
 SinglePoleLowpassFilterDialog::SinglePoleLowpassFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -572,7 +572,7 @@ SinglePoleLowpassFilterDialog::SinglePoleLowpassFilterDialog(QWidget *mainWindow
 			N_("Cutoff Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(500.0,5000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 }
@@ -582,12 +582,12 @@ SinglePoleLowpassFilterDialog::SinglePoleLowpassFilterDialog(QWidget *mainWindow
 SinglePoleHighpassFilterDialog::SinglePoleHighpassFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -595,7 +595,7 @@ SinglePoleHighpassFilterDialog::SinglePoleHighpassFilterDialog(QWidget *mainWind
 			N_("Cutoff Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(1000.0,10000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 }
@@ -605,12 +605,12 @@ SinglePoleHighpassFilterDialog::SinglePoleHighpassFilterDialog(QWidget *mainWind
 BandpassFilterDialog::BandpassFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -618,7 +618,7 @@ BandpassFilterDialog::BandpassFilterDialog(QWidget *mainWindow) :
 			N_("Center Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(1000.0,10000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -626,7 +626,7 @@ BandpassFilterDialog::BandpassFilterDialog(QWidget *mainWindow) :
 			N_("Band Width"),
 			"Hz",
 			new CActionParamMapper_linear(500.0,1000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 }
@@ -636,12 +636,12 @@ BandpassFilterDialog::BandpassFilterDialog(QWidget *mainWindow) :
 NotchFilterDialog::NotchFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -649,7 +649,7 @@ NotchFilterDialog::NotchFilterDialog(QWidget *mainWindow) :
 			N_("Center Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(1000.0,10000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -657,7 +657,7 @@ NotchFilterDialog::NotchFilterDialog(QWidget *mainWindow) :
 			N_("Band Width"),
 			"Hz",
 			new CActionParamMapper_linear(500.0,1000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 }
@@ -669,12 +669,12 @@ NotchFilterDialog::NotchFilterDialog(QWidget *mainWindow) :
 BiquadResLowpassFilterDialog::BiquadResLowpassFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -682,7 +682,7 @@ BiquadResLowpassFilterDialog::BiquadResLowpassFilterDialog(QWidget *mainWindow) 
 			N_("Cutoff Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(500.0,5000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -690,7 +690,7 @@ BiquadResLowpassFilterDialog::BiquadResLowpassFilterDialog(QWidget *mainWindow) 
 			N_("Resonance"),
 			"x",
 			new CActionParamMapper_recipsym(2.0,2,1,20),
-			NULL,
+			nullptr,
 			true
 		);
 }
@@ -700,12 +700,12 @@ BiquadResLowpassFilterDialog::BiquadResLowpassFilterDialog(QWidget *mainWindow) 
 BiquadResHighpassFilterDialog::BiquadResHighpassFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -713,7 +713,7 @@ BiquadResHighpassFilterDialog::BiquadResHighpassFilterDialog(QWidget *mainWindow
 			N_("Cutoff Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(500.0,5000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -721,7 +721,7 @@ BiquadResHighpassFilterDialog::BiquadResHighpassFilterDialog(QWidget *mainWindow
 			N_("Resonance"),
 			"x",
 			new CActionParamMapper_recipsym(2.0,2,1,20),
-			NULL,
+			nullptr,
 			true
 		);
 }
@@ -731,12 +731,12 @@ BiquadResHighpassFilterDialog::BiquadResHighpassFilterDialog(QWidget *mainWindow
 BiquadResBandpassFilterDialog::BiquadResBandpassFilterDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,50),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -744,7 +744,7 @@ BiquadResBandpassFilterDialog::BiquadResBandpassFilterDialog(QWidget *mainWindow
 			N_("Center Frequency"),
 			"Hz",
 			new CActionParamMapper_linear(500.0,5000,5,100000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -752,7 +752,7 @@ BiquadResBandpassFilterDialog::BiquadResBandpassFilterDialog(QWidget *mainWindow
 			N_("Resonance"),
 			"x",
 			new CActionParamMapper_recipsym(2.0,2,1,20),
-			NULL,
+			nullptr,
 			true
 		);
 }

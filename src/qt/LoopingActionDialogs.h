@@ -33,14 +33,14 @@ class AddNCuesDialog : public ActionParamDialog
 {
 public:
     AddNCuesDialog(QWidget *mainWindow);
-    virtual ~AddNCuesDialog(){}
+    ~AddNCuesDialog() override{}
 };
 
 class AddTimedCuesDialog : public ActionParamDialog
 {
 public:
     AddTimedCuesDialog(QWidget *mainWindow);
-    virtual ~AddTimedCuesDialog(){}
+    ~AddTimedCuesDialog() override{}
 };
 
 

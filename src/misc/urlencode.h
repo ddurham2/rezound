@@ -48,7 +48,7 @@ static const string urldecode(const string &s)
 	{
 		if(s[t]=='%')
 		{
-			int c=strtoul(s.substr(t+1,2).c_str(),NULL,16)-128;
+			int c=strtoul(s.substr(t+1,2).c_str(),nullptr,16)-128;
 			ret+=c;
 			t+=2;
 		}

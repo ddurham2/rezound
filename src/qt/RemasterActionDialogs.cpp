@@ -36,12 +36,12 @@
 // --- balance ------------------------
 
 #include "../backend/Remaster/CBalanceAction.h"
-static const double ret_balance(const double x) { return x/100.0; }
+static double ret_balance(const double x) { return x/100.0; }
 
 SimpleBalanceActionDialog::SimpleBalanceActionDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p0=newVertPanel(NULL,true);
+	QWidget *p0=newVertPanel(nullptr,true);
 		QWidget *p1=newHorzPanel(p0,false);
 			QWidget *p2=newVertPanel(p1,false);
 				vector<string> items;
@@ -119,7 +119,7 @@ bool SimpleBalanceActionDialog::show(CActionSound *actionSound,CActionParameters
 CurvedBalanceActionDialog::CurvedBalanceActionDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p0=newVertPanel(NULL,true);
+	QWidget *p0=newVertPanel(nullptr,true);
 		QWidget *p1=newHorzPanel(p0,false);
 			QWidget *p2=newVertPanel(p1,false);
 				vector<string> items;
@@ -190,12 +190,12 @@ bool CurvedBalanceActionDialog::show(CActionSound *actionSound,CActionParameters
 
 // --- monoize -----------------------------
 
-static const double retconv_monoize(const double x) { return x/100.0 ; }
+static double retconv_monoize(const double x) { return x/100.0 ; }
 
 MonoizeActionDialog::MonoizeActionDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow,true,"",ModalDialog::stShrinkWrap)
 {
-		QWidget *p0=newVertPanel(NULL);
+		QWidget *p0=newVertPanel(nullptr);
 			QWidget *p1=newHorzPanel(p0,false);
 			for(unsigned t=0;t<MAX_CHANNELS;t++)
 			{
@@ -237,12 +237,12 @@ bool MonoizeActionDialog::show(CActionSound *actionSound,CActionParameters *acti
 NoiseGateDialog::NoiseGateDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Window Time"),
 			"ms",
 			new CActionParamMapper_linear(35.0,30,5,1000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -250,7 +250,7 @@ NoiseGateDialog::NoiseGateDialog(QWidget *mainWindow) :
 			N_("Threshold"),
 			"dBFS",
 			new CActionParamMapper_dBFS(-30.0),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -258,7 +258,7 @@ NoiseGateDialog::NoiseGateDialog(QWidget *mainWindow) :
 			N_("Gain Attack Time"),
 			"ms",
 			new CActionParamMapper_linear(10.0,30,5,1000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -266,7 +266,7 @@ NoiseGateDialog::NoiseGateDialog(QWidget *mainWindow) :
 			N_("Gain Release Time"),
 			"ms",
 			new CActionParamMapper_linear(10.0,30,5,1000),
-			NULL,
+			nullptr,
 			false
 		);
 }
@@ -284,13 +284,13 @@ const string NoiseGateDialog::getExplanation() const
 CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p0=newVertPanel(NULL,true);
+	QWidget *p0=newVertPanel(nullptr,true);
 		QWidget *p1=newHorzPanel(p0,false);
 			addSlider(p1,
 				N_("Window Time"),
 				"ms",
 				new CActionParamMapper_linear_range_scaled(35.0,.1,100,1,1,10),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -298,7 +298,7 @@ CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 				N_("Threshold"),
 				"dBFS",
 				new CActionParamMapper_dBFS(-12.0),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -306,7 +306,7 @@ CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 				N_("Ratio"),
 				":1",
 				new CActionParamMapper_linear_min_to_scalar(2.0,1,6,2,20),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -314,7 +314,7 @@ CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 				N_("Attack Time"),
 				"ms",
 				new CActionParamMapper_parabola_range(10.0,0.1,100.0),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -322,7 +322,7 @@ CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 				N_("Release Time"),
 				"ms",
 				new CActionParamMapper_parabola_range(50.0,1.0,1000.0),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -330,7 +330,7 @@ CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 				N_("Input Gain"),
 				"x",
 				new CActionParamMapper_recipsym(1.0,10,0,0),
-				NULL,
+				nullptr,
 				true
 			);
 
@@ -338,7 +338,7 @@ CompressorDialog::CompressorDialog(QWidget *mainWindow) :
 				N_("Output Gain"),
 				"x",
 				new CActionParamMapper_recipsym(1.0,10,0,0),
-				NULL,
+				nullptr,
 				true
 			);
 
@@ -369,13 +369,13 @@ const string CompressorDialog::getExplanation() const
 NormalizeDialog::NormalizeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p1=newVertPanel(NULL);
+	QWidget *p1=newVertPanel(nullptr);
 		QWidget *p2=newHorzPanel(p1,false);
 			addSlider(p2,
 				N_("Normalization Level"),
 				"dBFS",
 				new CActionParamMapper_dBFS(-0.5),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -385,7 +385,7 @@ NormalizeDialog::NormalizeDialog(QWidget *mainWindow) :
 				N_("Region Count"),
 				"",
 				m,
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -403,13 +403,13 @@ NormalizeDialog::NormalizeDialog(QWidget *mainWindow) :
 AdaptiveNormalizeDialog::AdaptiveNormalizeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p1=newVertPanel(NULL);
+	QWidget *p1=newVertPanel(nullptr);
 		QWidget *p2=newHorzPanel(p1,false);
 			addSlider(p2,
 				N_("Normalization Level"),
 				"dBFS",
 				new CActionParamMapper_dBFS(-20.0),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -417,7 +417,7 @@ AdaptiveNormalizeDialog::AdaptiveNormalizeDialog(QWidget *mainWindow) :
 				N_("Window Time"),
 				"ms",
 				new CActionParamMapper_linear_range_scaled(2000.0,10,1000,1,1,100),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -425,7 +425,7 @@ AdaptiveNormalizeDialog::AdaptiveNormalizeDialog(QWidget *mainWindow) :
 				N_("Maximum Gain"),
 				"dB",
 				new CActionParamMapper_linear(60.0,100,1,200),
-				NULL,
+				nullptr,
 				true
 			);
 
@@ -449,13 +449,13 @@ MarkQuietAreasDialog::MarkQuietAreasDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
 	ConstantParamValue *t;
-	QWidget *p1=newVertPanel(NULL);
+	QWidget *p1=newVertPanel(nullptr);
 		QWidget *p2=newHorzPanel(p1,false);
 			t=addSlider(p2,
 				N_("Threshold for Quiet"),
 				"dBFS",
 				new CActionParamMapper_dBFS(-48.0),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("An audio level below this threshold is considered to be quiet."));
@@ -464,7 +464,7 @@ MarkQuietAreasDialog::MarkQuietAreasDialog(QWidget *mainWindow) :
 				N_("Must Remain Quiet for"),
 				"ms",
 				new CActionParamMapper_linear(500,1000,10,10000),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("The audio level must remain below the threshold for this long before a beginning cue will be added."));
@@ -473,7 +473,7 @@ MarkQuietAreasDialog::MarkQuietAreasDialog(QWidget *mainWindow) :
 				N_("Must Remain Unquiet for"),
 				"ms",
 				new CActionParamMapper_linear(0,1000,10,10000),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("After the beginning of a quiet area has been detected the audio level must rise above the threshold for this long for an ending cue to be added."));
@@ -482,7 +482,7 @@ MarkQuietAreasDialog::MarkQuietAreasDialog(QWidget *mainWindow) :
 				N_("Level Detector Window Time"),
 				"ms",
 				new CActionParamMapper_linear_range_scaled(35.0,.1,100,1,1,10),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("This is the length of the window of audio to analyze for detecting the audio level."));
@@ -508,13 +508,13 @@ ShortenQuietAreasDialog::ShortenQuietAreasDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
 	ConstantParamValue *t;
-	QWidget *p1=newVertPanel(NULL);
+	QWidget *p1=newVertPanel(nullptr);
 		QWidget *p2=newHorzPanel(p1,false);
 			t=addSlider(p2,
 				N_("Threshold for Quiet"),
 				"dBFS",
 				new CActionParamMapper_dBFS(-48.0),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("An audio level below this threshold is considered to be quiet."));
@@ -523,7 +523,7 @@ ShortenQuietAreasDialog::ShortenQuietAreasDialog(QWidget *mainWindow) :
 				N_("Must Remain Quiet for"),
 				"ms",
 				new CActionParamMapper_linear(500,1000,10,10000),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("The audio level must remain below the threshold for this long before a beginning cue will be added."));
@@ -532,7 +532,7 @@ ShortenQuietAreasDialog::ShortenQuietAreasDialog(QWidget *mainWindow) :
 				N_("Must Remain Unquiet for"),
 				"ms",
 				new CActionParamMapper_linear(0,1000,10,10000),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("After the beginning of a quiet area has been detected the audio level must rise above the threshold for this long for an ending cue to be added."));
@@ -541,7 +541,7 @@ ShortenQuietAreasDialog::ShortenQuietAreasDialog(QWidget *mainWindow) :
 				N_("Level Detector Window Time"),
 				"ms",
 				new CActionParamMapper_linear_range_scaled(35.0,.1,100,1,1,10),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("This is the length of the window of audio to analyze for detecting the audio level."));
@@ -550,7 +550,7 @@ ShortenQuietAreasDialog::ShortenQuietAreasDialog(QWidget *mainWindow) :
 				N_("Shorten Found Area To"),
 				"x",
 				new CActionParamMapper_linear(0.5,1,1,1),
-				NULL,
+				nullptr,
 				false
 			);
 			t->setTipText(_("When a quiet area is found it will be shorted to this much of its original length."));
@@ -572,7 +572,7 @@ ResampleDialog::ResampleDialog(QWidget *mainWindow) :
 	items.push_back("88200");
 	items.push_back("96000");
 
-	QWidget *p0=newVertPanel(NULL);
+	QWidget *p0=newVertPanel(nullptr);
 		addComboTextEntry(p0,
 			N_("New Sample Rate"),
 			items,
@@ -589,24 +589,24 @@ ResampleDialog::ResampleDialog(QWidget *mainWindow) :
 ChangePitchDialog::ChangePitchDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow,false)
 {
-	QWidget *p0=newVertPanel(NULL,false);
+	QWidget *p0=newVertPanel(nullptr,false);
 	QTabWidget *p1=new QTabWidget;
 	p0->layout()->addWidget(p1);
 
-		QWidget *p2=newHorzPanel(NULL);
+		QWidget *p2=newHorzPanel(nullptr);
 		p1->addTab(p2,_("Pitch"));
 			addSlider(
 				p2,
 				N_("Semitones"),
 				_("semitones"),
 				new CActionParamMapper_linear_bipolar(1,7,60),
-				NULL,
+				nullptr,
 				true);
 		
 
 		ConstantParamValue *s;
 
-		p2=newVertPanel(NULL);
+		p2=newVertPanel(nullptr);
 		p1->addTab(p2,_("Tweaking"));
 			QLabel *label=new QLabel(_("CAUTION: Some of combinations of these parameters cause the SoundTouch library to generate assertion errors \n that kill the current process.  It is not difficult to cause ReZound to exit by adjusting these parameters.  \n Play with these parameters with some testing data, and then save presets that do not cause problems.  \n Hopefully this issue will be worked out in the future.\nSee the SoundTouch header file for more information about these parameters."));
 			p2->layout()->addWidget(label);
@@ -623,7 +623,7 @@ ChangePitchDialog::ChangePitchDialog(QWidget *mainWindow) :
 					N_("Anti-alias Filter Length"),
 					"taps",
 					aafl_m,
-					NULL,
+					nullptr,
 					false
 				);
 
@@ -639,7 +639,7 @@ ChangePitchDialog::ChangePitchDialog(QWidget *mainWindow) :
 					N_("Sequence Length"),
 					"ms",
 					sl_m,
-					NULL,
+					nullptr,
 					false
 				);
 				s->setTipText(_("This is the default length of a single processing sequence, in milliseconds. Determines to how long sequences the original sound is chopped in time-stretch algorithm. The larger this value is, the lesser sequences are used in processing. In principle a bigger value sounds better when slowing down tempo, but worse when increasing tempo and vice versa."));
@@ -650,7 +650,7 @@ ChangePitchDialog::ChangePitchDialog(QWidget *mainWindow) :
 					N_("Seek Window Length"),
 					"ms",
 					swl_m,
-					NULL,
+					nullptr,
 					false
 				);
 				s->setTipText(_("Seeking window default length in milliseconds for algorithm that seeks for the best possible overlapping location. This determines from how wide sample 'window' the algorithm can look for an optimal mixing location when the sound sequences are to be linked back together.  The bigger this window setting is, the higher the possibility to find a better mixing position becomes, but at the same time large values may cause a 'drifting' sound artifact because neighbouring sequences can be chosen at more uneven intervals. If there's a disturbing artifact that sounds as if a constant frequency was drifting around, try reducing this setting."));
@@ -661,7 +661,7 @@ ChangePitchDialog::ChangePitchDialog(QWidget *mainWindow) :
 					N_("Overlap Length"),
 					"ms",
 					ol_m,
-					NULL,
+					nullptr,
 					false
 				);
 				s->setTipText(_("Overlap length in milliseconds. When the chopped sound sequences are mixed back together to form again a continuous sound stream, this parameter defines over how long period the two consecutive sequences are allowed to overlap each other.  This shouldn't be that critical of a parameter. If you reduce the 'Sequence Length' setting by a large amount, you might wish to try a smaller value on this."));
@@ -673,23 +673,23 @@ ChangePitchDialog::ChangePitchDialog(QWidget *mainWindow) :
 ChangeTempoDialog::ChangeTempoDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow,false)
 {
-	QWidget *p0=newVertPanel(NULL,false);
+	QWidget *p0=newVertPanel(nullptr,false);
 	QTabWidget *p1=new QTabWidget;
 	p0->layout()->addWidget(p1);
 
-		QWidget *p2=newHorzPanel(NULL);
+		QWidget *p2=newHorzPanel(nullptr);
 		p1->addTab(p2,_("Tempo"));
 			addSlider(
 				p2,
 				N_("Tempo Change"),
 				"x",
 				new CActionParamMapper_recipsym(0.9,2,1,10),
-				NULL,
+				nullptr,
 				true);
 
 		ConstantParamValue *s;
 
-		p2=newVertPanel(NULL);
+		p2=newVertPanel(nullptr);
 		p1->addTab(p2,_("Tweaking"));
 			QLabel *label=new QLabel(_("CAUTION: Some of combinations of these parameters cause the SoundTouch library to generate assertion errors \n that kill the current process.  It is not difficult to cause ReZound to exit by adjusting these parameters.  \n Play with these parameters with some testing data, and then save presets that do not cause problems.  \n Hopefully this issue will be worked out in the future.\nSee the SoundTouch header file for more information about these parameters."));
 			p2->layout()->addWidget(label);
@@ -706,7 +706,7 @@ ChangeTempoDialog::ChangeTempoDialog(QWidget *mainWindow) :
 					N_("Anti-alias Filter Length"),
 					"taps",
 					aafl_m,
-					NULL,
+					nullptr,
 					false
 				);
 
@@ -722,7 +722,7 @@ ChangeTempoDialog::ChangeTempoDialog(QWidget *mainWindow) :
 					N_("Sequence Length"),
 					"ms",
 					sl_m,
-					NULL,
+					nullptr,
 					false
 				);
 				s->setTipText(_("This is the default length of a single processing sequence, in milliseconds. Determines to how long sequences the original sound is chopped in time-stretch algorithm. The larger this value is, the lesser sequences are used in processing. In principle a bigger value sounds better when slowing down tempo, but worse when increasing tempo and vice versa."));
@@ -733,7 +733,7 @@ ChangeTempoDialog::ChangeTempoDialog(QWidget *mainWindow) :
 					N_("Seek Window Length"),
 					"ms",
 					swl_m,
-					NULL,
+					nullptr,
 					false
 				);
 				s->setTipText(_("Seeking window default length in milliseconds for algorithm that seeks for the best possible overlapping location. This determines from how wide sample 'window' the algorithm can look for an optimal mixing location when the sound sequences are to be linked back together.  The bigger this window setting is, the higher the possibility to find a better mixing position becomes, but at the same time large values may cause a 'drifting' sound artifact because neighbouring sequences can be chosen at more uneven intervals. If there's a disturbing artifact that sounds as if a constant frequency was drifting around, try reducing this setting."));
@@ -744,7 +744,7 @@ ChangeTempoDialog::ChangeTempoDialog(QWidget *mainWindow) :
 					N_("Overlap Length"),
 					"ms",
 					ol_m,
-					NULL,
+					nullptr,
 					false
 				);
 				s->setTipText(_("Overlap length in milliseconds. When the chopped sound sequences are mixed back together to form again a continuous sound stream, this parameter defines over how long period the two consecutive sequences are allowed to overlap each other.  This shouldn't be that critical of a parameter. If you reduce the 'Sequence Length' setting by a large amount, you might wish to try a smaller value on this."));

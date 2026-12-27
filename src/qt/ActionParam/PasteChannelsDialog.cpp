@@ -35,7 +35,7 @@
 
 #include "../../backend/ActionParamMappers.h"
 
-PasteChannelsDialog *gPasteChannelsDialog=NULL;
+PasteChannelsDialog *gPasteChannelsDialog=nullptr;
 
 
 // ----------------------------------------

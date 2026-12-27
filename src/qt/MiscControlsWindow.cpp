@@ -11,7 +11,7 @@
 
 MiscControlsWindow::MiscControlsWindow(QWidget *parent) :
 	QWidget(parent),
-	m_mainWindow(NULL)
+	m_mainWindow(nullptr)
 {
 	setupUi(this);
 }

@@ -42,7 +42,7 @@ public:
     LevelMeter(QWidget *parent,int *_pLevelMeterTickCount) :
 		QWidget(parent),
 
-		grandMaxPeakLevelLabel(NULL),
+		grandMaxPeakLevelLabel(nullptr),
 
 		RMSLevel(-1),
 		peakLevel(-1),
@@ -56,7 +56,7 @@ public:
 		setFixedHeight(sizeHint().height());
 	}
 
-    virtual ~LevelMeter()
+    ~LevelMeter() override
 	{
 	}
 
@@ -111,12 +111,12 @@ public:
 
 protected:
 
-	/*override*/ QSize sizeHint() const
+	/*override*/ QSize sizeHint() const override
 	{
 		return QSize(0,20);
 	}
 
-	/*override*/ void paintEvent(QPaintEvent *e)
+	/*override*/ void paintEvent(QPaintEvent *e) override
 	{
 		const int width=this->width();
 		const int height=this->height();
@@ -225,7 +225,7 @@ public:
 		setFixedHeight(sizeHint().height());
 	}
 
-    virtual ~BalanceMeter()
+    ~BalanceMeter() override
 	{
 	}
 
@@ -240,7 +240,7 @@ public:
 
 protected:
 
-	/*override*/ void paintEvent(QPaintEvent *e)
+	/*override*/ void paintEvent(QPaintEvent *e) override
 	{
 		const int width=this->width();
 		const int height=this->height();
@@ -301,7 +301,7 @@ protected:
 		p.end();
 	}
 
-	/*override*/ QSize sizeHint() const
+	/*override*/ QSize sizeHint() const override
 	{
 		return QSize(0,20);
 	}
@@ -325,37 +325,37 @@ public:
 	}
 
 	
-    ~LabelLayout()
+    ~LabelLayout() override
 	{
 		QLayoutItem *item;
 		while ((item = takeAt(0)))
 			delete item;
 	}
 
-	void addItem(QLayoutItem *item)
+	void addItem(QLayoutItem *item) override
 	{
 		itemList.append(item);
 	}
 
-	int count() const
+	int count() const override
 	{
 		return itemList.size();
 	}
 
-	QLayoutItem *itemAt(int index) const
+	QLayoutItem *itemAt(int index) const override
 	{
 		return itemList.value(index);
 	}
 
-	QLayoutItem *takeAt(int index)
+	QLayoutItem *takeAt(int index) override
 	{
 		if (index >= 0 && index < itemList.size())
 			return itemList.takeAt(index);
 		else
-			return 0;
+			return nullptr;
 	}
 
-	void setGeometry(const QRect &rect)
+	void setGeometry(const QRect &rect) override
 	{
 //printf("hello.. %d,%d\n",contentsRect().width(),contentsRect().height());
 		QLayout::setGeometry(rect);
@@ -385,12 +385,12 @@ public:
 		}
 	}
 
-	QSize sizeHint() const
+	QSize sizeHint() const override
 	{
 		return minimumSize();
 	}
 
-	QSize minimumSize() const
+	QSize minimumSize() const override
 	{
 		if(itemList.count()>0)
 			return itemList[0]->minimumSize();
@@ -453,7 +453,7 @@ LevelMeters::LevelMeters(QWidget *parent) :
 	QWidget(parent),
 
 	levelMeterTickCount(0),
-	labelContainer(NULL),
+	labelContainer(nullptr),
 
 	m_timerId(-1)
 {
@@ -667,7 +667,7 @@ printf("nLabels: %d  width: %d\n",nLabels,containerWidth);
 
 PlaybackLevelMeters::PlaybackLevelMeters(QWidget *parent) :
     LevelMeters(parent),
-	m_soundPlayer(0)
+	m_soundPlayer(nullptr)
 {
 }
 
@@ -730,7 +730,7 @@ void PlaybackLevelMeters::updateMeters()
 
 RecordLevelMeters::RecordLevelMeters(QWidget *parent) :
     LevelMeters(parent),
-	m_soundRecorder(0)
+	m_soundRecorder(nullptr)
 {
 }
 

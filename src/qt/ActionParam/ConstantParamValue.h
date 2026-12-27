@@ -43,7 +43,7 @@ public:
 	// interpretValue should return the value of the slider at the given x where 0<=x<=1 and uninterpretValue should do the inverse
 	// minScalar and maxScalar are the min and max values of the scalar spinner, if they are equal, the scalar spinner will not be shown
     ConstantParamValue(AActionParamMapper *valueMapper,bool showInverseButton,const char *name);
-    virtual ~ConstantParamValue();
+    ~ConstantParamValue() override;
 
 	int getDefaultWidth();
 	int getDefaultHeight();
@@ -72,7 +72,7 @@ public:
 	void writeToFile(const string &prefix,CNestedDataFile *f) const;
 
 protected:
-	bool eventFilter(QObject *w,QEvent *e);
+	bool eventFilter(QObject *w,QEvent *e) override;
 
 private Q_SLOTS:
 	// call if the tick labels, slider position, or edit box value need to be reevaluated

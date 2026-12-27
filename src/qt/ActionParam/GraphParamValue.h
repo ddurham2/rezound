@@ -55,7 +55,7 @@ class GraphParamValue : public IWaveDrawing, public Ui::GraphParamValue
 	Q_OBJECT
 public:
     GraphParamValue(const char *name);
-    virtual ~GraphParamValue();
+    ~GraphParamValue() override;
 
 	//int getDefaultWidth();
 	//int getDefaultHeight();
@@ -89,11 +89,11 @@ public:
 	void writeToFile(const string &prefix,CNestedDataFile *f) const;
 
 
-	const int getCueScreenX(size_t cueIndex) const;
-	const sample_pos_t getSamplePosForScreenX(int X) const;
+	const int getCueScreenX(size_t cueIndex) const override;
+	const sample_pos_t getSamplePosForScreenX(int X) const override;
 
 protected:
-	bool eventFilter(QObject *w,QEvent *e);
+	bool eventFilter(QObject *w,QEvent *e) override;
 
 	void onGraphCanvasPaint(QPaintEvent *e);
 	void onGraphCanvasResize(QResizeEvent *e);

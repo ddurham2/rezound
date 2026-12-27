@@ -16,15 +16,15 @@ class FrequencyAnalyzer : public QWidget
 	Q_OBJECT
 public:
     FrequencyAnalyzer(QWidget *parent);
-    virtual ~FrequencyAnalyzer();
+    ~FrequencyAnalyzer() override;
 
 	void setSoundPlayer(ASoundPlayer *soundPlayer);
 
 protected:
 
-	bool eventFilter(QObject *watched, QEvent *ev);
+	bool eventFilter(QObject *watched, QEvent *ev) override;
 
-	void timerEvent(QTimerEvent *e);
+	void timerEvent(QTimerEvent *e) override;
 
 	//void resizeEvent();
 

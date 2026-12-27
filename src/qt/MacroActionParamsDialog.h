@@ -17,7 +17,7 @@ public:
 		QMetaObject::connectSlotsByName(this);
 	}
 
-	virtual ~MacroActionParamsDialog()
+	~MacroActionParamsDialog() override
 	{
 	}
 

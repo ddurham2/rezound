@@ -170,7 +170,7 @@ TextParamValue *ActionParamDialog::addNumericTextEntry(QWidget *parent,const str
 	parent->layout()->addWidget(textEntry);
 	textEntry->setUnits(units.c_str(),unitsTipText.c_str());
 	parameters.push_back(make_pair(ptNumericText,textEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return textEntry;
 }
@@ -183,7 +183,7 @@ TextParamValue *ActionParamDialog::addStringTextEntry(QWidget *parent,const stri
 	parent->layout()->addWidget(textEntry);
 	textEntry->setTipText(tipText.c_str());
 	parameters.push_back(make_pair(ptStringText,textEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return textEntry;
 }
@@ -206,7 +206,7 @@ DiskEntityParamValue *ActionParamDialog::addDiskEntityEntry(QWidget *parent,cons
 	parent->layout()->addWidget(diskEntityEntry);
 	diskEntityEntry->setTipText(tipText.c_str());
 	parameters.push_back(make_pair(ptDiskEntity,diskEntityEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return diskEntityEntry;
 }
@@ -231,7 +231,7 @@ ComboTextParamValue *ActionParamDialog::addComboTextEntry(QWidget *parent,const 
 		comboTextEntry->asString=false;
 	comboTextEntry->setTipText(tipText.c_str());
 	parameters.push_back(make_pair(ptComboText,comboTextEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return comboTextEntry;
 }
@@ -253,7 +253,7 @@ CheckBoxParamValue *ActionParamDialog::addCheckBoxEntry(QWidget *parent,const st
 	parent->layout()->addWidget(checkBoxEntry);
 	checkBoxEntry->setTipText(tipText.c_str());
 	parameters.push_back(make_pair(ptCheckBox,checkBoxEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return checkBoxEntry;
 }
@@ -311,7 +311,7 @@ LFOParamValue *ActionParamDialog::addLFO(QWidget *parent,const string name,const
 	//LFOEntry->setTipText(tipText.c_str());
 	parent->layout()->addWidget(LFOEntry);
 	parameters.push_back(make_pair(ptLFO,LFOEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return LFOEntry;
 }
@@ -331,7 +331,7 @@ PluginRoutingParamValue *ActionParamDialog::addPluginRoutingParam(QWidget *paren
     PluginRoutingParamValue *pluginRoutingEntry=new PluginRoutingParamValue(name.c_str(),desc);
 	parent->layout()->addWidget(pluginRoutingEntry);
 	parameters.push_back(make_pair(ptPluginRouting,pluginRoutingEntry));
-	retValueConvs.push_back(NULL);
+	retValueConvs.push_back(nullptr);
 
 	return pluginRoutingEntry;
 }
@@ -562,7 +562,7 @@ reshow:
 						ConstantParamValue *slider=(ConstantParamValue *)parameters[t].second;
 						double ret=slider->getValue();
 
-						if(retValueConvs[t]!=NULL)
+						if(retValueConvs[t]!=nullptr)
 							ret=retValueConvs[t](ret);
 
 						actionParameters->setValue<double>(slider->getName(),ret);
@@ -575,7 +575,7 @@ reshow:
 						TextParamValue *textEntry=(TextParamValue *)parameters[t].second;
 						double ret=textEntry->getValue();
 
-						if(retValueConvs[t]!=NULL)
+						if(retValueConvs[t]!=nullptr)
 							ret=retValueConvs[t](ret);
 
 						actionParameters->setValue<double>(textEntry->getName(),ret);	
@@ -637,7 +637,7 @@ reshow:
 						GraphParamValue *graph=(GraphParamValue *)parameters[t].second;
 						CGraphParamValueNodeList nodes=graph->getNodes();
 
-						if(retValueConvs[t]!=NULL)
+						if(retValueConvs[t]!=nullptr)
 						{
 							for(size_t i=0;i<nodes.size();i++)
 								nodes[i].y=retValueConvs[t](nodes[i].y);

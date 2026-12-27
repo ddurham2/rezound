@@ -38,7 +38,7 @@ class TextParamValue : public QWidget, public Ui::TextParamValue
 public:
     TextParamValue(const char *name,const double initialValue,const double minValue,const double maxValue); // make it behave as a numeric entry
     TextParamValue(const char *name,const string initialValue); // make it behave like a text entry
-    virtual ~TextParamValue();
+    ~TextParamValue() override;
 
 	void showFrame(bool v);
 	void enableMargin(bool v);

@@ -37,7 +37,7 @@ class CheckBoxParamValue : public QWidget, public Ui::CheckBoxParamValue
 	Q_OBJECT
 public:
     CheckBoxParamValue(const char *name,bool checked);
-    virtual ~CheckBoxParamValue();
+    ~CheckBoxParamValue() override;
 
 	void showFrame(bool v);
 	void enableMargin(bool v);

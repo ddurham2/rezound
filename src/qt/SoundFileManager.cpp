@@ -32,11 +32,11 @@
 #include "SoundListWindow.h"
 
 
-SoundFileManager *gSoundFileManager=NULL;
+SoundFileManager *gSoundFileManager=nullptr;
 
 SoundFileManager::SoundFileManager(MainWindow *_mainWindow,ASoundPlayer *_soundPlayer,CNestedDataFile *_loadedRegistryFile) :
 	ASoundFileManager(_soundPlayer,_loadedRegistryFile),
-	previousActiveWindow(NULL),
+	previousActiveWindow(nullptr),
 	mainWindow(_mainWindow)
 {
 }
@@ -121,7 +121,7 @@ CLoadedSound *SoundFileManager::getActive()
 	if(activeSoundWindow)
 		return activeSoundWindow->loadedSound;
 	else
-		return NULL;
+		return nullptr;
 }
 
 SoundWindow *SoundFileManager::getActiveWindow()
@@ -132,7 +132,7 @@ SoundWindow *SoundFileManager::getActiveWindow()
 		if(soundWindows[t]->getActiveState())
 			return soundWindows[t];
 	}
-	return NULL;
+	return nullptr;
 }
 
 void SoundFileManager::setActiveSound(size_t index)
@@ -171,7 +171,7 @@ void SoundFileManager::updateAfterEdit(CLoadedSound *soundToUpdate,bool undoing)
 	SoundWindow *activeSoundWindow=getActiveWindow();
 
 	// however, if soundToUpdate was passed, then find that sound window
-	if(soundToUpdate!=NULL)
+	if(soundToUpdate!=nullptr)
 		activeSoundWindow=getSoundWindow(soundToUpdate);
 
 	if(activeSoundWindow)
@@ -187,7 +187,7 @@ const map<string,string> SoundFileManager::getPositionalInfo(CLoadedSound *sound
 	SoundWindow *activeSoundWindow=getActiveWindow();
 
 	// however, if soundToUpdate was passed, then find that sound window
-	if(sound!=NULL)
+	if(sound!=nullptr)
 		activeSoundWindow=getSoundWindow(sound);
 
 	if(activeSoundWindow)
@@ -204,7 +204,7 @@ void SoundFileManager::setPositionalInfo(const map<string,string> positionalInfo
 		SoundWindow *activeSoundWindow=getActiveWindow();
 	
 		// however, if soundToUpdate was passed, then find that sound window
-		if(sound!=NULL)
+		if(sound!=nullptr)
 			activeSoundWindow=getSoundWindow(sound);
 
 		if(activeSoundWindow)

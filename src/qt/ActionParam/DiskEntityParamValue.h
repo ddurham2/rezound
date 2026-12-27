@@ -48,7 +48,7 @@ public:
 	};
 
     DiskEntityParamValue(const char *name,const string initialEntityName,DiskEntityTypes entityType);
-    virtual ~DiskEntityParamValue();
+    ~DiskEntityParamValue() override;
 
 	const string getEntityName() const;
 	const bool getOpenAsRaw() const; // the notion of 'raw' is really only applicable for a type of detAudioFilename and can be ignored for other types

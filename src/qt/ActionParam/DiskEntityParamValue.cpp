@@ -50,7 +50,7 @@ DiskEntityParamValue::DiskEntityParamValue(const char *_name,const string initia
 	if(entityType!=detAudioFilename || !ASoundTranslator::findRawTranslator())
 	{ // if not an audio file chooser or there is no raw translator, then remoe the "Open As Raw" checkbox
 		delete openAsRawCheckBox;
-		openAsRawCheckBox=NULL;
+		openAsRawCheckBox=nullptr;
 	}
 
 	label->setText(gettext(name.c_str()));

@@ -35,7 +35,7 @@ class RawParametersDialog : public ActionParamDialog
 {
 public:
 	RawParametersDialog(QWidget *mainWindow);
-	virtual ~RawParametersDialog(){}
+	~RawParametersDialog() override{}
 
 	bool show(AFrontendHooks::RawParameters &parameters,bool showLoadRawParameters);
 

@@ -28,7 +28,7 @@
 NormalVolumeChangeDialog::NormalVolumeChangeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL,false);
+	QWidget *p=newHorzPanel(nullptr,false);
 		addSlider(p,
 			N_("Volume Change"),
 			"dB",
@@ -43,12 +43,12 @@ NormalVolumeChangeDialog::NormalVolumeChangeDialog(QWidget *mainWindow) :
 NormalGainDialog::NormalGainDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL,false);
+	QWidget *p=newHorzPanel(nullptr,false);
 		addSlider(p,
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_recipsym(2.0,2,2,100),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -58,13 +58,13 @@ NormalGainDialog::NormalGainDialog(QWidget *mainWindow) :
 AdvancedGainDialog::AdvancedGainDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL,false);
+	QWidget *p=newHorzPanel(nullptr,false);
 		addGraphWithWaveform(p,
 			N_("Gain Curve"),
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_linear(1.0,2,-10,10),
-			NULL
+			nullptr
 		);
 }
 
@@ -75,12 +75,12 @@ AdvancedGainDialog::AdvancedGainDialog(QWidget *mainWindow) :
 NormalRateChangeDialog::NormalRateChangeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL,false);
+	QWidget *p=newHorzPanel(nullptr,false);
 		addSlider(p,
 			N_("Rate Change"),
 			"x",
 			new CActionParamMapper_recipsym(2.0,2,1,100),
-			NULL,
+			nullptr,
 			true
 		);
 }
@@ -88,13 +88,13 @@ NormalRateChangeDialog::NormalRateChangeDialog(QWidget *mainWindow) :
 AdvancedRateChangeDialog::AdvancedRateChangeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL,false);
+	QWidget *p=newHorzPanel(nullptr,false);
 		addGraphWithWaveform(p,
 			N_("Rate Curve"),
 			N_("Rate"),
 			"x",
 			new CActionParamMapper_linear(1.0,2,1,100),
-			NULL
+			nullptr
 		);
 }
 
@@ -107,12 +107,12 @@ AdvancedRateChangeDialog::AdvancedRateChangeDialog(QWidget *mainWindow) :
 FlangeDialog::FlangeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Delay"),
 			"ms",
 			new CActionParamMapper_linear(2.0,2,2,100),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -120,7 +120,7 @@ FlangeDialog::FlangeDialog(QWidget *mainWindow) :
 			N_("Wet Gain"),
 			"x",
 			new CActionParamMapper_linear(1.0,2,-20,20),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -128,7 +128,7 @@ FlangeDialog::FlangeDialog(QWidget *mainWindow) :
 			N_("Dry Gain"),
 			"x",
 			new CActionParamMapper_linear(1.0,2,-20,10),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -146,7 +146,7 @@ FlangeDialog::FlangeDialog(QWidget *mainWindow) :
 			N_("Feedback"),
 			"x",
 			new CActionParamMapper_linear_range(0.0,-0.95,0.95),
-			NULL,
+			nullptr,
 			true
 		);
 }
@@ -160,12 +160,12 @@ FlangeDialog::FlangeDialog(QWidget *mainWindow) :
 SimpleDelayDialog::SimpleDelayDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Delay"),
 			"ms",
 			new CActionParamMapper_linear(250.0,1000,1,10000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -173,7 +173,7 @@ SimpleDelayDialog::SimpleDelayDialog(QWidget *mainWindow) :
 			N_("Gain"),
 			"x",
 			new CActionParamMapper_linear(0.75,2,-20,20),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -181,7 +181,7 @@ SimpleDelayDialog::SimpleDelayDialog(QWidget *mainWindow) :
 			N_("Feedback"),
 			"x",
 			new CActionParamMapper_linear(0.35,1,-5,5),
-			NULL,
+			nullptr,
 			false
 		);
 }
@@ -195,12 +195,12 @@ SimpleDelayDialog::SimpleDelayDialog(QWidget *mainWindow) :
 QuantizeDialog::QuantizeDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addSlider(p,
 			N_("Input Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,100),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -210,7 +210,7 @@ QuantizeDialog::QuantizeDialog(QWidget *mainWindow) :
 			N_("Quantum Count"),
 			"",
 			m,
-			NULL,
+			nullptr,
 			false
 		);
 			setTipText("Quantum Count",_("The Number of Possible Sample Values Above Zero"));
@@ -219,7 +219,7 @@ QuantizeDialog::QuantizeDialog(QWidget *mainWindow) :
 			N_("Output Gain"),
 			"x",
 			new CActionParamMapper_recipsym(1.0,2,2,100),
-			NULL,
+			nullptr,
 			true
 		);
 
@@ -234,7 +234,7 @@ QuantizeDialog::QuantizeDialog(QWidget *mainWindow) :
 DistortionDialog::DistortionDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addGraph(p,
 			N_("Curve"),
 			N_("Input"),
@@ -243,7 +243,7 @@ DistortionDialog::DistortionDialog(QWidget *mainWindow) :
 			N_("Output"),
 			"dBFS",
 			new CActionParamMapper_dBFS(-6.0),
-			NULL
+			nullptr
 		);
 }
 
@@ -256,7 +256,7 @@ DistortionDialog::DistortionDialog(QWidget *mainWindow) :
 VariedRepeatDialog::VariedRepeatDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addLFO(p,
 			N_("LFO"),
 			"",
@@ -271,7 +271,7 @@ VariedRepeatDialog::VariedRepeatDialog(QWidget *mainWindow) :
 			N_("Time"),
 			"s",
 			new CActionParamMapper_linear(4.0,10,1,100),
-			NULL,
+			nullptr,
 			false
 		);
 

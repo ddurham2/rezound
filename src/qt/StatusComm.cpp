@@ -145,7 +145,7 @@ int StatusComm::beginProgressBar(const string &title,bool showCancelButton)
 	// find a place in progressDialogs to create a new one
 	for(int handle=0;handle<MAX_PROGRESS_DIALOGS;handle++)
 	{
-		if(progressDialogs[handle]==NULL)
+		if(progressDialogs[handle]==nullptr)
 		{
 			try
 			{
@@ -155,7 +155,7 @@ int StatusComm::beginProgressBar(const string &title,bool showCancelButton)
 			}
 			catch(exception &e)
 			{
-				progressDialogs[handle]=NULL;
+				progressDialogs[handle]=nullptr;
 				Error(e.what());
 				return -1;
 			}
@@ -169,7 +169,7 @@ bool StatusComm::updateProgressBar(int handle,int progress,const string timeElap
 {
 	////printf("update progress bar: %d\n",progress);
 
-	if(handle>=0 && handle<MAX_PROGRESS_DIALOGS && progressDialogs[handle]!=NULL)
+	if(handle>=0 && handle<MAX_PROGRESS_DIALOGS && progressDialogs[handle]!=nullptr)
 	{
 		try
 		{
@@ -189,17 +189,17 @@ void StatusComm::endProgressBar(int handle)
 {
 	//printf("end progress bar\n");
 
-	if(handle>=0 && handle<MAX_PROGRESS_DIALOGS && progressDialogs[handle]!=NULL)
+	if(handle>=0 && handle<MAX_PROGRESS_DIALOGS && progressDialogs[handle]!=nullptr)
 	{
 		try
 		{
 			progressDialogs[handle]->hide();
 			delete progressDialogs[handle];
-			progressDialogs[handle]=NULL;
+			progressDialogs[handle]=nullptr;
 		}
 		catch(exception &e)
 		{
-			progressDialogs[handle]=NULL;
+			progressDialogs[handle]=nullptr;
 			Error(e.what());
 		}
 	}

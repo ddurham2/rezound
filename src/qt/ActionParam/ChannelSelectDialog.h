@@ -53,12 +53,12 @@ class ChannelSelectDialog : public ModalDialog, public AActionDialog
 	Q_OBJECT
 public:
     ChannelSelectDialog(QWidget *mainWindow);
-    virtual ~ChannelSelectDialog();
+    ~ChannelSelectDialog() override;
 
-	bool show(CActionSound *actionSound,CActionParameters *actionParameters);
-	void hide();
+	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
+	void hide() override;
 
-	void setTitle(const string title) { ModalDialog::setTitle(title.c_str()); }
+	void setTitle(const string title) override { ModalDialog::setTitle(title.c_str()); }
 
 private Q_SLOTS:
 	void onDefaultButton();

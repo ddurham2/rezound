@@ -33,21 +33,21 @@ class NormalVolumeChangeDialog : public ActionParamDialog
 {
 public:
     NormalVolumeChangeDialog(QWidget *mainWindow);
-    virtual ~NormalVolumeChangeDialog(){}
+    ~NormalVolumeChangeDialog() override{}
 };
 
 class NormalGainDialog : public ActionParamDialog
 {
 public:
     NormalGainDialog(QWidget *mainWindow);
-    virtual ~NormalGainDialog(){}
+    ~NormalGainDialog() override{}
 };
 
 class AdvancedGainDialog : public ActionParamDialog
 {
 public:
     AdvancedGainDialog(QWidget *mainWindow);
-    virtual ~AdvancedGainDialog(){}
+    ~AdvancedGainDialog() override{}
 };
 
 
@@ -58,14 +58,14 @@ class NormalRateChangeDialog : public ActionParamDialog
 {
 public:
     NormalRateChangeDialog(QWidget *mainWindow);
-    virtual ~NormalRateChangeDialog(){}
+    ~NormalRateChangeDialog() override{}
 };
 
 class AdvancedRateChangeDialog : public ActionParamDialog
 {
 public:
     AdvancedRateChangeDialog(QWidget *mainWindow);
-    virtual ~AdvancedRateChangeDialog(){}
+    ~AdvancedRateChangeDialog() override{}
 };
 
 
@@ -78,7 +78,7 @@ class FlangeDialog : public ActionParamDialog
 {
 public:
     FlangeDialog(QWidget *mainWindow);
-    virtual ~FlangeDialog(){}
+    ~FlangeDialog() override{}
 };
 
 
@@ -91,7 +91,7 @@ class SimpleDelayDialog : public ActionParamDialog
 {
 public:
     SimpleDelayDialog(QWidget *mainWindow);
-    virtual ~SimpleDelayDialog(){}
+    ~SimpleDelayDialog() override{}
 };
 
 
@@ -104,7 +104,7 @@ class QuantizeDialog : public ActionParamDialog
 {
 public:
     QuantizeDialog(QWidget *mainWindow);
-    virtual ~QuantizeDialog(){}
+    ~QuantizeDialog() override{}
 };
 
 
@@ -117,7 +117,7 @@ class DistortionDialog : public ActionParamDialog
 {
 public:
     DistortionDialog(QWidget *mainWindow);
-    virtual ~DistortionDialog(){}
+    ~DistortionDialog() override{}
 };
 
 
@@ -130,7 +130,7 @@ class VariedRepeatDialog : public ActionParamDialog
 {
 public:
     VariedRepeatDialog(QWidget *mainWindow);
-    virtual ~VariedRepeatDialog(){}
+    ~VariedRepeatDialog() override{}
 };
 
 

@@ -21,7 +21,7 @@ public:
 		connect(this,SIGNAL(aboutToShow()),this,SLOT(onAboutToShow()));
 	}
 
-    virtual ~RecentActionsMenu()
+    ~RecentActionsMenu() override
 	{
 	}
 

@@ -17,13 +17,13 @@ public:
 	RezAction *m_shuttleForwardAction;
 
     TransportWindow(QWidget *parent);
-    virtual ~TransportWindow();
+    ~TransportWindow() override;
 
 	void setMainWindow(MainWindow *mainWindow);
 
 	//void positionShuttleGivenSpeed(double seekSpeed,const string shuttleControlScalar,bool springBack); ??? I think I'm needed when switching between windows
 
-	bool eventFilter(QObject *watched, QEvent *event);
+	bool eventFilter(QObject *watched, QEvent *event) override;
 	
 private Q_SLOTS:
 	void on_playAllButton_clicked();

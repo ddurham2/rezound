@@ -90,7 +90,7 @@ bool SaveAsAudioFileActionDialog::show(CActionSound *actionSound,CActionParamete
 {
 	// find the CLoadedSound object in the ASoundFileManager object (??? would be nice if this were just passed in as some of the info)
 	ASoundFileManager *sfm=actionParameters->getSoundFileManager();
-	CLoadedSound *loaded=NULL;
+	CLoadedSound *loaded=nullptr;
 	for(size_t t=0;t<sfm->getOpenedCount();t++)
 	{
 		if(sfm->getSound(t)->sound==actionSound->sound)
@@ -123,7 +123,7 @@ bool SaveAsAudioFileActionDialog::show(CActionSound *actionSound,CActionParamete
 SaveAsMultipleFilesDialog::SaveAsMultipleFilesDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p1=newVertPanel(NULL);
+	QWidget *p1=newVertPanel(nullptr);
 		addDiskEntityEntry(p1,N_("Save to Directory"),".",DiskEntityParamValue::detDirectory,_("All the files will be saved into this directory"));
 		addStringTextEntry(p1,N_("Filename Prefix"),_("Part#"),_("This will be added to the front of the filename"));
 		addStringTextEntry(p1,N_("Filename Suffix"),"",_("This will be added to the end of the filename"));
@@ -152,7 +152,7 @@ const string SaveAsMultipleFilesDialog::getExplanation() const
 BurnToCDDialog::BurnToCDDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p1=newVertPanel(NULL);
+	QWidget *p1=newVertPanel(nullptr);
 			// ??? default to file location or fallback work dir
 		addDiskEntityEntry(p1,N_("Temp Space Directory"),gFallbackWorkDir,DiskEntityParamValue::detDirectory,_("A temporary file for burning will be placed in this location.  Enough space will be needed for CD quality audio of the length of the audio to be burned to the CD"));
 
@@ -212,7 +212,7 @@ const string BurnToCDDialog::getExplanation() const
 RunMacroDialog::RunMacroDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow,false)
 {
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		vector<string> items;
 		addComboTextEntry(p,N_("Macro Name"),items,ActionParamDialog::cpvtAsString);
 		QPushButton *removeButton=new QPushButton(_("Remove Macro"));

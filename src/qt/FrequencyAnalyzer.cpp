@@ -40,13 +40,13 @@ public:
 		setMouseTracking(true);
 	}
 
-    virtual ~FrequencyAnalyzerCanvas()
+    ~FrequencyAnalyzerCanvas() override
 	{
 	}
 
 protected:
 
-	/*override*/ void paintEvent(QPaintEvent *ev)
+	/*override*/ void paintEvent(QPaintEvent *ev) override
 	{
 		QPainter p;
 		p.begin(this);
@@ -131,16 +131,16 @@ protected:
 	void enterEvent(QEvent *ev)
 	{
 		drawBarFreq=true;
-		mouseMoveEvent(NULL);
+		mouseMoveEvent(nullptr);
 	}
 
-	void leaveEvent(QEvent *ev)
+	void leaveEvent(QEvent *ev) override
 	{
 		drawBarFreq=false;
-		mouseMoveEvent(NULL);
+		mouseMoveEvent(nullptr);
 	}
 
-	void mouseMoveEvent(QMouseEvent *ev)
+	void mouseMoveEvent(QMouseEvent *ev) override
 	{
 		barFreqIndex=mapFromGlobal(QCursor::pos()).x()/ANALYZER_BAR_WIDTH;
 		update();
@@ -226,10 +226,10 @@ FrequencyAnalyzer::FrequencyAnalyzer(QWidget *parent) :
 	QWidget(parent),
 
 	m_timerId(-1),
-	m_soundPlayer(NULL),
+	m_soundPlayer(nullptr),
 
-	canvas(NULL),
-	zoomDial(NULL)
+	canvas(nullptr),
+	zoomDial(nullptr)
 {
 	setSizePolicy(QSizePolicy::Fixed,QSizePolicy::MinimumExpanding);
 
@@ -313,7 +313,7 @@ void FrequencyAnalyzer::timerEvent(QTimerEvent *e)
 {
 	if(
 		e->timerId()==m_timerId && 
-		m_soundPlayer!=NULL && 
+		m_soundPlayer!=nullptr && 
 		m_soundPlayer->isInitialized()
 	)
 	{

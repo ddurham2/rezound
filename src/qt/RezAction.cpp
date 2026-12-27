@@ -52,7 +52,7 @@ FXIMPLEMENT(RezAction,FXMenuCommand,RezActionMap,ARRAYNUMBER(RezActionMap))
 */
 
 RezAction::RezAction(AActionFactory *_actionFactory,const QIcon &ic) :
-	QAction(NULL),
+	QAction(nullptr),
 	/*
 	FXMenuCommand(
 		p,
@@ -65,7 +65,7 @@ RezAction::RezAction(AActionFactory *_actionFactory,const QIcon &ic) :
 		),
 	*/
 	m_actionFactory(_actionFactory),
-	m_abstractButton(NULL),
+	m_abstractButton(nullptr),
 	m_untranslatedText(_actionFactory->getName()+(_actionFactory->hasDialog() ? "..." : ""))
 {
 	setText((string(gettext(m_actionFactory->getName().c_str()))+(m_actionFactory->hasDialog() ? "..." : "")).c_str());
@@ -77,9 +77,9 @@ RezAction::RezAction(AActionFactory *_actionFactory,const QIcon &ic) :
 }
 
 RezAction::RezAction(const string untranslatedText,const QIcon &ic) :
-	QAction(NULL),
-	m_actionFactory(NULL),
-	m_abstractButton(NULL),
+	QAction(nullptr),
+	m_actionFactory(nullptr),
+	m_abstractButton(nullptr),
 	m_untranslatedText(untranslatedText)
 {
 	setText(gettext(untranslatedText.c_str()));
@@ -89,8 +89,8 @@ RezAction::RezAction(const string untranslatedText,const QIcon &ic) :
 }
 
 RezAction::RezAction(QAbstractButton *abstractButton) :
-	QAction(NULL),
-	m_actionFactory(NULL),
+	QAction(nullptr),
+	m_actionFactory(nullptr),
 	m_abstractButton(abstractButton),
 	m_untranslatedText(abstractButton->toolTip().toStdString())
 {
@@ -109,7 +109,7 @@ void RezAction::onTriggered()
 	if(m_actionFactory)
 	{
 		CLoadedSound *activeSound=gSoundFileManager->getActive();
-		if(activeSound!=NULL || !m_actionFactory->requiresALoadedSound)
+		if(activeSound!=nullptr || !m_actionFactory->requiresALoadedSound)
 		{
 				// ??? let action parameters contain actionSound and the two bool parameters
 				// they should have some flag which says that they would not be streamed to disk (if that were ever something I do with action parameters)

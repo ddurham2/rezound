@@ -34,7 +34,7 @@ class GenerateNoiseDialog : public ActionParamDialog
 	Q_OBJECT
 public:
     GenerateNoiseDialog(QWidget *mainWindow);
-    virtual ~GenerateNoiseDialog(){}
+    ~GenerateNoiseDialog() override{}
 
 private Q_SLOTS:
 	void on_noiseColor_changed();
@@ -46,7 +46,7 @@ class GenerateToneDialog : public ActionParamDialog
 {
 public:
     GenerateToneDialog(QWidget *mainWindow);
-    virtual ~GenerateToneDialog(){}
+    ~GenerateToneDialog() override{}
 };
 
 #endif

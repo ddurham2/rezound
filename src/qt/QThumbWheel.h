@@ -48,8 +48,8 @@ class QThumbWheel : public QAbstractSlider
     Q_OBJECT
 
 public:
-    QThumbWheel( QWidget *parent=0);
-    virtual ~QThumbWheel();
+    QThumbWheel( QWidget *parent=nullptr);
+    ~QThumbWheel() override;
 
     //virtual void        setOrientation( Orientation );
     //Orientation         orientation() const;
@@ -71,15 +71,15 @@ protected:
     //void        rangeChange();
     //void        stepChange();
 
-    void        keyPressEvent( QKeyEvent * );
-    void        mousePressEvent( QMouseEvent * );
-    void        mouseReleaseEvent( QMouseEvent * );
-    void        mouseMoveEvent( QMouseEvent * );
-    void        wheelEvent( QWheelEvent * );
+    void        keyPressEvent( QKeyEvent * ) override;
+    void        mousePressEvent( QMouseEvent * ) override;
+    void        mouseReleaseEvent( QMouseEvent * ) override;
+    void        mouseMoveEvent( QMouseEvent * ) override;
+    void        wheelEvent( QWheelEvent * ) override;
     //void        focusInEvent( QFocusEvent *e );
     //void        focusOutEvent( QFocusEvent *e );
 
-    void        paintEvent( QPaintEvent *e );
+    void        paintEvent( QPaintEvent *e ) override;
 
 private:
     void        init();

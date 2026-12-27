@@ -36,7 +36,7 @@ class MIDISampleDumpParametersDialog : public ActionParamDialog
 	Q_OBJECT
 public:
 	MIDISampleDumpParametersDialog(QWidget *mainWindow);
-	virtual ~MIDISampleDumpParametersDialog(){}
+	~MIDISampleDumpParametersDialog() override{}
 
 	bool showForOpen(int &sysExChannel,int &waveformId);
 	bool showForSave(int &sysExChannel,int &waveformId,int &loopType);

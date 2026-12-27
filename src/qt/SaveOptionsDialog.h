@@ -37,7 +37,7 @@ class SaveOptionsDialog : public ActionParamDialog
 	Q_OBJECT
 public:
 	SaveOptionsDialog(QWidget *mainWindow,const SoundFormat &format,const SaveOptions &options);
-	virtual ~SaveOptionsDialog(){}
+	~SaveOptionsDialog() override{}
 
 	// options holds the values to show on entry and the user's choices on return
 	bool show(SaveOptions &options);

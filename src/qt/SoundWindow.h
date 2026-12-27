@@ -35,7 +35,7 @@ class SoundWindow : public IWaveDrawing, private Ui::SoundWindow
 
 public:
     SoundWindow(QLayout * parent, CLoadedSound *loaded);
-	virtual ~SoundWindow();
+	~SoundWindow() override;
 
 	// this brings this SoundWindow object to the front
 	void setActiveState(bool isActive);
@@ -94,10 +94,10 @@ public:
 
 
 	const sample_pos_t snapPositionToCue(sample_pos_t p) const;
-	const int getCueScreenX(size_t cueIndex) const;
+	const int getCueScreenX(size_t cueIndex) const override;
 
 
-	const sample_pos_t getSamplePosForScreenX(int X) const;
+	const sample_pos_t getSamplePosForScreenX(int X) const override;
 	sample_pos_t getLeftEdgePosition() const { return getSamplePosForScreenX(0); }
 	void setSelectStartFromScreen(sample_pos_t X);
 	void setSelectStopFromScreen(sample_pos_t X);

@@ -34,7 +34,7 @@
 InsertSilenceDialog::InsertSilenceDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addNumericTextEntry(p,N_("Length"),_("seconds"),1.0,0,10000);
 }
 
@@ -45,7 +45,7 @@ InsertSilenceDialog::InsertSilenceDialog(QWidget *mainWindow) :
 RotateDialog::RotateDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newHorzPanel(NULL);
+	QWidget *p=newHorzPanel(nullptr);
 		addNumericTextEntry(p,N_("Amount"),_("seconds"),1.0,0,10000);
 }
 
@@ -56,7 +56,7 @@ RotateDialog::RotateDialog(QWidget *mainWindow) :
 SwapChannelsDialog::SwapChannelsDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		vector<string> items;
 		addComboTextEntry(p,N_("Channel A"),items,ActionParamDialog::cpvtAsInteger,"");
 		addComboTextEntry(p,N_("Channel B"),items,ActionParamDialog::cpvtAsInteger,"");
@@ -99,7 +99,7 @@ bool SwapChannelsDialog::show(CActionSound *actionSound,CActionParameters *actio
 AddChannelsDialog::AddChannelsDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		addNumericTextEntry(p,N_("Insert Where"),"",0,0,MAX_CHANNELS);
 		addNumericTextEntry(p,N_("Insert Count"),"",1,1,MAX_CHANNELS);
 }
@@ -111,7 +111,7 @@ AddChannelsDialog::AddChannelsDialog(QWidget *mainWindow) :
 DuplicateChannelDialog::DuplicateChannelDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		vector<string> items;
 		addComboTextEntry(p,N_("Which Channel"),items,ActionParamDialog::cpvtAsInteger,"");
 		addComboTextEntry(p,N_("Insert Where"),items,ActionParamDialog::cpvtAsInteger,"");
@@ -142,12 +142,12 @@ bool DuplicateChannelDialog::show(CActionSound *actionSound,CActionParameters *a
 GrowOrSlideSelectionDialog::GrowOrSlideSelectionDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newVertPanel(NULL);
+	QWidget *p=newVertPanel(nullptr);
 		addSlider(p,
 			N_("Amount"),
 			"s",
 			new CActionParamMapper_linear(1.0,2,1,3600),
-			NULL,
+			nullptr,
 			false
 		);
 		setTipText("Amount",_("Amount to Affect the Selection in Seconds"));

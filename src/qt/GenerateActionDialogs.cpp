@@ -30,14 +30,14 @@ GenerateNoiseDialog::GenerateNoiseDialog(QWidget *mainWindow) :
 {
 	vector<string> items;
 
-	QWidget *p0=newVertPanel(NULL);
+	QWidget *p0=newVertPanel(nullptr);
 		QWidget *p1=newHorzPanel(p0);
 
 		addSlider(p1,
 			N_("Length"),
 			"s",
 			new CActionParamMapper_linear(1.0,1,1,10000),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -53,7 +53,7 @@ GenerateNoiseDialog::GenerateNoiseDialog(QWidget *mainWindow) :
 			N_("Max Particle Velocity"),
 			"%",
 			new CActionParamMapper_linear(50.0,100),
-			NULL,
+			nullptr,
 			false
 		);
 
@@ -106,13 +106,13 @@ GenerateToneDialog::GenerateToneDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
 // TODO: make some presets
-	QWidget *p0=newVertPanel(NULL);
+	QWidget *p0=newVertPanel(nullptr);
 		QWidget *p1=newHorzPanel(p0);
 			addSlider(p1,
 				N_("Frequency"),
 				"Hz",
 				new CActionParamMapper_linear(60.0,440,0,48000),
-				NULL,
+				nullptr,
 				false
 			);
 
@@ -120,7 +120,7 @@ GenerateToneDialog::GenerateToneDialog(QWidget *mainWindow) :
 				N_("Length"),
 				"s",
 				new CActionParamMapper_linear(1.0,1,1,10000),
-				NULL,
+				nullptr,
 				false
 			);
 

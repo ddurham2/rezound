@@ -27,7 +27,7 @@
 AddNCuesDialog::AddNCuesDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newVertPanel(NULL,false);
+	QWidget *p=newVertPanel(nullptr,false);
 		addStringTextEntry(p,
 			N_("Cue Name"),
 			"(",
@@ -53,7 +53,7 @@ AddNCuesDialog::AddNCuesDialog(QWidget *mainWindow) :
 AddTimedCuesDialog::AddTimedCuesDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	QWidget *p=newVertPanel(NULL,false);
+	QWidget *p=newVertPanel(nullptr,false);
 		addStringTextEntry(p,
 			N_("Cue Name"),
 			"(",
@@ -64,7 +64,7 @@ AddTimedCuesDialog::AddTimedCuesDialog(QWidget *mainWindow) :
 			N_("Time Interval"),
 			"s",
 			new CActionParamMapper_linear(10,60,1,3600),
-			NULL,
+			nullptr,
 			false
 		);
 

@@ -38,7 +38,7 @@ class LFOParamValue : public QWidget, public Ui::LFOParamValue
 	Q_OBJECT
 public:
     LFOParamValue(const char *name,const string ampUnits,const string ampTitle,const double maxAmp,const string freqUnits,const double maxFreq,const bool hideBipolarLFOs);
-    virtual ~LFOParamValue();
+    ~LFOParamValue() override;
 
 	int getDefaultWidth();
 	int getDefaultHeight();

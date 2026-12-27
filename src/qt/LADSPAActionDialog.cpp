@@ -52,7 +52,7 @@ void LADSPAActionDialog::initGUI()
 
 	// create tab with routing separate from controls
 
-	QWidget *p0=newVertPanel(NULL,false);
+	QWidget *p0=newVertPanel(nullptr,false);
 	p0->layout()->setContentsMargins(0,0,0,0);
 	//FXPacker *p1=new FXHorizontalFrame(p0,FRAME_RAISED | LAYOUT_TOP|LAYOUT_FILL_X,0,0,0,0, 2,2,2,2, 0,0);
 	
@@ -95,7 +95,7 @@ void LADSPAActionDialog::initGUI()
 	}
 
 
-	QWidget *rw=NULL; // routing widget
+	QWidget *rw=nullptr; // routing widget
 	if(hasControls)
 	{
 		QTabWidget *tw=new QTabWidget;
@@ -103,12 +103,12 @@ void LADSPAActionDialog::initGUI()
 		QScrollArea *sa=new QScrollArea; /* ??? perhaps all CActionParamValue panels could scroll like this if requested */
 		sa->setFrameShape(QFrame::NoFrame);
 		tw->addTab(sa,_("Controls"));
-		tw->addTab(rw=newHorzPanel(NULL),_("Routing"));
+		tw->addTab(rw=newHorzPanel(nullptr),_("Routing"));
 
 		// create controls
 		//QWidget *scrollWindowParent=new FXPacker(p1,FRAME_RAISED | LAYOUT_FILL_X|LAYOUT_FILL_Y);
 		sa->setWidgetResizable(true);
-		QWidget *p1=newHorzPanel(NULL);
+		QWidget *p1=newHorzPanel(nullptr);
 		sa->setWidget(p1);
 
 		for(unsigned t=0;t<pluginDesc->PortCount;t++)
@@ -187,7 +187,7 @@ void LADSPAActionDialog::initGUI()
 						if(LADSPA_IS_HINT_SAMPLE_RATE(portRangeHintDesc))
 							sampleRateMappers.push_back(make_pair((string)pluginDesc->PortNames[t],m));
 			
-						addSlider(p1,pluginDesc->PortNames[t],"",m,NULL,false);
+						addSlider(p1,pluginDesc->PortNames[t],"",m,nullptr,false);
 					}
 					else // linear
 					{
@@ -200,7 +200,7 @@ void LADSPAActionDialog::initGUI()
 						if(LADSPA_IS_HINT_SAMPLE_RATE(portRangeHintDesc))
 							sampleRateMappers.push_back(make_pair((string)pluginDesc->PortNames[t],m));
 			
-						addSlider(p1,pluginDesc->PortNames[t],"",m,NULL,false);
+						addSlider(p1,pluginDesc->PortNames[t],"",m,nullptr,false);
 					}
 				}
 			}

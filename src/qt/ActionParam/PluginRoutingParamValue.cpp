@@ -90,11 +90,11 @@ static QColor wire_colors[]={QColor(255,255,0),QColor(255,0,0),QColor(128,128,25
 PluginRoutingParamValue::PluginRoutingParamValue(const char *_name,const LADSPA_Descriptor *_desc) :
 	name(_name),
 	pluginDesc(_desc),
-	actionSound(NULL),
+	actionSound(nullptr),
 
 	firstTime(true),
 
-	N_output(this,NULL),
+	N_output(this,nullptr),
 
 	mouseIsOverNode(false),
 	draggingWire(false)
@@ -1315,21 +1315,21 @@ PluginRoutingParamValue::REntity *PluginRoutingParamValue::findEntity(const RNod
 	{
 	case RNodeDesc::fSources:
 		if(desc.entityIndex>=N_sources.size())
-			return NULL;
+			return nullptr;
 		return const_cast<REntity *>(&(N_sources[desc.entityIndex]));
 
 	case RNodeDesc::fInstances:
 		if(desc.entityIndex>=N_instances.size())
-			return NULL;
+			return nullptr;
 		return const_cast<REntity *>(&(N_instances[desc.entityIndex]));
 
 	case RNodeDesc::fOutputs:
 		if(desc.entityIndex>=1)
-			return NULL;
+			return nullptr;
 		return const_cast<REntity *>(&N_output);
 	}
 
-	return NULL;
+	return nullptr;
 }
 
 static bool within_distance(int x1,int y1,int x2,int y2)
@@ -1649,7 +1649,7 @@ void PluginRoutingParamValue::clearAll()
 
 	N_sources.clear();
 	N_instances.clear();
-	N_output.window=NULL;
+	N_output.window=nullptr;
 	N_output.nodes.clear();
 
 	qDeleteAll(canvas->children());

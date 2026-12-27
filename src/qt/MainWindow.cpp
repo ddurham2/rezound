@@ -65,7 +65,7 @@
 MainWindow::MainWindow(QWidget * parent) :
 	QMainWindow(parent),
 
-	m_lastToolbarsMenuAction(NULL)
+	m_lastToolbarsMenuAction(nullptr)
 {
 	setupUi(this);
 	setStyleSheet("QAbstractButton { qproperty-iconSize: 28px 28px; } ");
@@ -426,7 +426,7 @@ void MainWindow::onRezAction_triggered()
 			try
 			{
 				CLoadedSound *s=gSoundFileManager->getActive();
-				if(s!=NULL)
+				if(s!=nullptr)
 					gUserNotesDialog->exec(s);
 				else
 					QApplication::beep();
@@ -750,10 +750,10 @@ void MainWindow::buildActionMap()
 
 
 	// Remaster
-	registerAction(		new RezAction(new CSimpleBalanceActionFactory(NULL,new SimpleBalanceActionDialog(this)) 			));
-	registerAction(		new RezAction(new CCurvedBalanceActionFactory(NULL,new CurvedBalanceActionDialog(this)) 			));
+	registerAction(		new RezAction(new CSimpleBalanceActionFactory(nullptr,new SimpleBalanceActionDialog(this)) 			));
+	registerAction(		new RezAction(new CCurvedBalanceActionFactory(nullptr,new CurvedBalanceActionDialog(this)) 			));
 	// -
-	registerAction(		new RezAction(new CMonoizeActionFactory(NULL,new MonoizeActionDialog(this)) 					));
+	registerAction(		new RezAction(new CMonoizeActionFactory(nullptr,new MonoizeActionDialog(this)) 					));
 	// -
 	registerAction(		new RezAction(new CNoiseGateActionFactory(gChannelSelectDialog,new NoiseGateDialog(this)) 			));
 	registerAction(		new RezAction(new CCompressorActionFactory(gChannelSelectDialog,new CompressorDialog(this)) 			));
@@ -793,7 +793,7 @@ void MainWindow::buildActionMap()
 	gRegisteredActionFactories.clear();
 	for(map<const string,RezAction *>::iterator i=actionRegistry.begin();i!=actionRegistry.end();i++)
 	{
-		if(dynamic_cast<RezAction *>(i->second)!=NULL)
+		if(dynamic_cast<RezAction *>(i->second)!=nullptr)
 			gRegisteredActionFactories[i->first]=((RezAction *)i->second)->getActionFactory();
 	}
 
@@ -816,7 +816,7 @@ void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,con
 	// if the item is a submenu item, recur for each item in it; otherwise, add as normal menu item
 	if(menuLayoutFile->keyExists(menuKey)==CNestedDataFile::ktScope)
 	{	// add as a submenu
-		QMenu *submenu=NULL;
+		QMenu *submenu=nullptr;
 
 		const size_t DOTCount=istring(menuKey).count(CNestedDataFile::delim);
 		if(DOTCount==0)
@@ -926,7 +926,7 @@ void MainWindow::createMenus()
 			goto tryAgain;
 		}
 
-		buildMenu(NULL,menuLayoutFile,menuLayout,menuLayout);
+		buildMenu(nullptr,menuLayoutFile,menuLayout,menuLayout);
 		delete menuLayoutFile;
 	}
 	catch(...)
@@ -989,7 +989,7 @@ void MainWindow::buildLADSPAMenus()
 				makerGrouped[maker][LADSPAActionFactories[t]->getName()]=LADSPAActionFactories[t];
 			}
 
-			QMenu *makerMenu=NULL;
+			QMenu *makerMenu=nullptr;
 			if(makerGrouped.size()>1)
 			{ // more than one maker 
 				makerMenu=new QMenu(_("By Maker"),menu);
