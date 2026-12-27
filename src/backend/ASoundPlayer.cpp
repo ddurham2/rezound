@@ -321,7 +321,6 @@ void ASoundPlayer::calculateAnalyzerBandIndexRanges() const
 
 std::unique_ptr<std::vector<fftw_real>> ASoundPlayer::createHammingWindow(size_t windowSize)
 {
-printf("creating for length %zu\n",windowSize);
 	auto&& h = std::make_unique<std::vector<fftw_real>>(windowSize);
 	
 	for(size_t t=0;t<windowSize;t++)
