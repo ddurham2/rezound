@@ -30,7 +30,7 @@ ModalDialog::ModalDialog(QWidget *parent,const QString title/*,int w,int h*/,Fra
 	setupUi(this);
 	setTitle(title);
 
-	connect(buttonBox,SIGNAL(rejected()),this,SLOT(reject()));
+	connect(buttonBox,&QDialogButtonBox::rejected,this,&QDialog::reject);
 }
 
 ModalDialog::~ModalDialog()

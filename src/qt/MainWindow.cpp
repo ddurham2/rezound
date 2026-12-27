@@ -574,7 +574,7 @@ void MainWindow::registerAction(RezAction *action)
 		printf("NOTE: duplicate action name in action registry '%s'\n",strippedActionName.c_str());
 
 	// we want notification when the action is triggered (for recent actions, and possibly to handle the action's task)
-	connect(action,SIGNAL(triggered()),this,SLOT(onRezAction_triggered()));
+	connect(action,&RezAction::triggered,this,&MainWindow::onRezAction_triggered);
 
 	actionRegistry[strippedActionName]=action;
 }
@@ -830,7 +830,7 @@ void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,con
 			if(stripAmpersand(actionName)=="View")
 			{
 				submenu->addSeparator(); // add this to visually separate it as well as to make certain there is at least one action in the menu widget
-				connect(submenu,SIGNAL(aboutToShow()),this,SLOT(onViewMenu_aboutToShow()));
+				connect(submenu,&QMenu::aboutToShow,this,&MainWindow::onViewMenu_aboutToShow);
 			}
 		}
 		else if(DOTCount>1)

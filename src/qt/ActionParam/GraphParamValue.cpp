@@ -98,8 +98,8 @@ GraphParamValue::GraphParamValue(const char *_name) :
 	horzRuler->installEventFilter(this);
 	vertRuler->installEventFilter(this);
 
-	connect(horzDeformSlider,SIGNAL(valueChanged(int)),graphCanvas,SLOT(update()));
-	connect(vertDeformSlider,SIGNAL(valueChanged(int)),graphCanvas,SLOT(update()));
+	connect(horzDeformSlider,&QSlider::valueChanged,graphCanvas,qOverload<>(&QWidget::update));
+	connect(vertDeformSlider,&QSlider::valueChanged,graphCanvas,qOverload<>(&QWidget::update));
 
 
 	rulerFont=horzRuler->font();

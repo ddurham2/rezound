@@ -99,8 +99,8 @@ public:
 		setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 		setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 
-		connect(horizontalScrollBar(), SIGNAL(valueChanged(int)), this, SLOT(onHorzScroll()));
-		connect(verticalScrollBar(), SIGNAL(valueChanged(int)), this, SLOT(onVertScroll()));
+		connect(horizontalScrollBar(),&QScrollBar::valueChanged,this,&SoundWindowScrollArea::onHorzScroll);
+		connect(verticalScrollBar(),&QScrollBar::valueChanged,this,&SoundWindowScrollArea::onVertScroll);
 	}
 
 	~SoundWindowScrollArea() override
@@ -526,7 +526,7 @@ public:
 		setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
 
 		setContextMenuPolicy(Qt::CustomContextMenu);
-		connect(this, SIGNAL(customContextMenuRequested(const QPoint &)), this, SLOT(onCustomContextMenuRequested(const QPoint &)));
+		connect(this,&WaveRuler::customContextMenuRequested,this,&WaveRuler::onCustomContextMenuRequested);
 	}
 
 	~WaveRuler() override
@@ -1077,32 +1077,32 @@ private Q_SLOTS:
 			const sample_fpos_t cueTime=wv->loadedSound->sound->getCueTime(cueClicked);
 
 			if(cueTime<wv->loadedSound->channel->getStartPosition())
-				menu.addAction(_("Set Start Position to Cue"),this,SLOT(onSetStartPositionToCue()));
+				menu.addAction(_("Set Start Position to Cue"),this,&WaveRuler::onSetStartPositionToCue);
 			else if(cueTime>wv->loadedSound->channel->getStopPosition())
-				menu.addAction(_("Set Stop Position to Cue"),this,SLOT(onSetStopPositionToCue()));
+				menu.addAction(_("Set Stop Position to Cue"),this,&WaveRuler::onSetStopPositionToCue);
 			else
 			{
-				menu.addAction(_("Set Start Position to Cue"),this,SLOT(onSetStartPositionToCue()));
-				menu.addAction(_("Set Stop Position to Cue"),this,SLOT(onSetStopPositionToCue()));
+				menu.addAction(_("Set Start Position to Cue"),this,&WaveRuler::onSetStartPositionToCue);
+				menu.addAction(_("Set Stop Position to Cue"),this,&WaveRuler::onSetStopPositionToCue);
 			}
 			menu.addSeparator();
-			menu.addAction(_("&Edit Cue"),this,SLOT(onEditCue()));
-			menu.addAction(_("&Remove Cue"),this,SLOT(onRemoveCue()));
+			menu.addAction(_("&Edit Cue"),this,&WaveRuler::onEditCue);
+			menu.addAction(_("&Remove Cue"),this,&WaveRuler::onRemoveCue);
 			menu.addSeparator();
-			menu.addAction(_("Show Cues &List"),this,SLOT(onShowCueList()));
+			menu.addAction(_("Show Cues &List"),this,&WaveRuler::onShowCueList);
 		}
 		else
 		{
 			addCueTime=  wv->getSamplePosForScreenX(pos.x());
 
-			menu.addAction(_("Center Start Position"),this,SLOT(onCenterStartPosition()));
-			menu.addAction(_("Center Stop Position"),this,SLOT(onCenterStopPosition()));
+			menu.addAction(_("Center Start Position"),this,&WaveRuler::onCenterStartPosition);
+			menu.addAction(_("Center Stop Position"),this,&WaveRuler::onCenterStopPosition);
 			menu.addSeparator();
-			menu.addAction(_("Add Cue at This Position"),this,SLOT(onAddCueAtThisPosition()));
-			menu.addAction(_("Add Cue at Start Position"),this,SLOT(onAddCueAtStartPosition()));
-			menu.addAction(_("Add Cue at Stop Position"),this,SLOT(onAddCueAtStopPosition()));
+			menu.addAction(_("Add Cue at This Position"),this,&WaveRuler::onAddCueAtThisPosition);
+			menu.addAction(_("Add Cue at Start Position"),this,&WaveRuler::onAddCueAtStartPosition);
+			menu.addAction(_("Add Cue at Stop Position"),this,&WaveRuler::onAddCueAtStopPosition);
 			menu.addSeparator();
-			menu.addAction(_("Show Cues &List"),this,SLOT(onShowCueList()));
+			menu.addAction(_("Show Cues &List"),this,&WaveRuler::onShowCueList);
 		}
 
 		menu.exec(mapToGlobal(pos));
@@ -1526,7 +1526,7 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 	vertZoomSlider->setPageStep(vertZoomSlider->maximum()/25);
 	
 	// create a delayed call to showAmount() since we need to be laid out first
-	connect(this,SIGNAL(afterLayout()),this,SLOT(onAfterLayout()),Qt::QueuedConnection);
+	connect(this,&SoundWindow::afterLayout,this,&SoundWindow::onAfterLayout,Qt::QueuedConnection);
 	Q_EMIT afterLayout();
 	hide();
 
@@ -1619,7 +1619,7 @@ void SoundWindow::recreateMuteButtons()
 	{
 		muteButtons[t]=new QCheckBox();
 		muteButtons[t]->setCheckState(state[t]); // restore the checked state
-		connect(muteButtons[t],SIGNAL(clicked()),this,SLOT(onMuteButtonClicked()));
+		connect(muteButtons[t],&QCheckBox::clicked,this,&SoundWindow::onMuteButtonClicked);
 
 		muteButtonFrame->layout()->addItem(new QSpacerItem(1,1,QSizePolicy::Fixed,QSizePolicy::Expanding));
 		muteButtonFrame->layout()->addWidget(muteButtons[t]);
@@ -1834,7 +1834,7 @@ void SoundWindow::updatePlayPositionStatusInfo()
 	if(loadedSound->channel->isPlaying())
 	{
 		drawPlayPosition(loadedSound->channel->getPosition(),false,gFollowPlayPosition);
-		QTimer::singleShot(DRAW_PLAY_POSITION_TIME,this,SLOT(updatePlayPositionStatusInfo()));
+		QTimer::singleShot(DRAW_PLAY_POSITION_TIME,this,&SoundWindow::updatePlayPositionStatusInfo);
 	}
 	else
 	{

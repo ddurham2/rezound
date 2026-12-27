@@ -84,7 +84,7 @@ int main(int argc, char** argv)
 		*/
 
 		mainWindow.show();
-		a.connect( &a, SIGNAL( lastWindowClosed() ), &a, SLOT( quit() ) );
+		a.connect(&a,&QGuiApplication::lastWindowClosed,&a,&QCoreApplication::quit );
 
 		int r=a.exec();
 

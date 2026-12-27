@@ -75,7 +75,7 @@ Q_SIGNALS:
 	void changed();
 
 private Q_SLOTS:
-	void on_comboBox_currentIndexChanged(const QString &text);
+	void on_comboBox_currentIndexChanged(int index);
 	void on_comboBox_editTextChanged(const QString &text);
 
 private:

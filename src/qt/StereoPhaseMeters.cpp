@@ -220,7 +220,7 @@ void StereoPhaseMeters::setSoundPlayer(ASoundPlayer *soundPlayer)
 	m_zoomDial->setValue(100);
 	m_zoomDial->setToolTip(_("Adjust Zoom Factor for Stereo Phase Meter\nAll the way down means no zooming"));
 	m_zoomDial->installEventFilter(this);
-	connect(m_zoomDial,SIGNAL(valueChanged(int)),this,SLOT(onZoomDial(int)));
+	connect(m_zoomDial,&QSlider::valueChanged,this,&StereoPhaseMeters::onZoomDial);
 
 	// create stereo phase meters
 	m_samplingForStereoPhaseMeters.resize(gStereoPhaseMeterPointCount*soundPlayer->devices[0].channelCount);

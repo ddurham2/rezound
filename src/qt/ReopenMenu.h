@@ -18,7 +18,7 @@ class ReopenMenu : public QMenu
 public:
     ReopenMenu()
 	{
-		connect(this,SIGNAL(aboutToShow()),this,SLOT(onAboutToShow()));
+		connect(this,&ReopenMenu::aboutToShow,this,&ReopenMenu::onAboutToShow);
 
 		reopenActionFactory=new COpenAudioFileActionFactory(nullptr);
 	}
@@ -40,7 +40,7 @@ private Q_SLOTS:
 		for(size_t t=0;t<reopenSize;t++)
 		{
 			QAction *action=addAction(escapeAmpersand(gSoundFileManager->getReopenHistoryItem(t)).c_str());
-			connect(action,SIGNAL(triggered()),this,SLOT(onItem_triggered()));
+			connect(action,&QAction::triggered,this,&ReopenMenu::onItem_triggered);
 		}
 	}
 

@@ -250,7 +250,7 @@ FrequencyAnalyzer::FrequencyAnalyzer(QWidget *parent) :
 	zoomDial->setValue(25);
 	zoomDial->setToolTip(_("Adjust Zoom Factor for Analyzer\nRight-click for Default"));
 	zoomDial->installEventFilter(this);
-	connect(zoomDial,SIGNAL(valueChanged(int)),this,SLOT(onZoomDial(int)));
+	connect(zoomDial,&QSlider::valueChanged,this,&FrequencyAnalyzer::onZoomDial);
 
 	QWidget *right=new QWidget(this);
 

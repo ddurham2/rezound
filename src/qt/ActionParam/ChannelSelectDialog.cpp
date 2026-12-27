@@ -59,8 +59,8 @@ ChannelSelectDialog::ChannelSelectDialog(QWidget *mainWindow) :
 		csdc.checkBoxFrame->layout()->addWidget(checkBoxes[t]);
 	}
 
-	connect(csdc.clearButton,SIGNAL(clicked()),this,SLOT(onClearButton()));
-	connect(csdc.defaultButton,SIGNAL(clicked()),this,SLOT(onDefaultButton()));
+	connect(csdc.clearButton,&QPushButton::clicked,this,&ChannelSelectDialog::onClearButton);
+	connect(csdc.defaultButton,&QPushButton::clicked,this,&ChannelSelectDialog::onDefaultButton);
 }
 
 ChannelSelectDialog::~ChannelSelectDialog()

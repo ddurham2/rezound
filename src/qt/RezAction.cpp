@@ -73,7 +73,7 @@ RezAction::RezAction(AActionFactory *_actionFactory,const QIcon &ic) :
 	setToolTip(m_actionFactory->getDescription().c_str());
 	// ??? could look up hot-key in key_bindings.dat here
 
-	connect(this,SIGNAL(triggered(bool)),this,SLOT(onTriggered()));
+	connect(this,&QAction::triggered,this,&RezAction::onTriggered);
 }
 
 RezAction::RezAction(const string untranslatedText,const QIcon &ic) :
@@ -97,7 +97,7 @@ RezAction::RezAction(QAbstractButton *abstractButton) :
 	setText(abstractButton->toolTip());
 	setIcon(abstractButton->icon());
 
-	connect(this,SIGNAL(triggered(bool)),this,SLOT(onTriggered()));
+	connect(this,&QAction::triggered,this,&RezAction::onTriggered);
 }
 
 RezAction::~RezAction()

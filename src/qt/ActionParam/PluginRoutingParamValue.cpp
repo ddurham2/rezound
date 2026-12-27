@@ -622,14 +622,14 @@ void PluginRoutingParamValue::mouseReleaseEvent(QMouseEvent *ev)
 						w->layout()->setSpacing(3);
 						w->layout()->addWidget(new QLabel(_("Gain")));
 						connectionGainSlider=new QSlider(Qt::Horizontal);
-						connect(connectionGainSlider,SIGNAL(valueChanged(int)),this,SLOT(onConnectionGainChanged(int)));
+						connect(connectionGainSlider,&QSlider::valueChanged,this,&PluginRoutingParamValue::onConnectionGainChanged);
 						connectionGainSlider->setMinimumWidth(150);
 						connectionGainSlider->setRange(0,200);
 						w->layout()->addWidget(connectionGainSlider);
 						w->layout()->addWidget(connectionGainLabel=new QLabel(""));
 						QToolButton *b=new QToolButton;
 						b->setText("Reset");
-						connect(b,SIGNAL(clicked()),this,SLOT(onResetConnectionGain()));
+						connect(b,&QToolButton::clicked,this,&PluginRoutingParamValue::onResetConnectionGain);
 						w->layout()->addWidget(b);
 						connectionGainSlider->setValue((int)(connections[clickedConnection].gain*100.0));
 					menu.layout()->addWidget(w);

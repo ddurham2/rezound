@@ -104,12 +104,12 @@ PasteChannelsDialog::PasteChannelsDialog(QWidget *mainWindow) :
 	pcdc.repeatTypeComboBox->addItem(_("Repeat for X Seconds"));
 
 	pcdc.repeatTypeComboBox->setMaxVisibleItems(2);
-	connect(pcdc.repeatTypeComboBox,SIGNAL(activated(int)),pcdc.repeatStackedWidget,SLOT(setCurrentIndex(int)));
+	connect(pcdc.repeatTypeComboBox,&QComboBox::activated,pcdc.repeatStackedWidget,&QStackedWidget::setCurrentIndex);
 
 	
-	connect(pcdc.clearButton,SIGNAL(clicked()),this,SLOT(onClearButton()));
+	connect(pcdc.clearButton,&QPushButton::clicked,this,&PasteChannelsDialog::onClearButton);
 
-	connect(pcdc.defaultButton,SIGNAL(clicked()),this,SLOT(onDefaultButton()));
+	connect(pcdc.defaultButton,&QPushButton::clicked,this,&PasteChannelsDialog::onDefaultButton);
 
 		// ??? this could be done in designer
 	pcdc.mixTypeComboBox->setMaxVisibleItems(4);

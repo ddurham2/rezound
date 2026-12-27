@@ -72,7 +72,7 @@ GenerateNoiseDialog::GenerateNoiseDialog(QWidget *mainWindow) :
 		items,
 		ActionParamDialog::cpvtAsInteger
 	);
-	connect(noiseColorComboBox,SIGNAL(changed()),this,SLOT(on_noiseColor_changed()));
+	connect(noiseColorComboBox,&ComboTextParamValue::changed,this,&GenerateNoiseDialog::on_noiseColor_changed);
 
 	on_noiseColor_changed(); // ??? necessary?
 	

@@ -18,7 +18,7 @@ public:
     RecentActionsMenu(MainWindow *mainWindow) :
 		m_mainWindow(mainWindow)
 	{
-		connect(this,SIGNAL(aboutToShow()),this,SLOT(onAboutToShow()));
+		connect(this,&RecentActionsMenu::aboutToShow,this,&RecentActionsMenu::onAboutToShow);
 	}
 
     ~RecentActionsMenu() override
@@ -39,7 +39,7 @@ private Q_SLOTS:
 		{
 			QAction *action=addAction(recentActions[t]->text());
 			action->setData(QVariant::fromValue( (void *)(recentActions[t]) ));
-			connect(action,SIGNAL(triggered()),this,SLOT(onItem_triggered()));
+			connect(action,&QAction::triggered,this,&RecentActionsMenu::onItem_triggered);
 		}
 	}
 

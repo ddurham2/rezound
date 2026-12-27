@@ -61,12 +61,12 @@ ActionParamDialog::ActionParamDialog(QWidget *mainWindow,bool _showPresetPanel,c
 	apdc.controlsFrame->layout()->setContentsMargins(0,0,0,0);
 	apdc.controlsFrame->layout()->setSpacing(0);
 
-	connect(apdc.nativePresetList,SIGNAL(itemDoubleClicked(QListWidgetItem *)),this,SLOT(onPresetUseButton()));
-	connect(apdc.userPresetList,SIGNAL(itemDoubleClicked(QListWidgetItem *)),this,SLOT(onPresetUseButton()));
-	connect(apdc.useNativePresetButton,SIGNAL(clicked()),this,SLOT(onPresetUseButton()));
-	connect(apdc.useUserPresetButton,SIGNAL(clicked()),this,SLOT(onPresetUseButton()));
-	connect(apdc.saveUserPresetButton,SIGNAL(clicked()),this,SLOT(onPresetSaveButton()));
-	connect(apdc.removeUserPresetButton,SIGNAL(clicked()),this,SLOT(onPresetRemoveButton()));
+	connect(apdc.nativePresetList,&QListWidget::itemDoubleClicked,this,&ActionParamDialog::onPresetUseButton);
+	connect(apdc.userPresetList,&QListWidget::itemDoubleClicked,this,&ActionParamDialog::onPresetUseButton);
+	connect(apdc.useNativePresetButton,&QPushButton::clicked,this,&ActionParamDialog::onPresetUseButton);
+	connect(apdc.useUserPresetButton,&QPushButton::clicked,this,&ActionParamDialog::onPresetUseButton);
+	connect(apdc.saveUserPresetButton,&QPushButton::clicked,this,&ActionParamDialog::onPresetSaveButton);
+	connect(apdc.removeUserPresetButton,&QPushButton::clicked,this,&ActionParamDialog::onPresetRemoveButton);
 
 	// do initial sizing of splitter 
 	QList<int> sizes;
@@ -509,7 +509,7 @@ bool ActionParamDialog::show(CActionSound *actionSound,CActionParameters *action
 		//eb->setIcon(FOXIcons->explain);
 
 		((QHBoxLayout *)(getButtonFrame()->layout()))->insertWidget(0,eb);
-		connect(eb,SIGNAL(clicked()),this,SLOT(onExplainButton()));
+		connect(eb,&QPushButton::clicked,this,&ActionParamDialog::onExplainButton);
 	}
 
 	this->actionSound=actionSound;

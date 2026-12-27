@@ -33,7 +33,7 @@ MIDISampleDumpParametersDialog::MIDISampleDumpParametersDialog(QWidget *mainWind
 	QWidget *p0=newVertPanel(nullptr);
 
 	m_waitForDump=addCheckBoxEntry(p0,N_("Wait for Dump"),true);
-	connect(m_waitForDump,SIGNAL(changed()),this,SLOT(onWaitForDumpCheckBox_changed()));
+	connect(m_waitForDump,&CheckBoxParamValue::changed,this,&MIDISampleDumpParametersDialog::onWaitForDumpCheckBox_changed);
 	
 	m_sampleID=addNumericTextEntry(p0,N_("Sample ID"),"",0,0,16384);
 	m_sampleID->setStep(1.0);

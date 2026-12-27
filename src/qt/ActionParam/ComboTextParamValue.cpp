@@ -52,7 +52,7 @@ void ComboTextParamValue::on_comboBox_editTextChanged(const QString &text)
 	Q_EMIT changed();
 }
 
-void ComboTextParamValue::on_comboBox_currentIndexChanged(const QString &text)
+void ComboTextParamValue::on_comboBox_currentIndexChanged(int index)
 {
 	Q_EMIT changed();
 }

@@ -35,7 +35,7 @@ public:
 		metersFrame->layout()->addWidget(levelMeters);
 
 		QMetaObject::connectSlotsByName(this);
-		connect(addAnchoredCueButton,SIGNAL(clicked()),this,SLOT(on_addCueButton_clicked()));
+		connect(addAnchoredCueButton,&QPushButton::clicked,this,&RecordDialog::on_addCueButton_clicked);
 	}
 
 	~RecordDialog() override

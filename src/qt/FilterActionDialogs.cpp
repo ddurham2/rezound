@@ -287,7 +287,7 @@ ArbitraryFIRFilterDialog::ArbitraryFIRFilterDialog(QWidget *mainWindow) :
 				);
 				//baseFreq->setTarget(this);
 				//baseFreq->setSelector(ID_BASE_FREQUENCY);
-				connect(baseFreq,SIGNAL(changed()),this,SLOT(on_frequencyRange_changed()));
+				connect(baseFreq,&TextParamValue::changed,this,&ArbitraryFIRFilterDialog::on_frequencyRange_changed);
 
 				TextParamValue *numberOfOctaves=addNumericTextEntry(p2,
 					N_("Number of Octaves"),
@@ -299,7 +299,7 @@ ArbitraryFIRFilterDialog::ArbitraryFIRFilterDialog(QWidget *mainWindow) :
 				);
 				//numberOfOctaves->setTarget(this);
 				//numberOfOctaves->setSelector(ID_NUMBER_OF_OCTAVES);
-				connect(numberOfOctaves,SIGNAL(changed()),this,SLOT(on_frequencyRange_changed()));
+				connect(numberOfOctaves,&TextParamValue::changed,this,&ArbitraryFIRFilterDialog::on_frequencyRange_changed);
 
 		p1=newVertPanel(p0,false);
 			addSlider(p1,
@@ -385,19 +385,19 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 				b->setText("->");
 				b->setToolTip(_("Copy Response 1 to Response 2"));
 				p2->layout()->addWidget(b);
-				connect(b,SIGNAL(clicked()),this,SLOT(on_copy1To2()));
+				connect(b,&QToolButton::clicked,this,&MorphingArbitraryFIRFilterDialog::on_copy1To2);
 
 				b=new QToolButton;
 				b->setText("<->");
 				b->setToolTip(_("Swap Response 1 and Response 2"));
 				p2->layout()->addWidget(b);
-				connect(b,SIGNAL(clicked()),this,SLOT(on_swap1And2()));
+				connect(b,&QToolButton::clicked,this,&MorphingArbitraryFIRFilterDialog::on_swap1And2);
 
 				b=new QToolButton;
 				b->setText("<-");
 				b->setToolTip(_("Copy Response 2 to Response 1"));
 				p2->layout()->addWidget(b);
-				connect(b,SIGNAL(clicked()),this,SLOT(on_copy2To1()));
+				connect(b,&QToolButton::clicked,this,&MorphingArbitraryFIRFilterDialog::on_copy2To1);
 
 				p2->layout()->addItem(new QSpacerItem(1, 1, QSizePolicy::Minimum, QSizePolicy::Expanding));
 
@@ -433,7 +433,7 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 					);
 					//useLFOCheckBox->setTarget(this);
 					//useLFOCheckBox->setSelector(ID_USE_LFO_CHECKBOX);
-					connect(useLFOCheckBox,SIGNAL(changed()),this,SLOT(on_useLFOCheckBox_changed()));
+					connect(useLFOCheckBox,&CheckBoxParamValue::changed,this,&MorphingArbitraryFIRFilterDialog::on_useLFOCheckBox_changed);
 
 					LFOParamValue *lfo=addLFO(p3,
 						N_("Sweep LFO"),
@@ -476,7 +476,7 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 				);
 					//baseFrequency->setTarget(this);
 					//baseFrequency->setSelector(ID_BASE_FREQUENCY);
-					connect(baseFrequency,SIGNAL(changed()),this,SLOT(on_frequencyRange_changed()));
+					connect(baseFrequency,&TextParamValue::changed,this,&MorphingArbitraryFIRFilterDialog::on_frequencyRange_changed);
 	
 				TextParamValue *numberOfOctaves=addNumericTextEntry(p2,
 					N_("Number of Octaves"),
@@ -488,7 +488,7 @@ MorphingArbitraryFIRFilterDialog::MorphingArbitraryFIRFilterDialog(QWidget *main
 				);
 					//numberOfOctaves->setTarget(this);
 					//numberOfOctaves->setSelector(ID_NUMBER_OF_OCTAVES);
-					connect(numberOfOctaves,SIGNAL(changed()),this,SLOT(on_frequencyRange_changed()));
+					connect(numberOfOctaves,&TextParamValue::changed,this,&MorphingArbitraryFIRFilterDialog::on_frequencyRange_changed);
 	
 
 	on_frequencyRange_changed();

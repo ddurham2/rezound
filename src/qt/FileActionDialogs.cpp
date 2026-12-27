@@ -180,7 +180,7 @@ BurnToCDDialog::BurnToCDDialog(QWidget *mainWindow) :
 			QWidget *p3=newHorzPanel(p2);
 				TextParamValue *device=addStringTextEntry(p3,N_("Device"),"0,0,0");
 					QPushButton *detectDevice=new QPushButton(_("Detect"));
-					connect(detectDevice,SIGNAL(clicked()),this,SLOT(onDetectDeviceClicked()));
+					connect(detectDevice,&QPushButton::clicked,this,&BurnToCDDialog::onDetectDeviceClicked);
 					device->layout()->addWidget(detectDevice);
 					
 			p2->layout()->addWidget(new QLabel(_("You may need to run 'cdrdao scanbus' as root.\nIt may be necessary to specify: for example: ATAPI:1,0,0")));
@@ -216,7 +216,7 @@ RunMacroDialog::RunMacroDialog(QWidget *mainWindow) :
 		vector<string> items;
 		addComboTextEntry(p,N_("Macro Name"),items,ActionParamDialog::cpvtAsString);
 		QPushButton *removeButton=new QPushButton(_("Remove Macro"));
-		connect(removeButton,SIGNAL(clicked()),this,SLOT(onRemoveClicked()));
+		connect(removeButton,&QPushButton::clicked,this,&RunMacroDialog::onRemoveClicked);
 		p->layout()->addWidget(removeButton);
 }
 
