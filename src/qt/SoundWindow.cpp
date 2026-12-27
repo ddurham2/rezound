@@ -192,8 +192,12 @@ protected:
 	{
 		QPainter p(viewport());
 
-
-		drawPortion(e->rect().left(),e->rect().width(),&p);
+		// Draw a column more on each side than asked: with a fractional device pixel ratio
+		// (e.g. 1.15 from Xft.dpi=110) Qt rounds the damaged area out to whole screen pixels,
+		// and the edge pixel beyond the last logical column showed the viewport's white
+		// background, leaving white lines when the selection moved and next to the play
+		// cursor.  The painter clips to the damaged area, so the extra columns cost little.
+		drawPortion(e->rect().left()-1,e->rect().width()+2,&p);
 	}
 
 	void wheelEvent(QWheelEvent *e) override
