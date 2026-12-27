@@ -22,6 +22,8 @@
 
 #include "rememberShow.h"
 
+#include <QPushButton>
+
 ModalDialog::ModalDialog(QWidget *parent,const QString title/*,int w,int h*/,FrameTypes frameType,ShowTypes showType) :
 	QDialog(parent,Qt::Widget),
 	m_showType(showType),
@@ -31,6 +33,12 @@ ModalDialog::ModalDialog(QWidget *parent,const QString title/*,int w,int h*/,Fra
 	setTitle(title);
 
 	connect(buttonBox,&QDialogButtonBox::rejected,this,&QDialog::reject);
+
+	// Return means OK, as it did in FOX, even when Cancel has the focus (Space still presses the focused button)
+	if(QPushButton *ok=buttonBox->button(QDialogButtonBox::Ok))
+		ok->setDefault(true);
+	if(QPushButton *cancel=buttonBox->button(QDialogButtonBox::Cancel))
+		cancel->setAutoDefault(false);
 }
 
 ModalDialog::~ModalDialog()

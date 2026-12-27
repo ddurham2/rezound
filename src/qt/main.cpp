@@ -123,10 +123,8 @@ int main(int argc, char** argv)
 UserNotesDialog *gUserNotesDialog;
 #include "KeyBindingsDialog.h"
 KeyBindingsDialog *gKeyBindingsDialog;
-/*
 #include "CueDialog.h"
 #include "CueListDialog.h"
-*/
 #include "CrossfadeEdgesDialog.h"
 
 void setupWindows(MainWindow *mainWindow)
@@ -137,13 +135,11 @@ void setupWindows(MainWindow *mainWindow)
 		// create the channel select dialog that AActionFactory uses for selecting channels to paste to
 		gPasteChannelsDialog=new PasteChannelsDialog(mainWindow);
 
-	/* ???
 		// create the dialog used to obtain the name for a new cue
 		gCueDialog=new CueDialog(mainWindow);
 
-		// create the dialog used to manipulate a list of cues
+		// create the dialog used to manipulate a list of cues (uses gCueDialog)
 		gCueListDialog=new CueListDialog(mainWindow);
-	*/
 
 		// create the dialog used to make user notes saved with the sound
 		gUserNotesDialog=new UserNotesDialog(mainWindow);

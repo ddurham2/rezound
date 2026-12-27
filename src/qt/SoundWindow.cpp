@@ -24,6 +24,8 @@
 #include "../backend/CSoundPlayerChannel.h"
 #include "../backend/CActionParameters.h"
 #include "../backend/Edits/CCueAction.h"
+#include "CueDialog.h"
+#include "CueListDialog.h"
 #include "../backend/Edits/CSelectionEdit.h"
 #include "../backend/main_controls.h"
 #include "settings.h"
@@ -520,7 +522,8 @@ public:
 		selectionEditPositionFactory=new CSelectionEditPositionFactory;
 		moveCueActionFactory=new CMoveCueActionFactory;
 		removeCueActionFactory=new CRemoveCueActionFactory;
-		replaceCueActionFactory=new CReplaceCueActionFactory(/*???FIXME gCueDialog*/nullptr);
+		addCueActionFactory=new CAddCueActionFactory(gCueDialog);
+		replaceCueActionFactory=new CReplaceCueActionFactory(gCueDialog);
 
 		setAutoFillBackground(true);
 		setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
@@ -534,6 +537,7 @@ public:
 		delete selectionEditPositionFactory;
 		delete moveCueActionFactory;
 		delete removeCueActionFactory;
+		delete addCueActionFactory;
 		delete replaceCueActionFactory;
 	}
 
@@ -1123,11 +1127,12 @@ private Q_SLOTS:
 	{
 		CActionParameters actionParameters(nullptr);
 
-		actionParameters.setValue<string>("name",gAddCueAtClick_CueName);
+		// the initial values for the cue dialog
+		actionParameters.setValue<string>("name","Cue1");
 		actionParameters.setValue<sample_pos_t>("position",position);
-		actionParameters.setValue<bool>("isAnchored",gAddCueAtClick_Anchored);
+		actionParameters.setValue<bool>("isAnchored",false);
 
-		wv->addCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
+		addCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 		wv->updateFromEdit();
 		update();
 	}
@@ -1149,10 +1154,9 @@ private Q_SLOTS:
 
 	void onShowCueList()
 	{
-		/* ??? FIXME
-		gCueListDialog->setLoadedSound(loadedSound);
-		gCueListDialog->execute(PLACEMENT_CURSOR);
-		*/
+		gCueListDialog->exec(wv->loadedSound);
+		wv->updateFromEdit();
+		update();
 	}
 
 
@@ -1218,6 +1222,7 @@ private:
 
 	CSelectionEditPositionFactory *selectionEditPositionFactory;
 	CMoveCueActionFactory *moveCueActionFactory;
+	CAddCueActionFactory *addCueActionFactory; // shows the cue dialog, unlike SoundWindow's
 	CRemoveCueActionFactory *removeCueActionFactory;
 	CReplaceCueActionFactory *replaceCueActionFactory;
 };

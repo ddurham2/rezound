@@ -63,6 +63,10 @@ set(srcs
 	ActionParam/TextParamValue.cpp
 	ActionParam/TextParamValue.h
 	CrossfadeEdgesDialog.cpp
+	CueDialog.cpp
+	CueDialog.h
+	CueListDialog.cpp
+	CueListDialog.h
 	CrossfadeEdgesDialog.h
 	drawPortion.cpp
 	drawPortion.h
