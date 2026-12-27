@@ -592,23 +592,29 @@ bool LevelMeters::recreateLevelLabels(int containerWidth)
 		return false; // no need to do anything
 	levelMeterTickCount=nLabels;
 
-	qDeleteAll(labelContainer->children());
-	//labelContainer->setLayout(new CLabelLayout(labelContainer));
-	labelContainer->setLayout(new QHBoxLayout(labelContainer));
+	// replace the labels and their layout
+	delete labelContainer->layout();
+	qDeleteAll(labelContainer->findChildren<QLabel *>(QString(),Qt::FindDirectChildrenOnly));
+	labelContainer->setLayout(new QHBoxLayout);
 
-	#define MAKE_DB_LABEL(text) { QLabel *l=new QLabel; l->setAutoFillBackground(false); l->setText(text); /*should NOT be necessary, but for some reason is necessary */l->setPalette(palette()); l->show(); labelContainer->layout()->addWidget(l); }
-	MAKE_DB_LABEL("dBFS") // create the -infinity label as just the units label
+	// each label is a child of labelContainer before it is shown: showing a label with no
+	// parent made it a top-level window for a moment, and hiding those again when they were
+	// reparented into the layout crashed Qt now and then (e.g. on restoring a maximized window)
+	const auto addLabel=[this](const QString &text) {
+		QLabel *l=new QLabel(text,labelContainer);
+		l->setAutoFillBackground(false);
+		l->setPalette(palette()); // the meters' colors, as for the other labels here
+		labelContainer->layout()->addWidget(l);
+		l->show(); // labelContainer is already visible, so a new child must be shown
+	};
+
+	addLabel("dBFS"); // the -infinity label is just the units
 	for(int t=1;t<levelMeterTickCount;t++)
 	{
-		istring s;
-		//if(t>levelMeterTickCount/2)
-			s=istring(round(scalar_to_dB((double)t/(levelMeterTickCount-1))*10)/10,3,1); // round to nearest tenth
-		//else
-		//	s=istring(round(scalar_to_dB((double)t/(levelMeterTickCount-1))),3,1); // round to nearest int
-
+		istring s=istring(round(scalar_to_dB((double)t/(levelMeterTickCount-1))*10)/10,3,1); // round to nearest tenth
 		if(s.rfind(".0")!=istring::npos) // remove .0's from the right side
 			s.erase(s.length()-2,2);
-		MAKE_DB_LABEL(s.c_str())
+		addLabel(s.c_str());
 	}
 
 	//labelContainer->resizeEvent(NULL);
