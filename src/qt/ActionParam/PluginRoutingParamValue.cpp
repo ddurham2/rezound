@@ -875,7 +875,6 @@ void PluginRoutingParamValue::prvSetSound(CSound *_actionSound)
 
 void PluginRoutingParamValue::createOutput()
 {
-		// ??? need mouse click events
 	QFrame *output=new QFrame(canvas);
 	output->setAutoFillBackground(true);
 	output->setFrameShape(QFrame::Panel);
@@ -903,7 +902,6 @@ void PluginRoutingParamValue::createOutputChannel()
 {
 	QLabel *win=new QLabel(istring(N_output.nodes.size()+1).c_str()/*,FOXIcons->plugin_wave*/); // ??? need icon and text to both display
 	N_output.window->layout()->addWidget(win);
-		// ??? need to cause mouse clicks to go to window underneath
 	//win->setTarget(this);
 	//win->setSelector(ID_OUTPUT);
 
@@ -936,7 +934,6 @@ void PluginRoutingParamValue::newInstance()
 	if(N_instances.size()>=MAX_INSTANCES) // necessary hard limit
 		return;
 
-	// ??? need right click events
 	QFrame *instance=new QFrame(canvas);
 	instance->setAutoFillBackground(true);
 	instance->setFrameShape(QFrame::Panel);
@@ -951,7 +948,6 @@ void PluginRoutingParamValue::newInstance()
 	REntity &N_instance=N_instances[N_instances.size()-1];//*(N_instances.rbegin());
 	{
 		/*??? eventually wouldn't want LADSPA specific code here.. LADSPA would be wrapped in my native plugin API */
-			// ??? need mouse clicks to go to window underneath
 		QLabel *label=new QLabel(pluginDesc->Name/*,NULL,FRAME_LINE|LABEL_NORMAL | LAYOUT_FILL_X*/);
 		//label->setTarget(this);
 		//label->setSelector(ID_INSTANCE_TITLE);
@@ -967,7 +963,6 @@ void PluginRoutingParamValue::newInstance()
 			{
 				QLabel *win=new QLabel(pluginDesc->PortNames[t]/*,NULL,JUSTIFY_LEFT|ICON_AFTER_TEXT | LAYOUT_FILL_X*/);
 				win->setAlignment(Qt::AlignLeft);
-					// ??? pass mouse events underneath
 				//win->setTarget(this);
 				//win->setSelector(ID_INSTANCE_PORT);
 				instance->layout()->addWidget(win);
@@ -986,7 +981,6 @@ void PluginRoutingParamValue::newInstance()
 			{
 				QLabel *win=new QLabel(pluginDesc->PortNames[t]/*,NULL,JUSTIFY_RIGHT|ICON_BEFORE_TEXT | LAYOUT_FILL_X*/);
 				win->setAlignment(Qt::AlignRight);
-					// ??? pass mouse events underneath
 				//win->setTarget(this);
 				//win->setSelector(ID_INSTANCE_PORT);
 				instance->layout()->addWidget(win);
@@ -1007,7 +1001,6 @@ void PluginRoutingParamValue::newSource(CLoadedSound *loaded,size_t soundFileMan
 	const CSound &sound=*(loaded->sound);
 	const string basename=CPath(loaded->getFilename()).baseName();
 
-	// ??? need right click events
 	QFrame *source=new QFrame(canvas);
 	source->setAutoFillBackground(true);
 	source->setFrameShape(QFrame::Panel);
@@ -1022,7 +1015,6 @@ void PluginRoutingParamValue::newSource(CLoadedSound *loaded,size_t soundFileMan
 	REntity &N_source=*(N_sources.rbegin());
 	{
 		QLabel *label=new QLabel(basename.c_str()/*,NULL,FRAME_LINE|LABEL_NORMAL | LAYOUT_FILL_X*/);
-			// ??? passthru mouse events underneath
 		//label->setTarget(this);
 		//label->setSelector(ID_SOURCE_TITLE);
 		//label->setBackColor(COL_FILENAME);
@@ -1075,7 +1067,6 @@ void PluginRoutingParamValue::newSource(CLoadedSound *loaded,size_t soundFileMan
 
 
 			QLabel *label=new QLabel(istring(i+1).c_str()/*,FOXIcons->plugin_wave,JUSTIFY_RIGHT|ICON_BEFORE_TEXT | LAYOUT_FILL_X*/); // ??? need text and icon
-				// ??? pass events underneath
 			//label->setTarget(this);
 			//label->setSelector(ID_SOURCE_CHANNEL);
 			nodeParent->layout()->addWidget(label);

@@ -31,17 +31,6 @@
 
 #include "../backend/AFrontendHooks.h"
 
-/*
-#ifdef FOX_NO_NAMESPACE
-	class FXWindow;
-	class FXFileDialog;
-	class FXDirDialog;
-	class FXCheckButton;
-#else
-	namespace FX { class FXWindow; class FXFileDialog; class FXDirDialog; class FXCheckButton; }
-	using namespace FX;
-#endif
-*/
 
 class QFileDialog;
 

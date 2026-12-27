@@ -1,6 +1,8 @@
 #ifndef FrequencyAnalyzer_H__
 #define FrequencyAnalyzer_H__
 
+#include "../../config/common.h"
+
 #include <vector>
 using namespace std;
 

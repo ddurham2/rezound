@@ -207,7 +207,7 @@ private:
 	{
 		if(beginOnThresholdCheckBox->isChecked())
 		{
-			const double startThreshold=thresholdSpinBox->value(); // ??? need to change to a QDoubleSpinBo
+			const double startThreshold=thresholdSpinBox->value();
 			return startThreshold;
 		}
 		return 1.0; // no threshold (>0 is no threshold)

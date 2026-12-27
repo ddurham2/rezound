@@ -109,7 +109,6 @@ add_subdirectory(po)
 add_subdirectory(src/misc)
 add_subdirectory(src/PoolFile)
 add_subdirectory(src/backend)
-#add_subdirectory(src/frontend_fox)
 add_subdirectory(src/qt)
 
 add_subdirectory(src/PoolFile/test)
@@ -144,7 +143,7 @@ install(
 		share/menu.dat
 		share/key_bindings.dat
 		share/impulse_hall1.wav
-		src/images/icon_logo_32.gif
+		src/qt/images/icon_logo_32.png
 	DESTINATION share/${REZOUND_PACKAGE}
 )
 
@@ -154,7 +153,7 @@ install(
 		LICENSE
 		docs/NEWS
 		docs/README
-		docs/FrontendFoxFeatures.txt
+		docs/FrontendFeatures.txt
 		docs/Features.txt
 	DESTINATION doc/${REZOUND_PACKAGE}
 )

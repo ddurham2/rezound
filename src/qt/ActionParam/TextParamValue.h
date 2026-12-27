@@ -21,10 +21,10 @@
 #ifndef TextParamValue_H__
 #define TextParamValue_H__
 
-#include <QWidget>
-
 #include "../../../config/common.h"
 #include "../qt_compat.h"
+
+#include <QWidget>
 
 #include "ui_TextParamValue.h"
 

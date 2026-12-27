@@ -21,8 +21,9 @@
 #ifndef RezAction_H__
 #define RezAction_H__
 
-#include <QAction>
 #include "../../config/common.h"
+
+#include <QAction>
 
 #include <string>
 

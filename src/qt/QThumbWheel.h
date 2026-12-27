@@ -41,6 +41,8 @@
 #ifndef QTHUMBWHEEL_H
 #define QTHUMBWHEEL_H
 
+#include "../../config/common.h"
+
 #include <QAbstractSlider>
 
 class QThumbWheel : public QAbstractSlider

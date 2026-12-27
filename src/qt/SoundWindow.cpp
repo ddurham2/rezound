@@ -635,8 +635,6 @@ protected:
 		if(e->button()!=Qt::LeftButton)
 			return;
 
-		//??? handle(this,FXSEL(SEL_FOCUS_SELF,0),ptr);
-
 		cueClicked=getClickedCue(e->pos().x(),e->pos().y()); // setting data member
 		if(cueClicked<wv->loadedSound->sound->getCueCount())
 		{

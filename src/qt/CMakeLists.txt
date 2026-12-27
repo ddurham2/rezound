@@ -27,7 +27,7 @@ find_package(Qt6 COMPONENTS Widgets REQUIRED)
 if (TARGET Qt6::Widgets)
 	message(STATUS "Qt6Widgets Found")
 else()
-	message(WARNING "\nQt6Widgets not found\ninstall: qtbase6-dev  and also ensure that CMAKE_PREFIX_PATH is set to the directory containing the /.../cmake/ folder which contains a Qt6Widgets/ folder.\ne.g. export CMAKE_PREFIX_PATH=/usr/lib/x86_64-linux-gnu/cmake")
+	message(WARNING "\nQt6Widgets not found\ninstall: qt6-base-dev  and also ensure that CMAKE_PREFIX_PATH is set to the directory containing the /.../cmake/ folder which contains a Qt6Widgets/ folder.\ne.g. export CMAKE_PREFIX_PATH=/usr/lib/x86_64-linux-gnu/cmake")
 	find_package(Qt6Widgets REQUIRED)
 endif()
 

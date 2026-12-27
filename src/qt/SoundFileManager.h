@@ -32,14 +32,6 @@ class SoundWindow;
 class MainWindow;
 class CNestedDataFile;
 
-/*
-#ifdef FOX_NO_NAMESPACE
-	class FXWindow;
-#else
-	namespace FX { class FXWindow; }
-	using namespace FX;
-#endif
-*/
 
 class SoundFileManager : public ASoundFileManager
 {

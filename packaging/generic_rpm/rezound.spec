@@ -46,7 +46,7 @@ rm -rf $RPM_BUILD_ROOT
 %doc /usr/doc/%name/LICENSE
 %doc /usr/doc/%name/NEWS
 %doc /usr/doc/%name/README
-%doc /usr/doc/%name/FrontendFoxFeatures.txt
+%doc /usr/doc/%name/FrontendFeatures.txt
 %doc /usr/doc/%name/Features.txt
 %_datadir/locale/ru/LC_MESSAGES/%name.mo
 %_datadir/locale/de/LC_MESSAGES/%name.mo

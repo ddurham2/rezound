@@ -21,10 +21,10 @@
 #ifndef CheckBoxParamValue_H__
 #define CheckBoxParamValue_H__
 
-#include <QWidget>
-
 #include "../../../config/common.h"
 #include "../qt_compat.h"
+
+#include <QWidget>
 
 #include "ui_CheckBoxParamValue.h"
 

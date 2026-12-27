@@ -1,6 +1,8 @@
 #ifndef StereoPhaseMeters_H__
 #define StereoPhaseMeters_H__
 
+#include "../../config/common.h"
+
 #include <vector>
 using namespace std;
 
