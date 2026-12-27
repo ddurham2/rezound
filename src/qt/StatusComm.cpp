@@ -151,6 +151,7 @@ int StatusComm::beginProgressBar(const string &title,bool showCancelButton)
 			{
 				progressDialogs[handle]=new ProgressDialog(mainWindow,title,showCancelButton);
 				progressDialogs[handle]->show();
+				QApplication::processEvents(); // put it on screen now rather than at the first update
 				return handle;
 			}
 			catch(exception &e)

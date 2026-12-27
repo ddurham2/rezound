@@ -7,6 +7,7 @@
 using namespace std;
 
 #include <QDialog>
+#include <QCloseEvent>
 
 #include "ui_ProgressDialog.h"
 class ProgressDialog : public QDialog, private Ui::ProgressDialog
@@ -15,7 +16,7 @@ class ProgressDialog : public QDialog, private Ui::ProgressDialog
 
 public:
     ProgressDialog(QWidget * parent , const string title, bool showCancelButton) :
-		QDialog(parent,Qt::Widget),
+		QDialog(parent),
 		isCancelled(false)
 	{
 		setupUi(this);
@@ -23,6 +24,12 @@ public:
 		setWindowTitle(title.c_str());
 
 		cancelButton->setVisible(showCancelButton);
+
+		// The action runs on the GUI thread and setProgress() processes events so this dialog
+		// can paint and its Cancel button can be clicked; being application modal keeps those
+		// events from reaching anything else (starting another action, editing the sound), as
+		// FOX's runModalWhileEvents() did.
+		setWindowModality(Qt::ApplicationModal);
 	}
 
     ~ProgressDialog() override
@@ -38,6 +45,20 @@ public:
 	}
 
 	bool isCancelled;
+
+protected:
+	// Escape or closing the window means Cancel if there is a Cancel button; otherwise the
+	// dialog stays until the action finishes
+	void reject() override
+	{
+		if(cancelButton->isVisible())
+			isCancelled=true;
+	}
+	void closeEvent(QCloseEvent *e) override
+	{
+		e->ignore();
+		reject();
+	}
 
 private Q_SLOTS:
 
