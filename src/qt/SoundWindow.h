@@ -167,6 +167,7 @@ private:
 	sample_fpos_t prevHorzZoomFactor_horzOffset;
 
 	int vertOffset;
+	int vertOffsetViewportHeight; // the viewport height vertZoomFactor and vertOffset were last computed for
 
 	//int prevDrawPlayStatusX;
 	sample_pos_t m_drawPlayPositionAt;

@@ -1243,6 +1243,7 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 
 	horzOffset(0),
 	vertOffset(0),
+	vertOffsetViewportHeight(0),
 
 	m_drawPlayPositionAt(MAX_LENGTH),
 	//prevDrawPlayStatusX(0xffffffff),
@@ -1801,18 +1802,23 @@ void SoundWindow::setVertZoom(float v,bool force)
 
 	if(force || v!=lastVertZoom)
 	{
-		// how many sample values are represented by one pixel when fully zoomed out (as if there were one channel)
-		const float maxZoomFactor=MAX_WAVE_HEIGHT/(float)wvsa->viewport()->height();
+		const int viewportHeight=wvsa->viewport()->height();
 
-		const int oldSize=getVertSize()/2;
+		// which part of the wave is in the middle of the view, as a fraction of its whole height
+		// (measured with the viewport height the current offset was computed for, since a resize
+		// changes both)
+		const double center= vertOffsetViewportHeight>0 ? (vertOffset+vertOffsetViewportHeight/2.0)/getVertSize() : 0.5;
+
+		// how many sample values are represented by one pixel when fully zoomed out (as if there were one channel)
+		const float maxZoomFactor=MAX_WAVE_HEIGHT/(float)viewportHeight;
 
 		// map v:0..1 --> vertZoomFactor:maxZoomFactor..1
 		vertZoomFactor=maxZoomFactor+((1.0f-maxZoomFactor)*v);
 
-		// adjust the vertical offset to try to keep the same thing centered when changing the zoom factor
-		const int newSize=getVertSize()/2;
-		vertOffset+=(newSize-oldSize);
-		vertOffset=max(0,vertOffset);
+		// keep that same part in the middle, when zooming or when the view is resized
+		vertOffset=(int)lround(center*getVertSize()-viewportHeight/2.0);
+		vertOffset=max(0,min(vertOffset,getVertSize()-viewportHeight));
+		vertOffsetViewportHeight=viewportHeight;
 
 		lastVertZoom=v;
 	}
