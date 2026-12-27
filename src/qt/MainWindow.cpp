@@ -3,6 +3,7 @@
 #include "TransportWindow.h"
 #include "MiscControlsWindow.h"
 #include "SoundListWindow.h"
+#include "AboutDialog.h"
 #include "LevelMeters.h"
 #include "StereoPhaseMeters.h"
 #include "FrequencyAnalyzer.h"
@@ -105,56 +106,6 @@ void MainWindow::backendInitialized()
 		QWidget *w;
 		QSize s;
 
-#if 0
-		dw=new QDockWidget(_("Transport"));
-		dw->setObjectName("TransportWindow");
-		w=m_transportWindow=new TransportWindow(this);
-		//s=w->size(); // 212x146
-		//s.rheight()+=15;
-		//s.rwidth()+=4;
-		//dw->setFixedSize(s);
-		dw->setWidget(w);
-		addDockWidget(Qt::TopDockWidgetArea, dw);
-
-		dw=new QDockWidget(_("Misc Controls"));
-		dw->setObjectName("MiscControlsWindow");
-		w=m_miscControlsWindow=new MiscControlsWindow(this);
-		//s=w->size(); // 212x146
-		//s.rheight()+=15;
-		//s.rwidth()+=4;
-		//dw->setFixedSize(s);
-		dw->setWidget(w);
-		addDockWidget(Qt::TopDockWidgetArea, dw);
-
-		dw=new QDockWidget(_("Loaded Sound List"));
-		dw->setObjectName("SoundListWindow");
-		dw->setAllowedAreas(Qt::TopDockWidgetArea | Qt::BottomDockWidgetArea);
-		w=m_soundListWindow=new SoundListWindow();
-		dw->setWidget(w);
-		addDockWidget(Qt::TopDockWidgetArea, dw);
-
-		dw=new QDockWidget(_("Level"));
-		dw->setObjectName("LevelMeters");
-		dw->setFeatures(dw->features()|QDockWidget::DockWidgetVerticalTitleBar);
-		dw->setAllowedAreas(Qt::TopDockWidgetArea | Qt::BottomDockWidgetArea);
-		w=m_levelMeters=new PlaybackLevelMeters(0);
-		dw->setWidget(w);
-		addDockWidget(Qt::BottomDockWidgetArea, dw);
-
-		dw=new QDockWidget(_("Stereo Phase"));
-		dw->setObjectName("StereoPhaseMeters");
-		dw->setFeatures(dw->features()|QDockWidget::DockWidgetVerticalTitleBar);
-		w=m_stereoPhaseMeters=new StereoPhaseMeters(0);
-		dw->setWidget(w);
-		addDockWidget(Qt::BottomDockWidgetArea, dw);
-
-		dw=new QDockWidget(_("Frequency Analyzer"));
-		dw->setObjectName("FrequencyAnalyzer");
-		dw->setFeatures(dw->features()|QDockWidget::DockWidgetVerticalTitleBar);
-		w=m_frequencyAnalyzer=new FrequencyAnalyzer(0);
-		dw->setWidget(w);
-		addDockWidget(Qt::BottomDockWidgetArea, dw);
-#endif
 
 	}
 
@@ -188,24 +139,6 @@ void MainWindow::backendInitialized()
 	}
 */
 
-#if 0
-	// add the meters
-	{
-		QLayout *layout;
-
-		m_levelMeters=new PlaybackLevelMeters(0);
-		layout=new QHBoxLayout;
-		layout->setMargin(0);
-		layout->addWidget(m_levelMeters);
-		levelMetersFrame->setLayout(layout);
-
-		m_stereoPhaseMeters=new StereoPhaseMeters(0);
-		stereoPhaseFrame->layout()->addWidget(m_stereoPhaseMeters);
-
-		m_frequencyAnalyzer=new FrequencyAnalyzer(0);
-		frequencyAnalyzerFrame->layout()->addWidget(m_frequencyAnalyzer);
-	}
-#endif
 
 	// or just name the method right: connect(pushButton, SIGNAL(clicked()), this, SLOT(button1Clicked()));
 
@@ -419,7 +352,8 @@ void MainWindow::onRezAction_triggered()
 		}
 		else if(strippedActionName=="About ReZound")
 		{
-			//(new AboutDialog(this))->exec();
+			AboutDialog dialog(this);
+			dialog.exec();
 		}
 		else if(strippedActionName=="User Notes")
 		{
@@ -546,7 +480,7 @@ void MainWindow::timerEvent(QTimerEvent *ev)
 		static int counter=0;
 		if(AActionFactory::macroRecorder.isRecording())
 		{
-			m_miscControlsWindow->recordMacroButton->setIcon( (counter%2) ? loadIcon("RedLED1.png") : loadIcon("OffLED1") );
+			m_miscControlsWindow->recordMacroButton->setIcon( (counter%2) ? loadIcon("RedLED1.png") : loadIcon("OffLED1.png") );
 			counter++;
 		}
 		else 
@@ -648,6 +582,15 @@ void MainWindow::buildActionMap()
 	registerAction(		new RezAction(N_("Find Sto&p Position"),							loadIcon("normal_action_buff.png")));
 	// -
 	registerAction(		new RezAction(N_("&Redraw"),									loadIcon("normal_action_buff.png")));
+	// the meters are dock widgets; these toggle them and show whether they're visible
+	for(auto [name,dock] : {pair<const char *,QDockWidget *>{N_("Toggle &Level Meters"),levelMetersDockWidget},{N_("Toggle &Stereo Phase Meters"),stereoPhaseMetersDockWidget},{N_("Toggle Frequency &Analyzer"),frequencyAnalyzerDockWidget}})
+	{
+		registerAction(action=new RezAction(name,QIcon()));
+		action->setCheckable(true);
+		action->setChecked(dock->toggleViewAction()->isChecked());
+		connect(dock->toggleViewAction(),&QAction::toggled,action,&QAction::setChecked);
+		connect(action,&QAction::triggered,dock,&QDockWidget::setVisible);
+	}
 	// -
 	registerAction(		new RezAction(N_("Switch to Previously Viewed File")						));
 	registerAction(		new RezAction(N_("Switch to Loaded File 1")							));

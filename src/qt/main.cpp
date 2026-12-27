@@ -31,9 +31,7 @@
 
 #include <CPath.h>
 
-/*
 #include "AboutDialog.h"
-*/
 
 static void setupWindows(MainWindow *mainWindow);
 
@@ -79,9 +77,7 @@ int main(int argc, char** argv)
 		if(!handleMoreBackendArgs(gSoundFileManager,argc,argv))
 			return 0;
 
-		/*
-		gAboutDialog->showOnStartup();
-		*/
+		AboutDialog::showOnStartup(&mainWindow);
 
 		mainWindow.show();
 		a.connect(&a,&QGuiApplication::lastWindowClosed,&a,&QCoreApplication::quit );
@@ -135,10 +131,6 @@ KeyBindingsDialog *gKeyBindingsDialog;
 
 void setupWindows(MainWindow *mainWindow)
 {
-	/*
-		gAboutDialog=new AboutDialog(mainWindow);
-	*/
-
 		// create the channel select dialog that AActionFactory is given to use often
 		gChannelSelectDialog=new ChannelSelectDialog(mainWindow);
 

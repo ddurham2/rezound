@@ -16,4 +16,94 @@
     <file>images/jump_to_selection.png</file>
     <file>images/jump_to_previous_q.png</file>
   </qresource>
+  <qresource prefix="/">
+    <file>images/ABS Sine Wave [ 0,1].png</file>
+    <file>images/Constant.png</file>
+    <file>images/Falling Sawtooth Wave [ 0,1].png</file>
+    <file>images/Falling Sawtooth Wave [-1,1].png</file>
+    <file>images/GreenCheck1.png</file>
+    <file>images/GreenLED1.png</file>
+    <file>images/GreenPlus1.png</file>
+    <file>images/OffLED1.png</file>
+    <file>images/RedLED1.png</file>
+    <file>images/RedMinus1.png</file>
+    <file>images/RedX1.png</file>
+    <file>images/Rising Sawtooth Wave [ 0,1].png</file>
+    <file>images/Rising Sawtooth Wave [-1,1].png</file>
+    <file>images/Sine Wave [ 0,1].png</file>
+    <file>images/Sine Wave [-1,1].png</file>
+    <file>images/Square Wave [ 0,1].png</file>
+    <file>images/Square Wave [-1,1].png</file>
+    <file>images/YellowLED1.png</file>
+    <file>images/edit_copy.png</file>
+    <file>images/edit_crop.png</file>
+    <file>images/edit_cut.png</file>
+    <file>images/edit_delete.png</file>
+    <file>images/edit_paste.png</file>
+    <file>images/edit_redo.png</file>
+    <file>images/edit_undo.png</file>
+    <file>images/exit.png</file>
+    <file>images/explain.png</file>
+    <file>images/file_burn.png</file>
+    <file>images/file_close.png</file>
+    <file>images/file_new.png</file>
+    <file>images/file_open.png</file>
+    <file>images/file_revert.png</file>
+    <file>images/file_save.png</file>
+    <file>images/file_save_as.png</file>
+    <file>images/filter_bandpass.png</file>
+    <file>images/filter_custom.png</file>
+    <file>images/filter_highpass.png</file>
+    <file>images/filter_lowpass.png</file>
+    <file>images/filter_notch.png</file>
+    <file>images/graph_clear.png</file>
+    <file>images/graph_horz_flip.png</file>
+    <file>images/graph_smooth.png</file>
+    <file>images/graph_vert_flip.png</file>
+    <file>images/icon_logo_16.png</file>
+    <file>images/icon_logo_32.png</file>
+    <file>images/jump_to_beginning.png</file>
+    <file>images/jump_to_next_q.png</file>
+    <file>images/jump_to_previous_q.png</file>
+    <file>images/jump_to_selection.png</file>
+    <file>images/logo.png</file>
+    <file>images/normal_action.png</file>
+    <file>images/normal_action_buff.png</file>
+    <file>images/notes.png</file>
+    <file>images/pause.png</file>
+    <file>images/play_all_looped.png</file>
+    <file>images/play_all_once.png</file>
+    <file>images/play_screen.png</file>
+    <file>images/play_selection_looped.png</file>
+    <file>images/play_selection_looped_gap_before_repeat.png</file>
+    <file>images/play_selection_looped_skip_most.png</file>
+    <file>images/play_selection_once.png</file>
+    <file>images/play_selection_start_to_end.png</file>
+    <file>images/plugin_wave.png</file>
+    <file>images/record.png</file>
+    <file>images/shuttle_backward.png</file>
+    <file>images/shuttle_forward.png</file>
+    <file>images/shuttle_normal.png</file>
+    <file>images/small_jump_to_beginning.png</file>
+    <file>images/small_jump_to_next_q.png</file>
+    <file>images/small_jump_to_previous_q.png</file>
+    <file>images/small_jump_to_selection.png</file>
+    <file>images/small_pause.png</file>
+    <file>images/small_play_all_looped.png</file>
+    <file>images/small_play_all_once.png</file>
+    <file>images/small_play_screen.png</file>
+    <file>images/small_play_selection_looped.png</file>
+    <file>images/small_play_selection_looped_gap_before_repeat.png</file>
+    <file>images/small_play_selection_looped_skip_most.png</file>
+    <file>images/small_play_selection_once.png</file>
+    <file>images/small_play_selection_start_to_end.png</file>
+    <file>images/small_record.png</file>
+    <file>images/small_small_record.png</file>
+    <file>images/small_stop.png</file>
+    <file>images/stop.png</file>
+    <file>images/zoom_fit.png</file>
+    <file>images/zoom_in.png</file>
+    <file>images/zoom_out.png</file>
+    <file>images/zoom_out_full.png</file>
+  </qresource>
 </RCC>

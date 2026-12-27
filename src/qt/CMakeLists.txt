@@ -120,6 +120,8 @@ set(srcs
 	settings.cpp
 	settings.h
 	shortcutKey.h
+	AboutDialog.cpp
+	AboutDialog.h
 	SaveOptionsDialog.cpp
 	SaveOptionsDialog.h
 	SoundFileManager.cpp

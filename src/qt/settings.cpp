@@ -106,6 +106,9 @@ const QIcon loadIcon(const string baseFilename)
 
 const QPixmap loadPixmap(const string baseFilename)
 {
-	//printf("%s %d\n", (gSysDataDirectory+"/images/"+baseFilename).c_str(), QPixmap((gSysDataDirectory+"/images/"+baseFilename).c_str()).isNull());
-	return QPixmap((gSysDataDirectory+"/images/"+baseFilename).c_str());
+	// the images in src/qt/images are compiled in by resources.qrc
+	const QPixmap pixmap(QString::fromStdString(":/images/"+baseFilename));
+	if(pixmap.isNull())
+		fprintf(stderr,"%s -- no image named '%s' in resources.qrc\n",__func__,baseFilename.c_str());
+	return pixmap;
 }
