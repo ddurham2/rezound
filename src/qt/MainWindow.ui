@@ -78,19 +78,6 @@
     </rect>
    </property>
   </widget>
-  <widget class="QStatusBar" name="statusbar" >
-   <property name="enabled" >
-    <bool>true</bool>
-   </property>
-   <property name="geometry" >
-    <rect>
-     <x>0</x>
-     <y>708</y>
-     <width>780</width>
-     <height>23</height>
-    </rect>
-   </property>
-  </widget>
   <widget class="QDockWidget" name="transportDockWidget" >
    <property name="geometry" >
     <rect>
