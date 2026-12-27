@@ -30,12 +30,12 @@ class COpenAudioFileAction : public AAction
 {
 public:
 	COpenAudioFileAction(const AActionFactory *factory,const CActionParameters *actionParameters);
-	virtual ~COpenAudioFileAction();
+	~COpenAudioFileAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound) {}
-	CanUndoResults canUndo(const CActionSound *actionSound) const { return curNA; }
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override {}
+	CanUndoResults canUndo(const CActionSound *actionSound) const override { return curNA; }
 
 private:
 	const CActionParameters *actionParameters;
@@ -46,9 +46,9 @@ class COpenAudioFileActionFactory : public AActionFactory
 {
 public:
 	COpenAudioFileActionFactory(AActionDialog *dialog);
-	virtual ~COpenAudioFileActionFactory();
+	~COpenAudioFileActionFactory() override;
 
-	COpenAudioFileAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	COpenAudioFileAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

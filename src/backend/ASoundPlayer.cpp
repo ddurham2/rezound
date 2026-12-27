@@ -20,6 +20,7 @@
 
 #include "ASoundPlayer.h"
 
+#include <numbers>
 #include <stdexcept>
 #include <algorithm>
 
@@ -35,7 +36,7 @@
 ASoundPlayer::ASoundPlayer()
 {
 #ifdef HAVE_FFTW
-	analyzerPlan=NULL;
+	analyzerPlan=nullptr;
 #endif
 }
 
@@ -60,8 +61,8 @@ void ASoundPlayer::initialize()
 
 #ifdef HAVE_FFTW
 	frequencyAnalysisBufferPrepared=false;
-	for(size_t t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
-		frequencyAnalysisBuffer[t]=0.0;
+	for(double &t : frequencyAnalysisBuffer)
+		t=0.0;
 
 	analyzerPlan = fftw_plan_r2r_1d(ASP_ANALYSIS_BUFFER_SIZE, frequencyAnalysisBuffer, data, FFTW_HC2R, FFTW_ESTIMATE);
 
@@ -76,10 +77,10 @@ void ASoundPlayer::deinitialize()
 	stopAll();
 
 #ifdef HAVE_FFTW
-	if(analyzerPlan!=NULL)
+	if(analyzerPlan!=nullptr)
 	{
 		fftw_destroy_plan(analyzerPlan);
-		analyzerPlan=NULL;
+		analyzerPlan=nullptr;
 	}
 #endif
 }
@@ -102,7 +103,7 @@ void ASoundPlayer::removeSoundPlayerChannel(CSoundPlayerChannel *soundPlayerChan
 
 	soundPlayerChannel->stop();
 	
-	set<CSoundPlayerChannel *>::const_iterator i=soundPlayerChannels.find(soundPlayerChannel);
+	auto i=soundPlayerChannels.find(soundPlayerChannel);
 	if(i!=soundPlayerChannels.end())
 		soundPlayerChannels.erase(i);
 }
@@ -116,8 +117,8 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 
 	{
 		std::unique_lock<std::mutex> ml(m);
-		for(set<CSoundPlayerChannel *>::iterator i=soundPlayerChannels.begin();i!=soundPlayerChannels.end();i++)
-			(*i)->mixOntoBuffer(nChannels,buffer,bufferSize);
+		for(auto soundPlayerChannel : soundPlayerChannels)
+			soundPlayerChannel->mixOntoBuffer(nChannels,buffer,bufferSize);
 	}
 
 
@@ -201,8 +202,8 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 void ASoundPlayer::stopAll()
 {
 	std::unique_lock<std::mutex> ml(m);
-	for(set<CSoundPlayerChannel *>::iterator i=soundPlayerChannels.begin();i!=soundPlayerChannels.end();i++)
-		(*i)->stop();
+	for(auto soundPlayerChannel : soundPlayerChannels)
+		soundPlayerChannel->stop();
 }
 
 const sample_t ASoundPlayer::getRMSLevel(unsigned channel) const
@@ -320,11 +321,11 @@ void ASoundPlayer::calculateAnalyzerBandIndexRanges() const
 
 std::unique_ptr<std::vector<fftw_real>> ASoundPlayer::createHammingWindow(size_t windowSize)
 {
-printf("creating for length %d\n",windowSize);
+printf("creating for length %zu\n",windowSize);
 	auto&& h = std::make_unique<std::vector<fftw_real>>(windowSize);
 	
 	for(size_t t=0;t<windowSize;t++)
-		(*h)[t]=0.54-0.46*cos(2.0*M_PI*t/windowSize);
+		(*h)[t]=0.54-0.46*cos(2.0*std::numbers::pi*t/windowSize);
 
 	return std::move(h);
 }
@@ -376,8 +377,8 @@ for(size_t t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 /*
 for(int t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 {
-	frequencyAnalysisBuffer[t]=sin(5.0*(t*M_PI*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
-	frequencyAnalysisBuffer[t]+=0.5*sin(15.0*(t*M_PI*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
+	frequencyAnalysisBuffer[t]=sin(5.0*(t*std::numbers::pi*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
+	frequencyAnalysisBuffer[t]+=0.5*sin(15.0*(t*std::numbers::pi*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
 }
 */
 
@@ -501,9 +502,9 @@ ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 
 
 	bool initializeThrewException=false;
-	ASoundPlayer *soundPlayer=NULL;
+	ASoundPlayer *soundPlayer=nullptr;
 
-	vector<string> methods=gSettingsRegistry->getValue<vector<string> >("AudioOutputMethods");
+	auto methods=gSettingsRegistry->getValue<vector<string> >("AudioOutputMethods");
 	
 	// add --audio-method=... to the beginning
 	if(gDefaultAudioMethod!="")
@@ -514,9 +515,8 @@ ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 
 	// for each requested method in registry.AudioOutputMethods try each until one succeeds
 	// 'suceeding' is true if the method was enabled at build time and it can initialize now at run-time
-	for(size_t t=0;t<methods.size();t++)
+	for(auto method : methods)
 	{
-		const string method=methods[t];
 		try
 		{
 #define INITIALIZE_PLAYER(ClassName)					\

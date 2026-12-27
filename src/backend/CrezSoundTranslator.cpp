@@ -29,7 +29,7 @@
 
 #include <endian_util.h>
 
-typedef TPoolAccesser<CSound::RCue::PackedChunk,CSound::PoolFile_t> CPackedCueAccesser;
+using CPackedCueAccesser = TPoolAccesser<CSound::RCue::PackedChunk>;
 
 CrezSoundTranslator::CrezSoundTranslator()
 {
@@ -212,10 +212,10 @@ struct RFormatInfo3
 #endif
 	}
 };
-typedef TPoolAccesser<RFormatInfo3::PackedChunk,CSound::PoolFile_t > CFormatInfo3PoolAccesser;
+using CFormatInfo3PoolAccesser = TPoolAccesser<RFormatInfo3::PackedChunk>;
 
 // loads data from poolfile as type src_t and writes into dest as sample_t
-template<typename src_t> inline bool CrezSoundTranslator::load_samples_from_X_to_native(unsigned i,CSound::PoolFile_t &loadFromFile,CSound *sound,const TStaticPoolAccesser<src_t,CSound::PoolFile_t> &src,const sample_pos_t size,CStatusBar &statusBar,Endians endian)
+template<typename src_t> inline bool CrezSoundTranslator::load_samples_from_X_to_native(unsigned i,CPoolFile &loadFromFile,CSound *sound,const TStaticPoolAccesser<src_t> &src,const sample_pos_t size,CStatusBar &statusBar,Endians endian)
 {
 	const sample_pos_t chunkSize=size/100;
 	CSound::CInternalRezPoolAccesser dest=sound->getAudioInternal(i);
@@ -268,7 +268,7 @@ template<typename src_t> inline bool CrezSoundTranslator::load_samples_from_X_to
 }
 
 // loads data from poolfile as type sample_t and writes into dest as sample_t (and so uses copyData())
-inline bool CrezSoundTranslator::load_samples__sample_t(unsigned i,CSound::PoolFile_t &loadFromFile,CSound *sound,const sample_pos_t size,CStatusBar &statusBar,Endians endian)
+inline bool CrezSoundTranslator::load_samples__sample_t(unsigned i,CPoolFile &loadFromFile,CSound *sound,const sample_pos_t size,CStatusBar &statusBar,Endians endian)
 {
 	CSound::CInternalRezPoolAccesser dest=sound->getAudioInternal(i);
 
@@ -333,7 +333,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 	unsigned channelCount=0;
 	AudioEncodingTypes audioEncodingType;
 
-	CSound::PoolFile_t loadFromFile(REZOUND_POOLFILE_BLOCKSIZE,REZOUND_POOLFILE_SIGNATURE); 
+	CPoolFile loadFromFile(REZOUND_POOLFILE_BLOCKSIZE,REZOUND_POOLFILE_SIGNATURE); 
 	loadFromFile.openFile(filename,false); // we could pass a read-only flag if there was such a thing???
 
 	try
@@ -440,7 +440,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 		// ??? perhaps know if the output routing information is different on this machine than it was on the saved machine
 			// prompt the user to reset the information if it was different
 
-#warning shouldnt I load/save the general data pools if perhaps I have flagged them to the persistant?
+// TODO: shouldnt I load/save the general data pools if perhaps I have flagged them to the persistant?
 
 
 		// read the cues
@@ -464,7 +464,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 			}
 			*/
 			CSound::RCue::PackedChunk cueData;
-			for(size_t t=0;t<loadFromFile.getPoolSize("Cues");t+=sizeof(cueData))
+			for(CPoolFile::l_addr_t t=0;t<loadFromFile.getPoolSize("Cues");t+=sizeof(cueData))
 			{
 				loadFromFile.readPoolRaw("Cues",&cueData,sizeof(cueData),t);
 
@@ -480,12 +480,12 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 
 		// read the user notes
 		{
-			const TStaticPoolAccesser<char,CSound::PoolFile_t> src=loadFromFile.createPool<char>("UserNotes",false);
+			const TStaticPoolAccesser<char> src=loadFromFile.createPool<char>("UserNotes",false);
 
 			string userNotes;
 
 			char buffer[101];
-			for(size_t t=0;t<src.getSize()/100;t++)
+			for(sample_pos_t t=0;t<src.getSize()/100;t++)
 			{
 				src.read((char *)buffer,100);
 				buffer[100]=0;
@@ -507,7 +507,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 
 			if(audioEncodingType==aetPCMSigned8BitInteger)
 			{
-				TStaticPoolAccesser<int8_t,CSound::PoolFile_t> src=loadFromFile.getPoolAccesser<int8_t>("Channel "+istring(i+1));
+				TStaticPoolAccesser<int8_t> src=loadFromFile.getPoolAccesser<int8_t>("Channel "+istring(i+1));
 				load_samples_from_X_to_native<int8_t>(i,loadFromFile,sound,src,size,statusBar,endian);
 			}
 			else if(audioEncodingType==aetPCMSigned16BitInteger)
@@ -515,18 +515,18 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 #if defined(SAMPLE_TYPE_S16)
 				load_samples__sample_t(i,loadFromFile,sound,size,statusBar,endian);
 #else
-				TStaticPoolAccesser<int16_t,CSound::PoolFile_t> src=loadFromFile.getPoolAccesser<int16_t>("Channel "+istring(i+1));
+				TStaticPoolAccesser<int16_t> src=loadFromFile.getPoolAccesser<int16_t>("Channel "+istring(i+1));
 				load_samples_from_X_to_native<int16_t>(i,loadFromFile,sound,src,size,statusBar,endian);
 #endif
 			}
 			else if(audioEncodingType==aetPCMSigned24BitInteger)
 			{
-				TStaticPoolAccesser<int24_t,CSound::PoolFile_t> src=loadFromFile.getPoolAccesser<int24_t>("Channel "+istring(i+1));
+				TStaticPoolAccesser<int24_t> src=loadFromFile.getPoolAccesser<int24_t>("Channel "+istring(i+1));
 				load_samples_from_X_to_native<int24_t>(i,loadFromFile,sound,src,size,statusBar,endian);
 			}
 			else if(audioEncodingType==aetPCMSigned32BitInteger)
 			{
-				TStaticPoolAccesser<int32_t,CSound::PoolFile_t> src=loadFromFile.getPoolAccesser<int32_t>("Channel "+istring(i+1));
+				TStaticPoolAccesser<int32_t> src=loadFromFile.getPoolAccesser<int32_t>("Channel "+istring(i+1));
 				load_samples_from_X_to_native<int32_t>(i,loadFromFile,sound,src,size,statusBar,endian);
 			}
 			else if(audioEncodingType==aetPCM32BitFloat)
@@ -534,7 +534,7 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 #if defined(SAMPLE_TYPE_FLOAT)
 				load_samples__sample_t(i,loadFromFile,sound,size,statusBar,endian);
 #else
-				TStaticPoolAccesser<float,CSound::PoolFile_t> src=loadFromFile.getPoolAccesser<float>("Channel "+istring(i+1));
+				TStaticPoolAccesser<float> src=loadFromFile.getPoolAccesser<float>("Channel "+istring(i+1));
 				load_samples_from_X_to_native<float>(i,loadFromFile,sound,src,size,statusBar,endian);
 #endif
 			}
@@ -553,8 +553,8 @@ bool CrezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 	return true;
 }
 
-// ??? I would declare 'dest' in this function instead of passing it in except I get syntax errors trying to call TPoolFile::createPool<type>() for some reason
-template<typename dest_t> inline bool CrezSoundTranslator::save_samples_from_native_as_X(unsigned i,CSound::PoolFile_t &saveToFile,const CSound *sound,TPoolAccesser<dest_t,CSound::PoolFile_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar)
+// ??? I would declare 'dest' in this function instead of passing it in except I get syntax errors trying to call CPoolFile::createPool<type>() for some reason
+template<typename dest_t> inline bool CrezSoundTranslator::save_samples_from_native_as_X(unsigned i,CPoolFile &saveToFile,const CSound *sound,TPoolAccesser<dest_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar)
 {
 	const CRezPoolAccesser src=sound->getAudio(i);
 	dest.append(saveLength);
@@ -589,7 +589,7 @@ template<typename dest_t> inline bool CrezSoundTranslator::save_samples_from_nat
 	return true;
 }
 
-inline bool CrezSoundTranslator::save_samples__sample_t(unsigned i,CSound::PoolFile_t &saveToFile,const CSound *sound,TPoolAccesser<sample_t,CSound::PoolFile_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar)
+inline bool CrezSoundTranslator::save_samples__sample_t(unsigned i,CPoolFile &saveToFile,const CSound *sound,TPoolAccesser<sample_t> dest,const sample_pos_t saveStart,const sample_pos_t saveLength,CStatusBar &statusBar)
 {
 	const CRezPoolAccesser src=sound->getAudio(i);
 
@@ -628,13 +628,13 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 				(AFrontendHooks::RezSaveParameters){aetPCM32BitFloat}
 			;
 
-		if(!gFrontendHooks->promptForRezSaveParameters(parameters))
+		if(gFrontendHooks && !gFrontendHooks->promptForRezSaveParameters(parameters)) // no frontend (e.g. in tests): use the sound's or the default parameters
 			return false;
 		parametersGotten=true;
 	}
 
 	remove(filename.c_str()); // remove file in case it exists
-	CSound::PoolFile_t saveToFile(REZOUND_POOLFILE_BLOCKSIZE,REZOUND_POOLFILE_SIGNATURE);
+	CPoolFile saveToFile(REZOUND_POOLFILE_BLOCKSIZE,REZOUND_POOLFILE_SIGNATURE);
 	saveToFile.openFile(filename,true);
 	saveToFile.clear();
 
@@ -661,7 +661,7 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 		CFormatInfo3PoolAccesser a=saveToFile.createPool<RFormatInfo3::PackedChunk>("Format Info");
 		a.write(&p,1,true);
 		*/
-		TPoolAccesser<uint8_t,CSound::PoolFile_t> a(saveToFile.createPool<uint8_t>("Format Info"));
+		TPoolAccesser<uint8_t> a(saveToFile.createPool<uint8_t>("Format Info"));
 		a.write((const uint8_t *)&p,sizeof(p),true);
 	}
 
@@ -684,7 +684,7 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 			}
 		}
 		*/
-		TPoolAccesser<uint8_t,CSound::PoolFile_t> destCues=saveToFile.createPool<uint8_t>("Cues");
+		TPoolAccesser<uint8_t> destCues=saveToFile.createPool<uint8_t>("Cues");
 		for(size_t t=0;t<sound->getCueCount();t++)
 		{
 			if(sound->getCueTime(t)>=saveStart && sound->getCueTime(t)<(saveStart+saveLength))
@@ -699,7 +699,7 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 
 	// write the user notes
 	{
-		TPoolAccesser<char,CSound::PoolFile_t> dest=saveToFile.createPool<char>("UserNotes");
+		TPoolAccesser<char> dest=saveToFile.createPool<char>("UserNotes");
 		const string userNotes=sound->getUserNotes();
 		dest.write(userNotes.c_str(),userNotes.length(),true);
 	}
@@ -714,13 +714,13 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 
 		if(parameters.audioEncodingType==aetPCMSigned8BitInteger)
 		{
-			TPoolAccesser<int8_t,CSound::PoolFile_t> dest=saveToFile.createPool<int8_t>("Channel "+istring(i+1));
+			TPoolAccesser<int8_t> dest=saveToFile.createPool<int8_t>("Channel "+istring(i+1));
 			if(!save_samples_from_native_as_X<int8_t>(i,saveToFile,sound,dest,saveStart,saveLength,statusBar))
 				return false;
 		}
 		else if(parameters.audioEncodingType==aetPCMSigned16BitInteger)
 		{
-			TPoolAccesser<int16_t,CSound::PoolFile_t> dest=saveToFile.createPool<int16_t>("Channel "+istring(i+1));
+			TPoolAccesser<int16_t> dest=saveToFile.createPool<int16_t>("Channel "+istring(i+1));
 #if defined(SAMPLE_TYPE_S16)
 			if(!save_samples__sample_t(i,saveToFile,sound,dest,saveStart,saveLength,statusBar))
 #else
@@ -730,19 +730,19 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 		}
 		else if(parameters.audioEncodingType==aetPCMSigned24BitInteger)
 		{
-			TPoolAccesser<int24_t,CSound::PoolFile_t> dest=saveToFile.createPool<int24_t>("Channel "+istring(i+1));
+			TPoolAccesser<int24_t> dest=saveToFile.createPool<int24_t>("Channel "+istring(i+1));
 			if(!save_samples_from_native_as_X<int24_t>(i,saveToFile,sound,dest,saveStart,saveLength,statusBar))
 				return false;
 		}
 		else if(parameters.audioEncodingType==aetPCMSigned32BitInteger)
 		{
-			TPoolAccesser<int32_t,CSound::PoolFile_t> dest=saveToFile.createPool<int32_t>("Channel "+istring(i+1));
+			TPoolAccesser<int32_t> dest=saveToFile.createPool<int32_t>("Channel "+istring(i+1));
 			if(!save_samples_from_native_as_X<int32_t>(i,saveToFile,sound,dest,saveStart,saveLength,statusBar))
 				return false;
 		}
 		else if(parameters.audioEncodingType==aetPCM32BitFloat)
 		{
-			TPoolAccesser<float,CSound::PoolFile_t> dest=saveToFile.createPool<float>("Channel "+istring(i+1));
+			TPoolAccesser<float> dest=saveToFile.createPool<float>("Channel "+istring(i+1));
 #if defined(SAMPLE_TYPE_FLOAT)
 			if(!save_samples__sample_t(i,saveToFile,sound,dest,saveStart,saveLength,statusBar))
 #else
@@ -770,7 +770,7 @@ bool CrezSoundTranslator::supportsFormat(const string filename) const
 	// check for the 512th-xxx bytes containing REZOUND_POOLFILE_SIGNATURE
 	// and must have at least 1024 bytes to read
 	FILE *f=fopen(filename.c_str(),"rb");
-	if(f==NULL)
+	if(f==nullptr)
 		return false;
 
 	char buffer[1024];

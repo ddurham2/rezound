@@ -18,8 +18,8 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#warning parseFile doesnt need to set the filename, only the constructor and setFilename should do that
-#warning see about retaining the order that things were parsed in the file
+// TODO: parseFile doesnt need to set the filename, only the constructor and setFilename should do that
+// TODO: see about retaining the order that things were parsed in the file
 	// if I did this, I could remove the 'names' array in presets.dat because I could call getChildKeys to know the preset's names and they would remain in the order they were parsed
 	
 
@@ -93,9 +93,9 @@ const string CNestedDataFile::stripLeadingDOTs(const string &key)
 }
 
 CNestedDataFile::CNestedDataFile(const string _filename,bool _saveOnEachEdit) :
-	root(NULL),
+	root(nullptr),
 	saveOnEachEdit(_saveOnEachEdit),
-	alternate(NULL)
+	alternate(nullptr)
 {
 	clear();
 	if(_filename!="")
@@ -215,7 +215,7 @@ CNestedDataFile::KeyTypes CNestedDataFile::keyExists(const string &_key) const
 
 const vector<string> CNestedDataFile::getChildKeys(const string &parentKey,bool throwIfNotExists) const
 {
-	if(alternate==NULL)
+	if(alternate==nullptr)
 		return prvGetChildKeys(parentKey,throwIfNotExists);
 
 	if(throwIfNotExists)
@@ -264,7 +264,7 @@ const vector<string> CNestedDataFile::prvGetChildKeys(const string &_parentKey,b
 		}
 	}
 
-	for(map<string,CVariant>::const_iterator i=scope->members.begin();i!=scope->members.end();i++)
+	for(auto i=scope->members.begin();i!=scope->members.end();i++)
 		childKeys.push_back(i->first);
 
 	return childKeys;
@@ -284,7 +284,7 @@ bool CNestedDataFile::findVariantNode(CVariant *&retValue,const string &key,int 
 	size_t pos=key.find(delim,offset);
 	if(pos==string::npos)
 	{ // no dot found, then we're now asking for a member of the current scope
-		map<string,CVariant>::const_iterator i=variant->members.find(key.substr(offset));
+		auto i=variant->members.find(key.substr(offset));
 		if(i==variant->members.end())
 			return false;
 		else
@@ -296,7 +296,7 @@ bool CNestedDataFile::findVariantNode(CVariant *&retValue,const string &key,int 
 	else
 	{ // dot found, then we must be asking for a nested scope
 		const string subKey=key.substr(offset,pos-offset);
-		map<string,CVariant>::const_iterator i=variant->members.find(subKey);
+		auto i=variant->members.find(subKey);
 		if(i==variant->members.end())
 			return false;
 		else
@@ -324,7 +324,7 @@ void CNestedDataFile::prvCreateKey(const string &key,int offset,const CVariant &
 			throw runtime_error(string(__func__)+" -- '"+key+"' resolves too soon to a value at: '"+string(key,offset+pos)+"' from "+filename);
 
 		const string subKey=key.substr(offset,pos-offset);
-		map<string,CVariant>::const_iterator i=variant->members.find(subKey);
+		auto i=variant->members.find(subKey);
 		if(i==variant->members.end())
 		{ // create a new scope
 			variant->members[subKey]=CVariant(ktScope);
@@ -340,7 +340,7 @@ void CNestedDataFile::prvCreateKey(const string &key,int offset,const CVariant &
 void CNestedDataFile::removeKey(const string &_key,bool throwOnError)
 {
 	const string key=stripLeadingDOTs(_key);
-	CVariant *parent=NULL;;
+	CVariant *parent=nullptr;;
 
 	string parentKey;
 	string childKey;
@@ -387,7 +387,7 @@ void CNestedDataFile::writeFile(const string filename) const
 	std::unique_lock<std::mutex> l(cfg_parse_mutex);  // just to keep two threads from writing the file at the same time
 
 	FILE *f=fopen(filename.c_str(),"wt");
-	if(f==NULL)
+	if(f==nullptr)
 		throw runtime_error(string(__func__)+" -- error opening file for write: "+filename);
 
 	fprintf(f,"// ReZound program generated data; be careful if modifying.  Modify ONLY when ReZound is NOT running.  Consider making a backup before modifying!\n\n");
@@ -501,8 +501,8 @@ void CNestedDataFile::CVariant::writeToFile(CNestedDataFile *f,const string key)
 	// merge our contents into theirs
 	v->type=type;
 	v->stringValue=stringValue;
-	for(map<string,CVariant>::const_iterator i=members.begin(); i!=members.end(); i++)
-		v->members[i->first]=i->second;
+	for(const auto &[name,value] : members)
+		v->members[name]=value;
 	
 	// remove the value we created to make sure key existed
 	f->removeKey(key DOT "__bogus__");
@@ -518,7 +518,7 @@ void CNestedDataFile::CVariant::readFromFile(const CNestedDataFile *f,const stri
 	// merge their contents with ours
 	type=v->type;
 	stringValue=v->stringValue;
-	for(map<string,CVariant>::const_iterator i=v->members.begin(); i!=v->members.end(); i++)
+	for(auto i=v->members.begin(); i!=v->members.end(); i++)
 		members[i->first]=i->second;
 }
 
@@ -548,10 +548,10 @@ void CNestedDataFile::CVariant::asString(string &acc,int indent,const string &_n
 
 		// write non scopes first (just to look nicer)
 		bool more=false;
-		for(map<string,CVariant>::const_iterator i=members.begin();i!=members.end();i++)
+		for(const auto &[name,value] : members)
 		{
-			if(i->second.type!=ktScope)
-				i->second.asString(acc,indent+1,i->first);
+			if(value.type!=ktScope)
+				value.asString(acc,indent+1,name);
 			else
 				more=true;
 		}
@@ -559,10 +559,10 @@ void CNestedDataFile::CVariant::asString(string &acc,int indent,const string &_n
 			acc+='\n';
 
 		// write scopes after non-scopes
-		for(map<string,CVariant>::const_iterator i=members.begin();i!=members.end();i++)
+		for(const auto &[name,value] : members)
 		{
-			if(i->second.type==ktScope)
-				i->second.asString(acc,indent+1,i->first);
+			if(value.type==ktScope)
+				value.asString(acc,indent+1,name);
 		}
 
 		if(indent>=0) // not root scope

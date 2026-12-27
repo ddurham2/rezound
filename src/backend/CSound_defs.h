@@ -27,84 +27,66 @@ class CSound;
 
 #include <stdint.h>
 
+#include <algorithm>
+#include <cmath>
+#include <concepts>
+#include <limits>
+#include <type_traits>
+
+#include <CPoolFile.h>
+
 	// ??? rename to something more specific to audio, PCM, or rezound
 	// create a MAX_LENGTH that I check for in the methods... I've made it, but I don't think I use it yet much
 	// right now I made this lower only because I haven't made the frontend dialogs not show unnecessary check boxes and such...so the dialogs were huge even when many channels were not in use
 	// if this is changed, also consider the array size of gJACKOutputPortNames and gJACKInputPortNames in settings.h/cpp (although it should be big enough)
-#define MAX_CHANNELS 8
+inline constexpr unsigned MAX_CHANNELS=8;
 
 
 
-/* 
+/*
  * audio size specifications
  *
- *    sample_pos_t should always be unsigned since I use this assumption and never check for < 0 in the code
+ *    sample_pos_t is a position in a channel's pool, so it is the pool file's logical address type
+ *    (signed 64-bit; code shouldn't rely on negative values except NIL_SAMPLE_POS)
  *    sample_fpos_t should be floating point, but big enough to hold all values of sample_pos_t
  */
-#ifdef _LARGEFILE_SOURCE
+using sample_pos_t = CPoolFile::l_addr_t;	// integer sample position
+using sample_fpos_t = long double;		// floating-point sample position
+inline constexpr sample_pos_t MAX_LENGTH=std::numeric_limits<sample_pos_t>::max()-1024*1024;
+static_assert(std::is_signed_v<sample_pos_t> && sizeof(sample_pos_t)==8);
 
-	// 64 bit
-	typedef int64_t 	sample_pos_t;	// integer sample position
-	typedef long double 	sample_fpos_t;	// floating-point sample position
+// math on sample_fpos_t (the argument is converted to sample_fpos_t first, as with floorl() and friends)
+inline sample_fpos_t sample_fpos_floor(const sample_fpos_t a) { return std::floor(a); }
+inline sample_fpos_t sample_fpos_ceil(const sample_fpos_t a) { return std::ceil(a); }
+inline sample_fpos_t sample_fpos_round(const sample_fpos_t a) { return std::nearbyint(a); }
+inline sample_fpos_t sample_fpos_log(const sample_fpos_t a) { return std::log(a); }
+inline sample_fpos_t sample_fpos_exp(const sample_fpos_t a) { return std::exp(a); }
+inline sample_fpos_t sample_fpos_fabs(const sample_fpos_t a) { return std::fabs(a); }
+inline sample_fpos_t sample_fpos_sin(const sample_fpos_t a) { return std::sin(a); }
+inline sample_fpos_t sample_fpos_pow(const sample_fpos_t a,const sample_fpos_t b) { return std::pow(a,b); }
 
-	#define MAX_LENGTH (0x7fffffffffffffffLL-(1024LL*1024LL))
-
-	#include <math.h>
-	extern "C" {
-		long double logl(long double);
-		long double expl(long double);
-	}
-	#define sample_fpos_floor(a)	(floorl(a))
-	#define sample_fpos_ceil(a)	(ceill(a))
-	#define sample_fpos_round(a)	(nearbyintl(a))
-	#define sample_fpos_log(a)	(logl(a))
-	#define sample_fpos_exp(a)	(expl(a))
-	#define sample_fpos_fabs(a)	(fabsl(a))
-	#define sample_fpos_sin(a)	(sinl(a))
-	#define sample_fpos_pow(a,b)	(powl(a,b))
-
-#else
-
-	// 32 bit
-	typedef int32_t 	sample_pos_t;	// integer sample count
-	typedef double		sample_fpos_t;	// floating-point sample count
-
-	#define MAX_LENGTH (0x7fffffff-(1024*1024))
-
-	#include <math.h>
-	#define sample_fpos_floor(a)	(floor(a))
-	#define sample_fpos_ceil(a)	(ceil(a))
-	#define sample_fpos_round(a)	(nearbyint(a))
-	#define sample_fpos_log(a)	(log(a))
-	#define sample_fpos_exp(a)	(exp(a))
-	#define sample_fpos_fabs(a)	(fabs(a))
-	#define sample_fpos_sin(a)	(sin(a))
-	#define sample_fpos_pow(a,b)	(pow(a,b))
-
-#endif
-
-static const sample_pos_t NIL_SAMPLE_POS=~((sample_pos_t)0);
+inline constexpr sample_pos_t NIL_SAMPLE_POS=~((sample_pos_t)0);
 
 
 // audio type specifications
 #if defined(SAMPLE_TYPE_S16) // 16 bit PCM
 
-	#define MAX_SAMPLE ((sample_t)32767)
-	#define MIN_SAMPLE ((sample_t)-MAX_SAMPLE) // these should stay symetric so I don't have to handle the possibility of them being off center in the frontend rendering
 	typedef int16_t sample_t;
 	typedef int_fast32_t mix_sample_t; // this needs to hold at least a value of MAX_SAMPLE squared
+	inline constexpr sample_t MAX_SAMPLE=32767;
+	inline constexpr sample_t MIN_SAMPLE=-MAX_SAMPLE; // these should stay symetric so I don't have to handle the possibility of them being off center in the frontend rendering
 
-	static mix_sample_t _SSS;
-	#define ClipSample(s) ((sample_t)(_SSS=((mix_sample_t)(s)), _SSS>MAX_SAMPLE ? MAX_SAMPLE : ( _SSS<MIN_SAMPLE ? MIN_SAMPLE : _SSS ) ) )
+	inline constexpr sample_t ClipSample(const mix_sample_t s) { return (sample_t)std::clamp<mix_sample_t>(s,MIN_SAMPLE,MAX_SAMPLE); }
 
 #elif defined(SAMPLE_TYPE_FLOAT) // 32 bit floating point PCM
-	#define MAX_SAMPLE (1.0f)
-	#define MIN_SAMPLE (-MAX_SAMPLE) // these should stay symetric so I don't have to handle the possibility of them being off center in the frontend rendering
-	typedef float sample_t;
-	typedef float mix_sample_t;
 
-	// empty implementation so that samples are not truncated until playback
-	#define ClipSample(s) (s)
+	using sample_t = float;
+	using mix_sample_t = float;
+	inline constexpr sample_t MAX_SAMPLE=1.0f;
+	inline constexpr sample_t MIN_SAMPLE=-MAX_SAMPLE; // these should stay symetric so I don't have to handle the possibility of them being off center in the frontend rendering
+
+	// samples are not clipped until playback
+	inline constexpr sample_t ClipSample(const mix_sample_t s) { return s; }
 
 #else
 	#error no SAMPLE_TYPE_xxx defined -- was supposed to be defined from the configure script
@@ -132,155 +114,102 @@ struct int24_t // int24_t -> unsigned char[3]
 #endif
 	};
 
-	inline void set(const int_fast32_t v)
+	constexpr void set(const int_fast32_t v)
 	{
 		data[lo]=v&0xff;
 		data[mid]=(v>>8)&0xff;
 		data[hi]=(v>>16)&0xff;
 	}
 
-	inline int32_t get() const
+	constexpr int32_t get() const
 	{
-		if(data[hi]&0x80) // sign extension
-			return (int_fast32_t)data[lo] | ((int_fast32_t)data[mid]<<8) | ((int_fast32_t)data[hi]<<16) | (0xff<<24);
-		else
-			return (int_fast32_t)data[lo] | ((int_fast32_t)data[mid]<<8) | ((int_fast32_t)data[hi]<<16);
+		const int32_t v=(int32_t)data[lo] | ((int32_t)data[mid]<<8) | ((int32_t)data[hi]<<16);
+		return (data[hi]&0x80) ? v-0x1000000 : v; // sign extension
 	}
-} 
-#ifdef __GNUC__
-	__attribute__ ((packed)) 
-#endif
-;
+};
+static_assert(sizeof(int24_t)==3,"int24_t is stored in files and pools, so it must be exactly 3 bytes");
 
-#include <math.h>
+/*
+ * What convert_sample() needs to know about each sample type: whether it's
+ * an integer, and for integers how many bits it has, its largest value, and
+ * how to get it to and from a plain integer.
+ */
+template<typename T> struct sample_traits
+{
+	static constexpr bool is_sample=false;
+};
 
-// It is necessary to call this template function with the template arguments because the
-// compiler cannot infer the specialization to used since not all the template parameters
-// types are used in the function's parameter list.
-//
-// ??? Some of the implementation may one day need conditional expressions to handle the 
-// possibility that the negative range is one sample value larger than the positive range
-	/* just going to have to get a linker error now with gcc>=3.4 */
-template<typename from_sample_t,typename to_sample_t> static inline const to_sample_t convert_sample(const from_sample_t sample) ;//{ sample_type_conversion_for_this_combination_unimplemented; }
+template<std::floating_point T> struct sample_traits<T>
+{
+	static constexpr bool is_sample=true;
+	static constexpr bool is_integer=false;
+};
 
-// int8_t -> ...
-	// int8_t -> int8_t
-	template<> STATIC_TPL inline const int8_t convert_sample<int8_t,int8_t>(const int8_t sample) { return sample; }
+template<std::signed_integral T> requires (sizeof(T)<=4) struct sample_traits<T>
+{
+	static constexpr bool is_sample=true;
+	static constexpr bool is_integer=true;
+	static constexpr int bits=std::numeric_limits<T>::digits+1;
+	static constexpr int32_t max=std::numeric_limits<T>::max();
+	static constexpr int64_t to_int(const T s) { return s; }
+	static constexpr T from_int(const int64_t v) { return (T)v; }
+};
 
-	// int8_t -> int16_t
-	template<> STATIC_TPL inline const int16_t convert_sample<int8_t,int16_t>(const int8_t sample) { return sample*256; }
+template<> struct sample_traits<int24_t>
+{
+	static constexpr bool is_sample=true;
+	static constexpr bool is_integer=true;
+	static constexpr int bits=24;
+	static constexpr int32_t max=8388607;
+	static constexpr int64_t to_int(const int24_t s) { return s.get(); }
+	static constexpr int24_t from_int(const int64_t v) { int24_t r{}; r.set((int_fast32_t)v); return r; }
+};
 
-	// int8_t -> int24_t
-	//template<> static inline const int24_t convert_sample<int8_t,int24_t>(const int8_t sample) { }
+template<typename T> concept SampleType=sample_traits<T>::is_sample;
 
-	// int8_t -> int32_t
-	//template<> static inline const int32_t convert_sample<int8_t,int32_t>(const int8_t sample) { }
+/*
+ * Converts one sample between any two sample types:
+ *   - integer -> floating point: divides by the integer type's largest value, so +max becomes 1.0
+ *   - floating point -> integer: clips to [-1,1], multiplies by the integer type's largest value and rounds down
+ *   - integer -> integer: shifts left or right by the difference in bits (shifting right rounds down)
+ *   - floating point -> floating point: a plain conversion
+ * The arithmetic is done in double when the floating point type can't hold
+ * every bit of the integer type (e.g. int32_t with float), else in the
+ * floating point type itself.
+ *
+ * Both template arguments must be given, since the destination type can't be
+ * inferred:  convert_sample<int16_t,sample_t>(s)
+ */
+template<SampleType from_sample_t,SampleType to_sample_t> inline to_sample_t convert_sample(const from_sample_t sample)
+{
+	using F=sample_traits<from_sample_t>;
+	using T=sample_traits<to_sample_t>;
 
-	// int8_t -> float
-	template<> STATIC_TPL inline const float convert_sample<int8_t,float>(const int8_t sample) { return ((float)sample)/127.0f; }
-
-	// int8_t -> double
-	//template<> static inline const double convert_sample<int8_t,double>(const int8_t sample) { }
-
-
-// int16_t -> ...
-	// int16_t -> int8_t
-	template<> STATIC_TPL inline const int8_t convert_sample<int16_t,int8_t>(const int16_t sample) { return sample/256; }
-
-	// int16_t -> int16_t
-	template<> STATIC_TPL inline const int16_t convert_sample<int16_t,int16_t>(const int16_t sample) { return sample; }
-
-	// int16_t -> int24_t
-	template<> STATIC_TPL inline const int24_t convert_sample<int16_t,int24_t>(const int16_t sample) { int24_t r; r.set(sample*256); return r; }
-
-	// int16_t -> int32_t
-	template<> STATIC_TPL inline const int32_t convert_sample<int16_t,int32_t>(const int16_t sample) { return sample*65536; }
-
-	// int16_t -> float
-	template<> STATIC_TPL inline const float convert_sample<int16_t,float>(const int16_t sample) { return (float)sample/32767.0f; }
-
-	// int16_t -> double
-	template<> STATIC_TPL inline const double convert_sample<int16_t,double>(const int16_t sample) { return (double)sample/32767.0; }
-
-
-// int24_t -> ...
-	// int24_t -> int8_t
-	//template<> static inline const int8_t convert_sample<int24_t,int8_t>(const int24_t sample) { }
-
-	// int24_t -> int16_t
-	template<> STATIC_TPL inline const int16_t convert_sample<int24_t,int16_t>(const int24_t sample) { return sample.get()>>8; }
-
-	// int24_t -> int24_t
-	template<> STATIC_TPL inline const int24_t convert_sample<int24_t,int24_t>(const int24_t sample) { return sample; }
-
-	// int24_t -> int32_t
-	//template<> static inline const int32_t convert_sample<int24_t,int32_t>(const int24_t sample) { }
-
-	// int24_t -> float
-	template<> STATIC_TPL inline const float convert_sample<int24_t,float>(const int24_t sample) { return sample.get()/8388607.0f; }
-
-	// int24_t -> double
-	//template<> static inline const double convert_sample<int24_t,double>(const int24_t sample) { }
-
-
-// int32_t -> ...
-	// int32_t -> int8_t
-	//template<> static inline const int8_t convert_sample<int32_t,int8_t>(const int32_t sample) { }
-
-	// int32_t -> int16_t
-	template<> STATIC_TPL inline const int16_t convert_sample<int32_t,int16_t>(const int32_t sample) { return sample/65536; }
-
-	// int32_t -> int24_t
-	//template<> static inline const int24_t convert_sample<int32_t,int24_t>(const int32_t sample) { }
-
-	// int32_t -> int32_t
-	template<> STATIC_TPL inline const int32_t convert_sample<int32_t,int32_t>(const int32_t sample) { return sample; }
-
-	// int32_t -> float
-	template<> STATIC_TPL inline const float convert_sample<int32_t,float>(const int32_t sample) { return ((double)sample)/2147483647.0; }
-
-	// int32_t -> double
-	//template<> static inline const double  convert_sample<int32_t,double >(const int32_t sample) { }
-
-
-// float -> ...
-	// float -> int8_t
-	template<> STATIC_TPL inline const int8_t convert_sample<float,int8_t>(const float sample) { return (int8_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*127.0f); }
-
-	// float -> int16_t
-	template<> STATIC_TPL inline const int16_t convert_sample<float,int16_t>(const float sample) { return (int16_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*32767.0f); }
-
-	// float -> int24_t
-	template<> STATIC_TPL inline const int24_t convert_sample<float,int24_t>(const float sample) { int24_t r; r.set((int_fast32_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*8388607.0f)); return r; }
-
-	// float -> int32_t
-	template<> STATIC_TPL inline const int32_t convert_sample<float,int32_t>(const float sample) { return (int32_t) floor((double)(sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample)) * 2147483647.0); }
-
-	// float -> float
-	template<> STATIC_TPL inline const float convert_sample<float,float>(const float sample) { return sample; }
-
-	// float -> double
-	template<> STATIC_TPL inline const double convert_sample<float,double>(const float sample) { return (double)sample; }
-
-
-// double -> ...
-	// double -> int8_t
-	//template<> static inline const int8_t convert_sample<double,int8_t>(const double sample) { }
-
-	// double -> int16_t
-	template<> STATIC_TPL inline const int16_t convert_sample<double,int16_t>(const double sample) { return (int16_t)floor((sample>1.0 ? 1.0 : (sample<-1.0 ? -1.0 : sample))*32767.0); }
-
-	// double -> int24_t
-	//template<> static inline const int24_t convert_sample<double,int24_t>(const double sample) { }
-
-	// double -> int32_t
-	//template<> static inline const int32_t convert_sample<double,int32_t>(const double sample) { }
-
-	// double -> float
-	template<> STATIC_TPL inline const float convert_sample<double,float>(const double sample) { return (float)sample; }
-
-	// double -> double
-	template<> STATIC_TPL inline const double convert_sample<double,double>(const double sample) { return sample; }
+	if constexpr(std::is_same_v<from_sample_t,to_sample_t>)
+		return sample;
+	else if constexpr(!F::is_integer && !T::is_integer)
+		return (to_sample_t)sample;
+	else if constexpr(F::is_integer && !T::is_integer)
+	{
+		using calc_t=std::conditional_t<(F::bits-1>std::numeric_limits<to_sample_t>::digits),double,to_sample_t>;
+		return (to_sample_t)((calc_t)F::to_int(sample)/(calc_t)F::max);
+	}
+	else if constexpr(!F::is_integer && T::is_integer)
+	{
+		using calc_t=std::conditional_t<(T::bits-1>std::numeric_limits<from_sample_t>::digits),double,from_sample_t>;
+		const calc_t s=std::clamp<calc_t>((calc_t)sample,-1,1);
+		return T::from_int((int64_t)std::floor(s*(calc_t)T::max));
+	}
+	else
+	{
+		constexpr int shift=T::bits-F::bits;
+		const int64_t v=F::to_int(sample);
+		if constexpr(shift>=0)
+			return T::from_int(v*(int64_t(1)<<shift));
+		else
+			return T::from_int(v>>(-shift)); // arithmetic shift: rounds down
+	}
+}
 
 
 

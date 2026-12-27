@@ -12,7 +12,7 @@
 
 using namespace std;
 
-typedef vector<pair<string,pair<sample_pos_t,sample_pos_t> > > segments_t;
+using segments_t = vector<pair<string,pair<sample_pos_t,sample_pos_t> > >;
 
 class FBuildFilename
 {
@@ -54,10 +54,10 @@ static const segments_t parse_segment_cues(const CSound &sound,const sample_pos_
 	sample_pos_t start=selectionStart;
 	string filename="";
 	int state=0;
-	for(multimap<sample_pos_t,size_t>::iterator i=timeOrderedCueIndex.begin();i!=timeOrderedCueIndex.end();i++)
+	for(auto &i : timeOrderedCueIndex)
 	{
-		const string cueName=sound.getCueName(i->second);
-		const sample_pos_t time=sound.getCueTime(i->second);
+		const string cueName=sound.getCueName(i.second);
+		const sample_pos_t time=sound.getCueTime(i.second);
 		const char c=cueName[0];
 	
 		switch(state)
@@ -112,7 +112,7 @@ static const segments_t parse_segment_cues(const CSound &sound,const sample_pos_
 	
 	// remove segments with the same start and stop
 	startOver:
-	for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+	for(auto i=segments.begin();i!=segments.end();i++)
 	{
 		if(i->second.first==i->second.second)
 		{

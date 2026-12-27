@@ -27,15 +27,15 @@
 
 #include "TStaticPoolAccesser.h"
 
-template <class pool_element_t,class pool_file_t> class TPoolAccesser : public TStaticPoolAccesser<pool_element_t,pool_file_t>
+template <class pool_element_t> class TPoolAccesser : public TStaticPoolAccesser<pool_element_t>
 {
 public:
 	// ??? I REALLY don't think that I should have to re-typedef these from the base class... but it suppresses the warnings I get with gcc3.1.1
-	typedef typename TStaticPoolAccesser<pool_element_t,pool_file_t>::l_addr_t l_addr_t;
-	typedef typename TStaticPoolAccesser<pool_element_t,pool_file_t>::p_addr_t p_addr_t;
-	typedef typename TStaticPoolAccesser<pool_element_t,pool_file_t>::poolId_t poolId_t;
+	using l_addr_t = typename TStaticPoolAccesser<pool_element_t>::l_addr_t;
+	using p_addr_t = typename TStaticPoolAccesser<pool_element_t>::p_addr_t;
+	using poolId_t = typename TStaticPoolAccesser<pool_element_t>::poolId_t;
 
-	TPoolAccesser(const TStaticPoolAccesser<pool_element_t,pool_file_t> &src);
+	TPoolAccesser(const TStaticPoolAccesser<pool_element_t> &src);
 
 	// space modifier methods
 	void insert(const l_addr_t where,const l_addr_t count);
@@ -47,8 +47,8 @@ public:
 
 
 	// bulk transfer methods
-	void copyData(const l_addr_t destWhere,const TStaticPoolAccesser<pool_element_t,pool_file_t> &src,const l_addr_t srcWhere,const l_addr_t length,const bool appendIfShort=false);
-	void moveData(const l_addr_t destWhere,TPoolAccesser<pool_element_t,pool_file_t> &srcPool,const l_addr_t srcWhere,const l_addr_t count);
+	void copyData(const l_addr_t destWhere,const TStaticPoolAccesser<pool_element_t> &src,const l_addr_t srcWhere,const l_addr_t length,const bool appendIfShort=false);
+	void moveData(const l_addr_t destWhere,TPoolAccesser<pool_element_t> &srcPool,const l_addr_t srcWhere,const l_addr_t count);
 
 
 	// stream-like access methods
@@ -56,7 +56,7 @@ public:
 
 
 	// invalid operations
-	TPoolAccesser<pool_element_t,pool_file_t> &operator=(const TPoolAccesser<pool_element_t,pool_file_t> &rhs);
+	TPoolAccesser<pool_element_t> &operator=(const TPoolAccesser<pool_element_t> &rhs);
 
 };
 

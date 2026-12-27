@@ -31,7 +31,7 @@
 #include <string>
 #include <vector>
 
-typedef void (* TriggerFunc)(void *data);
+using TriggerFunc = void (* )(void *data);
 
 class CTrigger
 {

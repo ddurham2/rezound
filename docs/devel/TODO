@@ -87,7 +87,7 @@
 	- in ddd, step thru a copy/insert action to make sure nothing unexpected is happening
 		- when I was taking a file up above 2gb, I copied a 1.2g selection and it seemed to do something for a long time before growing the clipboard file during the copy action
 
-	- write a little document in PoolFile that explains simply the layout of how PoolFileAccessors do their thing and perhaps a very simplified explination of how TPoolFile does what it does
+	- write a little document in PoolFile that explains simply the layout of how PoolFileAccessors do their thing and perhaps a very simplified explination of how CPoolFile does what it does
 
 	- Need someone like a sound engineer/hobbiest who can create interesting names and settings for presets of the effect
 		- He would also be good to suggest new parameters for the effects
@@ -246,7 +246,7 @@
 
 		- fixed by grouping metadata writes into a memory chunk and writing all that all at once
 			- I didn't notice this being a problem until I upgraded to Mandrake 8.2 with the 2.4.18 kernel, but when closing a large (80megs) file it would write all the meta data to end of the file.  Each write caused a call to ftruncate to make the file a little bigger each write.  ftruncate seemed to be taking quite a longer time than before because the program would seem to have on closing the file.
-				- However, I have avoided the problem for now by change TPoolFile::closeFile to not write the meta data if the file is about to be removed.  
+				- However, I have avoided the problem for now by change CPoolFile::closeFile to not write the meta data if the file is about to be removed.  
 				- I should test this with a later kernel in a few weeks and see if the problem is still there.  If so, I should avoid calling ftruncate so often by preallocating some space.
 
 
@@ -444,7 +444,7 @@
 						- the other implementations would just behave as normal.
 
 	- I could add an advanced mode for copy/cut/paste where the user can choose from multiple clipboards
-		- perhaps one way to implement this would be to have multiple instantiated ASoundClipboard objects in an array one may point to a system clipboard and others to TPoolFile clipboard
+		- perhaps one way to implement this would be to have multiple instantiated ASoundClipboard objects in an array one may point to a system clipboard and others to CPoolFile clipboard
 		- interface:
 			- either advanced mode for copy/cut/paste
 			- or a dropdown list somewhere on the mainform
@@ -460,7 +460,7 @@
 
 	- it is evidently invalid to call ftruncate to make a file bigger if it's on a fat32 mounted device
 		- There is a specific errno that comes back from this, I should test for it and fwrite zeros to make the file bigger
-		- this would be fixed in src/PoolFile/CMultiFile.cpp
+		- this would be fixed in src/PoolFile/CFile.cpp
 
 	- should put a "swap audio between two channels" in the edit menu which would not allow showing the  channel select dialog, but would have a normal dialog allowing the user to selection which two channels to swap data for.. moveData should work as a means of swapping data
 

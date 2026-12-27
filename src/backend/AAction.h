@@ -171,7 +171,7 @@ public:
 
 	// - undoes the action (if canUndo()==curYes && prepareForUndo was true)
 	// - if channel is passed, restores the selection positions from before the action executed if a channel was given to doAction
-	void undoAction(CSoundPlayerChannel *channel=NULL);
+	void undoAction(CSoundPlayerChannel *channel=nullptr);
 
 	const AActionFactory *getFactory() const { return factory; }
 
@@ -262,7 +262,7 @@ protected:
 	// call this if it's needed to clear the saved start/stop selection positions (so it won't restore them after undoActionSizeSafe)
 	void clearSavedSelectionPositions();
 
-private:
+PRIVATE:
 	friend class AActionFactory;
 
 	// - does the action to the sound specified by the action sound this was constructed with

@@ -87,9 +87,9 @@ bool CvoxSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 
 	fprintf(stderr,"devox command line: '%s'\n",cmdLine.c_str());
 
-	FILE *p=popen(cmdLine,"r",NULL);
+	FILE *p=popen(cmdLine,"r",nullptr);
 
-	CRezPoolAccesser *accessers[MAX_CHANNELS]={0};
+	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
 		AFrontendHooks::VoxParameters parameters;
@@ -143,15 +143,15 @@ bool CvoxSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 		if(sound->getLength()>pos)
 			sound->removeSpace(pos,sound->getLength()-pos);
 
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 	}
 	catch(...)
 	{
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 	
@@ -183,9 +183,9 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 
 	setupSIGPIPEHandler();
 
-	FILE *p=popen(cmdLine,"w",NULL);
+	FILE *p=popen(cmdLine,"w",nullptr);
 
-	CRezPoolAccesser *accessers[MAX_CHANNELS]={0};
+	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
 		const unsigned channelCount=sound->getChannelCount();
@@ -214,7 +214,7 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 			while(pos<saveLength)
 			{
 				size_t chunkSize=BUFFER_SIZE;
-				if(pos+chunkSize>saveLength)
+				if(pos+(sample_pos_t)chunkSize>saveLength)
 					chunkSize=saveLength-pos;
 
 				for(unsigned c=0;c<channelCount;c++)
@@ -226,7 +226,7 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 				pos+=chunkSize;
 
 				if(SIGPIPECaught)
-					throw runtime_error(string(__func__)+" -- lame aborted -- check stderr for more information");
+					throw runtime_error(string(__func__)+" -- vox aborted -- check stderr for more information");
 
 				if(fwrite(buffer.data(),sizeof(int16_t)*channelCount,chunkSize,p)!=chunkSize)
 					fprintf(stderr,"%s -- dropped some data while writing\n",__func__);
@@ -243,8 +243,8 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 
 		cancelled:
 
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 
@@ -252,8 +252,8 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 	}
 	catch(...)
 	{
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 
 		pclose(p);
 	

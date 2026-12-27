@@ -29,18 +29,19 @@ class Cold_rezSoundTranslator : public ASoundTranslator
 {
 public:
 	Cold_rezSoundTranslator();
-	virtual ~Cold_rezSoundTranslator();
+	~Cold_rezSoundTranslator() override;
 
-	bool handlesExtension(const string extension,const string filename) const;
-	bool supportsFormat(const string filename) const;
+	bool handlesExtension(const string extension,const string filename) const override;
+	bool supportsFormat(const string filename) const override;
 
-	const vector<string> getFormatNames() const;
-	const vector<vector<string> > getFormatFileMasks() const;
+	const vector<string> getFormatNames() const override;
+	const vector<vector<string> > getFormatFileMasks() const override;
+	const vector<SoundFormat> getFormats() const override; // can only be loaded
 
 protected:
 
-	bool onLoadSound(const string filename,CSound *sound) const;
-	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const;
+	bool onLoadSound(const string filename,CSound *sound) const override;
+	bool onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const override;
 
 private:
 

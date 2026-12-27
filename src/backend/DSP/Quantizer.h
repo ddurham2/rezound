@@ -57,7 +57,8 @@ public:
 
 	const sample_t processSample(const sample_t input) const
 	{
-		return (sample_t)(floorf((float)input/(float)maxSample*quantumCount)*s);
+		// round to the nearest level (flooring was asymmetric around zero)
+		return (sample_t)(roundf((float)input/(float)maxSample*quantumCount)*s);
 	}
 
 private:

@@ -40,10 +40,10 @@ CJACKSoundRecorder::CJACKSoundRecorder() :
 	ASoundRecorder(),
 
 	initialized(false),
-	client(NULL)
+	client(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		input_ports[t]=NULL;
+	for(auto &input_port : input_ports)
+		input_port=nullptr;
 }
 
 CJACKSoundRecorder::~CJACKSoundRecorder()
@@ -59,7 +59,7 @@ void CJACKSoundRecorder::initialize(CSound *sound)
 		try
 		{
 			// try to become a client of the JACK server
-			if((client=jack_client_new((REZOUND_PACKAGE+string("_recording")).c_str()))==NULL) 
+			if((client=jack_client_open((REZOUND_PACKAGE+string("_recording")).c_str(),jack_options_t(JackUseExactName|JackNoStartServer),nullptr))==nullptr) 
 				throw runtime_error(string(__func__)+_(" -- error connecting to jack server -- jackd not running?"));
 
 			// tell the JACK server to call `processAudio()' whenever there is work to be done
@@ -89,7 +89,7 @@ void CJACKSoundRecorder::initialize(CSound *sound)
 
 			// gather output port names in case we need to prompt for them
 			vector<string> outputPortNames;
-			const char **ports=jack_get_ports(client,NULL,NULL,JackPortIsOutput);
+			const char **ports=jack_get_ports(client,nullptr,nullptr,JackPortIsOutput);
 			while(ports && *ports)
 				outputPortNames.push_back(*(ports++));
 			ports-=outputPortNames.size();
@@ -130,7 +130,7 @@ void CJACKSoundRecorder::initialize(CSound *sound)
 		throw(runtime_error(string(__func__)+" -- already initialized"));
 }
 
-#warning see about possibly using the same client for players and recorders... and dont close or open it until a reference count goes to zero
+// TODO: see about possibly using the same client for players and recorders... and dont close or open it until a reference count goes to zero
 
 void CJACKSoundRecorder::deinitialize()
 {
@@ -139,13 +139,13 @@ void CJACKSoundRecorder::deinitialize()
 		jack_deactivate(client);
 		for(unsigned t=0;t<channelCount;t++)
 		{
-			if(input_ports[t]!=NULL)
+			if(input_ports[t]!=nullptr)
 				jack_port_unregister(client,input_ports[t]);
-			input_ports[t]=NULL;
+			input_ports[t]=nullptr;
 		}
 		jack_client_close(client); 
 	}
-	client=NULL;
+	client=nullptr;
 
 	initialized=false;
 	ASoundRecorder::deinitialize();
@@ -159,7 +159,7 @@ void CJACKSoundRecorder::redo()
 
 int CJACKSoundRecorder::processAudio(jack_nframes_t nframes,void *arg)
 {
-	CJACKSoundRecorder *that=(CJACKSoundRecorder *)arg;
+	auto *that=(CJACKSoundRecorder *)arg;
 	try
 	{
 		sample_t * const tempBuffer=that->tempBuffer.data();

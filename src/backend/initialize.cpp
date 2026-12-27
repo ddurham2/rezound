@@ -35,7 +35,7 @@
 #include <CNestedDataFile/CNestedDataFile.h>
 
 #include "ASoundPlayer.h"
-static ASoundPlayer *gSoundPlayer=NULL; // saved value for deinitialize
+static ASoundPlayer *gSoundPlayer=nullptr; // saved value for deinitialize
 
 
 #include "AAction.h"
@@ -77,7 +77,7 @@ bool initializeBackend(ASoundPlayer *&soundPlayer,int argc,char *argv[])
 			sigset_t sig_set;
 			sigemptyset(&sig_set);
 			sigaddset(&sig_set,SIGFPE);
-			sigprocmask(SIG_BLOCK,&sig_set,NULL);
+			sigprocmask(SIG_BLOCK,&sig_set,nullptr);
 		}
 
 
@@ -183,7 +183,6 @@ bool handleMoreBackendArgs(ASoundFileManager *fileManager,int argc,char *argv[])
 			playLoadedWhenDone=true;
 		}
 		else
-#ifdef HAVE_LIBAUDIOFILE
 		// also handle a --raw flag to force the loading of the following argument as a file
 		if(!forceFilenames && strcmp(argv[t],"--raw")==0)
 		{
@@ -206,7 +205,6 @@ bool handleMoreBackendArgs(ASoundFileManager *fileManager,int argc,char *argv[])
 			}
 		}
 		else
-#endif
 		// load as a filename if the first char of the arg is not a '-'
 		if(forceFilenames || argv[t][0]!='-')
 		{ // not a flag
@@ -245,7 +243,7 @@ void deinitializeBackend()
 
 
 	// -- 2
-	if(gSoundPlayer!=NULL)
+	if(gSoundPlayer!=nullptr)
 	{
 		gSoundPlayer->deinitialize();
 		delete gSoundPlayer;
@@ -324,9 +322,7 @@ static void printUsage(const string app)
 {
 	printf("Usage: %s [option | filename]... [-- [filename]...]\n",app.c_str());
 	printf("Options:\n");
-#ifdef HAVE_LIBAUDIOFILE
-	printf("\t--raw filename   load filename interpreted as raw data\n");
-#endif                             
+	printf("\t--raw filename   load filename interpreted as raw data\n");                             
 	printf("\n");              
 	printf("\t--help                   show this help message and exit\n");
 	printf("\t--version                show version information and exit\n");

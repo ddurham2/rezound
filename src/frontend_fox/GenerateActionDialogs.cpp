@@ -123,7 +123,7 @@ FXIMPLEMENT(CGenerateToneDialog,CActionParamDialog,CGenerateToneDialogMap,ARRAYN
 CGenerateToneDialog::CGenerateToneDialog(FXWindow *mainWindow) :
 	CActionParamDialog(mainWindow)
 {
-#warning make some presets
+// TODO: make some presets
 	void *p0=newVertPanel(NULL);
 		void *p1=newHorzPanel(p0);
 			addSlider(p1,

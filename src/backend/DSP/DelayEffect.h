@@ -27,6 +27,8 @@
 
 #include "Delay.h"
 
+#include <vector>
+
 
 /* --- CDSPDelayEffect ----------------------------
  *
@@ -72,7 +74,7 @@ public:
 		tapGains(_tapGains),
 		tapFeedbacks(_tapFeedbacks),
 
-		delays(new TDSPDelay<mix_sample_t>[_tapCount])
+		delays(_tapCount)
 	{
 		// perhaps fill with data from the past not zero for initial delay time number of samples
 		for(size_t t=0;t<tapCount;t++)
@@ -81,7 +83,6 @@ public:
 
 	virtual ~CDSPDelayEffect()
 	{
-		delete [] delays;
 	}
 
 	const mix_sample_t processSample(const mix_sample_t inputSample)
@@ -118,7 +119,7 @@ private:
 	const float *tapGains; // ??? change to unsigned
 	const float *tapFeedbacks;
 
-	TDSPDelay<mix_sample_t> *delays;
+	std::vector<TDSPDelay<mix_sample_t>> delays;
 };
 
 #endif

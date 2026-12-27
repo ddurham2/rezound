@@ -29,6 +29,7 @@ class AFrontendHooks;
 #include <vector>
 
 #include "CSound_defs.h"
+#include "ASoundTranslator.h" // for SoundFormat and SaveOptions
 
 #ifdef ENABLE_LADSPA
 	#include "AActionDialog.h"
@@ -156,53 +157,6 @@ public:
 	virtual bool promptForRawParameters(RawParameters &parameters,bool showLoadRawParameters)=0;
 
 
-	// called when the user is saving an ogg file and compression parameters are needed
-	struct OggCompressionParameters
-	{
-		enum 
-		{
-			brVBR=0, 
-			brQuality=1
-		} method;
-
-		// method==brVBR
-		int minBitRate;
-		int normBitRate;
-		int maxBitRate;
-
-		// method==brQuality
-		float quality;
-	};
-	virtual bool promptForOggCompressionParameters(OggCompressionParameters &parameters)=0;
-
-
-	// called when the user is saving an mp3 file and compression parameters are needed
-	struct Mp3CompressionParameters
-	{
-		enum 
-		{
-			brCBR=0,
-			brABR=1, 
-			brQuality=2
-		} method;
-
-		// method==brCBR
-		int constantBitRate;
-
-		// method==brABR
-		int minBitRate;
-		int normBitRate;
-		int maxBitRate;
-
-		// method==brQuality
-		int quality; // 0(highest quality) -> 9(lowest quality)
-
-		bool useFlagsOnly;
-		string additionalFlags;
-	};
-	virtual bool promptForMp3CompressionParameters(Mp3CompressionParameters &parameters)=0;
-
-
 	// called when the user is loading a vox file and format parameters are needed
 	struct VoxParameters
 	{
@@ -231,25 +185,10 @@ public:
 	virtual bool promptForSaveMIDISampleDump(int &sysExChannel,int &waveformId,int &loopType)=0;
 
 
-	// called when the user is saving an format with libaudiofile
-	struct libaudiofileSaveParameters
-	{
-		int sampleFormat;	// AF_SAMPFMT_xxx
-		int defaultSampleFormatIndex; // of signed, unsigned, float, double
-		int sampleWidth;	// bit rate
-		int defaultSampleWidthIndex; // of 8, 16, 24, 32
-
-		// this is an input value that indicates which compression types are supported
-		// pair: name of compression type, audiofiles enum value for it
-		vector<pair<string,int> > supportedCompressionTypes; 
-
-		int defaultCompressionTypeIndex; // of the items in the vector
-		int compressionType;	// AF_COMPRESSION_xxx
-
-		bool saveCues;
-		bool saveUserNotes;
-	};
-	virtual bool promptForlibaudiofileSaveParameters(libaudiofileSaveParameters &parameters,const string formatName)=0;
+	// called when saving a format whose translator has parameters for the user to choose (see SaveOption)
+	// options holds the current values on entry and the user's choices on return
+	// (return false if the prompt was cancelled)
+	virtual bool promptForSaveOptions(const SoundFormat &format,SaveOptions &options)=0;
 };
 
 #endif

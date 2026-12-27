@@ -88,7 +88,7 @@ bool CCopyCutDeleteEdit::doesWarrantSaving() const
 // ---------------------------------------------
 
 CCopyEditFactory::CCopyEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Copy"),"",channelSelectDialog,NULL,false,false)
+	AActionFactory(N_("Copy"),"",channelSelectDialog,nullptr,false,false)
 {
 }
 
@@ -107,7 +107,7 @@ CCopyCutDeleteEdit *CCopyEditFactory::manufactureAction(const CActionSound *acti
 
 
 CCutEditFactory::CCutEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Cut"),"",channelSelectDialog,NULL)
+	AActionFactory(N_("Cut"),"",channelSelectDialog,nullptr)
 {
 }
 
@@ -126,7 +126,7 @@ CCopyCutDeleteEdit *CCutEditFactory::manufactureAction(const CActionSound *actio
 
 
 CDeleteEditFactory::CDeleteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Delete"),"",channelSelectDialog,NULL)
+	AActionFactory(N_("Delete"),"",channelSelectDialog,nullptr)
 {
 }
 

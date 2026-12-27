@@ -476,7 +476,7 @@ long CMainWindow::onSoundListHotKey(FXObject *sender,FXSelector _sel,void *ptr)
 			}
 			soundList->setCurrentItem(index);
 			soundList->makeItemVisible(soundList->getCurrentItem());
-			return onSoundListChange(NULL,0,(void *)index);
+			return onSoundListChange(NULL,0,(void *)(intptr_t)index);
 		}
 		return 1;
 	}
@@ -502,7 +502,7 @@ long CMainWindow::onSoundListHotKey(FXObject *sender,FXSelector _sel,void *ptr)
 		{
 			soundList->setCurrentItem(index);
 			soundList->makeItemVisible(soundList->getCurrentItem());
-			return onSoundListChange(NULL,0,(void *)index);
+			return onSoundListChange(NULL,0,(void *)(intptr_t)index);
 		}
 		else
 			return 0;
@@ -1458,7 +1458,7 @@ long CMainWindow::onFileAction(FXObject *sender,FXSelector sel,void *ptr)
 
 
 	case ID_EDIT_USERNOTES:
-#warning ??? make this an action?
+// TODO: ??? make this an action?
 		try
 		{
 			CLoadedSound *s=gSoundFileManager->getActive();

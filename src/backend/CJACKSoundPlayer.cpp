@@ -49,10 +49,10 @@ CJACKSoundPlayer::CJACKSoundPlayer() :
 	ASoundPlayer(),
 
 	initialized(false),
-	client(NULL)
+	client(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		output_ports[t]=NULL;
+	for(auto &output_port : output_ports)
+		output_port=nullptr;
 }
 
 CJACKSoundPlayer::~CJACKSoundPlayer()
@@ -72,7 +72,7 @@ void CJACKSoundPlayer::initialize()
 		try
 		{
 			// try to become a client of the JACK server
-			if((client=jack_client_new(REZOUND_PACKAGE))==0) 
+			if((client=jack_client_open(REZOUND_PACKAGE,jack_options_t(JackUseExactName|JackNoStartServer),nullptr))==nullptr) 
 				throw runtime_error(string(__func__)+_(" -- error connecting to jack server -- jackd not running?"));
 
 			// tell the JACK server to call `processAudio()' whenever there is work to be done
@@ -104,7 +104,7 @@ void CJACKSoundPlayer::initialize()
 
 			// gather input port names in case we need to prompt for them
 			vector<string> inputPortNames;
-			const char **ports=jack_get_ports(client,NULL,NULL,JackPortIsInput);
+			const char **ports=jack_get_ports(client,nullptr,nullptr,JackPortIsInput);
 			while(ports && *ports)
 				inputPortNames.push_back(*(ports++));
 			ports-=inputPortNames.size();
@@ -150,17 +150,17 @@ void CJACKSoundPlayer::deinitialize()
 {
 	ASoundPlayer::deinitialize();
 
-	if(client!=NULL)
+	if(client!=nullptr)
 	{
 		jack_deactivate(client);
 		for(unsigned t=0;t<devices[0].channelCount;t++) // device zero only for now
 		{
-			if(output_ports[t]!=NULL)
+			if(output_ports[t]!=nullptr)
 				jack_port_unregister(client,output_ports[t]);
-			output_ports[t]=NULL;
+			output_ports[t]=nullptr;
 		}
 		jack_client_close(client); 
-		client=NULL;
+		client=nullptr;
 	}
 
 	initialized=false;
@@ -184,7 +184,7 @@ int CJACKSoundPlayer::processAudio(jack_nframes_t nframes,void *arg)
  * to memory could page fault and cause disk access.  (same goes for the recorder too)
  */
 
-	CJACKSoundPlayer *that=(CJACKSoundPlayer *)arg;
+	auto *that=(CJACKSoundPlayer *)arg;
 	if(!that->initialized) {
 		return 0;
 	}
@@ -199,7 +199,7 @@ int CJACKSoundPlayer::processAudio(jack_nframes_t nframes,void *arg)
 		const unsigned channelCount=that->devices[0].channelCount;
 		for(unsigned i=0;i<channelCount;i++)
 		{
-			jack_default_audio_sample_t *out=(jack_default_audio_sample_t *)jack_port_get_buffer(that->output_ports[i],nframes);
+			auto *out=(jack_default_audio_sample_t *)jack_port_get_buffer(that->output_ports[i],nframes);
 
 			const sample_t *tt=tempBuffer+i;
 			for(unsigned t=0;t<nframes;t++,tt+=channelCount)
@@ -224,7 +224,7 @@ int CJACKSoundPlayer::processAudio(jack_nframes_t nframes,void *arg)
 
 int CJACKSoundPlayer::sampleRateChanged(jack_nframes_t nframes,void *arg)
 {
-	CJACKSoundPlayer *that=(CJACKSoundPlayer *)arg;
+	auto *that=(CJACKSoundPlayer *)arg;
 
 	that->devices[0].sampleRate=nframes; // ??? this is simply always device zero for now
 	CJACKSoundPlayer::hack_sampleRate=nframes;

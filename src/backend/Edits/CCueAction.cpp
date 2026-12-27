@@ -60,7 +60,7 @@ AAction::CanUndoResults CAddCueAction::canUndo(const CActionSound *actionSound) 
 // -----------------------------------
 
 CAddCueActionFactory::CAddCueActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Add Cue"),"",NULL,dialog,true,false)
+	AActionFactory(N_("Add Cue"),"",nullptr,dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }
@@ -84,7 +84,7 @@ CAddCueAction *CAddCueActionFactory::manufactureAction(const CActionSound *actio
 // -----------------------------------
 
 CAddCueWhilePlayingActionFactory::CAddCueWhilePlayingActionFactory() :
-	AActionFactory(N_("Add Cue While Playing"),"",NULL,NULL,true,false)
+	AActionFactory(N_("Add Cue While Playing"),"",nullptr,nullptr,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }
@@ -96,7 +96,7 @@ CAddCueWhilePlayingActionFactory::~CAddCueWhilePlayingActionFactory()
 CAddCueAction *CAddCueWhilePlayingActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
 {
 	if(actionSound->playPosition==0)
-		return NULL; // this indicates (almost 100%) that they're not playing.. so cancel
+		return nullptr; // this indicates (almost 100%) that they're not playing.. so cancel
 
 	return new CAddCueAction(
 		this,
@@ -140,7 +140,7 @@ AAction::CanUndoResults CRemoveCueAction::canUndo(const CActionSound *actionSoun
 // ----------------------------------- 
 
 CRemoveCueActionFactory::CRemoveCueActionFactory() :
-	AActionFactory(N_("Remove Cue"),"",NULL,NULL,true,false)
+	AActionFactory(N_("Remove Cue"),"",nullptr,nullptr,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }
@@ -199,7 +199,7 @@ AAction::CanUndoResults CReplaceCueAction::canUndo(const CActionSound *actionSou
 // -----------------------------------
 
 CReplaceCueActionFactory::CReplaceCueActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Replace Cue"),"",NULL,dialog,true,false)
+	AActionFactory(N_("Replace Cue"),"",nullptr,dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }
@@ -266,7 +266,7 @@ AAction::CanUndoResults CMoveCueAction::canUndo(const CActionSound *actionSound)
 // -----------------------------------
 
 CMoveCueActionFactory::CMoveCueActionFactory() :
-	AActionFactory(N_("Move Cue"),"",NULL,NULL,false,false)
+	AActionFactory(N_("Move Cue"),"",nullptr,nullptr,false,false)
 {
 	selectionPositionsAreApplicable=false;
 }

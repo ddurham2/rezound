@@ -89,11 +89,10 @@ CSound::CSound() :
 
 	_isModified(true),
 
-	cueAccesser(NULL),
-	adjustCuesOnSpaceChanges(true)
+	cueAccesser(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		peakChunkAccessers[t]=NULL;
+	for(auto &peakChunkAccesser : peakChunkAccessers)
+		peakChunkAccesser=nullptr;
 }
 
 CSound::CSound(const string &_filename,const unsigned _sampleRate,const unsigned _channelCount,const sample_pos_t _size) :
@@ -109,10 +108,10 @@ CSound::CSound(const string &_filename,const unsigned _sampleRate,const unsigned
 
 	_isModified(true),
 
-	cueAccesser(NULL)
+	cueAccesser(nullptr)
 {
-	for(unsigned t=0;t<MAX_CHANNELS;t++)
-		peakChunkAccessers[t]=NULL;
+	for(auto &peakChunkAccesser : peakChunkAccessers)
+		peakChunkAccesser=nullptr;
 
 	try
 	{
@@ -308,7 +307,7 @@ if(dataPos==getLength()-1)
 
 		RPeakChunk ret;
 
-#warning see about using a const CPeakChunkRezPoolAccesser here
+// TODO: see about using a const CPeakChunkRezPoolAccesser here
 		CPeakChunkRezPoolAccesser &peakChunkAccesser=*(peakChunkAccessers[channel]);
 
 		// don't attempt to read from skipped chunks that don't exist
@@ -403,6 +402,25 @@ void CSound::invalidateAllPeakData()
 	createPeakChunkAccessers();
 }
 
+/*
+ * Called after space was added to or removed from a channel at 'where'.  'length' is the amount
+ * of new data now at 'where' (0 when space was removed).  This marks the peak chunks overlapping
+ * [where,where+length] dirty, plus the chunk after them.  Peak chunks further right still describe
+ * audio shifted by up to PEAK_CHUNK_SIZE-1 samples when length isn't a multiple of PEAK_CHUNK_SIZE;
+ * that small drift is tolerated rather than recalculating everything to the end of the channel.
+ */
+void CSound::dirtyPeakChunksAfterSpaceChange(unsigned channel,sample_pos_t where,sample_pos_t length)
+{
+	if(peakChunkAccessers[channel]==nullptr)
+		return;
+	CPeakChunkRezPoolAccesser &peakChunkAccesser=*(peakChunkAccessers[channel]);
+	const sample_pos_t chunkCount=peakChunkAccesser.getSize();
+	const sample_pos_t firstChunk=where/PEAK_CHUNK_SIZE;
+	const sample_pos_t lastChunk=min<sample_pos_t>((where+length)/PEAK_CHUNK_SIZE+1,chunkCount==0 ? 0 : chunkCount-1);
+	for(sample_pos_t t=firstChunk;t<=lastChunk && t<chunkCount;t++)
+		peakChunkAccesser[t].dirty=true;
+}
+
 
 void CSound::addChannel(bool doZeroData)
 {
@@ -419,7 +437,7 @@ void CSound::prvAddChannel(bool addAudioSpaceForNewChannel,bool doZeroData)
 	const string audioPoolName=AUDIO_POOL_NAME+istring(channelCount+1);
 	const string peakChunkPoolName=PEAK_CHUNK_POOL_NAME+istring(channelCount);
 
-	peakChunkAccessers[channelCount]=NULL;
+	peakChunkAccessers[channelCount]=nullptr;
 	bool addedToChannelCount=false;
 	try
 	{
@@ -799,6 +817,8 @@ void CSound::removeSpaceAndMoveDataFromTemp(const bool whichChannels[MAX_CHANNEL
 
 void CSound::removeTempAudioPools(unsigned tempAudioPoolKey)
 {
+	ASSERT_RESIZE_LOCK 
+
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
 	{
 		const string tempAudioPoolName=createTempAudioPoolName(tempAudioPoolKey,t);
@@ -910,7 +930,7 @@ void CSound::addSpaceToChannel(unsigned channel,sample_pos_t where,sample_pos_t 
 
 	CInternalRezPoolAccesser accesser=getAudioInternal(channel);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==NULL ? 0 : peakChunkAccessers[channel]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==nullptr ? 0 : peakChunkAccessers[channel]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(accesser.getSize()+length);
 
 	// modify the audio data pools
@@ -919,7 +939,7 @@ void CSound::addSpaceToChannel(unsigned channel,sample_pos_t where,sample_pos_t 
 	if(doZeroData)
 		accesser.zeroData(where,length);
 
-	if(peakChunkAccessers[channel]!=NULL)
+	if(peakChunkAccessers[channel]!=nullptr)
 	{
 		// add more peak chunks if the needed size is more than we have
 		if(peakChunkCountNeeded>peakChunkCountHave)
@@ -928,11 +948,8 @@ void CSound::addSpaceToChannel(unsigned channel,sample_pos_t where,sample_pos_t 
 			const sample_pos_t insertCount=peakChunkCountNeeded-peakChunkCountHave;
 
 			peakChunkAccessers[channel]->insert(insertWhere,insertCount);
-			for(sample_pos_t t=0;t<insertCount;t++)
-				(*(peakChunkAccessers[channel]))[insertWhere+t].dirty=true;
 		}
-		else // just mark the one we inserted into as dirty
-			(*(peakChunkAccessers[channel]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channel,where,length);
 	}
 }
 
@@ -943,12 +960,12 @@ void CSound::removeSpaceFromChannel(unsigned channel,sample_pos_t where,sample_p
 
 	CInternalRezPoolAccesser accesser=getAudioInternal(channel);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==NULL ? 0 : peakChunkAccessers[channel]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==nullptr ? 0 : peakChunkAccessers[channel]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(accesser.getSize()-length);
 
 	accesser.remove(where,length);
 
-	if(peakChunkAccessers[channel]!=NULL)
+	if(peakChunkAccessers[channel]!=nullptr)
 	{
 		// modify the peak data pools if the size is dropping below the required size 
 		if(peakChunkCountHave>peakChunkCountNeeded)
@@ -959,9 +976,7 @@ void CSound::removeSpaceFromChannel(unsigned channel,sample_pos_t where,sample_p
 			peakChunkAccessers[channel]->remove(removeWhere,removeCount);
 		}	
 
-		// make the a the peak chunk at where recalculate
-		if((where/PEAK_CHUNK_SIZE)<peakChunkAccessers[channel]->getSize())
-			(*(peakChunkAccessers[channel]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channel,where,0);
 	}
 }
 
@@ -987,12 +1002,12 @@ void CSound::moveDataOutOfChannel(unsigned tempAudioPoolKey,unsigned channel,sam
 
 	CInternalRezPoolAccesser srcAccesser=getAudioInternal(channel);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==NULL ? 0 : peakChunkAccessers[channel]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channel]==nullptr ? 0 : peakChunkAccessers[channel]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(srcAccesser.getSize()-length);
 
 	destAccesser.moveData(0,srcAccesser,where,length);
 
-	if(peakChunkAccessers[channel]!=NULL)
+	if(peakChunkAccessers[channel]!=nullptr)
 	{
 		// modify the peak data pools if the size is dropping below the required size 
 		if(peakChunkCountHave>peakChunkCountNeeded)
@@ -1003,9 +1018,7 @@ void CSound::moveDataOutOfChannel(unsigned tempAudioPoolKey,unsigned channel,sam
 			peakChunkAccessers[channel]->remove(removeWhere,removeCount);
 		}
 
-		// make the a the peak chunk at where recalculate
-		if((where/PEAK_CHUNK_SIZE)<peakChunkAccessers[channel]->getSize())
-			(*(peakChunkAccessers[channel]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channel,where,0);
 	}
 }
 
@@ -1016,7 +1029,7 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 
 	CInternalRezPoolAccesser destAccesser=getAudioInternal(channelInAudio);
 
-	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channelInAudio]==NULL ? 0 : peakChunkAccessers[channelInAudio]->getSize();
+	const sample_pos_t peakChunkCountHave=peakChunkAccessers[channelInAudio]==nullptr ? 0 : peakChunkAccessers[channelInAudio]->getSize();
 	const sample_pos_t peakChunkCountNeeded=calcPeakChunkCount(destAccesser.getSize()+length);
 
 	CInternalRezPoolAccesser srcAccesser=getTempDataInternal(tempAudioPoolKey,channelInTempPool);
@@ -1028,7 +1041,7 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 	if(removeTempAudioPool)
 		poolFile.removePool(createTempAudioPoolName(tempAudioPoolKey,channelInTempPool));
 
-	if(peakChunkAccessers[channelInAudio]!=NULL)
+	if(peakChunkAccessers[channelInAudio]!=nullptr)
 	{
 		// add more peak chunks if the needed size is more than we have
 		if(peakChunkCountNeeded>peakChunkCountHave)
@@ -1037,11 +1050,8 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 			const sample_pos_t insertCount=peakChunkCountNeeded-peakChunkCountHave;
 
 			peakChunkAccessers[channelInAudio]->insert(insertWhere,insertCount);
-			for(sample_pos_t t=0;t<insertCount;t++)
-				(*(peakChunkAccessers[channelInAudio]))[insertWhere+t].dirty=true;
 		}
-		else // just mark the one we inserted into as dirty
-			(*(peakChunkAccessers[channelInAudio]))[where/PEAK_CHUNK_SIZE].dirty=true;
+		dirtyPeakChunksAfterSpaceChange(channelInAudio,where,length);
 	}
 
 }
@@ -1072,7 +1082,7 @@ void CSound::mixSound(unsigned channel,sample_pos_t where,const CRezPoolAccesser
 	const sample_pos_t destOffset=where;
 	const unsigned destSampleRate=getSampleRate();
 
-#warning implement using sftChangeTempo now that I have a TTempoChanger DSP block
+// TODO: implement using sftChangeTempo now that I have a TTempoChanger DSP block
 
 	switch(mixMethod)
 	{
@@ -1564,12 +1574,11 @@ const string findWorkDir(const string filename)
 		workingDirs.push_back(CPath(filename).dirName()); // first try the dirname of the given filename
 		workingDirs.push_back(gFallbackWorkDir); // next try to fallback working dir (in the future, this may be a list)
 
-	for(size_t t=0;t<workingDirs.size();t++)
+	for(auto workDir : workingDirs)
 	{ 
-		const string workDir=workingDirs[t];
 		const string testFilename=workDir+CPath::dirDelim+"rezrez842rezrez";
 		FILE *f=fopen(testFilename.c_str(),"wb");
-		if(f!=NULL)
+		if(f!=nullptr)
 		{ // directry is writable
 			fclose(f);
 			remove(testFilename.c_str());
@@ -1621,7 +1630,7 @@ void CSound::createWorkingPoolFile(const string originalFilename,const unsigned 
 	const string workDir=findWorkDir(originalFilename);
 
 	const string workingFilename=GET_WORKING_FILENAME(workDir,originalFilename);
-	PoolFile_t::removeFile(workingFilename);
+	CPoolFile::removeFile(workingFilename);
 	poolFile.openFile(workingFilename,true);
 	removeAllTempAudioPools();
 
@@ -1663,9 +1672,9 @@ bool CSound::createFromWorkingPoolFileIfExists(const string originalFilename,boo
 
 		// look in all possible working spaces 
 		string workingFilename="";
-		for(size_t t=0;t<workingDirs.size();t++)
+		for(const auto &workingDir : workingDirs)
 		{
-			const string f=GET_WORKING_FILENAME(workingDirs[t],originalFilename);
+			const string f=GET_WORKING_FILENAME(workingDir,originalFilename);
 				// ??? and we need to know that if this file is being used by any other loaded file.. then this is not the file and we need to alter the working filename at that point some how.. or just refuse to load the file at all
 			if(CPath(f).exists())
 			{
@@ -1683,7 +1692,7 @@ bool CSound::createFromWorkingPoolFileIfExists(const string originalFilename,boo
 			if(Question(_("File: ")+workingFilename+"\n\n"+_("A temporary file was found indicating that this file was previously being edited when a crash occurred or the process was killed.\n\nDo you wish to attempt to recover from this temporary file (otherwise the file will be deleted)?"),yesnoQues)==noAns)
 			{
 				// ??? doesn't remove other files in the set of files if it was a multi file set >2gb
-				PoolFile_t::removeFile(workingFilename);
+				CPoolFile::removeFile(workingFilename);
 				return(false);
 			}
 		}
@@ -1821,10 +1830,10 @@ void CSound::deletePeakChunkAccessers()
 {
 	if(poolFile.isOpen())
 	{
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
+		for(auto &peakChunkAccesser : peakChunkAccessers)
 		{
-			delete peakChunkAccessers[t];
-			peakChunkAccessers[t]=NULL;
+			delete peakChunkAccesser;
+			peakChunkAccesser=nullptr;
 		}
 	}
 }
@@ -1853,7 +1862,7 @@ void CSound::removeAllTempAudioPools()
 {
 	for(size_t t=0;t<poolFile.getPoolIndexCount();t++)
 	{
-		const PoolFile_t::poolId_t poolId=poolFile.getPoolIdByIndex(t);
+		const CPoolFile::poolId_t poolId=poolFile.getPoolIdByIndex(t);
 		const string _poolName=poolFile.getPoolNameById(poolId);
 		const char *poolName=_poolName.c_str();
 			// ??? since I'm using strstr, string probably needs/has some string searching methods
@@ -1996,7 +2005,7 @@ void CSound::insertCue(size_t index,const string &name,const sample_pos_t time,c
 {
 	if(name.size()>=MAX_SOUND_CUE_NAME_LENGTH-1)
 		throw(runtime_error(string(__func__)+" -- cue name too long"));
-	if(index>cueAccesser->getSize())
+	if(index>(size_t)cueAccesser->getSize())
 		throw(runtime_error(string(__func__)+" -- invalid index: "+istring(index)));
 
 	cueAccesser->insert(index,1);
@@ -2019,7 +2028,7 @@ void CSound::removeCue(size_t index)
 size_t CSound::__default_cue_index;
 bool CSound::containsCue(const string &name,size_t &index) const
 {
-	for(size_t t=0;t<cueAccesser->getSize();t++)
+	for(size_t t=0;t<(size_t)cueAccesser->getSize();t++)
 	{
 		if(strncmp((*cueAccesser)[t].name,name.c_str(),MAX_SOUND_CUE_NAME_LENGTH)==0)
 		{
@@ -2032,7 +2041,7 @@ bool CSound::containsCue(const string &name,size_t &index) const
 
 bool CSound::findCue(const sample_pos_t time,size_t &index) const
 {
-	const map<sample_pos_t,size_t>::const_iterator i=cueIndex.find(time);
+	const auto i=cueIndex.find(time);
 
 	if(i!=cueIndex.end())
 	{
@@ -2048,7 +2057,7 @@ bool CSound::findNearestCue(const sample_pos_t time,size_t &index,sample_pos_t &
 	if(cueIndex.empty())
 		return false;
 
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.lower_bound(time);
+	auto i=cueIndex.lower_bound(time);
 
 	if(i!=cueIndex.begin())
 	{
@@ -2060,11 +2069,11 @@ bool CSound::findNearestCue(const sample_pos_t time,size_t &index,sample_pos_t &
 		}
 		else
 		{
-			map<sample_pos_t,size_t>::const_iterator pi=i;
+			auto pi=i;
 			pi--;
 
-			const sample_pos_t d1=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)pi->first);
-			const sample_pos_t d2=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)i->first);
+			const auto d1=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)pi->first);
+			const auto d2=(sample_pos_t)sample_fpos_fabs((sample_fpos_t)time-(sample_fpos_t)i->first);
 
 			if(d1<d2)
 			{
@@ -2089,7 +2098,7 @@ bool CSound::findNearestCue(const sample_pos_t time,size_t &index,sample_pos_t &
 
 bool CSound::findPrevCue(const sample_pos_t time,size_t &index) const
 {
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.find(time);
+	auto i=cueIndex.find(time);
 	if(i==cueIndex.end())
 		return false;
 
@@ -2101,7 +2110,7 @@ bool CSound::findPrevCue(const sample_pos_t time,size_t &index) const
 
 bool CSound::findNextCue(const sample_pos_t time,size_t &index) const
 {
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.find(time);
+	auto i=cueIndex.find(time);
 	if(i==cueIndex.end())
 		return false;
 
@@ -2118,7 +2127,7 @@ bool CSound::findPrevCueInTime(const sample_pos_t time,size_t &index) const
 		return false;
 
 	// upper_bound returns the element that is greater than the position where 'time' would be inserted if it were
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.upper_bound(time);
+	auto i=cueIndex.upper_bound(time);
 
 	if(i==cueIndex.end())
 	{
@@ -2139,7 +2148,7 @@ bool CSound::findPrevCueInTime(const sample_pos_t time,size_t &index) const
 bool CSound::findNextCueInTime(const sample_pos_t time,size_t &index) const
 {
 	// upper_bound returns the element that is greater than the position where 'time' would be inserted if it were
-	map<sample_pos_t,size_t>::const_iterator i=cueIndex.upper_bound(time);
+	auto i=cueIndex.upper_bound(time);
 
 	if(i!=cueIndex.end())
 	{
@@ -2233,7 +2242,7 @@ void CSound::deleteCueAccesser()
 	if(poolFile.isOpen())
 	{
 		delete cueAccesser;
-		cueAccesser=NULL;
+		cueAccesser=nullptr;
 
 		// update cueIndex
 		cueIndex.clear();
@@ -2244,7 +2253,7 @@ void CSound::rebuildCueIndex()
 {
 	cueIndex.clear();
 
-	for(size_t t=0;t<cueAccesser->getSize();t++)
+	for(size_t t=0;t<(size_t)cueAccesser->getSize();t++)
 		cueIndex.insert(map<sample_pos_t,size_t>::value_type(getCueTime(t),t));
 }
 
@@ -2257,12 +2266,12 @@ const string CSound::getUserNotes() const
 {
 	if(poolFile.containsPool(NOTES_POOL_NAME))
 	{
-		const TStaticPoolAccesser<char,PoolFile_t> a=poolFile.getPoolAccesser<char>(NOTES_POOL_NAME);
+		const TStaticPoolAccesser<char> a=poolFile.getPoolAccesser<char>(NOTES_POOL_NAME);
 
 		string s;
 
 		char buffer[101];
-		for(size_t t=0;t<a.getSize()/100;t++)
+		for(sample_pos_t t=0;t<a.getSize()/100;t++)
 		{
 			a.read(buffer,100);
 			buffer[100]=0;
@@ -2281,38 +2290,8 @@ const string CSound::getUserNotes() const
 
 void CSound::setUserNotes(const string &notes)
 {
-	TPoolAccesser<char,PoolFile_t> a=poolFile.containsPool(NOTES_POOL_NAME) ? poolFile.getPoolAccesser<char>(NOTES_POOL_NAME) : poolFile.createPool<char>(NOTES_POOL_NAME);
+	TPoolAccesser<char> a=poolFile.containsPool(NOTES_POOL_NAME) ? poolFile.getPoolAccesser<char>(NOTES_POOL_NAME) : poolFile.createPool<char>(NOTES_POOL_NAME);
 
 	a.clear();
 	a.write(notes.c_str(),notes.size());
 }
-
-
-// this is the explicit instantiation of the TPoolFile for CSound's purposes 
-template class TPoolFile<sample_pos_t,uint64_t>;
-
-// Some explicit template method instantiations (not sure why some are necessary and some aren't)
-
-/* I'm not sure why, but when I enable float instead of int16_t as the native audio type, it complains that these methods weren't instantiated anywhere when linking .. fine, but I'm not explicitly instantiating them when the type if int16_t either */
-template TStaticPoolAccesser<int16_t,TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::createPool<int16_t>(const string, const bool);
-template TStaticPoolAccesser<int16_t,TPoolFile<sample_pos_t,uint64_t> > const TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<int16_t>(const string) const;
-
-
-#include <TStaticPoolAccesser.h>
-#include <TPoolAccesser.h>
-
-// I fairly certain that these are from calls to getGeneralDataAccesser<int>
-template void TPoolFile<sample_pos_t,uint64_t>::addAccesser<int>(TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-template void TPoolFile<sample_pos_t,uint64_t>::unreferenceCachedBlock<int>(TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-template void TPoolFile<sample_pos_t,uint64_t>::removeAccesser<int>(TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-template void TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> >::cacheBlock(const sample_pos_t) const;
-template void TPoolFile<sample_pos_t,uint64_t>::cacheBlock<int>(sample_pos_t, TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const *);
-
-template TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<int>(const string);
-template TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > const TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<int>(const string) const;
-template TStaticPoolAccesser<int, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::createPool<int>(const string, const bool);
-
-template TStaticPoolAccesser<uint8_t, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<uint8_t>(const string);
-template TStaticPoolAccesser<uint8_t, TPoolFile<sample_pos_t,uint64_t> > const TPoolFile<sample_pos_t,uint64_t>::getPoolAccesser<uint8_t>(const string) const;
-template TStaticPoolAccesser<uint8_t, TPoolFile<sample_pos_t,uint64_t> > TPoolFile<sample_pos_t,uint64_t>::createPool<uint8_t>(const string, const bool);
-

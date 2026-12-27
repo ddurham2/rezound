@@ -24,19 +24,12 @@
 #include "CSoundPlayerChannel.h"
 #include "CSound.h"
 
-CLoadedSound::CLoadedSound(const CLoadedSound &src) :
-	channel(src.channel),
-	sound(src.channel->getSound()),
-	translator(src.translator),
-	filename(src.filename),
-	_isReadOnly(src._isReadOnly)
-{
-}
-
-CLoadedSound::CLoadedSound(const string _filename,CSoundPlayerChannel *_channel,bool __isReadOnly,const ASoundTranslator *_translator) :
-	channel(_channel),
-	sound(_channel->getSound()),
+CLoadedSound::CLoadedSound(const string _filename,std::unique_ptr<CSound> &&_sound,std::unique_ptr<CSoundPlayerChannel> &&_channel,bool __isReadOnly,const ASoundTranslator *_translator) :
+	channel(_channel.get()),
+	sound(_sound.get()),
 	translator(_translator),
+	ownedSound(std::move(_sound)),
+	ownedChannel(std::move(_channel)),
 	filename(_filename),
 	_isReadOnly(__isReadOnly)
 {
@@ -44,8 +37,7 @@ CLoadedSound::CLoadedSound(const string _filename,CSoundPlayerChannel *_channel,
 
 CLoadedSound::~CLoadedSound()
 {
-	clearUndoHistory();
-	delete channel;
+	clearUndoHistory(); // before the sound goes away: destroying an action frees its temp pools in the sound
 }
 
 void CLoadedSound::clearUndoHistory()

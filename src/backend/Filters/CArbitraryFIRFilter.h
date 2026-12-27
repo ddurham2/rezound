@@ -51,12 +51,12 @@ class CArbitraryFIRFilter : public AAction
 {
 public:
 	CArbitraryFIRFilter(const AActionFactory *factory,const CActionSound *actionSound,const float wetdryMix,const CGraphParamValueNodeList &freqResponse,const unsigned kernelLength,const bool removeDelay);
-	virtual ~CArbitraryFIRFilter();
+	~CArbitraryFIRFilter() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float wetdryMix;
@@ -72,9 +72,9 @@ class CArbitraryFIRFilterFactory : public AActionFactory
 {
 public:
 	CArbitraryFIRFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CArbitraryFIRFilterFactory();
+	~CArbitraryFIRFilterFactory() override;
 
-	CArbitraryFIRFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CArbitraryFIRFilter *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

@@ -25,6 +25,8 @@ add_library(backend STATIC
 	ASoundRecorder.h
 	ASoundTranslator.cpp
 	ASoundTranslator.h
+	ClibavSoundTranslator.cpp
+	ClibavSoundTranslator.h
 	AStatusComm.cpp
 	AStatusComm.h
 	CActionParameters.cpp
@@ -35,20 +37,12 @@ add_library(backend STATIC
 	CALSASoundPlayer.h
 	CALSASoundRecorder.cpp
 	CALSASoundRecorder.h
-	CFLACSoundTranslator.cpp
-	CFLACSoundTranslator.h
 	CGraphParamValueNode.cpp
 	CGraphParamValueNode.h
 	CJACKSoundPlayer.cpp
 	CJACKSoundPlayer.h
 	CJACKSoundRecorder.cpp
 	CJACKSoundRecorder.h
-	ClameSoundTranslator.cpp
-	ClameSoundTranslator.h
-	ClibaudiofileSoundTranslator.cpp
-	ClibaudiofileSoundTranslator.h
-	ClibvorbisSoundTranslator.cpp
-	ClibvorbisSoundTranslator.h
 	CLoadedSound.cpp
 	CLoadedSound.h
 	CMacroPlayer.cpp
@@ -340,61 +334,16 @@ endif()
 set(ENABLE_PULSE ${ENABLE_PULSE} CACHE BOOL "Whether to build the pulseaudio method for audio I/O" FORCE)
 
 
-### mp3 ###############################################################
-# TODO work toward using libav.. which I think I have some local mods for that.. might replace libaudiofile too
-execute_process(COMMAND which lame OUTPUT_VARIABLE x OUTPUT_STRIP_TRAILING_WHITESPACE)
-if ("${x}" STREQUAL "")
-	message(WARNING "lame not found on \$PATH -- this is necessary for loading and saving MP3s -- http://lame.sourceforge.net (install: lame OR notlame)")
-endif()
-
-
-
-### libaudiofile ##########################################################
-# deb: libaudiofile-dev
-pkg_import_module(AUDIOFILE audiofile>=0.2.2)
-if (TARGET AUDIOFILE)
-	set(HAVE_LIBAUDIOFILE ON)
-	message(STATUS "Many common audio file formats will be supported")
-else()
-	message(WARNING "libaudiofile not found.  Many common audio file formats will not be supported (install: libaudiofile-dev)")
-endif()
-set(HAVE_LIBAUDIOFILE ${HAVE_LIBAUDIOFILE} CACHE INTERNAL "" FORCE)
-
-
-### ogg/vorbis ##########################################################
-# deb: libogg-dev and libvorbis-dev
-pkg_import_module(VORBIS vorbis)
-pkg_import_module(OGG ogg)
-pkg_import_module(VORBISENC vorbisenc)
-pkg_import_module(VORBISFILE vorbisfile)
-if (TARGET OGG AND TARGET VORBIS AND TARGET VORBISENC AND TARGET VORBISFILE)
-	set(HAVE_LIBOGG ON)
-	set(HAVE_LIBVORBIS ON)
-	set(HAVE_LIBVORBISENC ON)
-	set(HAVE_LIBVORBISFILE ON)
-	message(STATUS "The ogg/vorbis file audio format will be supported")
-else()
-	message(WARNING "libogg, libvorbis, libvorbisenc or libvorbisfile not found.  The ogg/vorbis file audio format will not be supported (install: libogg-dev and libvorbis-dev)")
-endif()
-set(HAVE_LIBOGG ${HAVE_LIBOGG} CACHE INTERNAL "" FORCE)
-set(HAVE_LIBVORBIS ${HAVE_LIBVORBIS} CACHE INTERNAL "" FORCE)
-set(HAVE_LIBVORBISENC ${HAVE_LIBVORBISENC} CACHE INTERNAL "" FORCE)
-set(HAVE_LIBVORBISFILE ${HAVE_LIBVORBISFILE} CACHE INTERNAL "" FORCE)
-
-
-### FLAC ##########################################################
-# deb: libflac-dev and libflac++-dev
-pkg_import_module(FLAC flac)
-pkg_import_module(FLACPP flac++)
-if (TARGET FLAC AND TARGET FLACPP)
-	set(HAVE_LIBFLAC ON)
-	set(HAVE_LIBFLACPP ON)
-	message(STATUS "The flac file audio format will be supported")
-else()
-	message(WARNING "libflac or libflac++ not found.  The flac file audio format will not be supported (install: libflac-dev and libflac++-dev)")
-endif()
-set(HAVE_LIBFLAC ${HAVE_LIBFLAC} CACHE INTERNAL "" FORCE)
-set(HAVE_LIBFLACPP ${HAVE_LIBFLAC} CACHE INTERNAL "" FORCE)
+### FFmpeg (libav*) ######################################################
+# Loads and saves every audio format except the native .rez, raw and VOX.
+# 7.1 is the oldest version supported (Debian 13); 8.0 or later is preferred
+# since 7.1 can write only one CUE= comment to Ogg/FLAC (see ClibavSoundTranslator.cpp)
+# deb: libavformat-dev libavcodec-dev libavutil-dev libswresample-dev
+pkg_import_module(LIBAVFORMAT REQUIRED libavformat>=61.7)
+pkg_import_module(LIBAVCODEC REQUIRED libavcodec>=61.19)
+pkg_import_module(LIBAVUTIL REQUIRED libavutil>=59.39)
+pkg_import_module(LIBSWRESAMPLE REQUIRED libswresample>=5.3)
+message(STATUS "Using FFmpeg (libavformat, libavcodec) for loading and saving audio files")
 
 
 ### fftw ##########################################################
@@ -452,17 +401,9 @@ if (TARGET PULSE)
 	target_link_libraries(backend PULSE)
 endif()
 
-if (TARGET AUDIOFILE)
-	target_link_libraries(backend AUDIOFILE)
-endif()
+target_link_libraries(backend LIBAVFORMAT LIBAVCODEC LIBSWRESAMPLE LIBAVUTIL)
 
-if (TARGET OGG AND TARGET VORBIS AND TARGET VORBISENC AND TARGET VORBISFILE)
-	target_link_libraries(backend OGG VORBIS VORBISENC VORBISFILE)
-endif()
 
-if (TARGET FLAC AND TARGET FLACPP)
-	target_link_libraries(backend FLAC FLACPP)
-endif()
 
 if (TARGET FFTW)
 	target_link_libraries(backend FFTW)

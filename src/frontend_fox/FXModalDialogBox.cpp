@@ -66,7 +66,7 @@ FXModalDialogBox::FXModalDialogBox(FXWindow *owner,const FXString &_title,int w,
 	getFrame()->setFrameStyle(getFrame()->getFrameStyle()|FRAME_RAISED|FRAME_THICK);
 
 		// ??? this doesn't seem to be having any effect... ask mailing list
-#warning fix this
+// TODO: fix this
 	okayButton->setDefault(TRUE);
 
 	// keep the dialog from getting too narrow

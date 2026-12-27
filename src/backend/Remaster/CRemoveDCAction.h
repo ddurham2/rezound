@@ -30,12 +30,12 @@ class CRemoveDCAction : public AAction
 {
 public:
 	CRemoveDCAction(const AActionFactory *factory,const CActionSound *actionSound);
-	virtual ~CRemoveDCAction();
+	~CRemoveDCAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 };
 
@@ -43,9 +43,9 @@ class CRemoveDCActionFactory : public AActionFactory
 {
 public:
 	CRemoveDCActionFactory(AActionDialog *channelSelectDialog);
-	virtual ~CRemoveDCActionFactory();
+	~CRemoveDCActionFactory() override;
 
-	CRemoveDCAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CRemoveDCAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 	const string getExplanation() const;
 };

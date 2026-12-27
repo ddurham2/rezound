@@ -94,7 +94,7 @@ bool CSelectionEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 	sample_pos_t stop=actionSound->stop;
 
 	// convert amount (in seconds) to a number of samples
-	const sample_pos_t samplesAmount=(sample_pos_t)sample_fpos_floor((sample_fpos_t)amount*actionSound->sound->getSampleRate());
+	const auto samplesAmount=(sample_pos_t)sample_fpos_floor((sample_fpos_t)amount*actionSound->sound->getSampleRate());
 
 	switch(selection)
 	{
@@ -226,7 +226,7 @@ void CSelectionEdit::undoActionSizeSafe(const CActionSound *actionSound)
 // -----------------------------------
 
 CSelectionEditFactory::CSelectionEditFactory(Selections _selection) :
-	AActionFactory(gSelectionNames[_selection],_(gSelectionDescriptions[_selection]),NULL,NULL,false,false),
+	AActionFactory(gSelectionNames[_selection],_(gSelectionDescriptions[_selection]),nullptr,nullptr,false,false),
 
 	selection(_selection)
 {
@@ -247,7 +247,7 @@ CSelectionEdit *CSelectionEditFactory::manufactureAction(const CActionSound *act
 // -----------------------------------
 
 CSelectionEditPositionFactory::CSelectionEditPositionFactory() :
-	AActionFactory(N_("Selection Change"),_("Selection Change From Mouse"),NULL,NULL,false,false),
+	AActionFactory(N_("Selection Change"),_("Selection Change From Mouse"),nullptr,nullptr,false,false),
 
 	selectStart(0),
 	selectStop(0)
@@ -268,7 +268,7 @@ CSelectionEdit *CSelectionEditPositionFactory::manufactureAction(const CActionSo
 // -----------------------------------
 
 CGrowOrSlideSelectionEditFactory::CGrowOrSlideSelectionEditFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Grow or Slide Selection"),"",NULL,normalDialog,false,false)
+	AActionFactory(N_("Grow or Slide Selection"),"",nullptr,normalDialog,false,false)
 {
 	selectionPositionsAreApplicable=false;
 }

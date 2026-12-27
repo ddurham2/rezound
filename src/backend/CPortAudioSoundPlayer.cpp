@@ -35,7 +35,7 @@ CPortAudioSoundPlayer::CPortAudioSoundPlayer() :
 	ASoundPlayer(),
 
 	initialized(false),
-	stream(NULL),
+	stream(nullptr),
 	supportsFullDuplex(true)
 {
 	PaError err=Pa_Initialize();
@@ -76,11 +76,11 @@ void CPortAudioSoundPlayer::initialize()
 			static_cast<int>(gDesiredOutputChannelCount),
 			sampleFormat,
 			Pa_GetDeviceInfo(gPortAudioOutputDevice)->defaultLowOutputLatency ,
-			NULL};
+			nullptr};
 
 		err = Pa_OpenStream(
 				&stream,
-				NULL,
+				nullptr,
 				&output,
 				gDesiredOutputSampleRate,
 				gDesiredOutputBufferSize * gDesiredOutputBufferCount,
@@ -109,7 +109,7 @@ void CPortAudioSoundPlayer::initialize()
 
 		if(err!=paNoError) 
 			throw runtime_error(string(__func__)+" -- error opening PortAudio stream -- "+Pa_GetErrorText(err));
-#warning test with some parameters that I know will fail
+// TODO: test with some parameters that I know will fail
 
 				// ??? is PortAudio is not going to make the conversion if it cannot get this exact sample reate
 				// and right now, there is no way in libportaudio to get the sample rate that was obtained... So 
@@ -153,7 +153,7 @@ void CPortAudioSoundPlayer::deinitialize()
 		if(err!=paNoError) 
 			fprintf(stderr,"%s -- error closing PortAudio stream -- %s\n",__func__,Pa_GetErrorText(err));
 
-		stream=NULL;
+		stream=nullptr;
 		initialized=false;
 		fprintf(stderr, "PortAudio player deinitialized\n");
 	}
@@ -184,7 +184,7 @@ int CPortAudioSoundPlayer::PortAudioCallback(const void *inputBuffer,void *outpu
 int CPortAudioSoundPlayer::PortAudioCallback(void *inputBuffer,void *outputBuffer,unsigned long framesPerBuffer,PaTimestamp outTime,void *userData)
 #endif
 {
-	CPortAudioSoundPlayer* that = (CPortAudioSoundPlayer *)userData;
+	auto* that = (CPortAudioSoundPlayer *)userData;
 	if(!that->initialized) {
 		return 0;
 	}

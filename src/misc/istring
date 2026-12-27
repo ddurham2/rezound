@@ -90,12 +90,12 @@
 static std::wstring convertFromString(const std::string &str){
 	std::wstring ret;
 	if(!str.empty()){
-		wchar_t *wtemp=new wchar_t[str.length()+2];
+		auto *wtemp=new wchar_t[str.length()+2];
 #if defined(_WIN32)
 		assert(MultiByteToWideChar(CP_UTF8,0,str.c_str(),(int)str.length(),NULL,0)<(int)(str.length()+1));
 		int count=MultiByteToWideChar(CP_UTF8,0,str.c_str(),(int)str.length(),wtemp,str.length()+1);
 #else			
-		assert((int)mbstowcs(NULL,str.c_str(),0)<(int)(str.length()+1));
+		assert((int)mbstowcs(nullptr,str.c_str(),0)<(int)(str.length()+1));
 		int count=mbstowcs(wtemp,str.c_str(),str.length()+1);
 #endif			
 		if(count>0){
@@ -114,7 +114,7 @@ static std::string convertFromWString(const std::wstring &wstr){
 		assert(WideCharToMultiByte(CP_UTF8,0,wstr.c_str(),(int)wstr.length(),NULL,0,0,NULL)<(int)((wstr.length()+1)*4));
 		int count=WideCharToMultiByte(CP_UTF8,0,wstr.c_str(),(int)wstr.length(),stemp,(wstr.length()+1)*4,0,NULL);
 #else
-		assert(wcstombs(NULL,wstr.c_str(),0)<((wstr.length()+1)*4));
+		assert(wcstombs(nullptr,wstr.c_str(),0)<((wstr.length()+1)*4));
 		int count=wcstombs(stemp,wstr.c_str(),(wstr.length()+1)*4);
 #endif			
 		if(count>0){
@@ -470,7 +470,7 @@ public:
  *
  *	- nor does it make a distinction between "" and NULL which I believe it should
  */
-inline const char * const mnn(const char * const p) { return p==NULL ? "" : p; }
+inline const char * const mnn(const char * const p) { return p==nullptr ? "" : p; }
 
 
 }

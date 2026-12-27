@@ -78,9 +78,9 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 			counter(0)
 		{
 		}
-		virtual ~CBuildFilename() {}
+		~CBuildFilename() override {}
 
-		const string operator()(const string str)
+		const string operator()(const string str) override
 		{
 			return prefix+istring(counter++)+suffix;
 		}
@@ -106,12 +106,12 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	{
 		string msg="These are the track(s) about to be created...\n\n";
 		int counter=1;
-#warning cues on top of each other cause this to get confused
+// TODO: cues on top of each other cause this to get confused
 		sample_fpos_t totalBurnLength=0;
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+		for(const auto &[filename,range] : segments)
 		{
-			const sample_pos_t start=i->second.first;
-			const sample_pos_t stop=i->second.second;
+			const sample_pos_t start=range.first;
+			const sample_pos_t stop=range.second;
 			const sample_pos_t length=stop-start;
 
 			const string trackStr="from "+sound.getTimePosition(start)+" to "+sound.getTimePosition(stop)+" ("+sound.getTimePosition(length)+") as track "+istring(counter++)+"\n";
@@ -166,7 +166,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	{
 		CStatusBar statusBar(_("Writing Data to Burn"),0,(sample_pos_t)((sample_fpos_t)selectionLength/sampleRate*44100),true);
 		sample_pos_t statusTotal=0;
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+		for(auto i=segments.begin();i!=segments.end();i++)
 		{
 			try
 			{
@@ -175,11 +175,11 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 				const sample_pos_t srcStop=i->second.second;
 				const sample_pos_t srcLength=srcStop-srcStart;
 				const sample_fpos_t fDestLength=(sample_fpos_t)srcLength/sampleRate*44100;
-				const sample_pos_t destLength=(sample_pos_t)fDestLength;
+				const auto destLength=(sample_pos_t)fDestLength;
 				const bool paddedForInterpolation=srcStop<(fullLength-8);
 		
 				FILE *f=fopen(filename.c_str(),"w");
-				if(f==NULL)
+				if(f==nullptr)
 					throw runtime_error(string(__func__)+" -- error creating file: "+filename);
 
 				// write out as stereo, 16bit, 44100
@@ -229,11 +229,11 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 				}
 				else
 				{	/* write N number of channels as stereo where N>2 */
-					const CRezPoolAccesser *t_src[MAX_CHANNELS]={0};
+					const CRezPoolAccesser *t_src[MAX_CHANNELS]={nullptr};
 					for(unsigned t=0;t<channelCount;t++)
 						t_src[t]=new CRezPoolAccesser(sound.getAudio(t));
 
-					TSoundStretcher<const CRezPoolAccesser> *src[MAX_CHANNELS]={0};
+					TSoundStretcher<const CRezPoolAccesser> *src[MAX_CHANNELS]={nullptr};
 					for(unsigned t=0;t<channelCount;t++)
 						src[t]=new TSoundStretcher<const CRezPoolAccesser>(*(t_src[t]),srcStart,srcLength,fDestLength,1,0,paddedForInterpolation);
 
@@ -288,7 +288,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 			catch(...)
 			{
 				// remove files that were created
-				for(segments_t::iterator i2=segments.begin();i2!=(i+1);i2++)
+				for(auto i2=segments.begin();i2!=(i+1);i2++)
 					unlink(i2->first.c_str());
 				throw;
 			}
@@ -301,7 +301,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	FILE *f=fopen(TOCFilename.c_str(),"w");
 	try
 	{
-		if(f==NULL)
+		if(f==nullptr)
 		{
 			const int errNO=errno;
 			throw runtime_error(string(__func__)+" -- error creating TOC file -- "+strerror(errNO));
@@ -309,7 +309,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 
 		fprintf(f,"CD_DA\n");
 		fprintf(f,"\n");
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+		for(auto i=segments.begin();i!=segments.end();i++)
 		{
 			fprintf(f,"TRACK AUDIO\n");
 			fprintf(f,"TWO_CHANNEL_AUDIO\n");
@@ -336,8 +336,8 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 		unlink(TOCFilename.c_str());
 
 		// cleanup files
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
-			unlink(i->first.c_str());
+		for(auto &segment : segments)
+			unlink(segment.first.c_str());
 		throw;
 	}
 
@@ -378,8 +378,8 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 
 	// cleanup
 	unlink(TOCFilename.c_str());
-	for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
-		unlink(i->first.c_str());
+	for(auto &segment : segments)
+		unlink(segment.first.c_str());
 
 	return true;
 }
@@ -428,7 +428,7 @@ const string CBurnToCDAction::detectDevice(const string pathTo_cdrdao)
 
 		printf("attemping to run command: %s\n",cmd.c_str());
 		FILE *f=popen(cmd.c_str(),"r");
-		if(f!=NULL)
+		if(f!=nullptr)
 		{
 			char buffer[1024+1];
 			if(fgets(buffer,1024,f))
@@ -573,7 +573,7 @@ void CBurnToCDAction::showStatus(FILE *p)
 // ------------------------------
 
 CBurnToCDActionFactory::CBurnToCDActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Burn to CD"),"",NULL,dialog,false,false)
+	AActionFactory(N_("Burn to CD"),"",nullptr,dialog,false,false)
 {
 }
 

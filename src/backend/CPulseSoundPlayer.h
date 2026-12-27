@@ -26,7 +26,8 @@
 #ifdef ENABLE_PULSE
 
 #include <memory>
-#include "stdx/thread"
+#include <stop_token>
+#include <thread>
 
 #include "ASoundPlayer.h"
 
@@ -37,14 +38,14 @@ class CPulseSoundPlayer : public ASoundPlayer
 public:
 
 	CPulseSoundPlayer();
-	virtual ~CPulseSoundPlayer();
+	~CPulseSoundPlayer() override;
 
-	void initialize();
-	void deinitialize();
-	bool isInitialized() const;
+	void initialize() override;
+	void deinitialize() override;
+	bool isInitialized() const override;
 
-	void aboutToRecord();
-	void doneRecording();
+	void aboutToRecord() override;
+	void doneRecording() override;
 private:
 
 	bool initialized;
@@ -52,9 +53,9 @@ private:
 	//bool supportsFullDuplex;
 	//bool wasInitializedBeforeRecording;
 
-	std::unique_ptr<stdx::thread> playThread;
+	std::unique_ptr<std::jthread> playThread;
 
-	void threadWork();
+	void threadWork(std::stop_token stop);
 };
 
 #endif // ENABLE_PULSE

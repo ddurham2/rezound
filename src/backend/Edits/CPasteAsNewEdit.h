@@ -31,14 +31,14 @@ class CPasteAsNewEdit : public AAction
 {
 public:
 	CPasteAsNewEdit(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *soundFileManager);
-	virtual ~CPasteAsNewEdit();
+	~CPasteAsNewEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const;
+	bool doesWarrantSaving() const override;
 
 private:
 	ASoundFileManager *soundFileManager;
@@ -49,11 +49,11 @@ class CPasteAsNewEditFactory : public AActionFactory
 {
 public:
 	CPasteAsNewEditFactory();
-	virtual ~CPasteAsNewEditFactory();
+	~CPasteAsNewEditFactory() override;
 
-	CPasteAsNewEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteAsNewEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 #endif

@@ -24,6 +24,7 @@
 #include "../../config/common.h"
 
 #include <condition_variable>
+#include <atomic>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -77,8 +78,9 @@ private:
 
 	bool readOpened;
 	bool writeOpened;
-	int readPos;
-	int writePos;
+	// the reader and writer run on different threads, and getSize() reads both from either side
+	std::atomic<int> readPos;
+	std::atomic<int> writePos;
 
 	type *buffer;
 	int bufferSize;
@@ -94,7 +96,7 @@ private:
 	std::condition_variable fullCond;
 	std::condition_variable emptyCond;
 
-	int privateRead(type *buffer,int size,bool block,int &readPos);
+	int privateRead(type *buffer,int size,bool block,std::atomic<int> &readPos);
 
 };
 

@@ -163,7 +163,7 @@ const bool exitReZound(ASoundFileManager *soundFileManager)
 		AActionFactory::macroRecorder.stopRecording();
 
 		// close all opened files
-		while(soundFileManager->getActive()!=NULL)
+		while(soundFileManager->getActive()!=nullptr)
 		{
 			if(!soundFileManager->close(ASoundFileManager::ctSaveYesNoStop))
 				throw EStopClosing();
@@ -193,7 +193,7 @@ void play(ASoundFileManager *soundFileManager,CSoundPlayerChannel::LoopTypes loo
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL)
+		if(loaded!=nullptr)
 			loaded->channel->play(0,loopType,selectionOnly);
 	}
 	catch(exception &e)
@@ -207,7 +207,7 @@ void play(ASoundFileManager *soundFileManager,sample_pos_t position)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL)
+		if(loaded!=nullptr)
 			loaded->channel->play(position);
 	}
 	catch(exception &e)
@@ -221,7 +221,7 @@ void pause(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL)
+		if(loaded!=nullptr)
 			loaded->channel->pause();
 	}
 	catch(exception &e)
@@ -235,7 +235,7 @@ void stop(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL)
+		if(loaded!=nullptr)
 			loaded->channel->stop();
 	}
 	catch(exception &e)
@@ -249,7 +249,7 @@ void jumpToBeginning(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL && loaded->channel->isPlaying())
+		if(loaded!=nullptr && loaded->channel->isPlaying())
 		{
 			CSoundPlayerChannel *channel=loaded->channel;
 			// this doesn't however, clear the data that's already been queued for playing
@@ -267,7 +267,7 @@ void jumpToStartPosition(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL && loaded->channel->isPlaying())
+		if(loaded!=nullptr && loaded->channel->isPlaying())
 		{
 			CSoundPlayerChannel *channel=loaded->channel;
 			channel->setPosition(channel->getStartPosition());
@@ -284,7 +284,7 @@ void jumpToPreviousCue(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL && loaded->channel->isPlaying())
+		if(loaded!=nullptr && loaded->channel->isPlaying())
 		{
 			CSoundPlayerChannel *channel=loaded->channel;
 
@@ -336,7 +336,7 @@ void jumpToNextCue(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *loaded=soundFileManager->getActive();
-		if(loaded!=NULL && loaded->channel->isPlaying())
+		if(loaded!=nullptr && loaded->channel->isPlaying())
 		{
 			CSoundPlayerChannel *channel=loaded->channel;
 
@@ -392,7 +392,7 @@ void undo(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *s=soundFileManager->getActive();
-		if(s!=NULL)
+		if(s!=nullptr)
 		{
 			if(!s->actions.empty())
 			{
@@ -412,7 +412,7 @@ void undo(ASoundFileManager *soundFileManager)
 
 				delete a; // ??? what ever final logic is implemented for undo, it should probably push it onto a redo stack
 
-				soundFileManager->updateAfterEdit(NULL,true);
+				soundFileManager->updateAfterEdit(nullptr,true);
 			}
 			else
 				gStatusComm->beep();
@@ -431,7 +431,7 @@ void clearUndoHistory(ASoundFileManager *soundFileManager)
 	try
 	{
 		CLoadedSound *s=soundFileManager->getActive();
-		if(s!=NULL)
+		if(s!=nullptr)
 		{
 			s->clearUndoHistory();
 			soundFileManager->updateAfterEdit();

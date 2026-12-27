@@ -106,10 +106,10 @@ public:
 		}
 	}
 
-	const sample_t getSample() { return (this->*_getSample)(); }
+	sample_t getSample() { return (this->*_getSample)(); }
 
 	// useful for the next time you create a TSoundStretcher if TSoundStretcher is being used multiple times for chunk divided data
-	const sample_fpos_t getCurrentSrcPosition() const { return (this->*_getCurrentSrcPosition)(); }
+	sample_fpos_t getCurrentSrcPosition() const { return (this->*_getCurrentSrcPosition)(); }
 
 private:
 	const src_type src;
@@ -123,73 +123,73 @@ private:
 	sample_pos_t pos;
 
 	// --- copy ----------------------------
-	const sample_t copy_frameSize1_GetSample()
+	sample_t copy_frameSize1_GetSample()
 	{
 		return(src[pos++]);
 	}
-	const sample_t copy_frameSizeN_GetSample()
+	sample_t copy_frameSizeN_GetSample()
 	{
 		return(src[(pos++)*frameSize+frameOffset]);
 	}
-	const sample_fpos_t copy_GetCurrentSrcPosition() const
+	sample_fpos_t copy_GetCurrentSrcPosition() const
 	{
 		return pos;
 	}
 
 
 	// --- step ----------------------------
-	const sample_t step_frameSize1_GetSample()
+	sample_t step_frameSize1_GetSample()
 	{
 		const sample_t s=src[pos];
 		pos+=step;
 		return(s);
 	}
-	const sample_t step_frameSizeN_GetSample()
+	sample_t step_frameSizeN_GetSample()
 	{
 		const sample_t s=src[pos*frameSize+frameOffset];
 		pos+=step;
 		return(s);
 	}
-	const sample_fpos_t step_GetCurrentSrcPosition() const
+	sample_fpos_t step_GetCurrentSrcPosition() const
 	{
 		return pos;
 	}
 
 
 	// --- scale ---------------------------
-	const sample_t scale_frameSize1_GetSample()
+	sample_t scale_frameSize1_GetSample()
 	{ // only used for border condition cases
 		return(src[(sample_pos_t)(((sample_fpos_t)(pos++)/toLength*(srcLength+1.0))+srcOffset)]);
 	}
-	const sample_t scale_frameSizeN_GetSample()
+	sample_t scale_frameSizeN_GetSample()
 	{ // only used for border condition cases
 		return(src[((sample_pos_t)(((sample_fpos_t)(pos++)/toLength*(srcLength+1.0))+srcOffset))*frameSize+frameOffset]);
 	}
-	const sample_fpos_t scale_GetCurrentSrcPosition() const
+	sample_fpos_t scale_GetCurrentSrcPosition() const
 	{
 		return ((sample_fpos_t)(pos)/toLength*(srcLength+1.0))+srcOffset;
 	}
 
 
 	// --- linearInterpolate ---------------
-	const sample_t linearInterpolate_frameSize1_GetSample()
+	sample_t linearInterpolate_frameSize1_GetSample()
 	{
 		const sample_fpos_t fPos=(((sample_fpos_t)(pos++))/toLength*(srcLength))+srcOffset;
-		const sample_pos_t iPos=(sample_pos_t)fPos;
+		const auto iPos=(sample_pos_t)fPos;
 		const float p2=fPos-iPos;
 		const float p1=1.0-p2;
 		return((sample_t)(p1*src[iPos]+p2*src[iPos+1]));
 	}
-	const sample_t linearInterpolate_frameSizeN_GetSample()
+	sample_t linearInterpolate_frameSizeN_GetSample()
 	{
 		const sample_fpos_t fPos=(((sample_fpos_t)(pos++))/toLength*(srcLength))+srcOffset;
-		const sample_pos_t iPos=(sample_pos_t)fPos;
+		const auto iPos=(sample_pos_t)fPos;
 		const float p2=fPos-iPos;
 		const float p1=1.0-p2;
 		const sample_pos_t pos=iPos*frameSize+frameOffset;
 		return((sample_t)(p1*src[pos]+p2*src[pos+frameSize]));
 	}
-	const sample_fpos_t linearInterpolate_GetCurrentSrcPosition() const
+	sample_fpos_t linearInterpolate_GetCurrentSrcPosition() const
 	{
 		return (((sample_fpos_t)pos)/toLength*(srcLength))+srcOffset;
 	}
@@ -197,10 +197,10 @@ private:
 
 
 
-	typedef const sample_t (TSoundStretcher<src_type>::*getSample_t)();
+	using getSample_t = sample_t (TSoundStretcher<src_type>::*)();
 	getSample_t _getSample;
 
-	typedef const sample_fpos_t (TSoundStretcher<src_type>::*getCurrentSrcPosition_t)() const;
+	using getCurrentSrcPosition_t = sample_fpos_t (TSoundStretcher<src_type>::*)() const;
 	getCurrentSrcPosition_t _getCurrentSrcPosition;
 };
 

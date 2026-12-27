@@ -85,7 +85,7 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	unsigned channelsDoneCount=0;
 	for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
 	{
-		#warning my clipped region finding algorithm needs help.. its finding things which are not region which need to be repaired and  making up data for them
+		// TODO: my clipped region finding algorithm needs help.. its finding things which are not region which need to be repaired and  making up data for them
 		/* However the making up of new data is I believe on the right track.. it needs some tweaking 
 		 * in that it doesn't always create data which is continuous with the original data.
 		 */
@@ -114,7 +114,7 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 			 * - When I do find this clipped region of data, I approximate two lines thru the surrounding correct data on each side of the 
 			 *   flat section and approximate the natural data for the flat section be drawing a bezier curve between those two lines
 			 */
-			sample_pos_t localStart,localStop;
+			sample_pos_t localStart=0,localStop=0;
 			sample_pos_t lessThanZeroSlopeCount=0,zeroSlopeCount=0,greaterThanZeroSlopeCount=0;
 			sample_pos_t pos=start;
 			while((++pos)<=stop)
@@ -223,7 +223,7 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 			 * - Actually, I check for >+threadhold to [-threadhold..+threshold] for a while then <-threshold where threshold is some value relativly near zero
 			 * - ... similar as above
 			 */
-			sample_pos_t localStart,localStop;
+			sample_pos_t localStart=0,localStop=0;
 			sample_pos_t greaterThanZeroSlopeCount=0,zeroSlopeCount=0,lessThanZeroSlopeCount=0;
 			sample_pos_t pos=start;
 			while((++pos)<=stop)
@@ -352,7 +352,7 @@ void CUnclipAction::undoActionSizeSafe(const CActionSound *actionSound)
 // ------------------------------
 
 CUnclipActionFactory::CUnclipActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Unclip (just messing around)"),_("(NOTE: I was just messing around trying this.  It is really useless as is.  I'll work on it later) Unclip is used to fix by guessing the natural shape of a very short\nregions in the audio where the peak of a waveform was clipped"),channelSelectDialog,NULL)
+	AActionFactory(N_("Unclip (just messing around)"),_("(NOTE: I was just messing around trying this.  It is really useless as is.  I'll work on it later) Unclip is used to fix by guessing the natural shape of a very short\nregions in the audio where the peak of a waveform was clipped"),channelSelectDialog,nullptr)
 {
 }
 

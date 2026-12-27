@@ -94,7 +94,7 @@ public:
 };
 
 #include <CNestedDataFile/anytype.h>
-template<> STATIC_TPL const CLFODescription string_to_anytype<CLFODescription>(const string &str,CLFODescription &ret) 
+template<> inline const CLFODescription string_to_anytype<CLFODescription>(const string &str,CLFODescription &ret) 
 {
 	 CNestedDataFile f;
 	 f.parseString(s2at::remove_surrounding_quotes(str));
@@ -102,7 +102,7 @@ template<> STATIC_TPL const CLFODescription string_to_anytype<CLFODescription>(c
 	 return ret;
 }
 
-template<> STATIC_TPL const string anytype_to_string<CLFODescription>(const CLFODescription &any) 
+template<> inline const string anytype_to_string<CLFODescription>(const CLFODescription &any) 
 {
 	CNestedDataFile f; any.writeToFile(&f,"");
 	return "\""+s2at::escape_chars(istring(f.asString()).searchAndReplace("\n"," ",true))+"\"";

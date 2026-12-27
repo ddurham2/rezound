@@ -19,9 +19,13 @@ Before attempting to build ReZound you will need to have (or are encouraged to h
 
 2. Libraries: 
 
-	- libaudiofile v0.2.3 (or later) -- http://www.68k.org/~michael/audiofile/ --
-	Development was done with v0.2.3, but earlier versions above than v0.1.9-0.1 
-	may work as well. audiofile is available on most distributions. 
+	- FFmpeg v7.1 (or later; v8.0 or later recommended) -- https://ffmpeg.org/ -- 
+	ReZound loads and saves every audio file format except its own, raw and VOX 
+	through FFmpeg's libavformat, libavcodec, libavutil and libswresample (Debian/Ubuntu: 
+	libavformat-dev libavcodec-dev libavutil-dev libswresample-dev).  Which formats 
+	can be saved depends on the encoders FFmpeg was built with: MP3 needs libmp3lame, 
+	Ogg Vorbis needs libvorbis and Ogg Opus needs libopus.  FFmpeg 7.1 can save only 
+	one CUE= comment to Ogg and FLAC files, so there ReZound joins the cues into one.
 
 	- libfox v1.0.0 (or later) -- http://www.fox-toolkit.org/ -- The FOX GUI 
 	toolkit, (earlier version may work)
@@ -33,18 +37,8 @@ Before attempting to build ReZound you will need to have (or are encouraged to h
 	- libfftw v3.0.0 (or later) -- http://www.fftw.org -- This is required for 
 	convolution filtering, arbitrary FIR filtering, the frequency analyzer, etc.
 
-	- lame v3.92 (or later) -- http://www.mp3dev.org/mp3 -- It is recommended that 
-	you have lame installed because it provides ReZound with the ability to load and 
-	save .mp3 files.  Some distros name the package: 'notlame'.
-
 	- cdrdao -- http://cdrdao.sourceforge.net/ -- This is require for the "Burn to CD"
 	action
-
-	- libogg, libvorbis, libvorbisfile and libvorbisenc -- http://www.xiph.org/ogg/vorbis/ 
-	These are required for loading and saving .ogg files
-
-	- libFLAC, libFLAC++ -- http://flac.sourceforge.net/ -- These are required for loading
-	and saving FLAC files
 
 	- libSoundTouch -- http://www.surina.net/soundtouch/ This library is required for 
 	the the actions that change pitch without changing tempo and that change tempo without 

@@ -18,8 +18,8 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#warning add a read-only feature to TPoolFile and use it in CrezSoundTranslator::onLoadSound
-#warning add ctrl-mousewheel  perform horizontal zoom into the cursor position (seems like something like this already exists)
+// TODO: add a read-only feature to CPoolFile and use it in CrezSoundTranslator::onLoadSound
+// TODO: add ctrl-mousewheel  perform horizontal zoom into the cursor position (seems like something like this already exists)
 
 #include "../../config/common.h"
 #include "fox_compat.h"
@@ -32,7 +32,6 @@
 #endif
 
 #include <CPath.h>
-DECLARE_STATIC_CPATH // to declare CPath::dirDelim
 
 #include "CMainWindow.h"
 #include "CMetersWindow.h"

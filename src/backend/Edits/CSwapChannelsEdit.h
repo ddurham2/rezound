@@ -30,12 +30,12 @@ class CSwapChannelsEdit : public AAction
 {
 public:
 	CSwapChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound,unsigned channelA,unsigned channelB);
-	virtual ~CSwapChannelsEdit();
+	~CSwapChannelsEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	unsigned channelA,channelB;
@@ -46,12 +46,12 @@ class CSwapChannelsEditFactory : public AActionFactory
 {
 public:
 	CSwapChannelsEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CSwapChannelsEditFactory();
+	~CSwapChannelsEditFactory() override;
 
-	CSwapChannelsEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSwapChannelsEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 protected:
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 #endif

@@ -123,7 +123,7 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 	int err_pipe_ends[2];
 
 	if(pipe(pipe_ends)!=0)
-		return(NULL);
+		return(nullptr);
 
 	if(strcmp(type,"w")==0)
 	{
@@ -133,25 +133,25 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 			if(dup(pipe_ends[0])!=0)
 			{
 				fprintf(stderr,"dup didn't assign to stdin\n");
-				return(NULL);
+				_exit(127);
 			}
 			close(pipe_ends[0]);
 			close(pipe_ends[1]);
 			execlp("/bin/sh","/bin/sh","-c",cmd,NULL);
-			return(NULL); // just to make compiler happy
+			_exit(127); // exec failed: the child must not return into ReZound
 		}
 		else
 		{ /* parent */
 			FILE *pipe_end=fdopen(pipe_ends[1],type);
-			add_piped_process(pid,pipe_end,NULL);
+			add_piped_process(pid,pipe_end,nullptr);
 			close(pipe_ends[0]);
 			return(pipe_end);
 		}
 	}
 	else if(strcmp(type,"r")==0)
 	{
-		if(errStream!=NULL && pipe(err_pipe_ends)!=0)
-			return(NULL);
+		if(errStream!=nullptr && pipe(err_pipe_ends)!=0)
+			return(nullptr);
 
 		/*
 		Using vfork might be better but I wrote it originally
@@ -163,16 +163,16 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 		{ /* child */
 
 			// redirect stdout
-			close(1);
-			dup(pipe_ends[1]); // this will replace file descriptor 1
+			if(dup2(pipe_ends[1],1)==-1)
+				_exit(127);
 			close(pipe_ends[1]);
 			close(pipe_ends[0]);
 
 			// redirect stderr
 			if(errStream)
 			{
-				close(2);
-				dup(err_pipe_ends[1]); // this will replace file descriptor 2
+				if(dup2(err_pipe_ends[1],2)==-1)
+					_exit(127);
 				close(err_pipe_ends[1]);
 				close(err_pipe_ends[0]);
 			}
@@ -180,14 +180,14 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 			// close stdin
 			close(0);
 			execlp("/bin/sh","/bin/sh","-c",cmd,NULL);
-			return(NULL); // just to make compiler happy
+			_exit(127); // exec failed: the child must not return into ReZound
 		}
 		else
 		{ /* parent */
 			FILE *pipe_end=fdopen(pipe_ends[0],type);
 			close(pipe_ends[1]);
 
-			FILE *err_pipe_end=NULL;
+			FILE *err_pipe_end=nullptr;
 			if(errStream)
 			{
 				// make sure we do non-blocking I/O on the err stream
@@ -206,7 +206,7 @@ FILE *mypopen(const char cmd[],const char type[],FILE **errStream)
 		}
 	}
 	else
-		return(NULL);
+		return(nullptr);
 
 }
 
@@ -223,7 +223,7 @@ int mypclose(FILE *p)
 	// close stdout
 	fclose(p);
 
-	if(e!=NULL) // close error stream too
+	if(e!=nullptr) // close error stream too
 		fclose(e);
 
 	waitpid(pid,&statval,0);

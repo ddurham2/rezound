@@ -35,10 +35,10 @@ class CJACKSoundRecorder : public ASoundRecorder
 {
 public:
 	CJACKSoundRecorder();
-	virtual ~CJACKSoundRecorder();
+	~CJACKSoundRecorder() override;
 
-	void initialize(CSound *sound);
-	void deinitialize();
+	void initialize(CSound *sound) override;
+	void deinitialize() override;
 
 	void redo();
 

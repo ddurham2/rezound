@@ -30,12 +30,12 @@ class CSaveAudioFileAction : public AAction
 {
 public:
 	CSaveAudioFileAction(const AActionFactory *factory,const CActionSound *actionSound,const CActionParameters *actionParameters);
-	virtual ~CSaveAudioFileAction();
+	~CSaveAudioFileAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound) {}
-	CanUndoResults canUndo(const CActionSound *actionSound) const { return curNA; }
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override {}
+	CanUndoResults canUndo(const CActionSound *actionSound) const override { return curNA; }
 
 private:
 	const CActionParameters *actionParameters;
@@ -46,9 +46,9 @@ class CSaveAudioFileActionFactory : public AActionFactory
 {
 public:
 	CSaveAudioFileActionFactory();
-	virtual ~CSaveAudioFileActionFactory();
+	~CSaveAudioFileActionFactory() override;
 
-	CSaveAudioFileAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSaveAudioFileAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

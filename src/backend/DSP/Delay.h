@@ -23,6 +23,8 @@
 
 #include "../../config/common.h"
 
+#include <vector>
+
 /* --- TDSPDelay --------------------------------
  *	- This class is uses a circular buffer to delay the input values by a certain delay time
  *	- There are several ways of retrieving samples out of the delay line.
@@ -48,7 +50,6 @@ template<class sample_t> class TDSPDelay
 {
 public:
 	TDSPDelay(const unsigned _maxDelayTime=1) :
-		buffer(NULL),
 		maxDelayTime(0),
 
 		putPos(0)
@@ -62,23 +63,17 @@ public:
 			_maxDelayTime=1;
 
 		maxDelayTime=_maxDelayTime;
-
-		if(buffer!=NULL)
-			delete [] buffer;
-
-		buffer=new sample_t[maxDelayTime]; // expecting an exception on error rather than checking for NULL
+		buffer.assign(maxDelayTime,sample_t());
 		clear();
 	}
 
 	virtual ~TDSPDelay()
 	{
-		if(buffer!=NULL)
-			delete [] buffer;
 	}
 
 	void clear()
 	{
-		memset(buffer,0,maxDelayTime*sizeof(*buffer));
+		std::fill(buffer.begin(),buffer.end(),sample_t());
 		putPos=2*maxDelayTime; // I don't start at zero because getSample(...) subtracts from the positions
 	}
 
@@ -109,19 +104,20 @@ public:
 
 	const sample_t getSample(const float delayTime)
 	{
-		const float fReadPos=putPos-delayTime;
-		const unsigned iReadPos=(unsigned)fReadPos; // floored
+		// Only the fractional part of the delay uses floating point.  (Computing putPos-delayTime
+		// as a float lost precision once putPos passed 2^24, about 6 minutes of audio.)
+		const auto wholeDelay=(unsigned)delayTime; // floored
+		const float fraction=delayTime-wholeDelay;
 
-		const float p2=fReadPos-iReadPos;
-		const float p1=1.0-p2;
-
-		const sample_t s=(sample_t)(p1*buffer[(iReadPos)%maxDelayTime] + p2*buffer[(iReadPos+1)%maxDelayTime]);
+		const sample_t newer=buffer[(putPos-wholeDelay)%maxDelayTime];
+		const sample_t older=buffer[(putPos-wholeDelay-1)%maxDelayTime];
+		const auto s=(sample_t)((1.0f-fraction)*newer + fraction*older);
 		return(s);
 	}
 
 
-private:
-	sample_t *buffer;
+PRIVATE:
+	std::vector<sample_t> buffer;
 	unsigned maxDelayTime;
 	size_t putPos;
 };

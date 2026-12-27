@@ -30,7 +30,6 @@
 #include "settings.h"
 
 #include <CPath.h>
-DECLARE_STATIC_CPATH // to declare CPath::dirDelim
 
 /*
 #include "AboutDialog.h"

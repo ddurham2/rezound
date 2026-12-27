@@ -38,14 +38,14 @@ public:
 	};
 
 	CCopyCutDeleteEdit(const AActionFactory *factory,const CActionSound *actionSound,CCDType type);
-	virtual ~CCopyCutDeleteEdit();
+	~CCopyCutDeleteEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const;
+	bool doesWarrantSaving() const override;
 
 private:
 	CCDType type;
@@ -58,27 +58,27 @@ class CCopyEditFactory : public AActionFactory
 {
 public:
 	CCopyEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CCopyEditFactory();
+	~CCopyEditFactory() override;
 
-	CCopyCutDeleteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CCopyCutDeleteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CCutEditFactory : public AActionFactory
 {
 public:
 	CCutEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CCutEditFactory();
+	~CCutEditFactory() override;
 
-	CCopyCutDeleteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CCopyCutDeleteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CDeleteEditFactory : public AActionFactory
 {
 public:
 	CDeleteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CDeleteEditFactory();
+	~CDeleteEditFactory() override;
 
-	CCopyCutDeleteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CCopyCutDeleteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

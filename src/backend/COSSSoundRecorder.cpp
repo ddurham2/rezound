@@ -188,7 +188,7 @@ void COSSSoundRecorder::initialize(CSound *sound)
 			
 
 			// start record thread
-			recordThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			recordThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 		}
@@ -196,6 +196,7 @@ void COSSSoundRecorder::initialize(CSound *sound)
 		{
 			if(recordThread && recordThread->joinable())
 			{
+				recordThread->request_stop();
 				recordThread->join();
 			}
 			close(audio_fd);
@@ -214,6 +215,7 @@ void COSSSoundRecorder::deinitialize()
 	if(initialized)
 	{
 		// stop record thread
+		recordThread->request_stop();
 		recordThread->join();
 
 		// close OSS audio device (which should cause the read to finish)
@@ -287,7 +289,7 @@ void COSSSoundRecorder::redo()
 */
 }
 
-void COSSSoundRecorder::threadWork()
+void COSSSoundRecorder::threadWork(std::stop_token stop)
 {
 /*
 	bool redoMutexLocked=false;
@@ -299,7 +301,7 @@ void COSSSoundRecorder::threadWork()
 		sample_t _converted_buffer[BUFFER_SIZE_BYTES/sizeof(sample_t)];
 		void *write_buffer;
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 /*
 			redoMutex.lock();

@@ -42,7 +42,7 @@ CPulseSoundPlayer::CPulseSoundPlayer() :
 	ASoundPlayer(),
 
 	initialized(false),
-	stream(NULL)
+	stream(nullptr)
 	//supportsFullDuplex(false),
 	//wasInitializedBeforeRecording(false),
 {
@@ -97,7 +97,7 @@ void CPulseSoundPlayer::initialize()
 			buffattr.maxlength=2*buffattr.tlength;
 
 			int error;
-			if (!(stream = pa_simple_new(NULL, REZOUND_PACKAGE, PA_STREAM_PLAYBACK, NULL, "playback", &ss, NULL, &buffattr, &error))) {
+			if (!(stream = pa_simple_new(nullptr, REZOUND_PACKAGE, PA_STREAM_PLAYBACK, nullptr, "playback", &ss, nullptr, &buffattr, &error))) {
 				throw runtime_error(string(__func__)+" -- error opening Pulse device -- " + pa_strerror(error));
 			}
 
@@ -110,7 +110,7 @@ void CPulseSoundPlayer::initialize()
 			ASoundPlayer::initialize();
 
 			// start play thread
-			playThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			playThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 			fprintf(stderr, "PulseAudio player initialized\n");
@@ -119,12 +119,13 @@ void CPulseSoundPlayer::initialize()
 		{
 			if(playThread && playThread->joinable())
 			{
+				playThread->request_stop();
 				playThread->join();
 			}
 			if(stream)
 			{
 				pa_simple_free(stream);
-				stream=NULL;
+				stream=nullptr;
 			}
 
 			ASoundPlayer::deinitialize();
@@ -142,13 +143,14 @@ void CPulseSoundPlayer::deinitialize()
 		ASoundPlayer::deinitialize();
 
 		// stop play thread
+		playThread->request_stop();
 		playThread->join();
 		
 		// close Pulse audio device
 		if(stream)
 		{
 			pa_simple_free(stream);
-			stream=NULL;
+			stream=nullptr;
 		}
 
 		initialized=false;
@@ -174,7 +176,7 @@ void CPulseSoundPlayer::doneRecording()
 */
 }
 
-void CPulseSoundPlayer::threadWork()
+void CPulseSoundPlayer::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -182,7 +184,7 @@ void CPulseSoundPlayer::threadWork()
 
 		std::vector<sample_t> buffer(BUFFER_SIZE_FRAMES*gDesiredOutputChannelCount*2/*<--padding*/); 
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// can mixChannels throw any exception?
 			mixSoundPlayerChannels(gDesiredOutputChannelCount,buffer.data(),BUFFER_SIZE_FRAMES);

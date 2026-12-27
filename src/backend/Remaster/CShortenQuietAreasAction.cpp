@@ -87,11 +87,11 @@ bool CShortenQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool p
 
 	int state=0;
 	sample_pos_t dQuietBeginPos=start;
-	sample_pos_t dQuietEndPos;
+	sample_pos_t dQuietEndPos=start;	// the end positions and counters are set on entering the states that use them
 	sample_pos_t sQuietBeginPos=0;
-	sample_pos_t sQuietEndPos;
-	sample_pos_t quietCounter;
-	sample_pos_t unquietCounter;
+	sample_pos_t sQuietEndPos=0;
+	sample_pos_t quietCounter=0;
+	sample_pos_t unquietCounter=0;
 	CDSPRMSLevelDetector levelDetector(max((sample_pos_t)1,ms_to_samples(detectorWindow,actionSound->sound->getSampleRate())));
 
 	std::unique_ptr<const CRezPoolAccesser> srces[MAX_CHANNELS];
@@ -242,7 +242,7 @@ void CShortenQuietAreasAction::alterQuietAreaLength(CActionSound *actionSound,sa
 	if(dQuietAreaLength>1)
 	{ // don't do anything that at least doesn't affect two samples
 
-		const sample_pos_t dDeleteLength=(sample_pos_t)sample_fpos_round((sample_fpos_t)dQuietAreaLength*(1.0-shortenFactor));
+		const auto dDeleteLength=(sample_pos_t)sample_fpos_round((sample_fpos_t)dQuietAreaLength*(1.0-shortenFactor));
 		const sample_pos_t dDeletePos=dQuietBeginPos+((dQuietAreaLength-dDeleteLength)/2); // split the different
 		sample_pos_t sDeletePos=sQuietBeginPos+((dQuietAreaLength-dDeleteLength)/2); // same as dDeletePos except mapped into src space instead of dest space
 
@@ -291,7 +291,7 @@ void CShortenQuietAreasAction::undoActionSizeSafe(const CActionSound *actionSoun
 // --------------------------------------------------
 
 CShortenQuietAreasActionFactory::CShortenQuietAreasActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Shorten Quiet Areas"),_("Shorten Quiet Areas with Cues"),NULL,normalDialog)
+	AActionFactory(N_("Shorten Quiet Areas"),_("Shorten Quiet Areas with Cues"),nullptr,normalDialog)
 {
 }
 

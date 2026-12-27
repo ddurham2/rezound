@@ -47,15 +47,15 @@ public:
 	};
 							    // length in seconds
 	CGenerateNoiseAction(const AActionFactory *factory,const CActionSound *actionSound,const double noiseLength,const double volume, const NoiseTypes noiseType, const StereoImage stereoImage,const double maxParticleVelocity); 
-	virtual ~CGenerateNoiseAction();
+	~CGenerateNoiseAction() override;
 	
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
-			#warning this should be defined by the selection, or give the user a choice
+			// TODO: this should be defined by the selection, or give the user a choice
 	const double noiseLength; // length in seconds
 	const double volume;	// multiplier 0(silent) to 1(most loud)
 	const NoiseTypes noiseType;
@@ -104,9 +104,9 @@ class CGenerateNoiseActionFactory : public AActionFactory
 {
 public:
 	CGenerateNoiseActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CGenerateNoiseActionFactory();
+	~CGenerateNoiseActionFactory() override;
 
-	CGenerateNoiseAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CGenerateNoiseAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

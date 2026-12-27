@@ -65,7 +65,7 @@ public:
 
 	enum CloseTypes { ctSaveYesNoStop,ctSaveYesNoCancel,ctSaveNone };
 		// returns false if something was cancelled
-	bool close(CloseTypes closeType,CLoadedSound *closeWhichSound=NULL); // if nothing is passed for closeWhichSound, then the active sound is closed
+	bool close(CloseTypes closeType,CLoadedSound *closeWhichSound=nullptr); // if nothing is passed for closeWhichSound, then the active sound is closed
 
 	void revert();
 	void recordToNew();
@@ -91,13 +91,13 @@ public:
 
 	// is called after an action is performed to update the screen or when the title
 	// bar and other status information of a loaded sound window needs to be modified
-	virtual void updateAfterEdit(CLoadedSound *sound=NULL,bool undoing=false)=0; // if NULL, then use the active one
+	virtual void updateAfterEdit(CLoadedSound *sound=nullptr,bool undoing=false)=0; // if NULL, then use the active one
 
 	// these two methods should be implemented to get and set the positional information (i.e. zoom
 	// factors and scroll positions) of the window with the given sound (or the active one if sound
 	// is not passed in).
-	virtual const map<string,string> getPositionalInfo(CLoadedSound *sound=NULL)=0; // would be 'const' but have to call getActive()
-	virtual void setPositionalInfo(const map<string,string> positionalInfo,CLoadedSound *sound=NULL)=0;
+	virtual const map<string,string> getPositionalInfo(CLoadedSound *sound=nullptr)=0; // would be 'const' but have to call getActive()
+	virtual void setPositionalInfo(const map<string,string> positionalInfo,CLoadedSound *sound=nullptr)=0;
 
 	// returns a list of error messages
 	const vector<string> loadFilesInRegistry();
@@ -122,7 +122,7 @@ private:
 	CNestedDataFile *loadedRegistryFile;
 
 	// returns false if cancelled
-	bool prvOpen(const string filename,bool readOnly,bool registerFilename,bool asRaw=false,const ASoundTranslator *translatorToUse=NULL);
+	bool prvOpen(const string filename,bool readOnly,bool registerFilename,bool asRaw=false,const ASoundTranslator *translatorToUse=nullptr);
 
 	void registerFilename(const string filename);
 	void unregisterFilename(const string filename);

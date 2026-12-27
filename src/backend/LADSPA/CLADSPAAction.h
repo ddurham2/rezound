@@ -40,12 +40,12 @@ class CLADSPAAction : public AAction
 {
 public:
 	CLADSPAAction(const LADSPA_Descriptor *desc,const AActionFactory *factory,const CActionSound *actionSound,const CActionParameters &actionParameters);
-	virtual ~CLADSPAAction();
+	~CLADSPAAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const LADSPA_Descriptor *desc;
@@ -66,9 +66,9 @@ class CLADSPAActionFactory : public AActionFactory
 {
 public:
 	CLADSPAActionFactory(const LADSPA_Descriptor *desc,AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CLADSPAActionFactory();
+	~CLADSPAActionFactory() override;
 
-	CLADSPAAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CLADSPAAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
 	const LADSPA_Descriptor *getDescriptor() const { return desc; }
 

@@ -39,11 +39,9 @@
 #include "MacroActionParamsDialog.h"
 //#include "JACKPortChoiceDialog.h"
 #include "RawParametersDialog.h"
-#include "OggSaveParametersDialog.h"
-#include "Mp3SaveParametersDialog.h"
 #include "VoxOpenParametersDialog.h"
 #include "MIDISampleDumpParametersDialog.h"
-#include "LibaudiofileSaveParametersDialog.h"
+#include "SaveOptionsDialog.h"
 
 #include "../backend/ASoundTranslator.h"
 #include "../backend/AStatusComm.h"
@@ -61,11 +59,8 @@ FrontendHooks::FrontendHooks(MainWindow *_mainWindow) :
 	rezSaveParametersDialog(NULL),
 	//JACKPortChoiceDialog(NULL),
 	rawParametersDialog(NULL),
-	oggSaveParametersDialog(NULL),
-	mp3Dialog(NULL),
 	voxDialog(NULL),
-    midiSampleDumpParametersDialog(NULL),
-    libaudiofileSaveParametersDialog(NULL)
+    midiSampleDumpParametersDialog(NULL)
 {
 	/*
 	JACKPortChoiceDialog=new CJACKPortChoiceDialog(mainWindow);
@@ -83,11 +78,10 @@ FrontendHooks::~FrontendHooks()
 	delete rezSaveParametersDialog;
 	//delete JACKPortChoiceDialog;
 	delete rawParametersDialog;
-	delete oggSaveParametersDialog;
-	delete mp3Dialog;
 	delete voxDialog;
     delete midiSampleDumpParametersDialog;
-    delete libaudiofileSaveParametersDialog;
+	for(auto &[id,dialog]:saveOptionsDialogs)
+		delete dialog;
 }
 
 void FrontendHooks::doSetupAfterBackendIsSetup()
@@ -143,11 +137,8 @@ void FrontendHooks::doSetupAfterBackendIsSetup()
 	rezSaveParametersDialog=new RezSaveParametersDialog(mainWindow);
 	macroActionParamsDialog=new MacroActionParamsDialog(mainWindow);
 	rawParametersDialog=new RawParametersDialog(mainWindow);
-	oggSaveParametersDialog=new OggSaveParametersDialog(mainWindow);
-	mp3Dialog=new Mp3SaveParametersDialog(mainWindow);
 	voxDialog=new VoxOpenParametersDialog(mainWindow);
     midiSampleDumpParametersDialog=new MIDISampleDumpParametersDialog(mainWindow);
-    libaudiofileSaveParametersDialog=new LibaudiofileSaveParametersDialog(mainWindow);
 }
 
 void FrontendHooks::setWhichClipboard(size_t whichClipboard)
@@ -381,16 +372,6 @@ bool FrontendHooks::promptForRawParameters(RawParameters &parameters,bool showLo
 	return rawParametersDialog->show(parameters,showLoadRawParameters);
 }
 
-bool FrontendHooks::promptForOggCompressionParameters(OggCompressionParameters &parameters)
-{
-	return oggSaveParametersDialog->show(parameters);
-}
-
-bool FrontendHooks::promptForMp3CompressionParameters(Mp3CompressionParameters &parameters)
-{
-	return mp3Dialog->show(parameters);
-}
-
 bool FrontendHooks::promptForVoxParameters(VoxParameters &parameters)
 {
 	return voxDialog->show(parameters);
@@ -433,8 +414,11 @@ bool FrontendHooks::promptForSaveMIDISampleDump(int &sysExChannel,int &waveformI
 	return midiSampleDumpParametersDialog->showForSave(sysExChannel,waveformId,loopType);
 }
 
-bool FrontendHooks::promptForlibaudiofileSaveParameters(libaudiofileSaveParameters &parameters,const string formatName)
+bool FrontendHooks::promptForSaveOptions(const SoundFormat &format,SaveOptions &options)
 {
-	return libaudiofileSaveParametersDialog->show(parameters,formatName);
+	SaveOptionsDialog *&dialog=saveOptionsDialogs[format.id];
+	if(!dialog)
+		dialog=new SaveOptionsDialog(mainWindow,format,options);
+	return dialog->show(options);
 }
 

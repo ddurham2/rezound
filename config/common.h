@@ -16,24 +16,11 @@ using namespace std;
 
 #include <stddef.h>
 
-#if defined(__clang__)
-#	define STATIC_TPL
-
-#elif defined(__GNUC__)
-#	ifndef GCC_VERSION
-#		define GCC_VERSION (__GNUC__ * 100 + __GNUC_MINOR__)
-#	endif
-
-// requirement of static template functions changed in gcc-4.3
-#	if GCC_VERSION >= 403
-#		define STATIC_TPL
-#	else
-#		define STATIC_TPL static
-#	endif
+// WORDS_BIGENDIAN is defined on big-endian hosts, for code that must choose
+// at preprocessing time (misc/endian_util.h checks it against std::endian)
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__==__ORDER_BIG_ENDIAN__
+#	define WORDS_BIGENDIAN 1
 #endif
-
-
-
 
 #ifdef __GNUC__ //Using gcc
 # define __func__ __PRETTY_FUNCTION__
@@ -66,6 +53,20 @@ using namespace std;
 #ifdef HAVE_LIBSOUNDTOUCH
 	#define AVAIL_PITCH_CHANGE
 	#define AVAIL_TEMPO_CHANGE
+#endif
+
+
+/* Access specifiers for class members that unit tests need to reach.  Write
+ * PRIVATE: or PROTECTED: instead of private: or protected:, and a test target
+ * can compile with -DPRIVATE=public -DPROTECTED=public to open them up. */
+#ifndef PUBLIC
+	#define PUBLIC public
+#endif
+#ifndef PROTECTED
+	#define PROTECTED protected
+#endif
+#ifndef PRIVATE
+	#define PRIVATE private
 #endif
 
 

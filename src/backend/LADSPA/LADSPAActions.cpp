@@ -31,15 +31,15 @@ const vector<CLADSPAActionFactory *> getLADSPAActionFactories()
 	vector<CLADSPAActionFactory *> v;
 
 	const vector<const LADSPA_Descriptor *> pluginDescriptors=findLADSPAPlugins();
-	for(size_t t=0;t<pluginDescriptors.size();t++)
+	for(auto pluginDescriptor : pluginDescriptors)
 	{
 		// only include plugins that have at least one audio output port
-		for(unsigned i=0;i<pluginDescriptors[t]->PortCount;i++)
+		for(unsigned i=0;i<pluginDescriptor->PortCount;i++)
 		{
-			const LADSPA_PortDescriptor pd=pluginDescriptors[t]->PortDescriptors[i];
+			const LADSPA_PortDescriptor pd=pluginDescriptor->PortDescriptors[i];
 			if(LADSPA_IS_PORT_OUTPUT(pd) && LADSPA_IS_PORT_AUDIO(pd))
 			{
-				v.push_back(new CLADSPAActionFactory(pluginDescriptors[t],NULL,gFrontendHooks->getLADSPAActionDialog(pluginDescriptors[t])));
+				v.push_back(new CLADSPAActionFactory(pluginDescriptor,nullptr,gFrontendHooks->getLADSPAActionDialog(pluginDescriptor)));
 				break;
 			}
 		}

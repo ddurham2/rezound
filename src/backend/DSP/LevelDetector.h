@@ -57,7 +57,8 @@ public:
 	const mix_sample_t readCurrentLevel() const
 	{
 		// ??? I could avoid using sqrt by saying that I return the 'power' and not the 'level' and I would then have to square the value I compare this return value with, instead
-		return (mix_sample_t)sqrt(sumOfSquaredSamples/windowTime);
+		// the running sum can drift slightly below zero from rounding error; sqrt would give NaN
+		return (mix_sample_t)sqrt(max(sumOfSquaredSamples,0.0)/windowTime);
 	}
 
 	void updateLevel(mix_sample_t newSample)
@@ -96,7 +97,7 @@ public:
 		window.clear();
 	}
 
-private:
+PRIVATE:
 
 	TDSPDelay<mix_sample_t> window; // used to know a past set of samples
 	double sumOfSquaredSamples;
@@ -144,14 +145,14 @@ public:
 		window.putSample(newSample);
 	
 		// remove the oldest sample from the histogram
-		map<sample_t,size_t>::iterator i1=histogram.find(oldestSample);
+		auto i1=histogram.find(oldestSample);
 		if(i1->second<=1)
 			histogram.erase(i1);
 		else
 			i1->second--;
 
 		// add the new sample to the hisogram
-		map<sample_t,size_t>::iterator i2=histogram.find(newSample);
+		auto i2=histogram.find(newSample);
 		if(i2!=histogram.end())
 			i2->second++;
 		else

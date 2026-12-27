@@ -26,17 +26,20 @@
 #include "../../config/common.h"
 
 #include <stdexcept>
+#include <type_traits>
 
-#include "TPoolFile.h"
+#include "CPoolFile.h"
 
-template <class pool_element_t,class pool_file_t> class TStaticPoolAccesser
+template <class pool_element_t> class TStaticPoolAccesser : public CPoolAccesserBase
 {
+	// elements are copied to and from the pool file's blocks with memcpy
+	static_assert(std::is_trivially_copyable_v<pool_element_t>,"pool elements must be trivially copyable");
 public:
-	typedef typename pool_file_t::l_addr_t l_addr_t;
-	typedef typename pool_file_t::p_addr_t p_addr_t;
-	typedef typename pool_file_t::poolId_t poolId_t;
+	using l_addr_t = CPoolFile::l_addr_t;
+	using p_addr_t = CPoolFile::p_addr_t;
+	using poolId_t = CPoolFile::poolId_t;
 
-	TStaticPoolAccesser(const TStaticPoolAccesser<pool_element_t,pool_file_t> &src);
+	TStaticPoolAccesser(const TStaticPoolAccesser<pool_element_t> &src);
 	virtual ~TStaticPoolAccesser();
 
 	l_addr_t getSize() const { return poolFile->getPoolSize(poolId)/sizeof(pool_element_t); }
@@ -55,13 +58,13 @@ public:
 	{
 		if(where>endAddress || where<startAddress)
 		{
-			if(poolFile!=NULL)
+			if(poolFile!=nullptr)
 				cacheBlock(where);
 			else
-				throw runtime_error(string(__func__)+" -- TPoolFile object no longer exists");
+				throw runtime_error(string(__func__)+" -- CPoolFile object no longer exists");
 		}
 		dirty=true;
-		return cacheBuffer[where-startAddress];
+		return elements()[where-startAddress];
 	}
 
 	/* !!! NOTE !!!
@@ -75,39 +78,34 @@ public:
 	{
 		if(where>endAddress || where<startAddress)
 		{
-			if(poolFile!=NULL)
+			if(poolFile!=nullptr)
 				cacheBlock(where);
 			else
 				throw runtime_error(string(__func__)+" const -- CPoolFile object no longer exists");
 		}
-		return cacheBuffer[where-startAddress];
+		return elements()[where-startAddress];
 	}
 
 
 
 	// bulk transfer methods
-	void copyData(l_addr_t destWhere,const TStaticPoolAccesser<pool_element_t,pool_file_t> &src,l_addr_t srcWhere,l_addr_t length);
+	void copyData(l_addr_t destWhere,const TStaticPoolAccesser<pool_element_t> &src,l_addr_t srcWhere,l_addr_t length);
 	void zeroData(l_addr_t where,l_addr_t length);
 
 
 	// invalid operations
-	TStaticPoolAccesser<pool_element_t,pool_file_t> &operator=(const TStaticPoolAccesser<pool_element_t,pool_file_t> &rhs);
+	TStaticPoolAccesser<pool_element_t> &operator=(const TStaticPoolAccesser<pool_element_t> &rhs);
 
 
 
 	
-	//friend pool_file_t; // ??? I don't know what the work-around or proper way for doing this is
-	public:
+		public:
 
 
 //protected:
 
-	pool_file_t * const poolFile;
-	const poolId_t poolId;
-
-	mutable l_addr_t startAddress,endAddress;
-	mutable pool_element_t *cacheBuffer;
-	mutable bool dirty;
+	// the cached block's data as elements (see CPoolAccesserBase)
+	pool_element_t *elements() const { return static_cast<pool_element_t *>(cacheBuffer); }
 
 	mutable l_addr_t position;
 
@@ -119,11 +117,7 @@ public:
 //private:
 
 
-	// stuff managed by TPoolFile
-	mutable typename TPoolFile<l_addr_t,p_addr_t>::RCachedBlock *cachedBlock;
-	TStaticPoolAccesser(pool_file_t * _poolFile,poolId_t _poolId);
-
-	void init() const;
+	TStaticPoolAccesser(CPoolFile * _poolFile,poolId_t _poolId);
 
 };
 

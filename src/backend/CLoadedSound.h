@@ -25,6 +25,7 @@
 
 #include <string>
 #include <stack>
+#include <memory>
 
 class AAction;
 class CSound;
@@ -34,10 +35,11 @@ class ASoundTranslator;
 class CLoadedSound
 {
 public:
-											// translator can be NULL
-    CLoadedSound(const string filename,CSoundPlayerChannel *channel,bool isReadOnly,const ASoundTranslator *translator);
-    CLoadedSound(const CLoadedSound &src);
-    virtual ~CLoadedSound();
+	// takes ownership of the sound and of its channel; translator can be NULL
+	CLoadedSound(const string filename,std::unique_ptr<CSound> &&sound,std::unique_ptr<CSoundPlayerChannel> &&channel,bool isReadOnly,const ASoundTranslator *translator);
+	CLoadedSound(const CLoadedSound &src)=delete;
+	CLoadedSound &operator=(const CLoadedSound &src)=delete;
+	virtual ~CLoadedSound();
 
 	void clearUndoHistory();
 
@@ -54,6 +56,10 @@ public:
 	stack<AAction *> actions;
 
 private:
+	// declared in this order so the channel, whose prebuffering thread reads the sound, is destroyed first
+	std::unique_ptr<CSound> ownedSound;
+	std::unique_ptr<CSoundPlayerChannel> ownedChannel;
+
 	string filename;
  	bool _isReadOnly;
 

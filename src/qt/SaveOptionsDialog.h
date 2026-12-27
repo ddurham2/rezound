@@ -1,5 +1,5 @@
 /* 
- * Copyright (C) 2007 - David W. Durham
+ * Copyright (C) 2026 - David W. Durham
  * 
  * This file is part of ReZound, an audio editing application.
  * 
@@ -18,48 +18,32 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
  */
 
-#ifndef Mp3SaveParametersDialog_H__
-#define Mp3SaveParametersDialog_H__
-
-#include <QGroupBox>
+#ifndef SaveOptionsDialog_H__
+#define SaveOptionsDialog_H__
 
 #include "../../config/common.h"
-
 #include "qt_compat.h"
-
-class Mp3SaveParametersDialog;
 
 #include "ActionParam/ActionParamDialog.h"
 
-#include "../backend/AFrontendHooks.h"
+#include "../backend/ASoundTranslator.h"
 
-class Mp3SaveParametersDialog : public ActionParamDialog
+/*
+ * Renders the SaveOptions a translator describes for one format.  One of
+ * these is created for each format the first time it is saved.
+ */
+class SaveOptionsDialog : public ActionParamDialog
 {
 	Q_OBJECT
 public:
-	Mp3SaveParametersDialog(QWidget *mainWindow);
-	virtual ~Mp3SaveParametersDialog(){}
+	SaveOptionsDialog(QWidget *mainWindow,const SoundFormat &format,const SaveOptions &options);
+	virtual ~SaveOptionsDialog(){}
 
-	bool show(AFrontendHooks::Mp3CompressionParameters &parameters);
-
-private Q_SLOTS:
-	void onGroupBoxToggled(bool on);
-	void onUseOnlyFlagsCheckBox_changed();
+	// options holds the values to show on entry and the user's choices on return
+	bool show(SaveOptions &options);
 
 private:
-	QGroupBox *qualityGroupBox;
-		TextParamValue *qualityEdit;
-
-	QGroupBox *CBRGroupBox;
-		ComboTextParamValue *CBRCombo;
-
-	QGroupBox *ABRGroupBox;
-		ComboTextParamValue *minABRCombo;
-		ComboTextParamValue *normalABRCombo;
-		ComboTextParamValue *maxABRCombo;
-
-	TextParamValue *flagsEdit;
-	CheckBoxParamValue *useOnlyFlagsCheckBox;
+	SaveOptions builtWith; // the options the controls were created for
 };
 
 #endif

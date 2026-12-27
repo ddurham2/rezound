@@ -15,7 +15,7 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 
 
-add_executable(test_poolfile test_poolfile.cpp)
+add_executable(test_poolfile test_poolfile.cpp test_cfile.cpp)
 target_link_libraries(test_poolfile 
 	PoolFile
 	gtest_main

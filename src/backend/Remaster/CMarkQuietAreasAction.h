@@ -32,12 +32,12 @@ class CMarkQuietAreasAction : public AAction
 {
 public:
 	CMarkQuietAreasAction(const AActionFactory *factory,const CActionSound *actionSound,const float quietThreshold,const float quietTime,const float unquietTime,const float detectorWindow,const string quietBeginCue,const string quietEndCue);
-	virtual ~CMarkQuietAreasAction();
+	~CMarkQuietAreasAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const float quietThreshold;
@@ -53,9 +53,9 @@ class CMarkQuietAreasActionFactory : public AActionFactory
 {
 public:
 	CMarkQuietAreasActionFactory(AActionDialog *normalDialog);
-	virtual ~CMarkQuietAreasActionFactory();
+	~CMarkQuietAreasActionFactory() override;
 
-	CMarkQuietAreasAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CMarkQuietAreasAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

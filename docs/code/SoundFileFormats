@@ -5,8 +5,8 @@ deriving from ASoundTranslator and performing the necessary logic to read/write 
 the foreign format, translate it into the native format and write into or read out of a given 
 CSound.
 
-The CSound has a TPoolFile object which is used for the working space of all the audio and
-other relevant information.  TPoolFile maps physical space in a file to a contiguous logical address 
+The CSound has a CPoolFile object which is used for the working space of all the audio and
+other relevant information.  CPoolFile maps physical space in a file to a contiguous logical address 
 space and gives methods which simply modify the logical address space to give the appearance of a 
 very quick removal of space or adding of space inserted into the middle of the whole space.
 
@@ -19,16 +19,16 @@ the audio out of the foreign format and use the getAudio's returned TPoolFileAcc
 into the audio pools.  Then if there is any available other data like user notes or cue 
 positions/names there are methods in the CSound class to add that information.
 
-The native .rez ReZound file format is actually just a TPoolFile, so the loading and saving of it
+The native .rez ReZound file format is actually just a CPoolFile, so the loading and saving of it
 requires little work.
 
-TPoolFile is explained more in TPoolFile.cpp/h, but basically it is a container of arbitrary
+CPoolFile is explained more in CPoolFile.cpp/h, but basically it is a container of arbitrary
 data, but manages its space in chunks which allow it to add and remove space very quickly.  
 Hence, delete or adding space anywhere in the sound file is not laborious, as the new space
 can be added physically wherever there is available space, but logically anywhere else, and 
 deleted space just becomes logically unused.  All the data lives on disk, except there is 
-considerable caching which speeds up usual data access.  However, TPoolFile has a higher 
-level of organization called 'pools' in which a TPoolFile is a collection of many pools where
+considerable caching which speeds up usual data access.  However, CPoolFile has a higher 
+level of organization called 'pools' in which a CPoolFile is a collection of many pools where
 ASound maintains PCM data of one channel in a pool named 'Channel 1' and data of another channel
 in 'Channel 2' etc.  Also, format information about the PCM data is in a pool named 'Format'.  
 Calculated peak data is also in pools called 'Peak Channel 1'...
@@ -38,3 +38,39 @@ the current implementation.
 
 
 
+
+
+libav (FFmpeg) translator: custom WAV cue and Ogg Vorbis comment code
+---------------------------------------------------------------------
+ClibavSoundTranslator loads and saves every format except .rez, raw and VOX through FFmpeg.
+A few pieces of it work around what FFmpeg doesn't do; this note explains why they exist and
+when they can be removed.
+
+WAV cues (appendWavCueChunks() and readWavCueChunks()):
+FFmpeg's WAV muxer (checked in FFmpeg 6.1 through 9.1) ignores chapters when saving and writes
+only 'fmt ', 'LIST' (INFO tags, where the user notes go as ICMT) and 'data'.  So after libav
+finishes writing a .wav, the translator appends its own 'cue ' and 'LIST adtl' chunks and fixes
+up the RIFF size.  FFmpeg's demuxer does read cues as chapters, but only when the 'cue ' chunk
+comes after the 'fmt ' chunk, and libaudiofile (which ReZound used before) wrote it before
+'fmt ', so the translator also reads the chunks itself.  ReZound's anchored flag is kept in
+the label as a trailing "|+" (anchored) or "|-", as it was with libaudiofile.
+
+To check whether a newer FFmpeg makes this code unnecessary:
+	ffmpeg -i in-with-cues.wav -map_chapters 0 -c copy out.wav
+then look for a 'cue ' chunk in out.wav, and load src/backend/test/data/old_libaudiofile.wav
+with ffprobe -show_chapters.  If FFmpeg writes the chunk (with labels), the writer can go and
+chapters can be saved through libav, keeping the "|+"/"|-" label convention.  If FFmpeg also
+reads the old file's cues, the reader can go too.
+
+Ogg Vorbis comments (readOggVorbisComments()):
+ReZound always saved each line of the user notes as a separate Vorbis comment, even lines
+without a '=', and FFmpeg drops such comments when reading.  So for Ogg Vorbis files the
+translator reads the comment packet from the Ogg pages itself.  FFmpeg is only used to read
+comments of other formats.
+
+Several CUE= comments (ClibavSoundTranslator::onSaveSound()):
+Before 8.0 (libavformat 62) FFmpeg writes only the last of several comments with the same
+key, so with FFmpeg 7.1 the cues are joined with ';' into one CUE= comment.  This can go when
+FFmpeg 8.0 becomes the minimum.
+
+AIFF markers are neither read nor written by FFmpeg; ReZound does not carry cues in AIFF files.

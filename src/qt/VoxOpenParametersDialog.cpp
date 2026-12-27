@@ -28,7 +28,7 @@
 VoxOpenParametersDialog::VoxOpenParametersDialog(QWidget *mainWindow) :
 	ActionParamDialog(mainWindow)
 {
-	setTitle(N_("Ogg Compression Parameters"));
+	setTitle(N_("Vox Parameters"));
 
 	QWidget *p=newVertPanel(NULL);
 

@@ -95,7 +95,7 @@ void CMakeSymetricAction::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 //
 CMakeSymetricActionFactory::CMakeSymetricActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Make Symetric"),_("Make Symetric For Noise Loops"),channelSelectDialog,NULL)
+	AActionFactory(N_("Make Symetric"),_("Make Symetric For Noise Loops"),channelSelectDialog,nullptr)
 {
 }
 

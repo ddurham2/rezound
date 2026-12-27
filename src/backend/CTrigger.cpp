@@ -32,7 +32,7 @@ void CTrigger::set(TriggerFunc triggerFunc,void *data)
 void CTrigger::unset(TriggerFunc triggerFunc,void *data)
 {
 	std::unique_lock<std::mutex> l(mutex);
-	vector<REvent>::iterator i=find(events.begin(),events.end(),REvent(triggerFunc,data));
+	auto i=find(events.begin(),events.end(),REvent(triggerFunc,data));
 	if(i!=events.end())
 		events.erase(i);
 }
@@ -40,8 +40,8 @@ void CTrigger::unset(TriggerFunc triggerFunc,void *data)
 void CTrigger::trip()
 {
 	std::unique_lock<std::mutex> l(mutex);
-	for(size_t t=0;t<events.size();t++)
-		events[t].triggerFunc(events[t].data);
+	for(auto &event : events)
+		event.triggerFunc(event.data);
 }
 
 

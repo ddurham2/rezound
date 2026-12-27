@@ -41,10 +41,10 @@ public:
 };
 
 //typedef TBasicList<CGraphParamValueNode> CGraphParamValueNodeList;
-typedef vector<CGraphParamValueNode> CGraphParamValueNodeList;
+using CGraphParamValueNodeList = vector<CGraphParamValueNode>;
 
 #include <CNestedDataFile/anytype.h>
-template<> STATIC_TPL const CGraphParamValueNode string_to_anytype<CGraphParamValueNode>(const string &_str,CGraphParamValueNode &ret) 
+template<> inline const CGraphParamValueNode string_to_anytype<CGraphParamValueNode>(const string &_str,CGraphParamValueNode &ret) 
 {
 	const string str=s2at::remove_surrounding_quotes(_str); 
 	const size_t pos=str.find("|"); 
@@ -55,7 +55,7 @@ template<> STATIC_TPL const CGraphParamValueNode string_to_anytype<CGraphParamVa
 	return ret; 
 }
 
-template<> STATIC_TPL const string anytype_to_string<CGraphParamValueNode>(const CGraphParamValueNode &any) 
+template<> inline const string anytype_to_string<CGraphParamValueNode>(const CGraphParamValueNode &any) 
 {
 	return "\""+anytype_to_string<double>(any.x)+"|"+anytype_to_string<double>(any.y)+"\""; 
 }

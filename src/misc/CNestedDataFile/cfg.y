@@ -81,7 +81,7 @@ extern string currentFilename;
 	VERIFY_TYPE(bp,b)		\
 	r=a;				\
 	double x1,x2;			\
-	r->stringValue = strdup( anytype_to_string<double>(string_to_anytype<double>(r->stringValue,x1) o string_to_anytype<double>(b->stringValue,x2)).c_str() );	\
+	r->stringValue = anytype_to_string<double>(string_to_anytype<double>(r->stringValue,x1) o string_to_anytype<double>(b->stringValue,x2));	\
 	delete b;
 
 
@@ -357,7 +357,7 @@ unary_expr
 		else
 		{
 			double x;
-			$$->stringValue=strdup(anytype_to_string<double>(+string_to_anytype<double>($$->stringValue,x)).c_str());
+			$$->stringValue=anytype_to_string<double>(+string_to_anytype<double>($$->stringValue,x));
 		}
 	}
 	| '-' unary_expr
@@ -368,7 +368,7 @@ unary_expr
 		else
 		{
 			double x;
-			$$->stringValue=strdup(anytype_to_string<double>(-string_to_anytype<double>($$->stringValue,x)).c_str());
+			$$->stringValue=anytype_to_string<double>(-string_to_anytype<double>($$->stringValue,x));
 		}
 	}
 	;
@@ -378,7 +378,7 @@ multiplicative_expr
 	: unary_expr { $$=$1; }
 	| multiplicative_expr '*' unary_expr { BINARY_EXPR($$,@1,$1,@3,$3,*) }
 	| multiplicative_expr '/' unary_expr { BINARY_EXPR($$,@1,$1,@3,$3,/) }
-	| multiplicative_expr '%' unary_expr { double x1,x2; VERIFY_TYPE(@1,$1) VERIFY_TYPE(@3,$3) $$=$1; $$->stringValue= strdup( anytype_to_string<double>(fmod(string_to_anytype<double>($$->stringValue,x1),string_to_anytype<double>($3->stringValue,x2))).c_str() ); delete $3; }
+	| multiplicative_expr '%' unary_expr { double x1,x2; VERIFY_TYPE(@1,$1) VERIFY_TYPE(@3,$3) $$=$1; $$->stringValue=anytype_to_string<double>(fmod(string_to_anytype<double>($$->stringValue,x1),string_to_anytype<double>($3->stringValue,x2))); delete $3; }
 	;
 
 

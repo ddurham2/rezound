@@ -60,7 +60,7 @@ void CGenerateNoiseAction::initializePinkNoise(PinkNoise *pink, int numRows)
 static unsigned long generateRandomNumber()
 {
 	// ??? this ain't too random is it?
-	static unsigned long randSeed=time(NULL);
+	static unsigned long randSeed=time(nullptr);
 	randSeed=(randSeed*196314165+907633515);
 	return randSeed;
 }
@@ -135,12 +135,12 @@ double CGenerateNoiseAction::getRandNoiseVal(const int noiseChannel)
 	}
 }
 
-#warning add status bars
+// TODO: add status bars
 bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
 {
 	origLength=actionSound->sound->getLength();
 	const sample_pos_t start=actionSound->start;
-	const sample_pos_t sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
+	const auto sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
 
 	if(sampleCount==0) 
 	{
@@ -156,7 +156,7 @@ bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 	switch(noiseType)
 	{
 		case ntWhite:
-			srand(time(NULL));
+			srand(time(nullptr));
 			break;
 
 		case ntPink:
@@ -176,7 +176,7 @@ bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 			throw runtime_error(string(__func__)+" -- internal error -- unimplemented noiseType: "+istring(noiseType));
 	}
 
-	srand(time(NULL));
+	srand(time(nullptr));
 
 	// build a vector of indexes to the only channels that should be affected
 	vector<unsigned> doChannels;
@@ -246,7 +246,7 @@ AAction::CanUndoResults CGenerateNoiseAction::canUndo(const CActionSound *action
 
 void CGenerateNoiseAction::undoActionSizeSafe(const CActionSound *actionSound)
 {
-	const sample_pos_t sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
+	const auto sampleCount=(sample_pos_t)(noiseLength*actionSound->sound->getSampleRate());
 	actionSound->sound->removeSpace(actionSound->doChannel,actionSound->start,sampleCount,origLength);
 }
 

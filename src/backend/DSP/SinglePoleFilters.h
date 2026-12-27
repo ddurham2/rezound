@@ -23,6 +23,7 @@
 
 #include "../../config/common.h"
 
+#include <numbers>
 #include <math.h>
 
 
@@ -46,7 +47,7 @@ template<class sample_t,class coefficient_t=float> class TDSPSinglePoleLowpassFi
 public:
 	// the cut-off frequency is expressed in a fraction of the sampling rate [0,0.5]
 	TDSPSinglePoleLowpassFilter(const coefficient_t cutoffFreqFraction) :
-		b1(exp(-2.0*M_PI*cutoffFreqFraction)),
+		b1(exp(-2.0*std::numbers::pi*cutoffFreqFraction)),
 		a0(1.0-b1),
 		prevSample(0)
 	{
@@ -85,7 +86,7 @@ template<class sample_t,class coefficient_t=float> class TDSPSinglePoleHighpassF
 public:
 	// the cut-off frequency is expressed in a fraction of the sampling rate [0,0.5]
 	TDSPSinglePoleHighpassFilter(const coefficient_t cutoffFreqFraction) :
-		b1(exp(-2.0*M_PI*cutoffFreqFraction)),
+		b1(exp(-2.0*std::numbers::pi*cutoffFreqFraction)),
 		a0((1.0+b1)/2),
 		a1(-(1.0+b1)/2),
 		prevInputSample(0),
@@ -131,11 +132,11 @@ public:
 	// the band frequency is expressed in a fraction of the sampling rate [0,0.5] as is the band width
 	TDSPBandpassFilter(const coefficient_t bandFreqFraction,const coefficient_t bandWidthFraction) :
 		R(1.0-3.0*bandWidthFraction),
-		K((1.0-2.0*R*cos(2.0*M_PI*bandFreqFraction)+R*R)/(2.0-2.0*cos(2.0*M_PI*bandFreqFraction))),
+		K((1.0-2.0*R*cos(2.0*std::numbers::pi*bandFreqFraction)+R*R)/(2.0-2.0*cos(2.0*std::numbers::pi*bandFreqFraction))),
 		a0(1.0-K),
-		a1(2.0*(K-R)*cos(2.0*M_PI*bandFreqFraction)),
+		a1(2.0*(K-R)*cos(2.0*std::numbers::pi*bandFreqFraction)),
 		a2(R*R-K),
-		b1(2.0*R*cos(2.0*M_PI*bandFreqFraction)),
+		b1(2.0*R*cos(2.0*std::numbers::pi*bandFreqFraction)),
 		b2(-(R*R)),
 		prevInputSample1(0),
 		prevInputSample2(0),
@@ -146,7 +147,7 @@ public:
 
 	const sample_t processSample(const sample_t inputSample)
 	{
-		const sample_t outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
+		const auto outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
 
 		prevOutputSample2=prevOutputSample1;
 		prevOutputSample1=outputSample;
@@ -189,11 +190,11 @@ public:
 	// the band frequency is expressed in a fraction of the sampling rate [0,0.5] as is the band width
 	TDSPNotchFilter(const coefficient_t bandFreqFraction,const coefficient_t bandWidthFraction) :
 		R(1.0-3.0*bandWidthFraction),
-		K((1.0-2.0*R*cos(2.0*M_PI*bandFreqFraction)+R*R)/(2.0-2.0*cos(2.0*M_PI*bandFreqFraction))),
+		K((1.0-2.0*R*cos(2.0*std::numbers::pi*bandFreqFraction)+R*R)/(2.0-2.0*cos(2.0*std::numbers::pi*bandFreqFraction))),
 		a0(K),
-		a1(-2.0*K*cos(2.0*M_PI*bandFreqFraction)),
+		a1(-2.0*K*cos(2.0*std::numbers::pi*bandFreqFraction)),
 		a2(K),
-		b1(2.0*R*cos(2.0*M_PI*bandFreqFraction)),
+		b1(2.0*R*cos(2.0*std::numbers::pi*bandFreqFraction)),
 		b2(-(R*R)),
 		prevInputSample1(0),
 		prevInputSample2(0),
@@ -204,7 +205,7 @@ public:
 
 	const sample_t processSample(const sample_t inputSample)
 	{
-		const sample_t outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
+		const auto outputSample=(sample_t)(a0*inputSample+a1*prevInputSample1+a2*prevInputSample2+b1*prevOutputSample1+b2*prevOutputSample2);
 
 		prevOutputSample2=prevOutputSample1;
 		prevOutputSample1=outputSample;

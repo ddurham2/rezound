@@ -52,7 +52,7 @@ CLADSPAAction::CLADSPAAction(const LADSPA_Descriptor *_desc,const AActionFactory
 	soundFileManager(actionParameters.getSoundFileManager()),
 
 	restoreChannelsTempAudioPoolKey(-1),
-	origSound(NULL)
+	origSound(nullptr)
 {
 	//channelMapping.print();
 	for(unsigned t=0;t<desc->PortCount;t++)
@@ -72,7 +72,10 @@ CLADSPAAction::CLADSPAAction(const LADSPA_Descriptor *_desc,const AActionFactory
 CLADSPAAction::~CLADSPAAction()
 {
 	if(restoreChannelsTempAudioPoolKey!=-1)
+	{
+		CSoundLocker sl(origSound,true); // removing pools needs the exclusive lock (see ~AAction)
 		origSound->removeTempAudioPools(restoreChannelsTempAudioPoolKey);
+	}
 }
 
 #define BUFFER_SIZE 16384
@@ -166,7 +169,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	for(unsigned t=0;t<actionSound->sound->getChannelCount();t++)
 		destChannelsWrittenTo.push_back(0);
 
-	const sample_pos_t chunkCount=(sample_pos_t)sample_fpos_ceil((sample_fpos_t)selectionLength/BUFFER_SIZE);
+	const auto chunkCount=(sample_pos_t)sample_fpos_ceil((sample_fpos_t)selectionLength/BUFFER_SIZE);
 
 	for(unsigned a=0;a<channelMapping.inputMappings.size();a++)
 	{
@@ -377,22 +380,22 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	{
 		const vector<CPluginMapping::RInputDesc> &passThru=channelMapping.passThrus[destChannel];
 
-		for(unsigned t=0;t<passThru.size();t++)
+		for(const auto &t : passThru)
 		{
 			const CRezPoolAccesser src=
-				(passThru[t].soundFileManagerIndex==actionSoundIndex && passThru[t].channel<origActionSoundChannelCount)
+				(t.soundFileManagerIndex==actionSoundIndex && t.channel<origActionSoundChannelCount)
 					?
-					actionSound->sound->getTempAudio(tempAudioPoolKey,passThru[t].channel)
+					actionSound->sound->getTempAudio(tempAudioPoolKey,t.channel)
 					:
-					soundFileManager->getSound(passThru[t].soundFileManagerIndex)->sound->getAudio(passThru[t].channel)
+					soundFileManager->getSound(t.soundFileManagerIndex)->sound->getAudio(t.channel)
 				;
 
-			const float gain=passThru[t].gain;
+			const float gain=t.gain;
 			
 			sample_pos_t srcPosition;
 			sample_pos_t srcStartPosition;
 			sample_pos_t srcStopPosition;
-			if(passThru[t].soundFileManagerIndex==actionSoundIndex) // if it's the action sound, then that's also the destination
+			if(t.soundFileManagerIndex==actionSoundIndex) // if it's the action sound, then that's also the destination
 			{
 				srcStartPosition=0;
 				srcStopPosition=selectionLength-1;
@@ -401,9 +404,9 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 			else
 			{
 				// use some or all of the sound
-				if(passThru[t].howMuch==CPluginMapping::RInputDesc::hmSelection)
+				if(t.howMuch==CPluginMapping::RInputDesc::hmSelection)
 				{
-					CSoundPlayerChannel *ch=soundFileManager->getSound(passThru[t].soundFileManagerIndex)->channel;
+					CSoundPlayerChannel *ch=soundFileManager->getSound(t.soundFileManagerIndex)->channel;
 					srcStartPosition=ch->getStartPosition();
 					srcStopPosition=ch->getStopPosition();
 					srcPosition=srcStartPosition;
@@ -411,7 +414,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 				else // hmAll
 				{
 					srcStartPosition=0;
-					srcStopPosition=soundFileManager->getSound(passThru[t].soundFileManagerIndex)->sound->getLength()-1;
+					srcStopPosition=soundFileManager->getSound(t.soundFileManagerIndex)->sound->getLength()-1;
 					srcPosition=srcStartPosition;
 				}
 			}
@@ -429,7 +432,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 			// ---------------------------------------------------
 
 			sample_pos_t destPos=start;
-			if(passThru[t].wdro==CPluginMapping::RInputDesc::wdroSilence)
+			if(t.wdro==CPluginMapping::RInputDesc::wdroSilence)
 			{
 				// this is the amount to write total
 				const sample_pos_t limitedAmount=min(stop-start+1,srcStopPosition-srcStartPosition+1);
@@ -445,7 +448,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 					}
 				}
 			}
-			else if(passThru[t].wdro==CPluginMapping::RInputDesc::wdroLoop)
+			else if(t.wdro==CPluginMapping::RInputDesc::wdroLoop)
 			{
 				const sample_pos_t loopCount=(stop-start+1)/(srcStopPosition-srcStartPosition+1);
 				for(sample_pos_t l=0;l<loopCount;l++)
@@ -474,7 +477,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 				}
 			}
 			else
-				throw runtime_error(string(__func__)+" -- unhandled wdro type: "+istring(passThru[t].wdro));
+				throw runtime_error(string(__func__)+" -- unhandled wdro type: "+istring(t.wdro));
 		}
 	}
 

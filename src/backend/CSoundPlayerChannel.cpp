@@ -20,6 +20,7 @@
 
 #include "CSoundPlayerChannel.h"
 
+#include <numbers>
 #include <math.h>
 
 #include <stdexcept>
@@ -121,15 +122,15 @@ CSoundPlayerChannel::CSoundPlayerChannel(ASoundPlayer *_player,CSound *_sound) :
 	stopPosition(sound->getLength()/2+sound->getLength()/4),
 	outputRoute(0)
 {
-	for(size_t t=0;t<MAX_CHANNELS;t++) {
-		muted[t]=false;
+	for(bool &t : muted) {
+		t=false;
 	}
 
 	player->addSoundPlayerChannel(this);
 
 	updateAfterEdit(vector<int16_t>());
 
-	prebufferThread.thread = std::make_unique<stdx::thread>([this]() { prebufferThread.threadWork(); });
+	prebufferThread.thread = std::make_unique<std::jthread>([this](std::stop_token stop) { prebufferThread.threadWork(stop); });
 }
 
 CSoundPlayerChannel::~CSoundPlayerChannel()
@@ -146,9 +147,9 @@ void CSoundPlayerChannel::deinit()
 {
 	{
 		std::unique_lock<std::mutex> l(prebufferThread.waitForPlayMutex);
-		prebufferThread.thread->set_cancelled(true);
+		prebufferThread.thread->request_stop();
 		stop();
-		prebufferThread.waitForPlay.notify_one(); // so the prebuffering thread will for sure catch set_cancelled(true)
+		prebufferThread.waitForPlay.notify_one(); // so the prebuffering thread will for sure see the stop request
 	}
 
 	prebufferThread.thread->join();
@@ -165,6 +166,9 @@ void CSoundPlayerChannel::play(sample_pos_t position,LoopTypes _loopType,bool _p
 
 	if(playing)
 		stop();
+
+	// keep mixOntoBuffer() (on the audio device's thread) from running while its state is reset
+	std::unique_lock<std::mutex> readLock(prebufferReadingMutex);
 
 	// zero out previous frame for interpolation
 	for(size_t t=0;t<MAX_CHANNELS;t++)
@@ -186,7 +190,7 @@ void CSoundPlayerChannel::play(sample_pos_t position,LoopTypes _loopType,bool _p
 		playSelectionOnly=_playSelectionOnly;
 		lastBufferWasGapSignal=false;
 		if(playSelectionOnly)
-			prebufferPosition=playPosition=startPosition;
+			prebufferPosition=playPosition=startPosition.load();
 		else
 			prebufferPosition=playPosition=0;
 	}
@@ -202,6 +206,8 @@ void CSoundPlayerChannel::play(sample_pos_t position,LoopTypes _loopType,bool _p
 	prebuffering=true;
 	playing=true;
 	paused=false;
+	readLock.unlock();
+
 	playTrigger.trip();
 	pauseTrigger.trip();
 
@@ -449,7 +455,7 @@ void CSoundPlayerChannel::setSeekSpeed(float _seekSpeed)
 	else
 	{
 		playSpeedForPrebuffering=0;
-		playSpeedForMixer=seekSpeed;
+		playSpeedForMixer=seekSpeed.load();
 	}
 
 	if(
@@ -653,7 +659,7 @@ void CSoundPlayerChannel::mixOntoBuffer(const unsigned nChannels,sample_t * cons
 
 			if(loopType==ltLoopSkipMost)
 			{ // make the play position appear to skip over the middle
-				const sample_pos_t skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
+				const auto skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
 				const sample_fpos_t pos1=startPosition+skipMiddleMargin;
 				const sample_fpos_t pos2=stopPosition-skipMiddleMargin;
 				if(seekSpeed>0)
@@ -717,7 +723,7 @@ void CSoundPlayerChannel::mixOntoBuffer(const unsigned nChannels,sample_t * cons
 				readBuffer[-   (int)channelCount +(int)i]=prevLast2Frames[1][i];
 				const sample_t * const rreadBuffer=readBuffer-(2*channelCount);
 
-				const vector<bool> outputRouting=getOutputRoute(0,i); // ??? this needs to be put into a data member of memory NOT TO BE SWAPPED for jack's sake and it needs to be updated in updateAfterEdit()
+				const vector<bool> &outputRouting=outputRouteCache[i]; // ??? for jack's sake, this memory should be locked so it can't be swapped out
 
 				for(size_t outputDeviceChannel=0;outputDeviceChannel<outputRouting.size();outputDeviceChannel++)
 				{
@@ -791,7 +797,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 {
 	if(somethingWantsToClearThePrebufferQueue)
 	{ // check this flag and don't prebuffer any more data since something might clear the pipes so that this method finishes a blocked write, but then immediately fills the queue back up before getting the chance to lock the mutex
-		stdx::this_thread::yield();
+		std::this_thread::yield();
 		return false;
 	}
 
@@ -808,7 +814,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 	std::unique_lock<std::mutex> l(prebufferPositionMutex); /* ??? might be renaming this to prebufferWritingMutex */ 
 
 	// used if loopType==ltLoopSkipMost
-	const sample_pos_t skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
+	const auto skipMiddleMargin=(sample_pos_t)(gSkipMiddleMarginSeconds*prepared_sampleRate);
 	bool queueUpAGap=false;
 
 	sample_t buffer[FRAMES_PER_CHUNK*MAX_CHANNELS];
@@ -1014,9 +1020,9 @@ bool CSoundPlayerChannel::prebufferChunk()
 const vector<int16_t> CSoundPlayerChannel::getOutputRoutes() const
 {
 	vector<int16_t> v;
-	const TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+	const TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 	v.reserve(a.getSize());
-	for(size_t t=0;t<a.getSize();t++)
+	for(sample_pos_t t=0;t<a.getSize();t++)
 		v.push_back(a[t]);
 
 	return v;
@@ -1054,7 +1060,7 @@ void CSoundPlayerChannel::updateAfterEdit(const vector<int16_t> &restoreOutputRo
 		createGapSignal();
 
 		// restore/recreate routing information
-		TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+		TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 		if(restoreOutputRoutes.size()>1) /* >1 because the first int16_t is the size of the subsequent data */
 		{ // restore from what was given, trusting that it was saved from the information when it had the current number of channels
 			a.clear();
@@ -1075,6 +1081,11 @@ void CSoundPlayerChannel::updateAfterEdit(const vector<int16_t> &restoreOutputRo
 		// reset for the next time
 		prepared_channelCount=sound->getChannelCount();
 		prepared_sampleRate=sound->getSampleRate();
+
+		// refresh the copy of the route table that mixOntoBuffer() uses (readLock is still held)
+		outputRouteCache.clear();
+		for(unsigned i=0;i<prepared_channelCount;i++)
+			outputRouteCache.push_back(getOutputRoute(0,i));
 	}
 	else
 		unprebuffer(seekSpeed,startPosition,stopPosition);
@@ -1112,11 +1123,11 @@ void CSoundPlayerChannel::createGapSignal()
 		for(unsigned t=0;t<gapSignalLength;t++)
 		{
 			gapSignalBuffer[t*channelCount+i]=convert_sample<float,sample_t>(
-			(0.5-0.5*cos(2*M_PI*t/gapSignalLength))*	// fade in/out window
+			(0.5-0.5*cos(2*std::numbers::pi*t/gapSignalLength))*	// fade in/out window
 			((						// produce the tone
-				sin(t*freq1/sampleRate*2.0*M_PI)+
-				sin(t*freq2/sampleRate*2.0*M_PI)+
-				sin(t*freq3/sampleRate*2.0*M_PI)
+				sin(t*freq1/sampleRate*2.0*std::numbers::pi)+
+				sin(t*freq2/sampleRate*2.0*std::numbers::pi)+
+				sin(t*freq3/sampleRate*2.0*std::numbers::pi)
 			)/20.0));
 		}
 	}
@@ -1189,7 +1200,7 @@ void CSoundPlayerChannel::createGapSignal()
 */
 void CSoundPlayerChannel::createInitialOutputRoute()
 {
-	TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+	TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 
 	const size_t outputDeviceIndex=0;
 	
@@ -1238,7 +1249,7 @@ void CSoundPlayerChannel::createInitialOutputRoute()
  */
 const vector<bool> CSoundPlayerChannel::getOutputRoute(unsigned deviceIndex,unsigned audioChannel) const
 {
-	const TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
+	const TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("OutputRoutes_v2");
 
 	if(a.getSize()<=0)
 		throw runtime_error(string(__func__)+" -- internal error -- somehow the initial route didn't get created and output route information was requested");
@@ -1283,9 +1294,9 @@ CSoundPlayerChannel::CPrebufferThread::CPrebufferThread(CSoundPlayerChannel *_pa
 
 // This is the thread function that constantly calls prebufferChunk() which writes prebuffered data into prebufferedChunkPipe
 // This thread also goes into a wait-state while the channel is not playing
-void CSoundPlayerChannel::CPrebufferThread::threadWork()
+void CSoundPlayerChannel::CPrebufferThread::threadWork(std::stop_token stop)
 {
-	while(!stdx::this_thread::is_cancelled())
+	while(!stop.stop_requested())
 	{
 		/* 
 		 * This code puts this thread into a wait state while the 
@@ -1297,8 +1308,8 @@ void CSoundPlayerChannel::CPrebufferThread::threadWork()
 		std::unique_lock<std::mutex> l(waitForPlayMutex);
 		while(!parent->prebuffering || (parent->paused && parent->seekSpeed==1.0))
 		{
-			if(stdx::this_thread::is_cancelled())
-				break;
+			if(stop.stop_requested())
+				return;
 			waitForPlay.wait(l);
 		}
 		parent->prebufferChunk();

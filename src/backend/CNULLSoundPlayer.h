@@ -30,12 +30,12 @@ class CNULLSoundPlayer : public ASoundPlayer
 {
 public:
 	CNULLSoundPlayer() {}
-	virtual ~CNULLSoundPlayer() {}
+	~CNULLSoundPlayer() override {}
 
-	bool isInitialized() const { return false; }
+	bool isInitialized() const override { return false; }
 
-	void aboutToRecord() {}
-	void doneRecording() {}
+	void aboutToRecord() override {}
+	void doneRecording() override {}
 };
 
 #endif

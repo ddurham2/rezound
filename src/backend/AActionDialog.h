@@ -57,7 +57,7 @@ public:
 	// can be implemented to get data from the dialog which does not fit the normal model of passing parameters to actions
 	// 	namely, right now, the matrix of bools that indicates how to paste data is obtained through this method
 	// 	I wouldn't need to necessarily use this method if actionParameters had perhaps a 2dim bool array type or something
-	virtual void *getUserData() { return(NULL); }
+	virtual void *getUserData() { return(nullptr); }
 
 	// performAction sets this to true if a dialog was shown else false
 	bool wasShown;

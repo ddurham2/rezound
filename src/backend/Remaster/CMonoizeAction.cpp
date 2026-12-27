@@ -31,14 +31,17 @@ CMonoizeAction::CMonoizeAction(const AActionFactory *factory,const CActionSound 
 
 	origChannelCount(0),
 	tempAudioPoolKey(-1),
-	sound(NULL)
+	sound(nullptr)
 {
 }
 
 CMonoizeAction::~CMonoizeAction()
 {
 	if(tempAudioPoolKey!=-1)
+	{
+		CSoundLocker sl(sound,true); // removing pools needs the exclusive lock (see ~AAction)
 		sound->removeTempAudioPools(tempAudioPoolKey);
+	}
 }
 
 bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
@@ -55,21 +58,20 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 		}
 
 		// create accessors for all channels (first is from channel 0 (either backed up or the real think) and rest are from the actionSound
-		vector<const CRezPoolAccesser *> srces;
-		try
 		{
+			vector<std::unique_ptr<const CRezPoolAccesser>> srces;
 			vector<float> _gains;
 
 			if(gains[0]!=0.0)
 			{
-				srces.push_back(new CRezPoolAccesser(prepareForUndo ? actionSound->sound->getTempAudio(AAction::tempAudioPoolKey,0) : actionSound->sound->getAudio(0)));
+				srces.push_back(std::make_unique<const CRezPoolAccesser>(prepareForUndo ? actionSound->sound->getTempAudio(AAction::tempAudioPoolKey,0) : actionSound->sound->getAudio(0)));
 				_gains.push_back(gains[0]);
 			}
 			for(unsigned i=1;i<actionSound->sound->getChannelCount();i++)
 			{
 				if(gains[i]!=0.0)
 				{
-					srces.push_back(new CRezPoolAccesser(actionSound->sound->getAudio(i)));
+					srces.push_back(std::make_unique<const CRezPoolAccesser>(actionSound->sound->getAudio(i)));
 					_gains.push_back(gains[i]);
 				}
 			}
@@ -90,7 +92,7 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 				const unsigned channelCount=srces.size();
 				for(sample_pos_t t=0;t<length;t++)
 				{
-					mix_sample_t s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
+					auto s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
 					for(unsigned i=1;i<channelCount;i++)
 						s+=(mix_sample_t)((*(srces[i]))[t]*_gains[i]);
 					dest[t]=ClipSample(s);
@@ -108,22 +110,11 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 						else
 							actionSound->sound->invalidatePeakData(0u,0,t);
 
-						for(size_t t=0;t<srces.size();t++)
-							delete srces[t];
-
 						return false;
 					}
 				}
 			}
 		
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
-		}
-		catch(...)
-		{
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
-			throw;
 		}
 
 		// remove all but channel 0 (either backup or really remove)
@@ -160,16 +151,15 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 		}
 
 		// create accessors for all channels (either to the temp pools or the real thing)
-		vector<const CRezPoolAccesser *> srces;
-		try
 		{
+			vector<std::unique_ptr<const CRezPoolAccesser>> srces;
 			vector<float> _gains;
 
 			for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
 			{
 				if(gains[i]!=0.0)
 				{
-					srces.push_back(new CRezPoolAccesser(prepareForUndo ? actionSound->sound->getTempAudio(AAction::tempAudioPoolKey,i) : actionSound->sound->getAudio(i)));
+					srces.push_back(std::make_unique<const CRezPoolAccesser>(prepareForUndo ? actionSound->sound->getTempAudio(AAction::tempAudioPoolKey,i) : actionSound->sound->getAudio(i)));
 					_gains.push_back(gains[i]);
 				}
 			}
@@ -197,7 +187,7 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 				for(sample_pos_t t=0;t<length;t++)
 				{
 					// make s the mixing of all the srces
-					mix_sample_t s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
+					auto s=(mix_sample_t)((*(srces[0]))[t]*_gains[0]);
 					for(unsigned i=1;i<srcChannelCount;i++)
 						s+=(mix_sample_t)((*(srces[i]))[t]*_gains[i]);
 
@@ -214,9 +204,6 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 						else
 							actionSound->sound->invalidatePeakData(actionSound1.doChannel,0,t);
 
-						for(size_t t=0;t<srces.size();t++)
-							delete srces[t];
-
 						return false;
 					}
 				}
@@ -226,14 +213,6 @@ bool CMonoizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 					actionSound->sound->mixSound(i,0,dest,0,actionSound->sound->getSampleRate(),actionSound->sound->getLength(),mmOverwrite,sftNone,true,true);
 			}
 			
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
-		}
-		catch(...)
-		{
-			for(size_t t=0;t<srces.size();t++)
-				delete srces[t];
-			throw;
 		}
 
 

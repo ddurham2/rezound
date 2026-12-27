@@ -41,15 +41,15 @@ public:
 
 	//                                        const bool pasteChannels[MAX_CHANNELS][MAX_CHANNELS]
 	CPasteEdit(const AActionFactory *factory,const CActionSound *actionSound,const vector<vector<bool> > &pasteChannels,PasteTypes pasteType,MixMethods mixMethod,double repeatCount);
-	virtual ~CPasteEdit();
+	~CPasteEdit() override;
 
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool getResultingCrossfadePoints(const CActionSound *actionSound,sample_pos_t &start,sample_pos_t &stop);
+	bool getResultingCrossfadePoints(const CActionSound *actionSound,sample_pos_t &start,sample_pos_t &stop) override;
 
 private:
 	PasteTypes pasteType;
@@ -72,77 +72,77 @@ class CInsertPasteEditFactory : public AActionFactory
 {
 public:
 	CInsertPasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CInsertPasteEditFactory();
+	~CInsertPasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 class CReplacePasteEditFactory : public AActionFactory
 {
 public:
 	CReplacePasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CReplacePasteEditFactory();
+	~CReplacePasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 class COverwritePasteEditFactory : public AActionFactory
 {
 public:
 	COverwritePasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~COverwritePasteEditFactory();
+	~COverwritePasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 class CLimitedOverwritePasteEditFactory : public AActionFactory
 {
 public:
 	CLimitedOverwritePasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CLimitedOverwritePasteEditFactory();
+	~CLimitedOverwritePasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 class CMixPasteEditFactory : public AActionFactory
 {
 public:
 	CMixPasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CMixPasteEditFactory();
+	~CMixPasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 class CLimitedMixPasteEditFactory : public AActionFactory
 {
 public:
 	CLimitedMixPasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CLimitedMixPasteEditFactory();
+	~CLimitedMixPasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 class CFitMixPasteEditFactory : public AActionFactory
 {
 public:
 	CFitMixPasteEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CFitMixPasteEditFactory();
+	~CFitMixPasteEditFactory() override;
 
-	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CPasteEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 
-	bool doPreActionSetup(CLoadedSound *loadedSound);
+	bool doPreActionSetup(CLoadedSound *loadedSound) override;
 };
 
 #endif

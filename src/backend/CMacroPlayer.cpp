@@ -44,18 +44,18 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 	try
 	{
 		// for each action in the macro
-		unsigned actionCount=macroStore->getValue<unsigned>(macroName DOT "actionCount");
+		auto actionCount=macroStore->getValue<unsigned>(macroName DOT "actionCount");
 		bool ret=true;
 		for(unsigned actionIndex=0;actionIndex<actionCount;actionIndex++)
 		{
 			const string key=macroName DOT "action"+istring(actionIndex,3,true);
 
 			// retrieve the action name (that must match one of the registered action names)
-			const string actionName=macroStore->getValue<string>(key DOT "actionName");
+			const auto actionName=macroStore->getValue<string>(key DOT "actionName");
 
 			if(macroStore->keyExists(key DOT "activeSoundIndex"))
 			{
-				const size_t activeSoundIndex=macroStore->getValue<size_t>(key DOT "activeSoundIndex");
+				const auto activeSoundIndex=macroStore->getValue<size_t>(key DOT "activeSoundIndex");
 				if(activeSoundIndex>=soundFileManager->getOpenedCount())
 				{ // index is out of range (could prompt for which sound to set to active at this point rather than bailing completely)
 					Error(_("At this point when the macro was recorded the selected sound was changed to position: ")+istring(activeSoundIndex+1)+"\n\n"+_("No audio file is loaded in this position now as the macro is being played back.\n\nThe macro playback is bailing."));
@@ -90,8 +90,8 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 				const AFrontendHooks::MacroActionParameters::SelectionPositioning recStartPosPositioning=(AFrontendHooks::MacroActionParameters::SelectionPositioning)macroStore->getValue<unsigned>(key DOT "positioning" DOT "startPosPositioning");
 				const AFrontendHooks::MacroActionParameters::SelectionPositioning recStopPosPositioning=(AFrontendHooks::MacroActionParameters::SelectionPositioning)macroStore->getValue<unsigned>(key DOT "positioning" DOT "stopPosPositioning");
 
-				const string recStartPosCueName=macroStore->getValue<string>(key DOT "positioning" DOT "startPosCueName");
-				const string recStopPosCueName=macroStore->getValue<string>(key DOT "positioning" DOT "stopPosCueName");
+				const auto recStartPosCueName=macroStore->getValue<string>(key DOT "positioning" DOT "startPosCueName");
+				const auto recStopPosCueName=macroStore->getValue<string>(key DOT "positioning" DOT "stopPosCueName");
 
 				size_t cueIndex;
 				switch(recStartPosPositioning)
@@ -193,7 +193,7 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 
 			// set the clipboard to the same one as when the macro was recorded
 			{
-				const string clipboardDesc=macroStore->getValue<string>(key DOT "selectedClipboardDescription");
+				const auto clipboardDesc=macroStore->getValue<string>(key DOT "selectedClipboardDescription");
 				if(clipboardDesc!="")
 				{
 					bool found=false;
@@ -222,7 +222,7 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 			// do the action
 			if(!actionFactory->performAction(loadedSound,&actionParameters,false,actionParametersFilledOut,wentOntoUndoStack))
 			{
-				if(dynamic_cast<CRunMacroActionFactory *>(actionFactory)==NULL)
+				if(dynamic_cast<CRunMacroActionFactory *>(actionFactory)==nullptr)
 				{ // only maybe ask this question if it wasn't a CRunMacroActionFactory that returned false (which we do on purpose)
 
 					if((actionIndex+1)<actionCount)
@@ -259,15 +259,15 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 
 void CMacroPlayer::addRanMacroActions(const map<CLoadedSound *,unsigned> &actionCountsPerSound,ASoundFileManager *soundFileManager,const string macroName)
 {
-	for(map<CLoadedSound *,unsigned>::const_iterator i=actionCountsPerSound.begin(); i!=actionCountsPerSound.end(); i++)
+	for(const auto &[loaded,actionCount] : actionCountsPerSound)
 	{
-		if(i->second>1)
+		if(actionCount>1)
 		{ // "run" a CRanMacroAction on the sound so that undo will prompt for undoing all the macro's actions or just one
 			CActionParameters actionParameters(soundFileManager);
 			actionParameters.setValue<string>("Macro Name",macroName);
-			actionParameters.setValue<unsigned>("ActionCount",i->second);
+			actionParameters.setValue<unsigned>("ActionCount",actionCount);
 			
-			ranMacroActionFactory.performAction(i->first,&actionParameters,true);
+			ranMacroActionFactory.performAction(loaded,&actionParameters,true);
 		}
 	}
 }

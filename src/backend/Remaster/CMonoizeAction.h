@@ -37,12 +37,12 @@ public:
 	};
 
 	CMonoizeAction(const AActionFactory *factory,const CActionSound *actionSound,const vector<float> gains,MonoizeMethods method);
-	virtual ~CMonoizeAction();
+	~CMonoizeAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 	bool doPreactionSetup(CLoadedSound *loadedSound) const;
 
@@ -62,9 +62,9 @@ class CMonoizeActionFactory : public AActionFactory
 {
 public:
 	CMonoizeActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CMonoizeActionFactory();
+	~CMonoizeActionFactory() override;
 
-	CMonoizeAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CMonoizeAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

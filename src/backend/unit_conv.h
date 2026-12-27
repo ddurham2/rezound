@@ -28,6 +28,7 @@
  * Unit conversion functions
  */
 
+#include <numbers>
 #include <math.h>
 #include <stdexcept>
 #include <algorithm>
@@ -125,8 +126,8 @@ static inline sample_fpos_t string_to_seconds(const string &sTime)
 }
 
 // angles
-static inline const double degrees_to_radians(const double degrees) { return degrees*(2.0*M_PI)/360.0; }
-static inline const double radians_to_degrees(const double radians) { return radians*360.0/(2.0*M_PI); }
+static inline const double degrees_to_radians(const double degrees) { return degrees*(2.0*std::numbers::pi)/360.0; }
+static inline const double radians_to_degrees(const double radians) { return radians*360.0/(2.0*std::numbers::pi); }
 
 
 // frequency

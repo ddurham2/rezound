@@ -32,12 +32,12 @@ class CMakeSymetricAction : public AAction
 {
 public:
 	CMakeSymetricAction(const AActionFactory *factory,const CActionSound *actionSound);
-	virtual ~CMakeSymetricAction();
+	~CMakeSymetricAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 };
 
@@ -45,9 +45,9 @@ class CMakeSymetricActionFactory : public AActionFactory
 {
 public:
 	CMakeSymetricActionFactory(AActionDialog *channelSelectDialog);
-	virtual ~CMakeSymetricActionFactory();
+	~CMakeSymetricActionFactory() override;
 
-	CMakeSymetricAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CMakeSymetricAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

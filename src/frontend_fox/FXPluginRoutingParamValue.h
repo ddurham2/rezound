@@ -161,7 +161,8 @@ private:
 
 			RNode(FXWindow *_window,Types _type) :
 				window(_window),
-				type(_type)
+				type(_type),
+				u()
 			{
 			}
 
@@ -276,14 +277,16 @@ private:
 		FXColor wireColor;
 
 		RConnection() :
-			gain(1.0)
+			gain(1.0),
+			wireColor(0)
 		{
 		}
 
 		RConnection(const RNodeDesc &_src,const RNodeDesc &_dest,const float _gain) :
 			src(_src),
 			dest(_dest),
-			gain(_gain)
+			gain(_gain),
+			wireColor(0)
 		{
 		}
 

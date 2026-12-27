@@ -52,7 +52,7 @@ bool CAddCuesAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 
 	if(cueCount==0)
 	{ // add a cue every X seconds within the selection
-		const sample_pos_t interval=(sample_pos_t)sample_fpos_round(timeInterval*actionSound->sound->getSampleRate());
+		const auto interval=(sample_pos_t)sample_fpos_round(timeInterval*actionSound->sound->getSampleRate());
 
 		if(interval<=0)
 			throw runtime_error(_("The time interval was zero"));
@@ -94,7 +94,7 @@ void CAddCuesAction::undoActionSizeSafe(const CActionSound *actionSound)
 // --------------------------------------------------
 
 CAddNCuesActionFactory::CAddNCuesActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Add N Cues"),_("Add N Cues at Evenly Spaced Intervals"),NULL,normalDialog)
+	AActionFactory(N_("Add N Cues"),_("Add N Cues at Evenly Spaced Intervals"),nullptr,normalDialog)
 {
 }
 
@@ -117,7 +117,7 @@ CAddCuesAction *CAddNCuesActionFactory::manufactureAction(const CActionSound *ac
 // --------------------------------------------------
 
 CAddTimedCuesActionFactory::CAddTimedCuesActionFactory(AActionDialog *normalDialog) :
-	AActionFactory(N_("Add Timed Cues"),_("Add a Cue Every X Seconds"),NULL,normalDialog)
+	AActionFactory(N_("Add Timed Cues"),_("Add a Cue Every X Seconds"),nullptr,normalDialog)
 {
 }
 

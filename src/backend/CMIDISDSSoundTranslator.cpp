@@ -85,6 +85,20 @@ static int full_read(int fd,unsigned char *buffer,int len)
 	return l;
 }
 
+// writes a 6-byte handshake message (WAIT, ACK, CANCEL, ...) to the device
+static void send_message(int fd,const unsigned char buffer[6])
+{
+	if(write(fd,buffer,6)!=6)
+		throw runtime_error(string(__func__)+" -- error writing to midi device -- "+strerror(errno));
+}
+
+// the same, for a CANCEL sent while giving up anyway: a failure changes nothing
+static void try_send_message(int fd,const unsigned char buffer[6]) noexcept
+{
+	if(write(fd,buffer,6)!=6)
+		{ /* nothing more to do */ }
+}
+
 static void print_hex(unsigned char *buffer,int len)
 {
 	printf("------------\n");fflush(stdout);
@@ -95,7 +109,7 @@ static void print_hex(unsigned char *buffer,int len)
 
 // wait for a pattern on the input (-1 is wild-card in pattern)
 // -1 is returned if cancelled
-static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern[],const int patternLen,int msTimeout,const char *waitMessage=NULL)
+static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern[],const int patternLen,int msTimeout,const char *waitMessage=nullptr)
 {
 	const int origFlags=fcntl(fd,F_GETFL);
 
@@ -103,7 +117,7 @@ static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern
 	fcntl(fd,F_SETFL,origFlags|O_NONBLOCK);
 
 		// ??? some kind of wait-cancel prompt might be better for this task
-	CStatusBar *statusBar=waitMessage ? new CStatusBar(waitMessage,0,1,true) : NULL;
+	CStatusBar *statusBar=waitMessage ? new CStatusBar(waitMessage,0,1,true) : nullptr;
 	try
 	{
 		int tmp=0;
@@ -124,7 +138,7 @@ static int wait_for_pattern(const int fd,unsigned char *buffer,const int pattern
 			FD_SET(fd,&rfds);
 			tv.tv_sec=0;
 			tv.tv_usec=250 *1000; // 1/4 seconds
-			r=select(fd+1,&rfds,NULL,NULL,&tv);
+			r=select(fd+1,&rfds,nullptr,nullptr,&tv);
 
 			/* could use poll, but it's not necessarily on every system
 			pollfd foo;
@@ -267,7 +281,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		// I would do the line below, but for some dumb reason if I instantiate a CStatusBar and (select or poll)/read on fd, then it drops data reading.  I even used ltrace -S to see if I could see FOX inadvertantly reading from fd.  I did find that if I instantated the CStatusBar BEFORE I opened fd then it worked.  Anyway, for now I'm just passing NULL for the message so that a statusBar won't be created when a DUMP REQUEST was sent
 		//l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,sampleDumpRequestSent ? 2*1000 : 3600*1000,"Waiting For Dump");
 		if(sampleDumpRequestSent)
-			l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,2*1000,NULL);
+			l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,2*1000,nullptr);
 		else
 			l=wait_for_pattern(fd,buffer,dumpHeaderPattern,dumpHeaderPatternLen,3600*1000,"Waiting For Dump");
 
@@ -323,9 +337,9 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		printf("waveformId: %d\n",waveformId);
 		printf("bitRate: %d\n",bitRate);
 		printf("sampleRate: %d\n",sampleRate);
-		printf("length: %d\n",length);
-		printf("loopStart: %d\n",loopStart);
-		printf("loopStop: %d\n",loopStop);
+		printf("length: %lld\n",(long long)length);
+		printf("loopStart: %lld\n",(long long)loopStart);
+		printf("loopStop: %lld\n",(long long)loopStop);
 		printf("loopType: %d\n",loopType);
 		printf("---------\n");
 //#endif
@@ -344,7 +358,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			unsigned char buffer[]={0xf0,0x7e,0,0x7c,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=0;
-			write(fd,buffer,6);
+			send_message(fd,buffer);
 		}
 
 #ifdef DEBUG_PRINT
@@ -358,7 +372,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 
 		// set some misc data for later saving
 		{
-			TPoolAccesser<int16_t,CSound::PoolFile_t> a=sound->getGeneralDataAccesser<int16_t>("SDS Data");
+			TPoolAccesser<int16_t> a=sound->getGeneralDataAccesser<int16_t>("SDS Data");
 			a.clear();
 			a.append(3);
 			a[0]=sysExChannel;
@@ -374,7 +388,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			unsigned char buffer[]={0xf0,0x7e,0,0x7f,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=0;
-			write(fd,buffer,6);
+			send_message(fd,buffer);
 		}
 
 #ifdef DEBUG_PRINT
@@ -463,7 +477,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 				unsigned char buffer[]={0xf0,0x7e,0,0x7f,0,0xf7};
 				buffer[2]=sysExChannel;
 				buffer[4]=expectedPacketNumber;
-				write(fd,buffer,6);
+				send_message(fd,buffer);
 			}
 
 			if(statusBar.update(lengthRead))
@@ -478,7 +492,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 					unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 					buffer[2]=sysExChannel;
 					buffer[4]=expectedPacketNumber;
-					write(fd,buffer,6);
+					try_send_message(fd,buffer);
 				}
 				break;
 			}
@@ -497,7 +511,7 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=0;
-			write(fd,buffer,6);
+			try_send_message(fd,buffer);
 		}
 		close(fd);
 		throw;
@@ -740,7 +754,7 @@ bool CMIDISDSSoundTranslator::onSaveSound(const string filename,const CSound *so
 					unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 					buffer[2]=sysExChannel;
 					buffer[4]=packetSeq;
-					write(fd,buffer,6);
+					try_send_message(fd,buffer);
 				}
 				ret=false;
 				break;
@@ -758,7 +772,7 @@ bool CMIDISDSSoundTranslator::onSaveSound(const string filename,const CSound *so
 			unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
 			buffer[2]=sysExChannel;
 			buffer[4]=packetSeq;
-			write(fd,buffer,6);
+			try_send_message(fd,buffer);
 		}
 		close(fd);
 		throw;
@@ -780,7 +794,6 @@ bool CMIDISDSSoundTranslator::handlesExtension(const string extension,const stri
 
 bool CMIDISDSSoundTranslator::supportsFormat(const string filename) const
 {
-	printf("file: %s\n",filename.c_str());
 	bool ret=false;
 
 	// this won't get called from ASoundTranslator::findTranslator if filename is a device
@@ -788,11 +801,10 @@ bool CMIDISDSSoundTranslator::supportsFormat(const string filename) const
 	//                      0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20  
 	// should start with  "F0 7E xx 01 xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx xx F7"
 	FILE *f=fopen(filename.c_str(),"r");
-	if(f!=NULL)
+	if(f!=nullptr)
 	{
 		uint8_t buffer[21]={0};
-		fread(buffer,21,1,f);
-		if(buffer[0]==0xf0 && buffer[1]==0x7e && buffer[3]==0x01 && buffer[20]==0xf7)
+		if(fread(buffer,21,1,f)==1 && buffer[0]==0xf0 && buffer[1]==0x7e && buffer[3]==0x01 && buffer[20]==0xf7)
 			ret=true;
 		fclose(f);
 	}

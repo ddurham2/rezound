@@ -63,9 +63,9 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 			suffix(_suffix)
 		{
 		}
-		virtual ~CBuildFilename() {}
+		~CBuildFilename() override {}
 
-		const string operator()(const string str)
+		const string operator()(const string str) override
 		{
 			return prefix+str+suffix;
 		}
@@ -84,21 +84,21 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 	// translate the '#'s to the track numbers
 	size_t track=segmentNumberOffset;
 	size_t alignBy=(size_t)floor(log10((float)segments.size()))+1;
-	for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+	for(auto &[filename,range] : segments)
 	{
 		string::size_type p;
-		while((p=i->first.find("#"))!=string::npos) // while we find a '#' in the string
-			i->first=i->first.replace(p,1,istring(track,alignBy,true)); // replace it with the zero padded track number
+		while((p=filename.find("#"))!=string::npos) // while we find a '#' in the string
+			filename=filename.replace(p,1,istring(track,alignBy,true)); // replace it with the zero padded track number
 		track++;
 	}
 
-#warning need to i18n this but it probably needs to be done better than just putting _() around each string literal
+// TODO: need to i18n this but it probably needs to be done better than just putting _() around each string literal
 	// show the results and ask the user if they want to continue
 	{
 		string msg=_("These are the files about to be created...");
 		msg+="\n\n";
-		for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
-			msg+="from "+sound.getTimePosition(i->second.first)+" to "+sound.getTimePosition(i->second.second)+" ("+sound.getTimePosition(i->second.second-i->second.first)+") as '"+i->first+"'\n";
+		for(const auto &[filename,range] : segments)
+			msg+="from "+sound.getTimePosition(range.first)+" to "+sound.getTimePosition(range.second)+" ("+sound.getTimePosition(range.second-range.first)+") as '"+filename+"'\n";
 		msg+=string("\n")+_("Do you want to continue?");
 
 		if(Question(msg,yesnoQues,false)!=yesAns)
@@ -108,17 +108,17 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 
 	// proceed to save files
 	bool useLastUserPrefs=false;
-	for(segments_t::iterator i=segments.begin();i!=segments.end();i++)
+	for(const auto &[filename,range] : segments)
 	{
-		if(!soundFileManager->savePartial(&sound,i->first,i->second.first,i->second.second-i->second.first,useLastUserPrefs))
+		if(!soundFileManager->savePartial(&sound,filename,range.first,range.second-range.first,useLastUserPrefs))
 		{ // error saving file
-			if(Question(i->first+"\n"+_("The file was not saved successfully.  Do you wish to abort saving any other files?"),yesnoQues)==yesAns)
+			if(Question(filename+"\n"+_("The file was not saved successfully.  Do you wish to abort saving any other files?"),yesnoQues)==yesAns)
 				return false;
 		}
 		else
 		{ // success saving file
 			if(openSavedSegments)
-				soundFileManager->open(i->first);
+				soundFileManager->open(filename);
 		}
 		useLastUserPrefs=promptOnlyOnce;
 	}
@@ -171,7 +171,7 @@ The \"Prompt Only Once for Save Parameters\" can be selected if you want the sam
 // ------------------------------
 
 CSaveAsMultipleFilesActionFactory::CSaveAsMultipleFilesActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Save As Multiple Files"),"",NULL,dialog,false,false)
+	AActionFactory(N_("Save As Multiple Files"),"",nullptr,dialog,false,false)
 {
 }
 

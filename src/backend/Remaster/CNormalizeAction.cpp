@@ -209,11 +209,11 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 
 					const sample_fpos_t length=(x2-x1);
 
-					sample_pos_t _x2=(sample_pos_t)x2;
-					for(sample_pos_t j=(sample_pos_t)x1;j<_x2;j++)
+					auto _x2=(sample_pos_t)x2;
+					for(auto j=(sample_pos_t)x1;j<_x2;j++)
 					{
 						const sample_fpos_t y=y1+(((y2-y1)*(j-x1))/length);
-						float gain=(float)(fNormalizationLevel/y);
+						auto gain=(float)(fNormalizationLevel/y);
 
 						dest[destPos++]=ClipSample(src[srcOffset++]*gain);
 

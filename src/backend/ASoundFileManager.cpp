@@ -59,42 +59,33 @@ CLoadedSound *ASoundFileManager::prvCreateNew(sample_pos_t _length,bool askForLe
 	if(gFrontendHooks->promptForNewSoundParameters(filename,rawFormat,false,channelCount,false,sampleRate,!askForSampleRate,length,!askForLength))
 		return createNew(filename,channelCount,sampleRate,length,rawFormat);
 
-	return NULL;
+	return nullptr;
 }
 
 CLoadedSound *ASoundFileManager::createNew(const string filename,unsigned channelCount,unsigned sampleRate,sample_pos_t length,bool rawFormat)
 {
-	CSound *sound=NULL;
-	CSoundPlayerChannel *channel=NULL;
-	CLoadedSound *loaded=NULL;
-
 	if(isFilenameRegistered(filename))
 		throw runtime_error(string(__func__)+" -- a file named '"+filename+"' is already opened");
 
 	// should get based on extension
 	const ASoundTranslator *translator=ASoundTranslator::findTranslator(filename,true,rawFormat);
 
+	auto sound=std::make_unique<CSound>(filename,sampleRate,channelCount,length);
+	std::unique_ptr<CSoundPlayerChannel> channel(soundPlayer->newSoundPlayerChannel(sound.get()));
+	auto loaded=std::make_unique<CLoadedSound>(filename,std::move(sound),std::move(channel),false,translator);
 	try
 	{
-		sound=new CSound(filename,sampleRate,channelCount,length);
-		channel=soundPlayer->newSoundPlayerChannel(sound);
-		loaded=new CLoadedSound(filename,channel,false,translator);
-
-		createWindow(loaded);
+		createWindow(loaded.get());
 	}
 	catch(...)
 	{
-		if(loaded!=NULL)
-			destroyWindow(loaded);
-		delete loaded;
-		delete channel;
-		delete sound;
+		destroyWindow(loaded.get());
 		throw;
 	}
 
 	registerFilename(filename);
 
-	return loaded;
+	return loaded.release(); // close() deletes it
 }
 
 bool ASoundFileManager::open(const string filename,bool openAsRaw)
@@ -114,12 +105,12 @@ bool ASoundFileManager::open(const vector<string> &_filenames,bool openAsRaw)
 			return false;
 	}
 
-	for(size_t t=0;t<filenames.size();t++)
+	for(const auto &filename : filenames)
 	{
 		try
 		{
-			prvOpen(filenames[t],readOnly,true,openAsRaw);
-			updateReopenHistory(filenames[t]);
+			prvOpen(filename,readOnly,true,openAsRaw);
+			updateReopenHistory(filename);
 		}
 		catch(runtime_error &e)
 		{
@@ -143,39 +134,28 @@ bool ASoundFileManager::prvOpen(const string filename,bool readOnly,bool doRegis
 	if(readOnly)
 		throw(runtime_error(string(__func__)+" -- readOnly is true -- read only loading is not implemented yet"));
 
-	CSound *sound=NULL;
-	CSoundPlayerChannel *channel=NULL;
-	CLoadedSound *loaded=NULL;
+	if(!CPath(filename).exists())
+		throw runtime_error(string(__func__)+" -- file does not exist: "+filename);
 
+	if(translatorToUse==nullptr)
+		translatorToUse=ASoundTranslator::findTranslator(filename,false,asRaw);
+
+	auto sound=std::make_unique<CSound>();
+	if(!translatorToUse->loadSound(filename,sound.get()))
+		return false; // cancelled
+
+	std::unique_ptr<CSoundPlayerChannel> channel(soundPlayer->newSoundPlayerChannel(sound.get()));
+	auto loaded=std::make_unique<CLoadedSound>(filename,std::move(sound),std::move(channel),readOnly,translatorToUse);
 	try
 	{
-		if(!CPath(filename).exists())
-			throw runtime_error(string(__func__)+" -- file does not exist: "+filename);
-
-		if(translatorToUse==NULL)
-			translatorToUse=ASoundTranslator::findTranslator(filename,false,asRaw);
-		sound=new CSound;
-
-		if(!translatorToUse->loadSound(filename,sound))
-		{ // cancelled
-			delete sound;
-			return false;
-		}
-
-		channel=soundPlayer->newSoundPlayerChannel(sound);
-		loaded=new CLoadedSound(filename,channel,readOnly,translatorToUse);
-
-		createWindow(loaded);
+		createWindow(loaded.get());
 	}
 	catch(...)
 	{
-		if(loaded!=NULL)
-			destroyWindow(loaded);
-		delete loaded;
-		delete channel;
-		delete sound;
+		destroyWindow(loaded.get());
 		throw;
 	}
+	loaded.release(); // close() deletes it
 
 	if(doRegisterFilename)
 		registerFilename(filename);
@@ -217,7 +197,7 @@ bool ASoundFileManager::save()
 	if(loaded)
 	{
 		string filename=loaded->getFilename();
-		if(filename=="" || loaded->translator==NULL)
+		if(filename=="" || loaded->translator==nullptr)
 			throw(runtime_error(string(__func__)+" -- filename is not set or translator is NULL -- how did this happen? -- I shouldn't have this problem since even a new sound has to be given a filename"));
 		
 		if(loaded->translator->saveSound(filename,loaded->sound))
@@ -342,7 +322,7 @@ askAgain:
 
 bool ASoundFileManager::close(CloseTypes closeType,CLoadedSound *closeWhichSound)
 {
-	CLoadedSound *loaded=closeWhichSound==NULL ? getActive() : closeWhichSound;
+	CLoadedSound *loaded=closeWhichSound==nullptr ? getActive() : closeWhichSound;
 	if(loaded)
 	{
 		bool doSave=false;
@@ -385,7 +365,7 @@ bool ASoundFileManager::close(CloseTypes closeType,CLoadedSound *closeWhichSound
 		destroyWindow(loaded);
 
 		loaded->sound->closeSound();
-		delete loaded; // also deletes channel
+		delete loaded; // also deletes the channel and the sound
 	}
 	return true;
 }
@@ -420,7 +400,7 @@ void ASoundFileManager::revert()
 
 void ASoundFileManager::recordToNew()
 {
-#warning this really needs to be a run-time check because we might not use a CJACKSoundRecorder after all it fails to initialize
+// TODO: this really needs to be a run-time check because we might not use a CJACKSoundRecorder after all it fails to initialize
 #ifdef ENABLE_JACK /* this really needs to be a run-time check because we might not use a CJACKSoundRecorder after all it fails to initialize */
 	// since we can't set the sample rate for the JACK audio system, then I don't ask for a sample rate
 								// ??? device zero is the only one right now
@@ -428,14 +408,14 @@ void ASoundFileManager::recordToNew()
 #else
 	CLoadedSound *loaded=prvCreateNew(1,false,0,true);
 #endif
-	if(loaded==NULL)
+	if(loaded==nullptr)
 		return; // cancelled
 
 	soundPlayer->aboutToRecord();
 	try
 	{
 
-		ASoundRecorder *recorder=NULL;
+		ASoundRecorder *recorder=nullptr;
 		try
 		{
 			recorder=ASoundRecorder::createInitializedSoundRecorder(loaded->sound);
@@ -493,9 +473,9 @@ const string ASoundFileManager::getUntitledFilename(const string directory,const
 {
 	// return "/dir/untitled#.ext" where # is 0-99, then 'newfile#', then 'default#'
 	static const char *prefixes[]={"untitled","newfile","default"};
-	for(size_t i=0;i<(sizeof(prefixes)/sizeof(*prefixes));i++)
+	for(const auto &prefix : prefixes)
 	{
-		const string filename=directory+CPath::dirDelim+prefixes[i];
+		const string filename=directory+CPath::dirDelim+prefix;
 		for(size_t t=0;t<100;t++)
 		{
 			const string temp=filename+istring(t)+"."+extension;
@@ -512,10 +492,9 @@ const string ASoundFileManager::getUntitledFilename(const string directory,const
 const vector<string> ASoundFileManager::loadFilesInRegistry()
 {
 	vector<string> errors;
-	const vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
-	for(size_t t=0;t<reg.size();t++)
+	const auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	for(auto filename : reg)
 	{
-		const string filename=reg[t];
 		try
 		{
 			if(Question(_("Load sound from previous session?")+string("\n   ")+filename,yesnoQues)==yesAns)
@@ -543,14 +522,14 @@ void ASoundFileManager::registerFilename(const string filename)
 	if(isFilenameRegistered(filename))
 		throw(runtime_error(string(__func__)+" -- file already registered"));
 
-	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
 	reg.push_back(filename);
 	loadedRegistryFile->setValue<vector<string> >(LOADED_REG_KEY,reg);
 }
 
 void ASoundFileManager::unregisterFilename(const string filename)
 {
-	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
 	for(size_t t=0;t<reg.size();t++)
 	{
 		if(reg[t]==filename)
@@ -564,10 +543,10 @@ void ASoundFileManager::unregisterFilename(const string filename)
 
 bool ASoundFileManager::isFilenameRegistered(const string filename)
 {
-	vector<string> reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
-	for(size_t t=0;t<reg.size();t++)
+	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	for(const auto &t : reg)
 	{
-		if(reg[t]==filename)
+		if(t==filename)
 			return true;
 	}
 	return false;
@@ -580,7 +559,7 @@ void ASoundFileManager::updateReopenHistory(const string filename)
 	vector<string> reopenFilenames;
 	for(size_t t=0;gSettingsRegistry->keyExists("ReopenHistory" DOT "item"+istring(t));t++)
 	{
-		const string h=gSettingsRegistry->getValue<string>("ReopenHistory" DOT "item"+istring(t));
+		const auto h=gSettingsRegistry->getValue<string>("ReopenHistory" DOT "item"+istring(t));
 		if(h!=filename)
 			reopenFilenames.push_back(h);
 	}

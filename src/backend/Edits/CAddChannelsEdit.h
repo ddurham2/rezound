@@ -30,12 +30,12 @@ class CAddChannelsEdit : public AAction
 {
 public:
 	CAddChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound,unsigned where,unsigned count);
-	virtual ~CAddChannelsEdit();
+	~CAddChannelsEdit() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	unsigned where,count;
@@ -46,9 +46,9 @@ class CAddChannelsEditFactory : public AActionFactory
 {
 public:
 	CAddChannelsEditFactory(AActionDialog *channelSelectDialog);
-	virtual ~CAddChannelsEditFactory();
+	~CAddChannelsEditFactory() override;
 
-	CAddChannelsEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CAddChannelsEdit *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

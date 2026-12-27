@@ -400,7 +400,7 @@ void CSoundWindow::drawPlayPosition(bool justErasing)
 			(loadedSound->channel->getSound()->getLength())
 		;
 
-	const size_t sampleRate=loadedSound->channel->getSound()->getSampleRate();
+	const sample_pos_t sampleRate=loadedSound->channel->getSound()->getSampleRate();
 
 	// quarter second minimum to draw the play status
 	if(length>=sampleRate || length*4/sampleRate>=1 || loadedSound->channel->isPaused())

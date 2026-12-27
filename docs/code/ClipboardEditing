@@ -4,7 +4,7 @@ I have some ideas about the way clipboards and editing would work...
 Utopian Ideal:
 
 There would be one single pool file for all working space.  All CSound objects would use this one pool file.  All non-system clipboards
-would use this pool file to store data.  What this would allow, is being able to use TPoolFile::moveData in the cases of cut then paste.
+would use this pool file to store data.  What this would allow, is being able to use CPoolFile::moveData in the cases of cut then paste.
 And it would speed copy/paste except the copy could be delayed until the region that was copied needs to be modified.  But a copy 
 followed by a paste would only take as long as the paste.
 

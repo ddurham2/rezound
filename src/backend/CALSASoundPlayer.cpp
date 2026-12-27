@@ -35,7 +35,7 @@
 
 #include "settings.h"
 
-#warning use these values from the registry globals
+// TODO: use these values from the registry globals
 #define PERIOD_SIZE_FRAMES 1024
 #define PERIOD_COUNT 2
 
@@ -44,7 +44,7 @@ CALSASoundPlayer::CALSASoundPlayer() :
 	ASoundPlayer(),
 
 	initialized(false),
-	playback_handle(NULL)
+	playback_handle(nullptr)
 {
 }
 
@@ -80,7 +80,7 @@ void CALSASoundPlayer::initialize()
 			// set sample rate
 			unsigned int sampleRate=gDesiredOutputSampleRate;
 			unsigned int outSampleRate=sampleRate;
-			if((err = snd_pcm_hw_params_set_rate_near(playback_handle, hw_params, &outSampleRate, 0)) < 0)
+			if((err = snd_pcm_hw_params_set_rate_near(playback_handle, hw_params, &outSampleRate, nullptr)) < 0)
 				throw runtime_error(string(__func__)+" -- cannot set sample rate -- "+snd_strerror(err));
 			if(sampleRate!=outSampleRate)
 				fprintf(stderr,"warning: ALSA used a different sample rate (%d) than what was asked for (%d); will have to do extra calculations to compensate\n", (int)outSampleRate, (int)sampleRate);
@@ -151,14 +151,14 @@ void CALSASoundPlayer::initialize()
 	#endif
 #endif
 			bool found=false;
-			for(size_t t=0;t<formatsToTry.size();t++)
+			for(auto &t : formatsToTry)
 			{
-				if((err = snd_pcm_hw_params_set_format(playback_handle, hw_params, formatsToTry[t])) < 0)
+				if((err = snd_pcm_hw_params_set_format(playback_handle, hw_params, t)) < 0)
 					continue; // try the next one
 				else
 				{
 					found=true;
-					playback_format=formatsToTry[t];
+					playback_format=t;
 					break;
 				}
 			}
@@ -212,7 +212,7 @@ void CALSASoundPlayer::initialize()
 			ASoundPlayer::initialize();
 
 			// start play thread
-			playThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			playThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 			fprintf(stderr, "ALSA player initialized\n");
@@ -221,11 +221,12 @@ void CALSASoundPlayer::initialize()
 		{
 			if(playThread && playThread->joinable())
 			{
+				playThread->request_stop();
 				playThread->join();
 			}
 			if(playback_handle)
 				snd_pcm_close(playback_handle);
-			playback_handle=NULL;
+			playback_handle=nullptr;
 
 			ASoundPlayer::deinitialize();
 			throw;
@@ -242,12 +243,13 @@ void CALSASoundPlayer::deinitialize()
 		ASoundPlayer::deinitialize();
 
 		// stop play thread
+		playThread->request_stop();
 		playThread->join();
 		
 		// close ALSA audio device
-		if(playback_handle!=NULL)
+		if(playback_handle!=nullptr)
 			snd_pcm_close(playback_handle);
-		playback_handle=NULL;
+		playback_handle=nullptr;
 
 		initialized=false;
 		fprintf(stderr, "ALSA player deinitialized\n");
@@ -262,7 +264,7 @@ void CALSASoundPlayer::doneRecording()
 {
 }
 
-void CALSASoundPlayer::threadWork()
+void CALSASoundPlayer::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -315,7 +317,7 @@ void CALSASoundPlayer::threadWork()
 	#endif
 #endif
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// can mixChannels throw any exception???
 			mixSoundPlayerChannels(devices[0].channelCount,buffer.data(),PERIOD_SIZE_FRAMES);
@@ -339,7 +341,7 @@ void CALSASoundPlayer::threadWork()
 			if(frames_to_deliver<PERIOD_SIZE_FRAMES)
 				throw runtime_error(string(__func__)+" -- frames_to_deliver is less than PERIOD_SIZE_FRAMES: "+istring(frames_to_deliver)+"<"+istring(PERIOD_SIZE_FRAMES));
 
-#warning probably should abstract this into a since it could be used several places
+// TODO: probably should abstract this into a since it could be used several places
 			switch(conv)
 			{
 				case 0:	// no conversion necessary

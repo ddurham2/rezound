@@ -38,10 +38,17 @@ Cold_rezSoundTranslator::~Cold_rezSoundTranslator()
 {
 }
 
+// reads one 32-bit header field; a short read means the file is truncated
+static void readHeaderField(FILE *f,int32_t &v)
+{
+	if(fread(&v,sizeof(v),1,f)!=1)
+		throw runtime_error("Cold_rezSoundTranslator -- error reading the header, or the file is truncated");
+}
+
 bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 {
-	FILE *f=NULL;
-	CRezPoolAccesser *accessers[MAX_CHANNELS]={0};
+	FILE *f=nullptr;
+	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
 		enum RezDataStyles
@@ -54,29 +61,28 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		Header[0]=0;
 
 		f=fopen(filename.c_str(),"rb");
-		if(f==NULL)
+		if(f==nullptr)
 			throw runtime_error(string(__func__)+" -- error opening '"+filename+"' -- "+strerror(errno));
 
-		fread(Header,1,4,f);
-		if(strncmp(Header,"sNdF",4)!=0)
+		if(fread(Header,1,4,f)!=4 || strncmp(Header,"sNdF",4)!=0)
 			throw runtime_error(string(__func__)+" -- not a valid sound file or corrupt data");
 
 		int32_t tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		if(tmp>CURRENT_FORMAT_VERSION)
 			throw runtime_error(string(__func__)+" -- version of format is too great");
 		
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		unsigned channelCount=tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		unsigned sampleRate=tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		//unsigned bits=tmp;
 
-		fread(&tmp,sizeof(tmp),1,f);
+		readHeaderField(f,tmp);
 		Data_Style=(RezDataStyles)tmp;
 
 		unsigned size=(CPath(filename).getSize()-ftell(f))/(channelCount*sizeof(int16_t));
@@ -108,21 +114,21 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 			}
 		}
 		
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
+		for(auto &accesser : accessers)
 		{
-			delete accessers[t];
-			accessers[t]=NULL;
+			delete accesser;
+			accesser=nullptr;
 		}
 
-		fclose(f);f=NULL;
+		fclose(f);f=nullptr;
 	}
 	catch(...)
 	{
-		if(f!=NULL)
+		if(f!=nullptr)
 			fclose(f);
 
-		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			delete accessers[t];
+		for(auto &accesser : accessers)
+			delete accesser;
 		throw;
 	}
 	return true;
@@ -144,11 +150,10 @@ bool Cold_rezSoundTranslator::supportsFormat(const string filename) const
 	bool oldFormat=false;
 
 	FILE *f=fopen(filename.c_str(),"rb");
-	if(f!=NULL)
+	if(f!=nullptr)
 	{
 		char buffer[5]={0};
-		fread(buffer,1,4,f);
-		if(strncmp(buffer,"sNdF",4)==0)
+		if(fread(buffer,1,4,f)==4 && strncmp(buffer,"sNdF",4)==0)
 			oldFormat=true;
 		fclose(f);
 	}
@@ -175,3 +180,13 @@ const vector<vector<string> > Cold_rezSoundTranslator::getFormatFileMasks() cons
 	return list;
 }
 
+const vector<SoundFormat> Cold_rezSoundTranslator::getFormats() const
+{
+	vector<SoundFormat> formats=ASoundTranslator::getFormats();
+	for(auto &format : formats)
+	{
+		format.id="old_rez";
+		format.canSave=false;
+	}
+	return formats;
+}

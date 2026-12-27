@@ -215,7 +215,7 @@ public:
 };
 
 #include <CNestedDataFile/anytype.h>
-template<> STATIC_TPL const CPluginMapping string_to_anytype<CPluginMapping>(const string &str,CPluginMapping &ret)
+template<> inline const CPluginMapping string_to_anytype<CPluginMapping>(const string &str,CPluginMapping &ret)
 {
 	CNestedDataFile f;
 	f.parseString(s2at::remove_surrounding_quotes(str));
@@ -223,7 +223,7 @@ template<> STATIC_TPL const CPluginMapping string_to_anytype<CPluginMapping>(con
 	return ret;
 }
 
-template<> STATIC_TPL const string anytype_to_string<CPluginMapping>(const CPluginMapping &any)
+template<> inline const string anytype_to_string<CPluginMapping>(const CPluginMapping &any)
 {
 	CNestedDataFile f;
 	any.writeToFile(&f,"");

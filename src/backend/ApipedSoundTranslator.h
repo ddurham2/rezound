@@ -31,7 +31,7 @@ class ApipedSoundTranslator : public ASoundTranslator
 {
 public:
 	ApipedSoundTranslator();
-	virtual ~ApipedSoundTranslator();
+	~ApipedSoundTranslator() override;
 
 	// a method like this should be implemented in the derived
 	// class for knowing whether to register the translator or not

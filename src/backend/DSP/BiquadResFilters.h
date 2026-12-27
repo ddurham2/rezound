@@ -23,6 +23,7 @@
 
 #include "../../config/common.h"
 
+#include <numbers>
 #include <math.h>
 
 /* --- CDSPBiquadResFilter ----------------------
@@ -55,7 +56,7 @@ protected:
 
 	// the cut-off frequency is expressed in a fraction of the sampling rate [0,0.5]
 	TDSPBiquadResFilter(const coefficient_t cutoffFreqFraction,const coefficient_t resonance) :
-		omega(2.0*M_PI*cutoffFreqFraction),
+		omega(2.0*std::numbers::pi*cutoffFreqFraction),
 		sin_omega(sin(omega)),
 		cos_omega(cos(omega)),
 		alpha(sin_omega/(2.0*resonance)),

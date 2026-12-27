@@ -26,7 +26,7 @@
 
 #include "AStatusComm.h"
 
-typedef TPoolAccesser<sample_t,CSound::PoolFile_t > CClipboardPoolAccesser;
+using CClipboardPoolAccesser = TPoolAccesser<sample_t>;
 
 CNativeSoundClipboard::CNativeSoundClipboard(const string description,const string _workingFilename) :
 	ASoundClipboard(description),
@@ -129,7 +129,7 @@ void CNativeSoundClipboard::temporarilyShortenLength(unsigned _sampleRate,sample
 	if(changeTo==getLength(_sampleRate))
 		return;
 
-	sample_pos_t newLength=(sample_pos_t)sample_fpos_floor((sample_fpos_t)changeTo/(sample_fpos_t)sampleRate*(sample_fpos_t)_sampleRate);
+	auto newLength=(sample_pos_t)sample_fpos_floor((sample_fpos_t)changeTo/(sample_fpos_t)sampleRate*(sample_fpos_t)_sampleRate);
 	origLength=length;
 
 	for(unsigned i=0;i<channelCount;i++)

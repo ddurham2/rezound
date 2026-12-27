@@ -152,7 +152,7 @@ FXConstantParamValue *CActionParamDialog::addSlider(void *parent,const string na
 FXConstantParamValue *CActionParamDialog::getSliderParam(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptConstant);
+	if(parameters[index].first==ptConstant)
 		return (FXConstantParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not a slider");
 }
@@ -230,7 +230,7 @@ FXComboTextParamValue *CActionParamDialog::addComboTextEntry(void *parent,const 
 FXComboTextParamValue *CActionParamDialog::getComboText(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptComboText);
+	if(parameters[index].first==ptComboText)
 		return (FXComboTextParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not a combobox");
 }
@@ -306,7 +306,7 @@ FXLFOParamValue *CActionParamDialog::addLFO(void *parent,const string name,const
 FXLFOParamValue *CActionParamDialog::getLFOParam(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptLFO);
+	if(parameters[index].first==ptLFO)
 		return (FXLFOParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not an LFO");
 }
@@ -325,7 +325,7 @@ FXPluginRoutingParamValue *CActionParamDialog::addPluginRoutingParam(void *paren
 FXPluginRoutingParamValue *CActionParamDialog::getPluginRoutingParam(const string name)
 {
 	const unsigned index=findParamByName(name);
-	if(parameters[index].first==ptPluginRouting);
+	if(parameters[index].first==ptPluginRouting)
 		return (FXPluginRoutingParamValue *)parameters[index].second;
 	throw runtime_error(string(__func__)+" -- widget with name, "+name+", is not a Plugin Routing");
 }

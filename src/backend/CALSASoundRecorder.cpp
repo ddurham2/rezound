@@ -50,7 +50,7 @@ CALSASoundRecorder::CALSASoundRecorder() :
 	ASoundRecorder(),
 
 	initialized(false),
-	capture_handle(NULL)
+	capture_handle(nullptr)
 {
 }
 
@@ -82,7 +82,7 @@ void CALSASoundRecorder::initialize(CSound *sound)
 			// set sample rate
 			unsigned int sampleRate=sound->getSampleRate();
 			unsigned int inSampleRate=sampleRate;
-			if((err = snd_pcm_hw_params_set_rate_near(capture_handle, hw_params, &inSampleRate, 0)) < 0)
+			if((err = snd_pcm_hw_params_set_rate_near(capture_handle, hw_params, &inSampleRate, nullptr)) < 0)
 				throw runtime_error(string(__func__)+" -- cannot set sample rate -- "+snd_strerror(err));
 			if(sampleRate!=inSampleRate)
 			{
@@ -155,14 +155,14 @@ void CALSASoundRecorder::initialize(CSound *sound)
 	#endif
 #endif
 			bool found=false;
-			for(size_t t=0;t<formatsToTry.size();t++)
+			for(auto &t : formatsToTry)
 			{
-				if((err = snd_pcm_hw_params_set_format(capture_handle, hw_params, formatsToTry[t])) < 0)
+				if((err = snd_pcm_hw_params_set_format(capture_handle, hw_params, t)) < 0)
 					continue; // try the next one
 				else
 				{
 					found=true;
-					capture_format=formatsToTry[t];
+					capture_format=t;
 					break;
 				}
 			}
@@ -208,7 +208,7 @@ void CALSASoundRecorder::initialize(CSound *sound)
 
 
 			// start record thread
-			recordThread = std::make_unique<stdx::thread>([this]() { threadWork(); });
+			recordThread = std::make_unique<std::jthread>([this](std::stop_token stop) { threadWork(stop); });
 
 			initialized=true;
 		}
@@ -216,11 +216,12 @@ void CALSASoundRecorder::initialize(CSound *sound)
 		{
 			if(recordThread && recordThread->joinable())
 			{
+				recordThread->request_stop();
 				recordThread->join();
 			}
 			if(capture_handle)
 				snd_pcm_close(capture_handle);
-			capture_handle=NULL;
+			capture_handle=nullptr;
 
 			ASoundRecorder::deinitialize();
 			throw;
@@ -235,12 +236,13 @@ void CALSASoundRecorder::deinitialize()
 	if(initialized)
 	{
 		// stop record thread
+		recordThread->request_stop();
 		recordThread->join();
 
 		// close ALSA audio device
-		if(capture_handle!=NULL)
+		if(capture_handle!=nullptr)
 			snd_pcm_close(capture_handle);
-		capture_handle=NULL;
+		capture_handle=nullptr;
 
 		ASoundRecorder::deinitialize();
 
@@ -275,7 +277,7 @@ void CALSASoundRecorder::redo()
 
 	std::unique_lock<std::mutex> ml(redoMutex);
 	ASoundRecorder::redo();
-/*
+
 	// I want to clear out the buffers already recorded that I haven't read yet
 	fcntl(audio_fd,F_SETFL,O_NONBLOCK);
 
@@ -297,7 +299,7 @@ void CALSASoundRecorder::redo()
 */
 }
 
-void CALSASoundRecorder::threadWork()
+void CALSASoundRecorder::threadWork(std::stop_token stop)
 {
 	try
 	{
@@ -335,7 +337,7 @@ void CALSASoundRecorder::threadWork()
 		if((err = snd_pcm_start(capture_handle)) < 0)
 			throw runtime_error(string(__func__)+" -- snd_pcm_start failed -- "+snd_strerror(err));
 
-		while(!stdx::this_thread::is_cancelled())
+		while(!stop.stop_requested())
 		{
 			// wait till the interface has data ready, or 1 second has elapsed.
 			if((err = snd_pcm_wait(capture_handle, 1000)) < 0)
@@ -370,7 +372,7 @@ void CALSASoundRecorder::threadWork()
 */
 
 			snd_pcm_sframes_t len;
-#warning probably should abstract this into a since it could be used several places
+// TODO: probably should abstract this into a since it could be used several places
 			switch(conv)
 			{
 				case 0:	// no conversion necessary

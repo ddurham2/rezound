@@ -44,8 +44,6 @@ add_executable(rezound
 	CKeyBindingsDialog.h
 	CLADSPAActionDialog.cpp
 	CLADSPAActionDialog.h
-	ClibaudiofileSaveParametersDialog.cpp
-	ClibaudiofileSaveParametersDialog.h
 	CMacroActionParamsDialog.cpp
 	CMacroActionParamsDialog.h
 	CMainWindow.cpp
@@ -54,12 +52,8 @@ add_executable(rezound
 	CMetersWindow.h
 	CMIDIDumpSampleIdDialog.cpp
 	CMIDIDumpSampleIdDialog.h
-	CMp3Dialog.cpp
-	CMp3Dialog.h
 	CNewSoundDialog.cpp
 	CNewSoundDialog.h
-	COggDialog.cpp
-	COggDialog.h
 	CPasteChannelsDialog.cpp
 	CPasteChannelsDialog.h
 	CProgressDialog.cpp
@@ -72,6 +66,8 @@ add_executable(rezound
 	CRecordMacroDialog.h
 	CRezSaveParametersDialog.cpp
 	CRezSaveParametersDialog.h
+	CSaveOptionsDialog.cpp
+	CSaveOptionsDialog.h
 	CSoundFileManager.cpp
 	CSoundFileManager.h
 	CSoundWindow.cpp
@@ -136,6 +132,10 @@ add_executable(rezound
 	"${CMAKE_CURRENT_BINARY_DIR}/CFOXIcons.h"
 	"${CMAKE_CURRENT_BINARY_DIR}/CFOXIcons.cpp"
 )
+
+# FOX 1.6 combines flags from different unnamed enums (e.g. LAYOUT_FILL_X|FRAME_NONE),
+# which C++20 deprecates; that is how the FOX API is meant to be used.
+target_compile_options(rezound PRIVATE -Wno-deprecated-enum-enum-conversion)
 
 target_link_libraries(rezound PUBLIC backend)
 target_link_libraries(rezound PUBLIC ${FOX_STATIC_LDFLAGS})

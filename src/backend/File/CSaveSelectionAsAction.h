@@ -32,14 +32,14 @@ class CSaveSelectionAsAction : public AAction
 {
 public:
 	CSaveSelectionAsAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *soundFileManager);
-	virtual ~CSaveSelectionAsAction();
+	~CSaveSelectionAsAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
-	bool doesWarrantSaving() const;
+	bool doesWarrantSaving() const override;
 
 private:
 	ASoundFileManager *soundFileManager;
@@ -50,9 +50,9 @@ class CSaveSelectionAsActionFactory : public AActionFactory
 {
 public:
 	CSaveSelectionAsActionFactory();
-	virtual ~CSaveSelectionAsActionFactory();
+	~CSaveSelectionAsActionFactory() override;
 
-	CSaveSelectionAsAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CSaveSelectionAsAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

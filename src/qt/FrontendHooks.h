@@ -22,6 +22,8 @@
 #define FrontendHooks_H__
 
 #include "../../config/common.h"
+
+#include <map>
 #include "qt_compat.h"
 
 #include <QStringList>
@@ -51,11 +53,9 @@ class MacroActionParamsDialog;
 class JACKPortChoiceDialog;
 class RezSaveParametersDialog;
 class RawParametersDialog;
-class OggSaveParametersDialog;
-class Mp3SaveParametersDialog;
 class VoxOpenParametersDialog;
 class MIDISampleDumpParametersDialog;
-class LibaudiofileSaveParametersDialog;
+class SaveOptionsDialog;
 
 class FrontendHooks : public AFrontendHooks
 {
@@ -87,8 +87,6 @@ public:
 
 	bool promptForRezSaveParameters(RezSaveParameters &parameters);
 	bool promptForRawParameters(RawParameters &parameters,bool showOffsetAndLengthParameters);
-	bool promptForOggCompressionParameters(OggCompressionParameters &parameters);
-	bool promptForMp3CompressionParameters(Mp3CompressionParameters &parameters);
 	bool promptForVoxParameters(VoxParameters &parameters);
 
 #if defined(ENABLE_LADSPA)
@@ -99,7 +97,7 @@ public:
 	bool promptForOpenMIDISampleDump(int &sysExChannel,int &waveformId);
 	bool promptForSaveMIDISampleDump(int &sysExChannel,int &waveformId,int &loopType);
 
-	bool promptForlibaudiofileSaveParameters(libaudiofileSaveParameters &parameters,const string formatName);
+	bool promptForSaveOptions(const SoundFormat &format,SaveOptions &options) override;
 
 private:
 	MainWindow *mainWindow;
@@ -116,11 +114,9 @@ private:
     RezSaveParametersDialog *rezSaveParametersDialog;
 	//CJACKPortChoiceDialog *JACKPortChoiceDialog;
     RawParametersDialog *rawParametersDialog;
-    OggSaveParametersDialog *oggSaveParametersDialog;
-    Mp3SaveParametersDialog *mp3Dialog;
     VoxOpenParametersDialog *voxDialog;
     MIDISampleDumpParametersDialog *midiSampleDumpParametersDialog;
-    LibaudiofileSaveParametersDialog *libaudiofileSaveParametersDialog;
+    map<string,SaveOptionsDialog *> saveOptionsDialogs; // by format id, created when first needed
 };
 
 #endif

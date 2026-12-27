@@ -29,12 +29,12 @@ class CChangeTempoAction : public AAction
 {
 public:
 	CChangeTempoAction(const AActionFactory *factory,const CActionSound *actionSound,const double tempoChange,bool useAntiAliasFilter,unsigned antiAliasFilterLength,bool useQuickSeek,unsigned sequenceLength,unsigned seekingWindowLength,unsigned overlapLength);
-	virtual ~CChangeTempoAction();
+	~CChangeTempoAction() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	sample_pos_t undoRemoveLength;
@@ -53,9 +53,9 @@ class CChangeTempoActionFactory : public AActionFactory
 {
 public:
 	CChangeTempoActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CChangeTempoActionFactory();
+	~CChangeTempoActionFactory() override;
 
-	CChangeTempoAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CChangeTempoAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

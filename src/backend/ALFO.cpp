@@ -50,6 +50,7 @@ reinstantiates the LFO for both channels it won't have to recalculate the table.
 
 #include "ALFO.h"
 
+#include <numbers>
 #include <math.h>
 
 #include <stdexcept>
@@ -87,16 +88,16 @@ public:
 	{
 	}
 
-	virtual ~CConstantLFO()
+	~CConstantLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		return 1.0;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return 1.0;
 	}
@@ -117,7 +118,7 @@ public:
 	// sampleRate is given to know how often nextValue will be called per cycle
 	CSinLFO(float _frequency,float initialAngle,unsigned sampleRate) :
 			// convert from herz to scalar to mul with counter
-		frequency((1.0/((float)sampleRate/_frequency))*(2.0*M_PI)),
+		frequency((1.0/((float)sampleRate/_frequency))*(2.0*std::numbers::pi)),
 		initial(degrees_to_radians(initialAngle)/frequency),
 
 			// initialize the counter to return the initial angle
@@ -125,16 +126,16 @@ public:
 	{
 	}
 
-	virtual ~CSinLFO()
+	~CSinLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		return sinf((counter++)*frequency);
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return sinf((time+initial)*frequency);
 	}
@@ -160,16 +161,16 @@ public:
 	{
 	}
 
-	virtual ~CPosSinLFO()
+	~CPosSinLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		return (sinf((counter++)*frequency)+1.0)/2.0;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return (sinf((time+initial)*frequency)+1.0)/2.0;
 	}
@@ -186,16 +187,16 @@ public:
 	{
 	}
 
-	virtual ~CABSSinLFO()
+	~CABSSinLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		return fabs(CSinLFO::nextValue());
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return fabs(CSinLFO::getValue(time));
 	}
@@ -219,18 +220,18 @@ public:
 	{
 	}
 
-	virtual ~CRisingSawtoothLFO()
+	~CRisingSawtoothLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		const float v=(counter++)/div-1.0;
 		counter%=mod;
 		return v;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return (time%mod)/div-1.0;
 	}
@@ -252,18 +253,18 @@ public:
 		div*=2.0;
 	}
 
-	virtual ~CPosRisingSawtoothLFO()
+	~CPosRisingSawtoothLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		const float v=(counter++)/div;
 		counter%=mod;
 		return v;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return (time%mod)/div;
 	}
@@ -281,18 +282,18 @@ public:
 	{
 	}
 
-	virtual ~CFallingSawtoothLFO()
+	~CFallingSawtoothLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		const float v=(counter++)/div-1.0;
 		counter%=mod;
 		return -v;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return -(time%mod)/div-1.0;
 	}
@@ -310,18 +311,18 @@ public:
 		div*=2.0;
 	}
 
-	virtual ~CPosFallingSawtoothLFO()
+	~CPosFallingSawtoothLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		const float v=(counter++)/div;
 		counter%=mod;
 		return 1.0-v;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return 1.0-(time%mod)/div;
 	}
@@ -337,16 +338,16 @@ public:
 	{
 	}
 
-	virtual ~CSquareLFO()
+	~CSquareLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		return CSinLFO::nextValue()>=0.0 ? 1.0 : -1.0;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return CSinLFO::getValue(time)>=0.0 ? 1.0 : -1.0;
 	}
@@ -361,16 +362,16 @@ public:
 	{
 	}
 
-	virtual ~CPosSquareLFO()
+	~CPosSquareLFO() override
 	{
 	}
 
-	const float nextValue()
+	const float nextValue() override
 	{
 		return CSinLFO::nextValue()>=0.0 ? 1.0 : 0.0;
 	}
 
-	const float getValue(const sample_pos_t time) const
+	const float getValue(const sample_pos_t time) const override
 	{
 		return CSinLFO::getValue(time)>=0.0 ? 1.0 : 0.0;
 	}
@@ -402,7 +403,7 @@ The formulas: (target IS in degrees)
 	R1Mul=90.0/target
 	
 	R2Mul=1.0/(2.0-(1.0/R1Mul))
-	R2Phase=0.75*M_PI - M_PI/(2.0*R1Mul)
+	R2Phase=0.75*std::numbers::pi - std::numbers::pi/(2.0*R1Mul)
 
 //I derived these on paper which looks really nasty.. so I'll just use them
 	
@@ -416,7 +417,7 @@ public:
 	// sampleRate is given to know how often nextValue will be called per cycle
 	CDeformableSinLFO(float _frequency,float initialAngle,float peakAngle,unsigned sampleRate) :
 			// convert from herz to scalar to mul with counter
-		frequency((1.0/((float)sampleRate/_frequency))*(2.0*M_PI)),
+		frequency((1.0/((float)sampleRate/_frequency))*(2.0*std::numbers::pi)),
 		initial(degrees_to_radians(initialAngle)/frequency),
 
 			// initialize the counter to return the initial angle

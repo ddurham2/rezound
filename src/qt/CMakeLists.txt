@@ -3,7 +3,7 @@ project(rezound)
 
 #TODO QMAKE_UIC += -tr qt_gettext
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #if(CMAKE_VERSION VERSION_LESS "3.7.0")
     set(CMAKE_INCLUDE_CURRENT_DIR ON)
@@ -86,8 +86,6 @@ set(srcs
 	LADSPAActionDialog.h
 	LevelMeters.cpp
 	LevelMeters.h
-	LibaudiofileSaveParametersDialog.cpp
-	LibaudiofileSaveParametersDialog.h
 	LoopingActionDialogs.cpp
 	LoopingActionDialogs.h
 	MacroActionParamsDialog.h
@@ -101,11 +99,7 @@ set(srcs
 	MiscControlsWindow.h
 	ModalDialog.cpp
 	ModalDialog.h
-	Mp3SaveParametersDialog.cpp
-	Mp3SaveParametersDialog.h
 	NewSoundDialog.h
-	OggSaveParametersDialog.cpp
-	OggSaveParametersDialog.h
 	ProgressDialog.h
 	qt_compat.h
 	QThumbWheel.cpp
@@ -126,6 +120,8 @@ set(srcs
 	settings.cpp
 	settings.h
 	shortcutKey.h
+	SaveOptionsDialog.cpp
+	SaveOptionsDialog.h
 	SoundFileManager.cpp
 	SoundFileManager.h
 	SoundListWindow.cpp

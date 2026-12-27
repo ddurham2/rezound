@@ -43,7 +43,7 @@ bool CResampleAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 {
 	const sample_pos_t oldLength=actionSound->sound->getLength();
 	oldSampleRate=actionSound->sound->getSampleRate();
-	const sample_pos_t newLength=(sample_pos_t)((sample_fpos_t)oldLength/oldSampleRate*newSampleRate);
+	const auto newLength=(sample_pos_t)((sample_fpos_t)oldLength/oldSampleRate*newSampleRate);
 	// ??? need to make sure this doesn't put it past the max length.. should be handled by when CSound::addSpace eventually gets called
 
 	if(newSampleRate==oldSampleRate)

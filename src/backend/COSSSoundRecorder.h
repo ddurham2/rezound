@@ -26,7 +26,8 @@
 #ifdef ENABLE_OSS
 
 #include <memory>
-#include "stdx/thread"
+#include <stop_token>
+#include <thread>
 
 #include "ASoundRecorder.h"
 
@@ -34,10 +35,10 @@ class COSSSoundRecorder : public ASoundRecorder
 {
 public:
 	COSSSoundRecorder();
-	virtual ~COSSSoundRecorder();
+	~COSSSoundRecorder() override;
 
-	void initialize(CSound *sound);
-	void deinitialize();
+	void initialize(CSound *sound) override;
+	void deinitialize() override;
 
 	void redo();
 
@@ -46,9 +47,9 @@ private:
 	int audio_fd;
 	bool initialized;
 
-	std::unique_ptr<stdx::thread> recordThread;
+	std::unique_ptr<std::jthread> recordThread;
 
-	void threadWork();
+	void threadWork(std::stop_token stop);
 };
 
 #endif // ENABLE_OSS

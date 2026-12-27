@@ -34,7 +34,9 @@ if (NOT CMAKE_BUILD_TYPE)
 	set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC") # for qt6
@@ -42,17 +44,9 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_LDFLAGS_FLAGS} -Xlinker --allow-multiple-def
 
 #add_compile_definitions(QT_DISABLE_DEPRECATED_BEFORE=0x060200)
 
-# (enabled by default on x64)
-## enable large file support
-#add_definitions(-D_LARGEFILE_SOURCE)
-#execute_process(COMMAND getconf LFS_CFLAGS OUTPUT_VARIABLE LFS_CFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
-#if (NOT "${LFS_CFLAGS}" STREQUAL "")
-#	set(CMAKE_CXX_FLAGS ${CMAKE_CXX_FLAGS} ${LFS_CFLAGS})
-#endif()
-
 	# TODO see about eliminating all but this first one and let everything include src/...
 include_directories("${SRC_ROOT}")
-include_directories("${SRC_ROOT}/src/misc") # for stdx
+include_directories("${SRC_ROOT}/src/misc") # for istring and CNestedDataFile
 include_directories("${SRC_ROOT}/src/PoolFile")
 include_directories("${SRC_ROOT}/src/backend")
 
@@ -119,6 +113,25 @@ add_subdirectory(src/backend)
 add_subdirectory(src/qt)
 
 add_subdirectory(src/PoolFile/test)
+add_subdirectory(src/backend/test)
+
+# ReZound's own code builds without warnings; keep it that way.  Turn this off
+# if a newer compiler than the ones tested (gcc 11, 12) warns about something.
+# Applied per target so fetched code (googletest) isn't affected.
+option(REZOUND_WERROR "Treat compiler warnings as errors in ReZound's own code" ON)
+if (REZOUND_WERROR)
+	# (the Qt frontend, target rezound, joins once its warnings are fixed)
+	foreach(t misc PoolFile backend test_poolfile test_backend)
+		target_compile_options(${t} PRIVATE -Werror)
+	endforeach()
+endif()
+# gcc 12 at -O2 reports -Wrestrict inside std::string for plain concatenations
+# (GCC bug 105329), dozens of times; nothing in ReZound to fix
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 12 AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+	foreach(t misc PoolFile backend rezound test_poolfile test_backend)
+		target_compile_options(${t} PRIVATE -Wno-restrict)
+	endforeach()
+endif()
 
 configure_file(${CMAKE_CURRENT_LIST_DIR}/config/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/include/config/config.h)
 
@@ -139,7 +152,7 @@ install(
 install(
 	FILES 
 		docs/AUTHORS
-		docs/COPYING
+		LICENSE
 		docs/NEWS
 		docs/README
 		docs/FrontendFoxFeatures.txt
@@ -172,7 +185,7 @@ set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ReZound audio file editor")
 set(CPACK_PACKAGE_DESCRIPTION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/README")
 set(CPACK_PACKAGE_VENDOR "Me, myself, and I") # determine
 set(CPACK_PACKAGE_CONTACT "me@example.com") # determine
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/docs/COPYING")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "CMake ${CMake_VERSION_MAJOR}.${CMake_VERSION_MINOR}")
 set(CPACK_STRIP_FILES "bin/MyExecutable")
 set(CPACK_SOURCE_STRIP_FILES "")
@@ -180,7 +193,7 @@ set(CPACK_PACKAGE_EXECUTABLES "MyExecutable" "My Executable")
 
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64") # obtained from `dpkg --print-architecture` .. 32bit builds are not recommended any longer
 #set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.0), libgcc1 (>= 1:3.4.2-12)")  TODO figure out a way to use dpkg-shlibdeps  or  continue working on my shell script compute_deb_deps.sh
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "lame;cdrdao")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "cdrdao")
 
 # TODO this cpack stuff is totally cool.. but I will need to work out how the rezound binary can locate the data-dir since these packages all seem to assume relocatability.. perhaps there's a configuration that it writes as to where it installed stuff
 include(CPack)

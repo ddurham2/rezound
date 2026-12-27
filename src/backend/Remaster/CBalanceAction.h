@@ -37,14 +37,14 @@ public:
 	};
 
 	CBalanceAction(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &balanceCurve,const unsigned channelA,const unsigned channelB,const BalanceTypes balanceType);
-	virtual ~CBalanceAction();
+	~CBalanceAction() override;
 
 	static const string getBalanceTypeExplanation();
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const CGraphParamValueNodeList balanceCurve;
@@ -57,18 +57,18 @@ class CSimpleBalanceActionFactory : public AActionFactory
 {
 public:
 	CSimpleBalanceActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CSimpleBalanceActionFactory();
+	~CSimpleBalanceActionFactory() override;
 
-	CBalanceAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CBalanceAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 class CCurvedBalanceActionFactory : public AActionFactory
 {
 public:
 	CCurvedBalanceActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CCurvedBalanceActionFactory();
+	~CCurvedBalanceActionFactory() override;
 
-	CBalanceAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CBalanceAction *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

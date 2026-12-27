@@ -77,7 +77,7 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 
 				CStatusBar statusBar(_("Adaptive Normalize -- Channel ")+istring(++channelsDoneCount)+"/"+istring(actionSound->countChannels()),start,stop,true);
 
-				printf("normalization Level: %f -- windowSize: %d windowTime: %f maxGain: %f\n",normalizationLevel,windowSize,windowTime,maxGain);
+				printf("normalization Level: %f -- windowSize: %lld windowTime: %f maxGain: %f\n",(double)normalizationLevel,(long long)windowSize,windowTime,maxGain);
 
 				sample_pos_t srcPos=prepareForUndo ? 0 : start;
 				const CRezPoolAccesser src=prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i);
@@ -96,8 +96,8 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 				const sample_pos_t _stop=stop-hWindowSize;
 				while(destPos<=_stop)
 				{
-					const mix_sample_t s_level=(mix_sample_t)(src_alt[srcPos+hWindowSize]);
-					const mix_sample_t s_input=(mix_sample_t)(src[srcPos++]);
+					const auto s_level=(mix_sample_t)(src_alt[srcPos+hWindowSize]);
+					const auto s_input=(mix_sample_t)(src[srcPos++]);
 					const mix_sample_t currentLevel=detector.readLevel(s_level);
 
 					if(normalizationLevel>(maxGain*currentLevel))
@@ -137,21 +137,20 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 	{ // same algorithm as above, but uses the max level of all channels for calculating the gain of a channel
 		// set up 3 arrays of accessers (two srcs and one dest) for each channel to be processed
 		unsigned nChannels=0;
-		CRezPoolAccesser *dests[MAX_CHANNELS];
-		const CRezPoolAccesser *srcs[MAX_CHANNELS];
-		const CRezPoolAccesser *srcs_alt[MAX_CHANNELS];
+		std::unique_ptr<CRezPoolAccesser> dests[MAX_CHANNELS];
+		std::unique_ptr<const CRezPoolAccesser> srcs[MAX_CHANNELS];
+		std::unique_ptr<const CRezPoolAccesser> srcs_alt[MAX_CHANNELS];
 
 		sample_pos_t destPos=start;
 		sample_pos_t srcPos=prepareForUndo ? 0 : start;
-		try
 		{
 			for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
 			{
 				if(actionSound->doChannel[i])
 				{
-					dests[nChannels]=new CRezPoolAccesser(actionSound->sound->getAudio(i));
-					srcs[nChannels]=new CRezPoolAccesser(prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i));
-					srcs_alt[nChannels]=new CRezPoolAccesser(*(srcs[nChannels]));
+					dests[nChannels]=std::make_unique<CRezPoolAccesser>(actionSound->sound->getAudio(i));
+					srcs[nChannels]=std::make_unique<const CRezPoolAccesser>(prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i));
+					srcs_alt[nChannels]=std::make_unique<const CRezPoolAccesser>(*(srcs[nChannels]));
 					nChannels++;
 				}
 			}
@@ -160,7 +159,7 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 			// prime the level detector
 			for(sample_pos_t t=0;t<windowSize && (srcPos+hWindowSize+t)<srcs_alt[0]->getSize();t++)
 			{
-				mix_sample_t s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize+t]);
+				auto s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize+t]);
 				for(unsigned i=1;i<nChannels;i++)
 					s_level=max((mix_sample_t)((*(srcs_alt[i]))[srcPos+hWindowSize+t]),s_level);
 				detector.updateLevel(s_level);
@@ -170,14 +169,14 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 			const sample_pos_t _stop=stop-hWindowSize;
 			while(destPos<=_stop)
 			{
-				mix_sample_t s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize]);
+				auto s_level=(mix_sample_t)((*(srcs_alt[0]))[srcPos+hWindowSize]);
 				for(unsigned i=1;i<nChannels;i++)
 					s_level=max((mix_sample_t)((*(srcs_alt[i]))[srcPos+hWindowSize]),s_level);
 
 				const mix_sample_t currentLevel=detector.readLevel(s_level);
 				for(unsigned i=0;i<nChannels;i++)
 				{
-					const mix_sample_t s_input=(mix_sample_t)((*(srcs[i]))[srcPos]);
+					const auto s_input=(mix_sample_t)((*(srcs[i]))[srcPos]);
 					if(normalizationLevel>(maxGain*currentLevel))
 						(*(dests[i]))[destPos]=ClipSample(s_input*maxGain);
 					else
@@ -196,13 +195,6 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 							if(actionSound->doChannel[i])
 								actionSound->sound->invalidatePeakData(i,actionSound->start,destPos);
 						}
-					}
-
-					for(unsigned i=0;i<nChannels;i++)
-					{
-						delete dests[i];
-						delete srcs[i];
-						delete srcs_alt[i];
 					}
 					return false;
 				}
@@ -228,23 +220,6 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 					srcPos++;
 				}
 			}
-	
-			for(unsigned i=0;i<nChannels;i++)
-			{
-				delete dests[i];
-				delete srcs[i];
-				delete srcs_alt[i];
-			}
-		}
-		catch(...)
-		{
-			for(unsigned i=0;i<nChannels;i++)
-			{
-				delete dests[i];
-				delete srcs[i];
-				delete srcs_alt[i];
-			}
-			throw;
 		}
 	}
 

@@ -27,77 +27,46 @@
 #ifndef __TStaticPoolAccesser_CPP__
 #define __TStaticPoolAccesser_CPP__
 
+#include <cstring>
 #include <stdexcept>
 
 #include <istring>
 
-template<class pool_element_t,class pool_file_t> TStaticPoolAccesser<pool_element_t,pool_file_t>::TStaticPoolAccesser(pool_file_t * _poolFile,poolId_t _poolId) :
-	poolFile(_poolFile),
-	poolId(_poolId),
-
+template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::TStaticPoolAccesser(CPoolFile * _poolFile,poolId_t _poolId) :
+	CPoolAccesserBase(_poolFile,_poolId),
 	position(0)
 {
-	init();
-
-	poolFile->addAccesser(this);
 }
 
-template <class pool_element_t,class pool_file_t> TStaticPoolAccesser<pool_element_t,pool_file_t>::TStaticPoolAccesser(const TStaticPoolAccesser<pool_element_t,pool_file_t> &src) :
-	poolFile(src.poolFile),
-	poolId(src.poolId),
-
+template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::TStaticPoolAccesser(const TStaticPoolAccesser<pool_element_t> &src) :
+	CPoolAccesserBase(src),
 	position(0)
 {
-	init();
-	poolFile->addAccesser(this);
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::init() const
+template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::~TStaticPoolAccesser()
 {
-	startAddress=1;
-	endAddress=0;
-
-	cacheBuffer=NULL;
-	dirty=false;
-
-	cachedBlock=NULL;
+	// CPoolAccesserBase unregisters from the pool file
 }
 
-template <class pool_element_t,class pool_file_t> TStaticPoolAccesser<pool_element_t,pool_file_t>::~TStaticPoolAccesser()
+template <class pool_element_t> TStaticPoolAccesser<pool_element_t> &TStaticPoolAccesser<pool_element_t>::operator=(const TStaticPoolAccesser<pool_element_t> &rhs)
 {
-	if(poolFile!=NULL)
-	{
-		try
-		{
-			std::unique_lock<std::mutex> lock(poolFile->accesserInfoMutex);
-			poolFile->unreferenceCachedBlock(this);
-		}
-		catch(...)
-		{
-			// ignore
-		}
-		poolFile->removeAccesser(this);
-	}
+	throw(runtime_error(string(__func__)+" -- it is invalid to assign TStaticPoolAccesser<pool_element_t> objects; the copy constructor must be used"));
 }
 
-template <class pool_element_t,class pool_file_t> TStaticPoolAccesser<pool_element_t,pool_file_t> &TStaticPoolAccesser<pool_element_t,pool_file_t>::operator=(const TStaticPoolAccesser<pool_element_t,pool_file_t> &rhs)
-{
-	throw(runtime_error(string(__func__)+" -- it is invalid to assign TStaticPoolAccesser<pool_element_t,pool_file_t> objects; the copy constructor must be used"));
-}
-
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::seek(l_addr_t where)
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::seek(l_addr_t where)
 {
 	if(where>getSize())
 		throw(runtime_error(string(__func__)+" -- out of bounds: "+istring(where)));
 	position=where;
 }
 
-template <class pool_element_t,class pool_file_t> typename TStaticPoolAccesser<pool_element_t,pool_file_t>::l_addr_t TStaticPoolAccesser<pool_element_t,pool_file_t>::tell() const
+template <class pool_element_t> typename TStaticPoolAccesser<pool_element_t>::l_addr_t TStaticPoolAccesser<pool_element_t>::tell() const
 {
 	return(position);
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::read(pool_element_t buffer[],l_addr_t count) const
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::read(pool_element_t buffer[],l_addr_t count) const
 {
 	// there could be a problem here because the size could change AFTER the bounds have been checked
 	if(count==0)
@@ -113,7 +82,7 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 		if(count<itemsToRead)
 			itemsToRead=count;
 
-		memcpy(buffer+i,cacheBuffer+(position-startAddress),itemsToRead*sizeof(pool_element_t));
+		memcpy(buffer+i,elements()+(position-startAddress),itemsToRead*sizeof(pool_element_t));
 
 		count-=itemsToRead;
 		position+=itemsToRead;
@@ -123,12 +92,12 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 	}
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::write(const pool_element_t buffer[],l_addr_t count)
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::write(const pool_element_t buffer[],l_addr_t count)
 {
 	overflowWrite(buffer,count,false);
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::overflowWrite(const pool_element_t buffer[],l_addr_t count,bool append)
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::overflowWrite(const pool_element_t buffer[],l_addr_t count,bool append)
 {
 	if(count==0)
 		return;
@@ -152,7 +121,7 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 		if(count<itemsToWrite)
 			itemsToWrite=count;
 
-		memcpy(cacheBuffer+(position-startAddress),buffer+i,itemsToWrite*sizeof(pool_element_t));
+		memcpy(elements()+(position-startAddress),buffer+i,itemsToWrite*sizeof(pool_element_t));
 
 		dirty=true;
 		count-=itemsToWrite;
@@ -163,7 +132,7 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 	}
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::copyData(l_addr_t destWhere,const TStaticPoolAccesser<pool_element_t,pool_file_t> &src,l_addr_t srcWhere,l_addr_t length)
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::copyData(l_addr_t destWhere,const TStaticPoolAccesser<pool_element_t> &src,l_addr_t srcWhere,l_addr_t length)
 {
 	if (&src == this) {
 		throw runtime_error(string(__func__)+" -- src and dest accesser cannot be the same");
@@ -187,7 +156,7 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 		operator[](destP++)=src[srcP++];
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::zeroData(l_addr_t where,l_addr_t length)
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::zeroData(l_addr_t where,l_addr_t length)
 {
 	if((getSize()-where)<length)
 		throw(runtime_error(string(__func__)+" -- invalid where/length parameters: "+istring(where)+"/"+istring(length)));
@@ -199,9 +168,9 @@ template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_
 		operator[](t)=0;
 }
 
-template <class pool_element_t,class pool_file_t> void TStaticPoolAccesser<pool_element_t,pool_file_t>::cacheBlock(l_addr_t where) const
+template <class pool_element_t> void TStaticPoolAccesser<pool_element_t>::cacheBlock(l_addr_t where) const
 {
-	poolFile->cacheBlock(where,this);
+	poolFile->cacheBlock(where,sizeof(pool_element_t),this);
 }
 
 

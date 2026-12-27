@@ -26,15 +26,19 @@
 #include <sstream>
 #include <string>
 #include <vector> // for the vector implemenation to/from string
+#include <charconv>
 #include <cmath>
+#include <limits>
+#include <string_view>
+#include <type_traits>
 using namespace std;
 
 // utilities just for s2at purposes
 namespace s2at // s2at signifies string_to_anytype/anytype_to_string
 {
-	static const string remove_surrounding_quotes(const string &str);
-	static const string escape_chars(string str);
-	static const string unescape_chars(string str);
+	inline const string remove_surrounding_quotes(const string &str);
+	inline const string escape_chars(string str);
+	inline const string unescape_chars(string str);
 }
 
 
@@ -54,50 +58,131 @@ namespace s2at // s2at signifies string_to_anytype/anytype_to_string
  * to put the return value into (and a reference to that gets returned)
  */
 
-// this macro is used to remove set the locale setting on a iostream back to default (so it's consistant)
-#define NO_LOCALE(stream) stream.imbue(std::locale::classic());
 
-// or we could leave these unimplemented to get a linker error instead (that's what I have to do with gcc>=3.4
-// 	/* the reason I haven't made string_to_anytype return a reference is because currently, it's probably not a big deal for most types.. and with string, we'd be making a copy into the ret parameter if I implemented it that way anyway.. perhaps I could remove the return type all together and always use the ret parameter to get back the data */
-template<typename Type> STATIC_TPL const Type string_to_anytype(const string &str,Type &ret)       ;// { no_specialization_of_this_template_with_the_given_type; }
-template<typename Type> STATIC_TPL const string anytype_to_string(const Type &any)                 ;// { no_specialization_of_this_template_with_the_given_type; }
+namespace s2at
+{
+	template<typename Type> inline constexpr bool is_char_v=std::is_same_v<Type,char> || std::is_same_v<Type,signed char> || std::is_same_v<Type,unsigned char>;
+
+	// parses an integer the way an istream did: leading spaces and a '+' are
+	// allowed, out of range values clamp, a negative value wraps for unsigned
+	// types, and anything unparsable gives 0
+	template<typename Type> Type parse_integer(string_view s)
+	{
+		while(!s.empty() && isspace((unsigned char)s.front()))
+			s.remove_prefix(1);
+		if(!s.empty() && s.front()=='+')
+			s.remove_prefix(1);
+
+		if constexpr(std::is_unsigned_v<Type>)
+		{
+			if(!s.empty() && s.front()=='-')
+				return (Type)parse_integer<long long>(s);
+		}
+
+		Type v=0;
+		const auto r=std::from_chars(s.data(),s.data()+s.size(),v);
+		if(r.ec==std::errc::result_out_of_range)
+			return s.front()=='-' ? numeric_limits<Type>::min() : numeric_limits<Type>::max();
+		return r.ec==std::errc() ? v : 0;
+	}
+
+	template<typename Type> Type parse_float(string_view s)
+	{
+		while(!s.empty() && isspace((unsigned char)s.front()))
+			s.remove_prefix(1);
+		if(!s.empty() && s.front()=='+')
+			s.remove_prefix(1);
+		if(s=="inf")
+			return numeric_limits<Type>::infinity();
+		if(s=="-inf")
+			return -numeric_limits<Type>::infinity();
+
+		Type v=0;
+		const auto r=std::from_chars(s.data(),s.data()+s.size(),v);
+		if(r.ec==std::errc::result_out_of_range)
+			return s.front()=='-' ? -numeric_limits<Type>::max() : numeric_limits<Type>::max();
+		return (r.ec==std::errc() && !std::isnan(v)) ? v : 0;
+	}
+
+	template<typename Type> string format_integer(const Type v)
+	{
+		char buffer[32];
+		return string(buffer,std::to_chars(buffer,buffer+sizeof(buffer),v).ptr);
+	}
+
+	template<typename Type> string format_float(const Type v,const std::chars_format fmt,const int precision)
+	{
+		char buffer[5000]; // enough for any long double in fixed notation
+		return string(buffer,std::to_chars(buffer,buffer+sizeof(buffer),v,fmt,precision).ptr);
+	}
+}
+
+/*
+ * string_to_anytype() parses a value of any of these types, and
+ * anytype_to_string() formats one: string, bool, char types (as a single
+ * character), integers, floating point and vectors of these.  Other types
+ * (e.g. CPluginMapping) provide explicit specializations.  Numbers are
+ * always formatted and parsed without a locale.
+ */
+template<typename Type> inline const Type string_to_anytype(const string &str,Type &ret)
+{
+	const string s=s2at::remove_surrounding_quotes(str);
+	if constexpr(std::is_same_v<Type,string>)
+		return ret=s2at::unescape_chars(s);
+	else if constexpr(std::is_same_v<Type,bool>)
+		return ret=(s=="true");
+	else if constexpr(s2at::is_char_v<Type>)
+	{ // the first non-space character
+		ret=0;
+		for(const char c:s)
+		{
+			if(!isspace((unsigned char)c))
+				return ret=(Type)c;
+		}
+		return ret;
+	}
+	else if constexpr(std::is_integral_v<Type>)
+		return ret=s2at::parse_integer<Type>(s);
+	else if constexpr(std::is_floating_point_v<Type>)
+		return ret=s2at::parse_float<Type>(s);
+	else
+		static_assert(!sizeof(Type),"string_to_anytype() has no implementation for this type");
+}
+
+template<typename Type> inline const string anytype_to_string(const Type &any)
+{
+	if constexpr(std::is_same_v<Type,string>)
+		return "\""+s2at::escape_chars(any)+"\"";
+	else if constexpr(std::is_same_v<Type,bool>)
+		return any ? "true" : "false";
+	else if constexpr(s2at::is_char_v<Type>)
+		return string(1,(char)any);
+	else if constexpr(std::is_integral_v<Type>)
+		return s2at::format_integer(any);
+	else if constexpr(std::is_floating_point_v<Type>)
+	{
+		if(std::isnan(any))
+			return "0";
+		else if(std::isinf(any))
+			return any>0 ? "inf" : "-inf";
+		else if(any>999999.0)
+			return s2at::format_float(any,std::chars_format::scientific,12);
+		else
+			return s2at::format_float(any,std::chars_format::fixed,6);
+	}
+	else
+		static_assert(!sizeof(Type),"anytype_to_string() has no implementation for this type");
+}
 
 // vector versions (prototyped BEFORE we include CNestedDataFile.h which calls them)
-template<class Type> STATIC_TPL const vector<Type> &string_to_anytype(const string &str,vector<Type> &ret);
-template<class Type> STATIC_TPL const string anytype_to_string(const vector<Type> &any);
+template<class Type> inline const vector<Type> &string_to_anytype(const string &str,vector<Type> &ret);
+template<class Type> inline const string anytype_to_string(const vector<Type> &any);
 
-
-
-
-// template specializations of string_to_anytype
-
-template<> STATIC_TPL const string string_to_anytype<string>(const string &str,string &ret)                         { return ret=s2at::unescape_chars(s2at::remove_surrounding_quotes(str)); }
-
-template<> STATIC_TPL const bool string_to_anytype<bool>(const string &str,bool &ret)                             { return s2at::remove_surrounding_quotes(str)=="true" ? (ret=true) : (ret=false); }
-
-template<> STATIC_TPL const char string_to_anytype<char>(const string &str,char &ret)                             { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-template<> STATIC_TPL const unsigned char string_to_anytype<unsigned char>(const string &str,unsigned char &ret)           { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-
-template<> STATIC_TPL const short string_to_anytype<short>(const string &str,short &ret)                           { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-template<> STATIC_TPL const unsigned short string_to_anytype<unsigned short>(const string &str,unsigned short &ret)         { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-
-template<> STATIC_TPL const int string_to_anytype<int>(const string &str,int &ret)                               { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-template<> STATIC_TPL const unsigned int string_to_anytype<unsigned int>(const string &str,unsigned int &ret)             { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-
-template<> STATIC_TPL const long string_to_anytype<long>(const string &str,long &ret)                             { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-template<> STATIC_TPL const unsigned long string_to_anytype<unsigned long>(const string &str,unsigned long &ret)           { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-
-template<> STATIC_TPL const long long string_to_anytype<long long>(const string &str,long long &ret)                   { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-template<> STATIC_TPL const unsigned long long string_to_anytype<unsigned long long>(const string &str,unsigned long long &ret) { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0; ss >> ret; return ret; }
-
-template<> STATIC_TPL const float string_to_anytype<float>(const string &str,float &ret)                           { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0.0f; if(str=="inf") ret=INFINITY; else if(str=="-inf") ret=-INFINITY; else ss >> ret; return ret; }
-template<> STATIC_TPL const double string_to_anytype<double>(const string &str,double &ret)                         { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0.0; if(str=="inf") ret=INFINITY; else if(str=="-inf") ret=-INFINITY; else ss >> ret; return ret; }
-template<> STATIC_TPL const long double string_to_anytype<long double>(const string &str,long double &ret)               { istringstream ss(s2at::remove_surrounding_quotes(str)); NO_LOCALE(ss) ret=0.0; if(str=="inf") ret=INFINITY; else if(str=="-inf") ret=-INFINITY; else ss >> ret; return ret; }
 
 // I really wished that I didn't have to explicitly use 'vector' in the definition; I'd have like to use any container with an iterator interface
 #include <CNestedDataFile/CNestedDataFile.h>
 extern int cfg_parse();
-template<class Type> STATIC_TPL const vector<Type> &string_to_anytype(const string &str,vector<Type> &ret)
+template<class Type> inline const vector<Type> &string_to_anytype(const string &str,vector<Type> &ret)
 {
 	// This function has to parse '{' ..., ... '}' where the ... can contain nested array
 	// bodies, quoted strings, numbers, etc; but we only want the outermost list as vector,
@@ -111,8 +196,8 @@ template<class Type> STATIC_TPL const vector<Type> &string_to_anytype(const stri
 	if(!cfg_parse())
 	{       // successful
 		Type temp;
-		for(size_t t=0;t<CNestedDataFile::s2at_return_value.size();t++)
-			ret.push_back(string_to_anytype(CNestedDataFile::s2at_return_value[t],temp));
+		for(auto &t : CNestedDataFile::s2at_return_value)
+			ret.push_back(string_to_anytype(t,temp));
 	}
 	return ret;
 }
@@ -120,37 +205,8 @@ template<class Type> STATIC_TPL const vector<Type> &string_to_anytype(const stri
 
 
 
-// template specializations of anytype_to_string
-
-template<> STATIC_TPL const string anytype_to_string<string>(const string &any)             { return "\""+s2at::escape_chars(any)+"\""; }
-
-template<> STATIC_TPL const string anytype_to_string<bool>(const bool &any)               { return any ? "true" : "false"; }
-
-template<> STATIC_TPL const string anytype_to_string<char>(const char &any)               { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-template<> STATIC_TPL const string anytype_to_string<unsigned char>(const unsigned char &any)      { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-
-template<> STATIC_TPL const string anytype_to_string<short>(const short &any)              { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-template<> STATIC_TPL const string anytype_to_string<unsigned short>(const unsigned short &any)     { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-
-template<> STATIC_TPL const string anytype_to_string<int>(const int &any)                { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-template<> STATIC_TPL const string anytype_to_string<unsigned int>(const unsigned int &any)       { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-
-template<> STATIC_TPL const string anytype_to_string<long>(const long &any)               { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-template<> STATIC_TPL const string anytype_to_string<unsigned long>(const unsigned long &any)      { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-
-template<> STATIC_TPL const string anytype_to_string<long long>(const long long &any)          { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-template<> STATIC_TPL const string anytype_to_string<unsigned long long>(const unsigned long long &any) { ostringstream ss; NO_LOCALE(ss) ss << any; return ss.str(); }
-
-// I've picked a rather arbitrary way of formatting floats one way or another depending on how big it is.. I wish there were a way to output the ascii in such a way as to preserve all the information in the float (without printing the hex of it or something like that)
-#include <istring>
-#include <math.h> // for isnan which I hope is there (maybe fix in common.h if it's not
-template<> STATIC_TPL const string anytype_to_string<float>(const float &any)              { if(std::isnan(any)) return "0"; else if(std::isinf(any) && any > 0) return "inf"; else if(std::isinf(any) && any < 0) return "-inf"; else { ostringstream ss; NO_LOCALE(ss) if(any>999999.0) {ss.setf(ios::scientific); ss.width(0); ss.precision(12); ss.fill(' '); } else {ss.setf(ios::fixed); ss.precision(6); ss.fill(' '); } ss << any; return istring(ss.str()).trim(); } }
-template<> STATIC_TPL const string anytype_to_string<double>(const double &any)             { if(std::isnan(any)) return "0"; else if(std::isinf(any) && any > 0) return "inf"; else if(std::isinf(any) && any < 0) return "-inf"; else { ostringstream ss; NO_LOCALE(ss) if(any>999999.0) {ss.setf(ios::scientific); ss.width(0); ss.precision(12); ss.fill(' '); } else {ss.setf(ios::fixed); ss.precision(6); ss.fill(' '); } ss << any; return istring(ss.str()).trim(); } }
-template<> STATIC_TPL const string anytype_to_string<long double>(const long double &any)        { if(std::isnan(any)) return "0"; else if(std::isinf(any) && any > 0) return "inf"; else if(std::isinf(any) && any < 0) return "-inf"; else { ostringstream ss; NO_LOCALE(ss) if(any>999999.0) {ss.setf(ios::scientific); ss.width(0); ss.precision(12); ss.fill(' '); } else {ss.setf(ios::fixed); ss.precision(6); ss.fill(' '); } ss << any; return istring(ss.str()).trim(); } }
-
-
 // I really wished that I didn't have to explicitly use 'vector' in the definition, I'd have like to use any container with an iterator interface
-template<class Type> STATIC_TPL const string anytype_to_string(const vector<Type> &any)
+template<class Type> inline const string anytype_to_string(const vector<Type> &any)
 {
 	string s;
 	size_t l=any.size();
@@ -182,13 +238,13 @@ namespace s2at // s2at signifies string_to_anytype/anytype_to_string
 	 *
 	 * And I call it in the string specialization just to do the work it would always do anyway
 	 */
-	STATIC_TPL const string remove_surrounding_quotes(const string &str)
+	inline const string remove_surrounding_quotes(const string &str)
 	{
 		return (str.size()>=2 && str[0]=='"' && str[str.size()-1]=='"') ? str.substr(1,str.size()-2) : str;
 	}
 
 	/* put '\' infront of '"' and '\' and convert linefeeds into '\n' */
-	STATIC_TPL const string escape_chars(string str)
+	inline const string escape_chars(string str)
 	{
 		size_t len=str.length();
 		for(size_t t=0;t<len;t++)
@@ -211,7 +267,7 @@ namespace s2at // s2at signifies string_to_anytype/anytype_to_string
 	}
 
 	/* This function does the inverse of escape_chars */
-	STATIC_TPL const string unescape_chars(string str)
+	inline const string unescape_chars(string str)
 	{
 		size_t len=str.length();
 		for(size_t t=0;t<len;t++)

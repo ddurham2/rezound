@@ -30,12 +30,12 @@ class CQuantizeEffect : public AAction
 {
 public:
 	CQuantizeEffect(const AActionFactory *factory,const CActionSound *actionSound,unsigned quantumCount,float inputGain,float outputGain);
-	virtual ~CQuantizeEffect();
+	~CQuantizeEffect() override;
 
 protected:
-	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo);
-	void undoActionSizeSafe(const CActionSound *actionSound);
-	CanUndoResults canUndo(const CActionSound *actionSound) const;
+	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
+	void undoActionSizeSafe(const CActionSound *actionSound) override;
+	CanUndoResults canUndo(const CActionSound *actionSound) const override;
 
 private:
 	const unsigned quantumCount;
@@ -46,9 +46,9 @@ class CQuantizeEffectFactory : public AActionFactory
 {
 public:
 	CQuantizeEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog);
-	virtual ~CQuantizeEffectFactory();
+	~CQuantizeEffectFactory() override;
 
-	CQuantizeEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const;
+	CQuantizeEffect *manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const override;
 };
 
 #endif

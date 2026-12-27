@@ -48,7 +48,7 @@ bool CNewAudioFileAction::doActionSizeSafe(CActionSound *actionSound,bool prepar
 // ------------------------------
 
 CNewAudioFileActionFactory::CNewAudioFileActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("New"),_("Create New Audio File"),NULL,dialog,false,false)
+	AActionFactory(N_("New"),_("Create New Audio File"),nullptr,dialog,false,false)
 {
 	requiresALoadedSound=false;
 	selectionPositionsAreApplicable=false;
