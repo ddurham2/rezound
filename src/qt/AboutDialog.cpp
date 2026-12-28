@@ -75,6 +75,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
 "<ul>"
 "<li>The <b>left</b> button sets the start position and the <b>right</b> button sets the stop position.</li>"
 "<li><b>Ctrl+left click</b> plays from the pointer; <b>Ctrl+right</b> plays only while the button is held.</li>"
+"<li><b>A</b> plays from the start position and <b>S</b> stops.</li>"
+"<li>While playing, hold <b>1</b> to rewind or <b>3</b> to fast-forward, and let go to return to normal speed. Each press of <b>2</b> while holding one of them goes a step faster.</li>"
 "<li>Selection edges snap to cues. Hold <b>Shift</b> while dragging to turn snapping, and scrolling at the edges, off.</li>"
 "</ul>"
 "<h3>Cues</h3>"

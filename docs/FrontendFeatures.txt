@@ -51,6 +51,9 @@
 
 
 - Play controls:
+	- 'a' plays from the start position to the end and 's' stops
+	- While playing, holding '1' rewinds and holding '3' fast-forwards (one step on the shuttle); releasing the key returns to normal speed
+		- Each press of '2' while holding '1' or '3' moves the shuttle one more step that way, going faster
 	- The shuttle control can be toggled between 'spring-back mode' or 'free mode' by clicking the switch just to the right of the shuttle control
 	- File -> Setup Hotkeys lists the keys bound to every menu item, and changes them
 
