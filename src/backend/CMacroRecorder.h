@@ -1,6 +1,8 @@
 #ifndef __CMacroRecorder_H__
 #define __CMacroRecorder_H__
 
+#include "../../config/common.h"
+
 #include <string>
 using namespace std;
 
@@ -34,7 +36,7 @@ public:
 		// presently, it can only know which sound to change to at playback by the index of the loaded sound it changed to.  I don't know of a better way to do this
 	void pushActiveSoundChange(size_t index);
 
-private:
+PRIVATE:
 	bool recording;
 	CNestedDataFile *file;
 	string macroName;

@@ -24,6 +24,7 @@
 #include <CNestedDataFile/CNestedDataFile.h>
 #include "../CSound_defs.h"
 #include "../mypopen.h"
+#include "../CMacroRecorder.h"
 
 namespace old_anytype {
 #define NO_LOCALE(stream) stream.imbue(std::locale::classic());
@@ -347,4 +348,23 @@ TEST(MyPopen, WritesToTheCommandsStdin)
 	std::getline(f,line);
 	EXPECT_EQ(line,"piped data");
 	std::filesystem::remove(file);
+}
+
+TEST(MacroRecorder, MacroNamesHasNoDuplicates)
+{
+	const string filename=(std::filesystem::temp_directory_path()/("rezound_macros_"+istring(getpid()))).string();
+	std::ofstream(filename).close();
+	{
+		CNestedDataFile file(filename);
+		// "a" is listed but has no definition, so startRecording() doesn't remove it first
+		file.setValue<vector<string> >("MacroNames",{"a","b"});
+
+		CMacroRecorder recorder;
+		recorder.startRecording(&file,"a");
+		recorder.actionCount=1; // as if an action had been recorded
+		recorder.stopRecording();
+
+		EXPECT_EQ(file.getValue<vector<string> >("MacroNames"),(vector<string>{"a","b"}));
+	}
+	std::filesystem::remove(filename);
 }
