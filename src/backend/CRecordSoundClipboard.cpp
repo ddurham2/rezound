@@ -155,7 +155,7 @@ void CRecordSoundClipboard::copyTo(CSound *sound,unsigned destChannel,unsigned s
 	if(!whichChannels[srcChannel])
 		throw runtime_error(string(__func__)+" -- data does not exist in clipboard for srcChannel (+"+istring(srcChannel)+")");
 	if(length>getLength(sound->getSampleRate()) && fitSrc==sftNone)
-		throw runtime_error(string(__func__)+" -- length ("+istring(length)+")is greater than the amount of data in the clipboard ("+istring(getLength(sound->getSampleRate())+")"));
+		throw runtime_error(string(__func__)+" -- length ("+istring(length)+")is greater than the amount of data in the clipboard ("+istring(getLength(sound->getSampleRate()))+")");
 
 
 	// ??? I perhaps need to copy the cues also... as long as the names don't conflict

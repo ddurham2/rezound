@@ -102,7 +102,7 @@ void CNativeSoundClipboard::copyTo(CSound *sound,unsigned destChannel,unsigned s
 	if(!whichChannels[srcChannel])
 		throw runtime_error(string(__func__)+" -- data does not exist in clipboard for srcChannel (+"+istring(srcChannel)+")");
 	if(_length>getLength(sound->getSampleRate()) && fitSrc==sftNone)
-		throw runtime_error(string(__func__)+" -- length ("+istring(_length)+")is greater than the amount of data in the clipboard ("+istring(getLength(sound->getSampleRate())+")"));
+		throw runtime_error(string(__func__)+" -- length ("+istring(_length)+")is greater than the amount of data in the clipboard ("+istring(getLength(sound->getSampleRate()))+")");
 
 
 	const string poolName="Channel "+istring(srcChannel);
