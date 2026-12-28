@@ -258,7 +258,7 @@ bool CConvolutionFilter::doActionSizeSafe(CActionSound *actionSound,bool prepare
 	throw(EUserMessage(string(__func__)+_(" -- feature disabled because the fftw/rfftw library was not installed or detected when configure was run")));
 }
 
-AAction::CanUndoResults CConvolutionFilter::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CConvolutionFilter::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

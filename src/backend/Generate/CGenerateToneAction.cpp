@@ -159,7 +159,7 @@ bool CGenerateToneAction::doActionSizeSafe(CActionSound *actionSound,bool prepar
 	return true;
 }
 
-AAction::CanUndoResults CGenerateToneAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CGenerateToneAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

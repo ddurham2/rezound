@@ -39,7 +39,7 @@
 	- Its purpose is to select a constant value for a parameter to an action
 */
 
-ConstantParamValue::ConstantParamValue(AActionParamMapper *_valueMapper,bool showInverseButton,const char *_name) :
+ConstantParamValue::ConstantParamValue(AActionParamMapper *_valueMapper,bool /*showInverseButton*/,const char *_name) :
 	name(_name),
 
 	valueMapper(_valueMapper),
@@ -99,7 +99,7 @@ void ConstantParamValue::setUnits(const string units)
 #define GET_SCALAR_VALUE ( scalarSpinner==NULL ? valueMapper->getDefaultScalar() : scalarSpinner->value()  )
 #define SET_SCALAR_VALUE(v) { if(scalarSpinner!=NULL) scalarSpinner->setValue(v); }
 
-void ConstantParamValue::on_slider_valueChanged(int value)
+void ConstantParamValue::on_slider_valueChanged(int /*value*/)
 {
 	retValue=valueMapper->interpretValue((double)slider->value()/10000.0);
 	if(retValue==floor(retValue))
@@ -108,7 +108,7 @@ void ConstantParamValue::on_slider_valueChanged(int value)
 		valueTextBox->setText((istring(retValue,7,4)).c_str());
 }
 
-void ConstantParamValue::on_scalarSpinner_valueChanged(int value)
+void ConstantParamValue::on_scalarSpinner_valueChanged(int /*value*/)
 {
 	valueMapper->setScalar(GET_SCALAR_VALUE);
 	slider->setValue((int)round(valueMapper->uninterpretValue(retValue)*10000.0));

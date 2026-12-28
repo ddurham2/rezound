@@ -41,7 +41,7 @@ CMarkQuietAreasAction::~CMarkQuietAreasAction()
 {
 }
 
-bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
@@ -140,12 +140,12 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool prep
 	return true;
 }
 
-AAction::CanUndoResults CMarkQuietAreasAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CMarkQuietAreasAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
 
-void CMarkQuietAreasAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CMarkQuietAreasAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// it is not necessary to do anything here because AAction handles restoring all the cues
 }

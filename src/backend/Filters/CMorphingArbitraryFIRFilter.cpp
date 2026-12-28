@@ -217,7 +217,7 @@ bool CMorphingArbitraryFIRFilter::doActionSizeSafe(CActionSound *actionSound,boo
 	throw EUserMessage(string(__func__)+_(" -- feature disabled because the fftw/rfftw library was not installed or detected when configure was run"));
 }
 
-AAction::CanUndoResults CMorphingArbitraryFIRFilter::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CMorphingArbitraryFIRFilter::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

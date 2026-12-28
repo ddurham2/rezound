@@ -183,12 +183,12 @@ int CJACKSoundRecorder::processAudio(jack_nframes_t nframes,void *arg)
 	return 0;
 }
 
-int CJACKSoundRecorder::sampleRateChanged(jack_nframes_t nframes,void *arg)
+int CJACKSoundRecorder::sampleRateChanged(jack_nframes_t /*nframes*/,void * /*arg*/)
 {
 	return 0;
 }
 
-void CJACKSoundRecorder::jackShutdown(void *arg)
+void CJACKSoundRecorder::jackShutdown(void * /*arg*/)
 {
 }
 

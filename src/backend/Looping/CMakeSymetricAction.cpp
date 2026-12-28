@@ -81,7 +81,7 @@ bool CMakeSymetricAction::doActionSizeSafe(CActionSound *actionSound,bool prepar
 	return(true);
 }
 
-AAction::CanUndoResults CMakeSymetricAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CMakeSymetricAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }
@@ -103,7 +103,7 @@ CMakeSymetricActionFactory::~CMakeSymetricActionFactory()
 {
 }
 
-CMakeSymetricAction *CMakeSymetricActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CMakeSymetricAction *CMakeSymetricActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CMakeSymetricAction(this,actionSound));
 }

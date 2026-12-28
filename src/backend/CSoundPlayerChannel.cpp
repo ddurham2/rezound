@@ -359,7 +359,7 @@ sample_pos_t CSoundPlayerChannel::estimateOldestPrebufferedPosition(float origSe
 }
 
 // ??? could be estimated better
-void CSoundPlayerChannel::estimateLowestAndHighestPrebufferedPosition(sample_pos_t &lowestPosition,sample_pos_t &highestPosition,float origSeekSpeed,sample_pos_t origStartPosition,sample_pos_t origStopPosition)
+void CSoundPlayerChannel::estimateLowestAndHighestPrebufferedPosition(sample_pos_t &lowestPosition,sample_pos_t &highestPosition,float /*origSeekSpeed*/,sample_pos_t /*origStartPosition*/,sample_pos_t /*origStopPosition*/)
 {
 	std::unique_lock<std::mutex> l(prebufferReadingMutex); // make sure mixOntoBuffer isn't running
 	std::vector<RChunkPosition> positions(prebufferedPositionsPipe.getSize());

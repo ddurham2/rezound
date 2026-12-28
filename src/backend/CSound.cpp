@@ -715,7 +715,7 @@ void CSound::removeSpace(const bool whichChannels[MAX_CHANNELS],sample_pos_t whe
 	matchUpChannelLengths(maxLength);
 }
 
-unsigned CSound::moveDataToTemp(const bool whichChannels[MAX_CHANNELS],sample_pos_t where,sample_pos_t length,sample_pos_t fudgeFactor,sample_pos_t maxLength)
+unsigned CSound::moveDataToTemp(const bool whichChannels[MAX_CHANNELS],sample_pos_t where,sample_pos_t length,sample_pos_t fudgeFactor,sample_pos_t /*maxLength*/)
 {
 	ASSERT_RESIZE_LOCK 
 
@@ -1056,7 +1056,7 @@ void CSound::moveDataIntoChannel(unsigned tempAudioPoolKey,unsigned channelInTem
 
 }
 
-void CSound::silenceSound(unsigned channel,sample_pos_t where,sample_pos_t length,bool doInvalidatePeakData,bool showProgressBar)
+void CSound::silenceSound(unsigned channel,sample_pos_t where,sample_pos_t length,bool doInvalidatePeakData,bool /*showProgressBar*/)
 {
 	ASSERT_SIZE_LOCK
 

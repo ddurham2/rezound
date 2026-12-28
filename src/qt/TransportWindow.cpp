@@ -53,7 +53,7 @@ void TransportWindow::setMainWindow(MainWindow *mainWindow)
 
 //void positionShuttleGivenSpeed(double seekSpeed,const string shuttleControlScalar,bool springBack); ??? I think I'm needed when switching between windows
 
-bool TransportWindow::eventFilter(QObject *watched, QEvent *event)
+bool TransportWindow::eventFilter(QObject * /*watched*/, QEvent *event)
 {
 	if(event->type()==QEvent::KeyPress || event->type()==QEvent::KeyRelease)
 	{

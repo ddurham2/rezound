@@ -44,7 +44,7 @@ CAddCuesAction::~CAddCuesAction()
 {
 }
 
-bool CAddCuesAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CAddCuesAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
@@ -80,12 +80,12 @@ bool CAddCuesAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 	return true;
 }
 
-AAction::CanUndoResults CAddCuesAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CAddCuesAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
 
-void CAddCuesAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CAddCuesAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// it is not necessary to do anything here because AAction handles restoring all the cues
 }

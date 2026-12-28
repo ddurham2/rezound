@@ -74,7 +74,7 @@ bool CChangeAmplitudeEffect::doActionSizeSafe(CActionSound *actionSound,bool pre
 	return true;
 }
 
-AAction::CanUndoResults CChangeAmplitudeEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CChangeAmplitudeEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

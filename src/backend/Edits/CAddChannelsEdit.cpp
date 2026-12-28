@@ -36,13 +36,13 @@ CAddChannelsEdit::~CAddChannelsEdit()
 {
 }
 
-bool CAddChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CAddChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	actionSound->sound->addChannels(where,count,true);
 	return true;
 }
 
-AAction::CanUndoResults CAddChannelsEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CAddChannelsEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

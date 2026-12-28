@@ -237,7 +237,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	return(true);
 }
 
-AAction::CanUndoResults CNormalizeAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CNormalizeAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

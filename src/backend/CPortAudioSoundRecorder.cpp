@@ -142,7 +142,7 @@ void CPortAudioSoundRecorder::deinitialize()
 }
 
 #ifdef ENABLE_PORTAUDIO_V19
-int CPortAudioSoundRecorder::PortAudioCallback(const void *inputBuffer,void *outputBuffer,unsigned long framesPerBuffer,const PaStreamCallbackTimeInfo* outTime, PaStreamCallbackFlags statusFlags, void *userData)
+int CPortAudioSoundRecorder::PortAudioCallback(const void *inputBuffer,void * /*outputBuffer*/,unsigned long framesPerBuffer,const PaStreamCallbackTimeInfo* /*outTime*/, PaStreamCallbackFlags /*statusFlags*/, void *userData)
 #else
 int CPortAudioSoundRecorder::PortAudioCallback(void *inputBuffer,void *outputBuffer,unsigned long framesPerBuffer,PaTimestamp outTime,void *userData)
 #endif

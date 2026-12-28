@@ -70,7 +70,7 @@ bool CDistortionEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 	return true;
 }
 
-AAction::CanUndoResults CDistortionEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CDistortionEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

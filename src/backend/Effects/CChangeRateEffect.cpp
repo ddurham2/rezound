@@ -216,7 +216,7 @@ sample_pos_t CChangeRateEffect::getNewSelectionLength(const CActionSound *action
 	return((sample_pos_t)tNewLength); // round?
 }
 
-AAction::CanUndoResults CChangeRateEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CChangeRateEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

@@ -242,7 +242,7 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 	return(true);
 }
 
-AAction::CanUndoResults CCompressorAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CCompressorAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

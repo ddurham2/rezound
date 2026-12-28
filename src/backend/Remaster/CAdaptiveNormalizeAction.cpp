@@ -239,7 +239,7 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 	return true;
 }
 
-AAction::CanUndoResults CAdaptiveNormalizeAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CAdaptiveNormalizeAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

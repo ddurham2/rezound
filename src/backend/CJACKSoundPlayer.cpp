@@ -231,7 +231,7 @@ int CJACKSoundPlayer::sampleRateChanged(jack_nframes_t nframes,void *arg)
 	return 0;
 }
 
-void CJACKSoundPlayer::jackShutdown(void *arg)
+void CJACKSoundPlayer::jackShutdown(void * /*arg*/)
 {
 }
 

@@ -33,7 +33,7 @@ CSaveAudioFileAction::~CSaveAudioFileAction()
 {
 }
 
-bool CSaveAudioFileAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CSaveAudioFileAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	return actionParameters->getSoundFileManager()->save();
 }

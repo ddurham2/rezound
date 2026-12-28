@@ -43,7 +43,7 @@ public:
 
 	virtual void trip();
 
-	virtual CTrigger &operator=(CTrigger &src)
+	virtual CTrigger &operator=(CTrigger &/*src*/)
 	{
 		throw(runtime_error(string(__func__)+" -- why assign?"));
 	}

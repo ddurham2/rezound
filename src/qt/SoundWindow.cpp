@@ -219,7 +219,7 @@ protected:
 		e->accept();
 	}
 
-	void resizeEvent(QResizeEvent *e) override
+	void resizeEvent(QResizeEvent * /*e*/) override
 	{
 		//printf("%s: resizeEvent: old: %dx%d  new: %dx%d\n",__func__,e->oldSize().width(),e->oldSize().height(),e->size().width(),e->size().height());
 		// recalc horz zoom since the width has changed
@@ -402,7 +402,7 @@ private:
 	int autoScroll_win_x,autoScroll_win_y;
 
 
-	bool startAutoScroll(int win_x,int win_y)
+	bool startAutoScroll(int win_x,int /*win_y*/)
 	{
 		bool autoscrolling=false;
 

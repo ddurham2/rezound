@@ -188,7 +188,7 @@ bool CArbitraryFIRFilter::doActionSizeSafe(CActionSound *actionSound,bool prepar
 	throw(EUserMessage(string(__func__)+_(" -- feature disabled because the fftw/rfftw library was not installed or detected when configure was run")));
 }
 
-AAction::CanUndoResults CArbitraryFIRFilter::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CArbitraryFIRFilter::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

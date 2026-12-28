@@ -73,7 +73,7 @@ bool CVariedRepeatEffect::doActionSizeSafe(CActionSound *actionSound,bool prepar
 	return(true);
 }
 
-AAction::CanUndoResults CVariedRepeatEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CVariedRepeatEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

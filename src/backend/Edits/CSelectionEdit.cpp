@@ -77,7 +77,7 @@ CSelectionEdit::~CSelectionEdit()
 {
 }
 
-AAction::CanUndoResults CSelectionEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CSelectionEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -87,7 +87,7 @@ bool CSelectionEdit::doesWarrantSaving() const
 	return false;
 }
 
-bool CSelectionEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CSelectionEdit::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	sample_pos_t i;
 	sample_pos_t start=actionSound->start;
@@ -212,7 +212,7 @@ bool CSelectionEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 	return true;
 }
 
-void CSelectionEdit::undoActionSizeSafe(const CActionSound *actionSound)
+void CSelectionEdit::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	/* the undo logic should take care of this
 	actionSound->channel->setStartPosition(oldStart);
@@ -237,7 +237,7 @@ CSelectionEditFactory::~CSelectionEditFactory()
 {
 }
 
-CSelectionEdit *CSelectionEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CSelectionEdit *CSelectionEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CSelectionEdit(this,actionSound,selection);
 }
@@ -259,7 +259,7 @@ CSelectionEditPositionFactory::~CSelectionEditPositionFactory()
 {
 }
 
-CSelectionEdit *CSelectionEditPositionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CSelectionEdit *CSelectionEditPositionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CSelectionEdit(this,actionSound,selectStart,selectStop);
 }

@@ -40,7 +40,7 @@ public:
 
 	bool show(CActionSound *actionSound,CActionParameters *actionParameters) override;
 	void hide() override;
-	void setTitle(const string title) override { }
+	void setTitle(const string /*title*/) override { }
 
 protected:
 	bool validateOnOkay() override;

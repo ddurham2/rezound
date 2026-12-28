@@ -303,7 +303,7 @@ QKeySequence parseKeySequence(string orig_str)
 	return QKeySequence(mainKey|mods);
 }
 
-const string unparseKeySequence(const QKeySequence &key)
+const string unparseKeySequence(const QKeySequence &/*key*/)
 {
 return "";
 }

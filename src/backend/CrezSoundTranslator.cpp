@@ -760,7 +760,7 @@ bool CrezSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 }
 
 
-bool CrezSoundTranslator::handlesExtension(const string extension,const string filename) const
+bool CrezSoundTranslator::handlesExtension(const string extension,const string /*filename*/) const
 {
 	return extension=="rez";
 }

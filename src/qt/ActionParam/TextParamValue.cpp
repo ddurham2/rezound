@@ -87,12 +87,12 @@ void TextParamValue::setUnits(const string units,const string tipText)
 	valueSpinner->setToolTip(tipText.c_str());
 }
 
-void TextParamValue::on_valueSpinner_valueChanged(double v)
+void TextParamValue::on_valueSpinner_valueChanged(double /*v*/)
 {
 	Q_EMIT changed();
 }
 
-void TextParamValue::on_valueTextBox_textChanged(const QString &text)
+void TextParamValue::on_valueTextBox_textChanged(const QString &/*text*/)
 {
 	// just verify that a value character was typed???
 	Q_EMIT changed();

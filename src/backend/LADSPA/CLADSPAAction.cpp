@@ -508,7 +508,7 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	return true;
 }
 
-AAction::CanUndoResults CLADSPAAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CLADSPAAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

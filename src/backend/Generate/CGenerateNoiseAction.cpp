@@ -136,7 +136,7 @@ double CGenerateNoiseAction::getRandNoiseVal(const int noiseChannel)
 }
 
 // TODO: add status bars
-bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	origLength=actionSound->sound->getLength();
 	const sample_pos_t start=actionSound->start;
@@ -239,7 +239,7 @@ bool CGenerateNoiseAction::doActionSizeSafe(CActionSound *actionSound,bool prepa
 	return true;
 }
 
-AAction::CanUndoResults CGenerateNoiseAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CGenerateNoiseAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

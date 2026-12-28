@@ -297,7 +297,7 @@ const vector<vector<string> > ClibavSoundTranslator::getFormatFileMasks() const
 	return masks;
 }
 
-bool ClibavSoundTranslator::handlesExtension(const string extension,const string filename) const
+bool ClibavSoundTranslator::handlesExtension(const string extension,const string /*filename*/) const
 {
 	const vector<SoundFormat> formats=getFormats();
 	for(const auto &format : formats)

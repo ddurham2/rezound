@@ -103,7 +103,7 @@ void LFOParamValue::setMinSize(int _minWidth,int _minHeight)
 	setMinimumSize(_minWidth,_minHeight);
 }
 
-void LFOParamValue::on_LFOTypeComboBox_currentIndexChanged(int index)
+void LFOParamValue::on_LFOTypeComboBox_currentIndexChanged(int /*index*/)
 {
 	if((LFOTypeComboBox->itemData(LFOTypeComboBox->currentIndex())).toInt()==3)
 	{ // constant needs only to have an amplitude setting

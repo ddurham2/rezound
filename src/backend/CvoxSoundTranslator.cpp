@@ -161,7 +161,7 @@ bool CvoxSoundTranslator::onLoadSound(const string filename,CSound *sound) const
 	return ret;
 }
 
-bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool useLastUserPrefs) const
+bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,const sample_pos_t saveStart,const sample_pos_t saveLength,bool /*useLastUserPrefs*/) const
 {
 	bool ret=true;
 
@@ -269,12 +269,12 @@ bool CvoxSoundTranslator::onSaveSound(const string filename,const CSound *sound,
 }
 
 
-bool CvoxSoundTranslator::handlesExtension(const string extension,const string filename) const
+bool CvoxSoundTranslator::handlesExtension(const string extension,const string /*filename*/) const
 {
 	return extension=="vox";
 }
 
-bool CvoxSoundTranslator::supportsFormat(const string filename) const
+bool CvoxSoundTranslator::supportsFormat(const string /*filename*/) const
 {
 	// can't tell
 	return false;

@@ -36,7 +36,7 @@ CPasteAsNewEdit::~CPasteAsNewEdit()
 {
 }
 
-bool CPasteAsNewEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CPasteAsNewEdit::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	ASoundClipboard *clipboard=clipboards[gWhichClipboard];
 	const sample_pos_t clipboardLength=clipboard->getLength(clipboard->getSampleRate());
@@ -70,12 +70,12 @@ bool CPasteAsNewEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	return true;
 }
 
-AAction::CanUndoResults CPasteAsNewEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CPasteAsNewEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curNA;
 }
 
-void CPasteAsNewEdit::undoActionSizeSafe(const CActionSound *actionSound)
+void CPasteAsNewEdit::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 }
 
@@ -104,7 +104,7 @@ CPasteAsNewEdit *CPasteAsNewEditFactory::manufactureAction(const CActionSound *a
 	return new CPasteAsNewEdit(this,actionSound,actionParameters->getSoundFileManager());
 }
 
-bool CPasteAsNewEditFactory::doPreActionSetup(CLoadedSound *loadedSound)
+bool CPasteAsNewEditFactory::doPreActionSetup(CLoadedSound * /*loadedSound*/)
 {
 	if(!AAction::clipboards[gWhichClipboard]->prepareForCopyTo())
 		return false;

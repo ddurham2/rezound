@@ -122,7 +122,7 @@ bool CBiquadResFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	return(true);
 }
 
-AAction::CanUndoResults CBiquadResFilter::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CBiquadResFilter::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

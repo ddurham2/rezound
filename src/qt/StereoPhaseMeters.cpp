@@ -113,7 +113,7 @@ public:
 
 
 protected:
-	/*override*/ void paintEvent(QPaintEvent *e) override
+	/*override*/ void paintEvent(QPaintEvent * /*e*/) override
 	{
 		QPainter p;
 		p.begin(this);
@@ -246,7 +246,7 @@ void StereoPhaseMeters::timerEvent(QTimerEvent *e)
 
 //void StereoPhaseMeters::resizeEvent()
 
-void StereoPhaseMeters::onZoomDial(int val)
+void StereoPhaseMeters::onZoomDial(int /*val*/)
 {
 	for(size_t t=0;t<m_stereoPhaseMeters.size();t++)
 		m_stereoPhaseMeters[t]->setZoom(((float)m_zoomDial->value())/100.0f);

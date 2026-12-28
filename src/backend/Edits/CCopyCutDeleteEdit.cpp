@@ -63,7 +63,7 @@ bool CCopyCutDeleteEdit::doActionSizeSafe(CActionSound *actionSound,bool prepare
 	return(true);
 }
 
-AAction::CanUndoResults CCopyCutDeleteEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CCopyCutDeleteEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	if(type==ccdtCut || type==ccdtDelete)
 	{
@@ -96,7 +96,7 @@ CCopyEditFactory::~CCopyEditFactory()
 {
 }
 
-CCopyCutDeleteEdit *CCopyEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CCopyCutDeleteEdit *CCopyEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CCopyCutDeleteEdit(this,actionSound,CCopyCutDeleteEdit::ccdtCopy));
 }
@@ -115,7 +115,7 @@ CCutEditFactory::~CCutEditFactory()
 {
 }
 
-CCopyCutDeleteEdit *CCutEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CCopyCutDeleteEdit *CCutEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CCopyCutDeleteEdit(this,actionSound,CCopyCutDeleteEdit::ccdtCut));
 }
@@ -134,7 +134,7 @@ CDeleteEditFactory::~CDeleteEditFactory()
 {
 }
 
-CCopyCutDeleteEdit *CDeleteEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CCopyCutDeleteEdit *CDeleteEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CCopyCutDeleteEdit(this,actionSound,CCopyCutDeleteEdit::ccdtDelete));
 }

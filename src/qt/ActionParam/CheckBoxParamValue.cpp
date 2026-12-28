@@ -51,7 +51,7 @@ void CheckBoxParamValue::enableMargin(bool v)
 	frame->layout()->setContentsMargins(v?6:0, v?6:0, v?6:0, v?6:0);
 }
 
-void CheckBoxParamValue::on_checkBox_stateChanged(int state)
+void CheckBoxParamValue::on_checkBox_stateChanged(int /*state*/)
 {
 	Q_EMIT changed();
 }

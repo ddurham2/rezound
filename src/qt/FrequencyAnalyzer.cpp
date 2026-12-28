@@ -46,7 +46,7 @@ public:
 
 protected:
 
-	/*override*/ void paintEvent(QPaintEvent *ev) override
+	/*override*/ void paintEvent(QPaintEvent * /*ev*/) override
 	{
 		QPainter p;
 		p.begin(this);
@@ -128,19 +128,19 @@ protected:
 	}
 
 
-	void enterEvent(QEvent *ev)
+	void enterEvent(QEvent * /*ev*/)
 	{
 		drawBarFreq=true;
 		mouseMoveEvent(nullptr);
 	}
 
-	void leaveEvent(QEvent *ev) override
+	void leaveEvent(QEvent * /*ev*/) override
 	{
 		drawBarFreq=false;
 		mouseMoveEvent(nullptr);
 	}
 
-	void mouseMoveEvent(QMouseEvent *ev) override
+	void mouseMoveEvent(QMouseEvent * /*ev*/) override
 	{
 		barFreqIndex=mapFromGlobal(QCursor::pos()).x()/ANALYZER_BAR_WIDTH;
 		update();

@@ -110,7 +110,7 @@ bool CDelayEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUnd
 	return(true);
 }
 
-AAction::CanUndoResults CDelayEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CDelayEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

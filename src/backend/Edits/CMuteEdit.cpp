@@ -43,7 +43,7 @@ bool CMuteEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
 	return(true);
 }
 
-AAction::CanUndoResults CMuteEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CMuteEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	// should check some size constraint
 	return(curYes);
@@ -67,7 +67,7 @@ CMuteEditFactory::~CMuteEditFactory()
 {
 }
 
-CMuteEdit *CMuteEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CMuteEdit *CMuteEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CMuteEdit(this,actionSound));
 }

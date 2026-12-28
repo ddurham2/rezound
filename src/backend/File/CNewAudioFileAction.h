@@ -34,8 +34,8 @@ public:
 
 protected:
 	bool doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo) override;
-	void undoActionSizeSafe(const CActionSound *actionSound) override {}
-	CanUndoResults canUndo(const CActionSound *actionSound) const override { return curNA; }
+	void undoActionSizeSafe(const CActionSound * /*actionSound*/) override {}
+	CanUndoResults canUndo(const CActionSound * /*actionSound*/) const override { return curNA; }
 
 private:
 	const CActionParameters *actionParameters;

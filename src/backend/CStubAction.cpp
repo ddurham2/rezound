@@ -84,7 +84,7 @@ bool CStubAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 	return true;
 }
 
-AAction::CanUndoResults CStubAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CStubAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -106,7 +106,7 @@ CStubActionFactory::~CStubActionFactory()
 {
 }
 
-CStubAction *CStubActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CStubAction *CStubActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CStubAction(this,actionSound);
 }

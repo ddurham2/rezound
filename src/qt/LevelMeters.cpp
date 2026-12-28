@@ -116,7 +116,7 @@ protected:
 		return QSize(0,20);
 	}
 
-	/*override*/ void paintEvent(QPaintEvent *e) override
+	/*override*/ void paintEvent(QPaintEvent * /*e*/) override
 	{
 		const int width=this->width();
 		const int height=this->height();
@@ -240,7 +240,7 @@ public:
 
 protected:
 
-	/*override*/ void paintEvent(QPaintEvent *e) override
+	/*override*/ void paintEvent(QPaintEvent * /*e*/) override
 	{
 		const int width=this->width();
 		const int height=this->height();

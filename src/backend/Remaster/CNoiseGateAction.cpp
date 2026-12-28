@@ -111,7 +111,7 @@ bool CNoiseGateAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	return(true);
 }
 
-AAction::CanUndoResults CNoiseGateAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CNoiseGateAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }
