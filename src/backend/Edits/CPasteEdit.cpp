@@ -438,12 +438,12 @@ static const vector<vector<bool> > getPasteChannels(AActionDialog *pasteChannels
 	return pasteChannels;
 }
 
-static const MixMethods getMixMethod(const CActionParameters *actionParameters)
+static MixMethods getMixMethod(const CActionParameters *actionParameters)
 {
 	return actionParameters->keyExists("MixMethod") ? (MixMethods)actionParameters->getValue<unsigned>("MixMethod") : mmAdd;
 }
 
-static const double getRepeatCount(const CActionParameters *actionParameters)
+static double getRepeatCount(const CActionParameters *actionParameters)
 {
 	return actionParameters->keyExists("Repeat Count") ? actionParameters->getValue<double>("Repeat Count") : 1.0;
 }

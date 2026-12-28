@@ -57,7 +57,7 @@ void ComboTextParamValue::on_comboBox_currentIndexChanged(int index)
 	Q_EMIT changed();
 }
 
-const int ComboTextParamValue::getIntegerValue()
+int ComboTextParamValue::getIntegerValue()
 {
 	if(isEditable)
 		return comboBox->currentText().toInt();

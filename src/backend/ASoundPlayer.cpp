@@ -206,7 +206,7 @@ void ASoundPlayer::stopAll()
 		soundPlayerChannel->stop();
 }
 
-const sample_t ASoundPlayer::getRMSLevel(unsigned channel) const
+sample_t ASoundPlayer::getRMSLevel(unsigned channel) const
 {
 	if(!isInitialized())
 		return 0;
@@ -217,7 +217,7 @@ const sample_t ASoundPlayer::getRMSLevel(unsigned channel) const
 	return r;
 }
 
-const sample_t ASoundPlayer::getPeakLevel(unsigned channel) const
+sample_t ASoundPlayer::getPeakLevel(unsigned channel) const
 {
 	if(!isInitialized())
 		return 0;
@@ -228,7 +228,7 @@ const sample_t ASoundPlayer::getPeakLevel(unsigned channel) const
 }
 
 
-const size_t ASoundPlayer::getSamplingForStereoPhaseMeters(sample_t *buffer,size_t bufferSizeInSamples) const
+size_t ASoundPlayer::getSamplingForStereoPhaseMeters(sample_t *buffer,size_t bufferSizeInSamples) const
 {
 	return samplingForStereoPhaseMeters.read(buffer,min(bufferSizeInSamples,(size_t)(gStereoPhaseMeterPointCount*devices[0].channelCount)), false)/devices[0].channelCount; // ??? only device zero
 }
@@ -449,7 +449,7 @@ for(int t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 #endif
 }
 
-const size_t ASoundPlayer::getFrequency(size_t index) const
+size_t ASoundPlayer::getFrequency(size_t index) const
 {
 #ifdef HAVE_FFTW
 	return (size_t)freqAtOctave((float)index/(float)octaveStride);
@@ -458,7 +458,7 @@ const size_t ASoundPlayer::getFrequency(size_t index) const
 #endif
 }
 
-const size_t ASoundPlayer::getFrequencyAnalysisOctaveStride() const
+size_t ASoundPlayer::getFrequencyAnalysisOctaveStride() const
 {
 #ifdef HAVE_FFTW
 	return octaveStride;

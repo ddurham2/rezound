@@ -573,7 +573,7 @@ void ASoundFileManager::updateReopenHistory(const string filename)
 		gSettingsRegistry->setValue<string>("ReopenHistory" DOT "item"+istring(t),reopenFilenames[t]);
 }
 
-const size_t ASoundFileManager::getReopenHistorySize() const
+size_t ASoundFileManager::getReopenHistorySize() const
 {
 	size_t t;
 	for(t=0;t<gMaxReopenHistory && gSettingsRegistry->keyExists("ReopenHistory" DOT "item"+istring(t));t++);

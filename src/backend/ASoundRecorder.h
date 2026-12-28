@@ -87,7 +87,7 @@ public:
 
 	bool isStarted() const;
 	bool isWaitingForThreshold() const; // may be started, but is still waiting for a certain threshold to actually start saving data
-	const sample_pos_t getRecordedLength() const;
+	sample_pos_t getRecordedLength() const;
 	string getRecordedLengthS() const;
 	string getRecordedSizeS() const;
 	string getRecordLimitS() const;

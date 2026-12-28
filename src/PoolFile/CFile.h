@@ -68,7 +68,7 @@ public:
 	};
 
 	void seek(const offset_t position,RHandle &handle) const;
-	const offset_t tell(RHandle &handle) const;
+	offset_t tell(RHandle &handle) const;
 
 	void read(void *buffer,const offset_t count,RHandle &handle) const;
 	void read(void *buffer,const offset_t count,const offset_t position) const;
@@ -80,8 +80,8 @@ public:
 	void setSize(const offset_t newSize);
 	void sync() const;
 
-	const offset_t getActualSize() const;	// size of the file on disk, including the header
-	const offset_t getSize() const;		// size of the file's data
+	offset_t getActualSize() const;	// size of the file on disk, including the header
+	offset_t getSize() const;		// size of the file's data
 
 PRIVATE:
 

@@ -56,7 +56,7 @@ void CheckBoxParamValue::on_checkBox_stateChanged(int state)
 	Q_EMIT changed();
 }
 
-const bool CheckBoxParamValue::getValue()
+bool CheckBoxParamValue::getValue()
 {
 	return checkBox->checkState()==Qt::Checked;
 }

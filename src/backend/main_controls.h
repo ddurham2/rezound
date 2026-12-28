@@ -47,7 +47,7 @@ void recordSound(ASoundFileManager *soundFileManager);
 
 void recordMacro();
 
-const bool exitReZound(ASoundFileManager *soundFileManager);
+bool exitReZound(ASoundFileManager *soundFileManager);
 
 
 

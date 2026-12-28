@@ -89,7 +89,7 @@ private:
 	const CGraphParamValueNodeList negativeCurve;
 	const size_t negativeCurveSizeSub1;
 
-	static const float remap(const float sample,const float x1,const float y1,const float x2,const float y2)
+	static float remap(const float sample,const float x1,const float y1,const float x2,const float y2)
 	{
 		if(x2==x1)
 			return sample*y2;

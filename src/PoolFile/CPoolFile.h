@@ -78,7 +78,7 @@ public:
 	// it cleans up the .SAT[12] files
 	static void removeFile(const string filename);
 
-	const bool isOpen() const;
+	bool isOpen() const;
 
 	void copyToFile(const string filename);
 
@@ -97,14 +97,14 @@ public:
 
 	// mutex methods
 	void sharedLock() const;
-	const bool sharedTrylock() const;
+	bool sharedTrylock() const;
 	void sharedUnlock() const;
-	const size_t getSharedLockCount() const;
+	size_t getSharedLockCount() const;
 
 	void exclusiveLock() const;
-	const bool exclusiveTrylock() const;
+	bool exclusiveTrylock() const;
 	void exclusiveUnlock() const;
-	const bool isExclusiveLocked() const;
+	bool isExclusiveLocked() const;
 
 
 	// accesser methods
@@ -124,8 +124,8 @@ public:
 
 
 	// pool information/managment methods
-	const l_addr_t getPoolSize(poolId_t poolId) const;
-	const l_addr_t getPoolSize(const string poolName) const;
+	l_addr_t getPoolSize(poolId_t poolId) const;
+	l_addr_t getPoolSize(const string poolName) const;
 
 	template<class pool_element_t> TStaticPoolAccesser<pool_element_t> createPool(const string poolName,const bool throwOnExistance=true);
 
@@ -133,11 +133,11 @@ public:
 	void removePool(const string poolName,const bool throwIfNotExists=true);
 	void clear(); // removes all pools
 
-	const bool containsPool(const string poolName) const;
+	bool containsPool(const string poolName) const;
 
 	// ??? these may not be ncessary to have as public.. then remove the one that takes a string
-	const alignment_t getPoolAlignment(const poolId_t poolId) const;
-	const alignment_t getPoolAlignment(const string poolName) const;
+	alignment_t getPoolAlignment(const poolId_t poolId) const;
+	alignment_t getPoolAlignment(const string poolName) const;
 
 	// these can be used to change the alignment of a pool, but the pool MUST be empty when this operation is performed
 	void setPoolAlignment(const poolId_t poolId,size_t alignment);
@@ -146,17 +146,17 @@ public:
 	void swapPools(const poolId_t poolId1,const poolId_t poolId2);
 	void swapPools(const string poolName1,const string poolName2);
 
-	const size_t getPoolIndexCount() const; // to iterate through the pools use this method and getPoolIdByIndex(); the indexes will access the pools in alphabetical order
+	size_t getPoolIndexCount() const; // to iterate through the pools use this method and getPoolIdByIndex(); the indexes will access the pools in alphabetical order
 
-	const poolId_t getPoolIdByName(const string poolName) const;
-	const poolId_t getPoolIdByIndex(const size_t index) const; // where index is 0 to getPoolIndexCount()-1
+	poolId_t getPoolIdByName(const string poolName) const;
+	poolId_t getPoolIdByIndex(const size_t index) const; // where index is 0 to getPoolIndexCount()-1
 	const string getPoolNameById(const poolId_t poolId) const;
-	const bool isValidPoolId(const poolId_t poolId) const;
+	bool isValidPoolId(const poolId_t poolId) const;
 
 	void clearPool(const poolId_t poolId);
 	void clearPool(const string poolName);
 
-	const p_addr_t getFileSize() const;
+	p_addr_t getFileSize() const;
 
 
 	// methods to make sure that the pool file is consistant
@@ -220,9 +220,9 @@ private:
 	// Misc
 	void setup();
 	void init(const bool createInitialCachedBlocks=true);
-	const bool prvGetPoolIdByName(const string poolName,poolId_t &poolId) const;
-	const p_addr_t getProceedingPoolSizes(const poolId_t poolId) const;
-	const blocksize_t getMaxBlockSizeFromAlignment(const alignment_t alignment) const;
+	bool prvGetPoolIdByName(const string poolName,poolId_t &poolId) const;
+	p_addr_t getProceedingPoolSizes(const poolId_t poolId) const;
+	blocksize_t getMaxBlockSizeFromAlignment(const alignment_t alignment) const;
 	void writeMetaData(CFile *f,bool writeSAT);
 	void prvCreatePool(const string poolName,const alignment_t alignment,const bool throwOnExistance=true,const bool useOldPoolIds=true);
 	void addPool(const poolId_t poolId,const alignment_t alignment,bool isValid);
@@ -243,9 +243,9 @@ private:
 	void buildSATFromFile(CFile *f,const p_addr_t readWhere,int formatVersion);
 
 	// SAT operations
-	const size_t findSATBlockContaining(const poolId_t poolId,const l_addr_t where,bool &atStartOfBlock) const;
+	size_t findSATBlockContaining(const poolId_t poolId,const l_addr_t where,bool &atStartOfBlock) const;
 
-	static const bool isInWindow(const p_addr_t start,const p_addr_t end,const p_addr_t windowStart,const p_addr_t windowEnd);
+	static bool isInWindow(const p_addr_t start,const p_addr_t end,const p_addr_t windowStart,const p_addr_t windowEnd);
 	void joinAllAdjacentBlocks();
 	void joinAdjacentBlocks(const poolId_t poolId);
 	void joinAdjacentBlocks(const poolId_t poolId,const size_t firstBlockIndex,const size_t blockCount);
@@ -302,14 +302,14 @@ private:
 		RLogicalBlock(const RLogicalBlock &src);
 		RLogicalBlock &operator=(const RLogicalBlock &src);
 
-		const bool operator==(const RLogicalBlock &src) const;
-		const bool operator!=(const RLogicalBlock &src) const { return !operator==(src); }
-		const bool operator>(const RLogicalBlock &src) const { return !operator<=(src); }
-		const bool operator>=(const RLogicalBlock &src) const { return !operator<(src); }
-		const bool operator<(const RLogicalBlock &src) const;
-		const bool operator<=(const RLogicalBlock &src) const { return operator<(src) || operator==(src); }
+		bool operator==(const RLogicalBlock &src) const;
+		bool operator!=(const RLogicalBlock &src) const { return !operator==(src); }
+		bool operator>(const RLogicalBlock &src) const { return !operator<=(src); }
+		bool operator>=(const RLogicalBlock &src) const { return !operator<(src); }
+		bool operator<(const RLogicalBlock &src) const;
+		bool operator<=(const RLogicalBlock &src) const { return operator<(src) || operator==(src); }
 
-		const size_t getMemSize(int formatVersion);
+		size_t getMemSize(int formatVersion);
 		void writeToMem(uint8_t *mem,size_t &offset) const;
 		void readFromMem(const uint8_t *mem,size_t &offset,int formatVersion);
 
@@ -357,7 +357,7 @@ private:
 
 			// ??? these should be private, they're only called by CPoolFile::physicallyMoveBlock, but I can't figure out the friend syntax
 		void set_file_size(const p_addr_t newSize);
-		const p_addr_t get_file_size() const;
+		p_addr_t get_file_size() const;
 
 #ifndef TESTING_TPOOLFILE
 	private:

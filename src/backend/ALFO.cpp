@@ -92,12 +92,12 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		return 1.0;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return 1.0;
 	}
@@ -130,12 +130,12 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		return sinf((counter++)*frequency);
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return sinf((time+initial)*frequency);
 	}
@@ -165,12 +165,12 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		return (sinf((counter++)*frequency)+1.0)/2.0;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return (sinf((time+initial)*frequency)+1.0)/2.0;
 	}
@@ -191,12 +191,12 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		return fabs(CSinLFO::nextValue());
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return fabs(CSinLFO::getValue(time));
 	}
@@ -224,14 +224,14 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		const float v=(counter++)/div-1.0;
 		counter%=mod;
 		return v;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return (time%mod)/div-1.0;
 	}
@@ -257,14 +257,14 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		const float v=(counter++)/div;
 		counter%=mod;
 		return v;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return (time%mod)/div;
 	}
@@ -286,14 +286,14 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		const float v=(counter++)/div-1.0;
 		counter%=mod;
 		return -v;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return -(time%mod)/div-1.0;
 	}
@@ -315,14 +315,14 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		const float v=(counter++)/div;
 		counter%=mod;
 		return 1.0-v;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return 1.0-(time%mod)/div;
 	}
@@ -342,12 +342,12 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		return CSinLFO::nextValue()>=0.0 ? 1.0 : -1.0;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return CSinLFO::getValue(time)>=0.0 ? 1.0 : -1.0;
 	}
@@ -366,12 +366,12 @@ public:
 	{
 	}
 
-	const float nextValue() override
+	float nextValue() override
 	{
 		return CSinLFO::nextValue()>=0.0 ? 1.0 : 0.0;
 	}
 
-	const float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t time) const override
 	{
 		return CSinLFO::getValue(time)>=0.0 ? 1.0 : 0.0;
 	}
@@ -477,7 +477,7 @@ CLFORegistry::~CLFORegistry()
 {
 }
 
-const size_t CLFORegistry::getCount() const
+size_t CLFORegistry::getCount() const
 {
 	return 10;
 }
@@ -510,7 +510,7 @@ const string CLFORegistry::getName(const size_t index) const
 	throw runtime_error(string(__func__)+" -- unhandled index: "+istring(index));
 }
 
-const bool CLFORegistry::isBipolar(const size_t index) const
+bool CLFORegistry::isBipolar(const size_t index) const
 {
 	switch(index)
 	{
@@ -538,7 +538,7 @@ const bool CLFORegistry::isBipolar(const size_t index) const
 	throw runtime_error(string(__func__)+" -- unhandled index: "+istring(index));
 }
 
-const size_t CLFORegistry::getIndexByName(const string name) const
+size_t CLFORegistry::getIndexByName(const string name) const
 {
 	if(name=="Sine Wave [-1,1]")
 		return 0;

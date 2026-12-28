@@ -44,7 +44,7 @@ public:
 
 	//long onCheckBox(FXObject *sender,FXSelector sel,void *ptr);
 
-	const bool getValue();
+	bool getValue();
 	void setValue(const bool checked);
 
 	const string getName() const;

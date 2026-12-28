@@ -85,7 +85,7 @@ void SoundFileManager::destroyWindow(CLoadedSound *loaded)
 	mainWindow->soundListWindow()->rebuildSoundWindowList();
 }
 
-const size_t SoundFileManager::getOpenedCount() const
+size_t SoundFileManager::getOpenedCount() const
 {
 	return soundWindows.size();
 }

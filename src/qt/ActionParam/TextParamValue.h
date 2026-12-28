@@ -45,7 +45,7 @@ public:
 
 	void setUnits(const string units,const string tipText="");
 
-	const double getValue();
+	double getValue();
 	void setValue(const double value);
 
 	const string getText();
@@ -54,10 +54,10 @@ public:
 	void setRange(const double minValue,const double maxValue);
 
 	void setStep(const double step);
-	const double getStep() const;
+	double getStep() const;
 
 	void setDecimals(const int decimals);
-	const int getDecimals() const;
+	int getDecimals() const;
 
 	const string getName() const;
 

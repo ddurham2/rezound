@@ -84,7 +84,7 @@ public:
 	{
 	}
 
-	const mix_sample_t processSample(const mix_sample_t inputSample)
+	mix_sample_t processSample(const mix_sample_t inputSample)
 	{
 		// calculate the delay time in samples from the LFO
 		const float _delayTime=(delayTime+(LFODepth*LFO->nextValue()));

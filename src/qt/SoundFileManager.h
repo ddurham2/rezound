@@ -41,7 +41,7 @@ public:
 
     void untoggleActiveForAllSoundWindows(SoundWindow *exceptThisOne);
 	
-	const size_t getOpenedCount() const override;
+	size_t getOpenedCount() const override;
     CLoadedSound *getSound(size_t index) override;
     SoundWindow *getSoundWindow(size_t index);
 	void setActiveSound(size_t index) override;

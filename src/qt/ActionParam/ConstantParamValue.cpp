@@ -151,7 +151,7 @@ void ConstantParamValue::updateNumbers()
 	on_slider_valueChanged(slider->value());
 }
 
-const double ConstantParamValue::getValue() const
+double ConstantParamValue::getValue() const
 {
 	return retValue;
 }
@@ -172,7 +172,7 @@ void ConstantParamValue::prvSetValue(const double value)
 		valueTextBox->setText((istring(retValue,7,4)).c_str());
 }
 
-const int ConstantParamValue::getScalar() const
+int ConstantParamValue::getScalar() const
 {
 	return valueMapper->getScalar();
 }
@@ -184,12 +184,12 @@ void ConstantParamValue::setScalar(const int scalar)
 	updateNumbers();
 }
 
-const int ConstantParamValue::getMinScalar() const
+int ConstantParamValue::getMinScalar() const
 {
 	return scalarSpinner->minimum();
 }
 
-const int ConstantParamValue::getMaxScalar() const
+int ConstantParamValue::getMaxScalar() const
 {
 	return scalarSpinner->maximum();
 }

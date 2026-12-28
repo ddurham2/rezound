@@ -1769,12 +1769,12 @@ void SoundWindow::setHorzZoom(double v,HorzRecenterTypes horzRecenterType,bool f
 	redraw();
 }
 
-const sample_pos_t SoundWindow::getHorzSize() const
+sample_pos_t SoundWindow::getHorzSize() const
 {
 	return (sample_pos_t)((sample_fpos_t)loadedSound->sound->getLength()/horzZoomFactor)+RIGHT_MARGIN; // accounting for the right margin of unused space
 }
 
-const double SoundWindow::getHorzZoom() const
+double SoundWindow::getHorzZoom() const
 {
 	return lastHorzZoom;
 }
@@ -1790,7 +1790,7 @@ void SoundWindow::redraw()
 	ruler->update();
 }
 
-const float SoundWindow::getVertZoom() const
+float SoundWindow::getVertZoom() const
 {
 	return lastVertZoom;
 }
@@ -1835,7 +1835,7 @@ void SoundWindow::setVertZoom(float v,bool force)
 	wvsa->viewport()->repaint(); // redraw()??? update()???
 }
 
-const int SoundWindow::getVertSize() const
+int SoundWindow::getVertSize() const
 {
 	return (int)ceil(MAX_WAVE_HEIGHT/vertZoomFactor);
 }
@@ -1847,7 +1847,7 @@ void SoundWindow::setHorzOffset(sample_pos_t v)
 	wvsa->horizontalScrollBar()->setValue(v); 
 }
 
-const sample_pos_t SoundWindow::getHorzOffset() const
+sample_pos_t SoundWindow::getHorzOffset() const
 {
 	return horzOffset;
 }
@@ -1864,24 +1864,24 @@ void SoundWindow::setVertOffset(int v)
 	}
 }
 
-const int SoundWindow::getVertOffset() const
+int SoundWindow::getVertOffset() const
 {
 	return vertOffset;
 }
 
-const sample_pos_t SoundWindow::getHorzOffsetToCenterTime(sample_pos_t time) const
+sample_pos_t SoundWindow::getHorzOffsetToCenterTime(sample_pos_t time) const
 {
 	if(time>=loadedSound->sound->getLength())
 		time=loadedSound->sound->getLength()-1;
 	return (sample_pos_t)max((sample_fpos_t)0.0,sample_fpos_round(time/horzZoomFactor)-wvsa->viewport()->width()/2);
 }
 
-const sample_pos_t SoundWindow::getHorzOffsetToCenterStartPos() const
+sample_pos_t SoundWindow::getHorzOffsetToCenterStartPos() const
 {
 	return getHorzOffsetToCenterTime(loadedSound->channel->getStartPosition());
 }
 
-const sample_pos_t SoundWindow::getHorzOffsetToCenterStopPos() const
+sample_pos_t SoundWindow::getHorzOffsetToCenterStopPos() const
 {
 	return getHorzOffsetToCenterTime(loadedSound->channel->getStopPosition());
 }
@@ -1923,34 +1923,34 @@ void SoundWindow::centerStopPos()
 	setHorzOffset(getHorzOffsetToCenterStopPos());
 }
 
-const bool SoundWindow::isStartPosOnScreen() const
+bool SoundWindow::isStartPosOnScreen() const
 {
 	sample_fpos_t x=getDrawSelectStart();
 	return (x>=0 && x<wvsa->viewport()->width());
 }
 
-const bool SoundWindow::isStopPosOnScreen() const
+bool SoundWindow::isStopPosOnScreen() const
 {
 	sample_fpos_t x=getDrawSelectStop();
 	return (x>=0 && x<wvsa->viewport()->width());
 }
 
-const sample_fpos_t SoundWindow::getRenderedDrawSelectStart() const
+sample_fpos_t SoundWindow::getRenderedDrawSelectStart() const
 {
 	return sample_fpos_round((sample_fpos_t)renderedStartPosition/horzZoomFactor-(sample_fpos_t)horzOffset); 
 }
 
-const sample_fpos_t SoundWindow::getRenderedDrawSelectStop() const
+sample_fpos_t SoundWindow::getRenderedDrawSelectStop() const
 {
 	return sample_fpos_round((sample_fpos_t)renderedStopPosition/horzZoomFactor-(sample_fpos_t)horzOffset);
 }
 
-const sample_fpos_t SoundWindow::getDrawSelectStart() const
+sample_fpos_t SoundWindow::getDrawSelectStart() const
 {
 	return sample_fpos_round((sample_fpos_t)loadedSound->channel->getStartPosition()/horzZoomFactor-(sample_fpos_t)horzOffset);
 }
 
-const sample_fpos_t SoundWindow::getDrawSelectStop() const
+sample_fpos_t SoundWindow::getDrawSelectStop() const
 {
 	return sample_fpos_round((sample_fpos_t)loadedSound->channel->getStopPosition()/horzZoomFactor-(sample_fpos_t)horzOffset);
 }
@@ -1958,7 +1958,7 @@ const sample_fpos_t SoundWindow::getDrawSelectStop() const
 
 // --- cue methods -------------------------------------------------------
 
-const sample_pos_t SoundWindow::snapPositionToCue(sample_pos_t p) const
+sample_pos_t SoundWindow::snapPositionToCue(sample_pos_t p) const
 {
 	const sample_pos_t snapToCueDistance=(sample_pos_t)(gSnapToCueDistance*horzZoomFactor+0.5);
 	if(gSnapToCues)
@@ -1976,7 +1976,7 @@ const sample_pos_t SoundWindow::snapPositionToCue(sample_pos_t p) const
 	return p;
 }
 
-const int SoundWindow::getCueScreenX(size_t cueIndex) const
+int SoundWindow::getCueScreenX(size_t cueIndex) const
 {
 	sample_fpos_t X=((sample_fpos_t)loadedSound->sound->getCueTime(cueIndex)/horzZoomFactor-horzOffset);
 	if(X>=(-CUE_RADIUS-1) && X<(wvsa->viewport()->width()+CUE_RADIUS+1)) // ??? not sure about this call to width() it was just "width" in the old code
@@ -1987,7 +1987,7 @@ const int SoundWindow::getCueScreenX(size_t cueIndex) const
 
 // --- setting of selection positions methods ------------------------------------------------
 
-const sample_pos_t SoundWindow::getSamplePosForScreenX(int X) const
+sample_pos_t SoundWindow::getSamplePosForScreenX(int X) const
 {
 	sample_fpos_t p=sample_fpos_floor((X+(sample_fpos_t)horzOffset)*horzZoomFactor);
 	if(p<0)

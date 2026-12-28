@@ -72,7 +72,7 @@ public:
 
 	const string getUntitledFilename(const string directory,const string extension);
 
-	const size_t getReopenHistorySize() const;
+	size_t getReopenHistorySize() const;
 	const string getReopenHistoryItem(const size_t index) const;
 
 	// return the CLoadedSound object associated with the sound window which is currently 'focused'
@@ -80,7 +80,7 @@ public:
 	virtual CLoadedSound *getActive()=0;
 
 	// should be implemented to return the number of currently opened sound files
-	virtual const size_t getOpenedCount() const=0;
+	virtual size_t getOpenedCount() const=0;
 
 	// given an index from 0 to getOpenedCount()-1 should be implemented to 
 	// run the CLoadedSound pointer

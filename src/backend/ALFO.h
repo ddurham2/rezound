@@ -41,8 +41,8 @@ class ALFO
 public:
 	virtual ~ALFO();
 
-	virtual const float nextValue()=0;
-	virtual const float getValue(sample_pos_t time) const=0; // time is in samples, that is not seconds or ms
+	virtual float nextValue()=0;
+	virtual float getValue(sample_pos_t time) const=0; // time is in samples, that is not seconds or ms
 
 protected:
 	ALFO();
@@ -114,10 +114,10 @@ public:
 	CLFORegistry();
 	virtual ~CLFORegistry();
 	
-	const size_t getCount() const;
+	size_t getCount() const;
 	const string getName(const size_t index) const;
-	const bool isBipolar(const size_t index) const;
-	const size_t getIndexByName(const string name) const;
+	bool isBipolar(const size_t index) const;
+	size_t getIndexByName(const string name) const;
 
 	// the return value should be deleted by the caller
 	ALFO *createLFO(const CLFODescription &desc,const unsigned sampleRate) const;

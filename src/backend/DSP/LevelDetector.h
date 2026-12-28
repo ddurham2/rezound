@@ -54,7 +54,7 @@ public:
 	{
 	}
 
-	const mix_sample_t readCurrentLevel() const
+	mix_sample_t readCurrentLevel() const
 	{
 		// ??? I could avoid using sqrt by saying that I return the 'power' and not the 'level' and I would then have to square the value I compare this return value with, instead
 		// the running sum can drift slightly below zero from rounding error; sqrt would give NaN
@@ -73,7 +73,7 @@ public:
 	}
 
 	// every time you read the level, you have to supply the next sample in the audio stream
-	const mix_sample_t readLevel(mix_sample_t newSample)
+	mix_sample_t readLevel(mix_sample_t newSample)
 	{
 		const mix_sample_t currentAmplitude=readCurrentLevel();
 		updateLevel(newSample);
@@ -81,7 +81,7 @@ public:
 	}
 
 
-	const unsigned getWindowTime() const
+	unsigned getWindowTime() const
 	{
 		return iWindowTime; // the value this was constructed with
 	}
@@ -133,7 +133,7 @@ public:
 	}
 
 	// every time you read the level, you have to supply the next sample in the audio stream
-	const sample_t readLevel(const sample_t _newSample)
+	sample_t readLevel(const sample_t _newSample)
 	{
 		// same abs value of the new sample
 		const sample_t newSample= _newSample<0 ? -_newSample : _newSample;
@@ -162,7 +162,7 @@ public:
 		return histogram.rbegin()->first;
 	}
 
-	const unsigned getWindowTime() const
+	unsigned getWindowTime() const
 	{
 		return windowTime; // the value this was constructed with
 	}

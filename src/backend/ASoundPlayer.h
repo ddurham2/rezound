@@ -112,10 +112,10 @@ public:
 
 
 	// gets the max RMS level since the last call to this method for the same channel (hence two unrelated sub-systems could not currently use this method at the same time since they would interfere with each other's last-time-this-method-was-called)
-	const sample_t getRMSLevel(unsigned channel) const;
+	sample_t getRMSLevel(unsigned channel) const;
 
 	// gets the maximum peak level since the last call to this method for the same channel (hence two unrelated sub-systems could not currently use this method at the same time since they would interfere with each other's last-time-this-method-was-called)
-	const sample_t getPeakLevel(unsigned channel) const;
+	sample_t getPeakLevel(unsigned channel) const;
 
 	// gets a sampling of the data that has been played back since the last time this method was called
 	//    At most bufferSizeInSamples samples (not frames) of data get copied into the buffer (this is in case the number of channels (not supposed to) increases in the ASoundPlayer object)
@@ -123,7 +123,7 @@ public:
 	//    The data will be sample frames where each frame contains nChannels of data
 	//    The reason for returning all channels in the same buffer is to ensure that the phase difference can be accurately determined (because asking for data at two different times (once for the left channel and again for the right) might return data represented from two different points in playback time)
 	//    The number of sample FRAMES is returned
-	const size_t getSamplingForStereoPhaseMeters(sample_t *buffer,size_t bufferSizeInSamples) const;
+	size_t getSamplingForStereoPhaseMeters(sample_t *buffer,size_t bufferSizeInSamples) const;
 
 	// Returns the frequency analysis of the most recent buffer played (if ReZound was configured and found fftw installed)
 	// It returns a result that is not useful for careful analysis because for 
@@ -140,8 +140,8 @@ public:
 	// will represent as many bands as will fit from 20Hz up to half the sample rate, not going over.
 	// the labels on the bands corrispond to its being the center frequency in the band (except perhaps the first and last band)
 	const vector<float> getFrequencyAnalysis() const;
-	const size_t getFrequency(size_t index) const; // returns the frequency of the value at the index within the vector return from getFrequencyAnalysis
-	const size_t getFrequencyAnalysisOctaveStride() const; // return the number of bands per octave returned by getFrequencyAnalysis
+	size_t getFrequency(size_t index) const; // returns the frequency of the value at the index within the vector return from getFrequencyAnalysis
+	size_t getFrequencyAnalysisOctaveStride() const; // return the number of bands per octave returned by getFrequencyAnalysis
 
 protected:
 
