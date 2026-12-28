@@ -404,41 +404,41 @@ private:
 		
 
 		// convert rectangular coordinate frequency domain kernel to the time domain
-		const size_t W=(responseSize-1)*2;
-		std::vector<fftw_real> xform(W);
+		const size_t kernelW=(responseSize-1)*2;
+		std::vector<fftw_real> kernelXform(kernelW);
 		for(size_t t=0;t<responseSize;t++)
 		{ // setup the array in the form fftw expects: [  r0,r1,r2, ... rW/2, iW/2-1, ... i2, i1 ]
-			xform[t]=real[t];
-			if(t!=0 && t!=W/2)
-				xform[W-t]=imaginary[t];
+			kernelXform[t]=real[t];
+			if(t!=0 && t!=kernelW/2)
+				kernelXform[kernelW-t]=imaginary[t];
 		}
-		std::vector<fftw_real> data(W);
-		fftw_plan un_p = fftw_plan_r2r_1d(W, xform.data(), data.data(), FFTW_HC2R, FFTW_ESTIMATE);
-		fftw_execute(un_p);	// xform -> data
-		fftw_destroy_plan(un_p);
+		std::vector<fftw_real> kernelData(kernelW);
+		fftw_plan kernelPlan = fftw_plan_r2r_1d(kernelW, kernelXform.data(), kernelData.data(), FFTW_HC2R, FFTW_ESTIMATE);
+		fftw_execute(kernelPlan);	// kernelXform -> kernelData
+		fftw_destroy_plan(kernelPlan);
 
 
-		// fftw scales the output of the complex->real transform by W (undo this)
-		for(size_t t=0;t<W;t++)
-			data[t]/=W;
+		// fftw scales the output of the complex->real transform by kernelW (undo this)
+		for(size_t t=0;t<kernelW;t++)
+			kernelData[t]/=kernelW;
 
 
 		// now I have to shift, truncate and window the resulting time domain kernel
 
-		// truncate to M samples
-		const size_t M=responseSize;
+		// truncate to kernelM samples
+		const size_t kernelM=responseSize;
 
-		// rotate the kernel forward by M/2 (also unfortunately causes a delay in the filtered signal by M/2 samples)
-		std::vector<coefficient_t> temp(W);
-		for(size_t t=0;t<W;t++)
-			temp[(t+M/2)%W]=data[t];
+		// rotate the kernel forward by kernelM/2 (also unfortunately causes a delay in the filtered signal by kernelM/2 samples)
+		std::vector<coefficient_t> temp(kernelW);
+		for(size_t t=0;t<kernelW;t++)
+			temp[(t+kernelM/2)%kernelW]=kernelData[t];
 
-		// apply the hamming window to the kernel centered around M/2 and truncate anything past M (and put finally into tempKernel which will be returned)
-		tempKernel=new coefficient_t[W];
-		for(size_t t=0;t<W;t++)
+		// apply the hamming window to the kernel centered around kernelM/2 and truncate anything past kernelM (and put finally into tempKernel which will be returned)
+		tempKernel=new coefficient_t[kernelW];
+		for(size_t t=0;t<kernelW;t++)
 		{
-			if(t<=M)
-				tempKernel[t]=temp[t]*(0.54-0.46*cos(2.0*std::numbers::pi*t/M));
+			if(t<=kernelM)
+				tempKernel[t]=temp[t]*(0.54-0.46*cos(2.0*std::numbers::pi*t/kernelM));
 			else
 				tempKernel[t]=0;
 
@@ -449,21 +449,21 @@ private:
 #if 0
 		// test the filter kernel
 		{
-			std::vector<fftw_real> data(W);
-			std::vector<fftw_real> xform(W);
+			std::vector<fftw_real> kernelData(kernelW);
+			std::vector<fftw_real> kernelXform(kernelW);
 
-			for(size_t t=0;t<W;t++)
-				data[t]=tempKernel[t];
+			for(size_t t=0;t<kernelW;t++)
+				kernelData[t]=tempKernel[t];
 
-			rfftw_plan p=rfftw_create_plan(W, FFTW_REAL_TO_COMPLEX, FFTW_ESTIMATE);
-			rfftw_one(p, data, xform);	// data -> xform
+			rfftw_plan p=rfftw_create_plan(kernelW, FFTW_REAL_TO_COMPLEX, FFTW_ESTIMATE);
+			rfftw_one(p, kernelData, kernelXform);	// kernelData -> kernelXform
 			rfftw_destroy_plan(p);
 
 			
-			// avoid the first and last element cause the imaginary parts aren't in xform
+			// avoid the first and last element cause the imaginary parts aren't in kernelXform
 			FILE *f=fopen("/home/ddurham/code/rezound/o","w");
-			for(size_t t=1;t<W/2-1;t++)
-				fprintf(f,"%d\t%f\n",t,sqrt(pow(xform[t],2.0)+pow(xform[W-t],2.0)));
+			for(size_t t=1;t<kernelW/2-1;t++)
+				fprintf(f,"%d\t%f\n",t,sqrt(pow(kernelXform[t],2.0)+pow(kernelXform[kernelW-t],2.0)));
 			fclose(f);
 
 		}
