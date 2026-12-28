@@ -1281,14 +1281,13 @@ void CPoolFile::joinAdjacentBlocks(const poolId_t poolId)
 
 void CPoolFile::joinAdjacentBlocks(const poolId_t poolId,const size_t firstBlockIndex,const size_t blockCount)
 {
-	const size_t totalBlocks=SAT[poolId].size();
 	const blocksize_t maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
 
 	for(size_t t=firstBlockIndex;t<=firstBlockIndex+blockCount;t++)
 	{
 		if(t==firstBlockIndex)
 			continue; // skip first iteration because we're looking at t and the one before t (also avoids t-1 being underflowing)
-		if(t>=totalBlocks)
+		if(t>=SAT[poolId].size()) // not cached, because joining removes blocks
 			break; // just in case firstBlockIndex + blockCount specifies too many blocks
 
 		RLogicalBlock &b1=SAT[poolId][t-1];
