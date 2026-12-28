@@ -2079,8 +2079,11 @@ void SoundWindow::drawPlayPosition(sample_pos_t dataPosition,bool justErasing,bo
 	int drawPlayStatusX;
 	
 	// update old position to erase
-	drawPlayStatusX=(int)((sample_fpos_t)m_drawPlayPositionAt/horzZoomFactor-horzOffset);
-	wvsa->viewport()->update(drawPlayStatusX-1,0,3,wvsa->viewport()->height());
+	if(m_drawPlayPositionAt<MAX_LENGTH) // MAX_LENGTH means that nothing was drawn
+	{
+		drawPlayStatusX=(int)((sample_fpos_t)m_drawPlayPositionAt/horzZoomFactor-horzOffset);
+		wvsa->viewport()->update(drawPlayStatusX-1,0,3,wvsa->viewport()->height());
+	}
 	m_drawPlayPositionAt=MAX_LENGTH;
 	
 	if(!justErasing)
