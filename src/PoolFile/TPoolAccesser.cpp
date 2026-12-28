@@ -38,7 +38,7 @@ template <class pool_element_t> TPoolAccesser<pool_element_t>::TPoolAccesser(con
 }
 
 
-template <class pool_element_t> TPoolAccesser<pool_element_t> &TPoolAccesser<pool_element_t>::operator=(const TPoolAccesser<pool_element_t> &rhs)
+template <class pool_element_t> TPoolAccesser<pool_element_t> &TPoolAccesser<pool_element_t>::operator=(const TPoolAccesser<pool_element_t> &/*rhs*/)
 {
 	throw runtime_error(string(__func__)+" -- it is invalid to assign TPoolAccesser<pool_element_t> objects; the copy constructor must be used");
 }

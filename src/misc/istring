@@ -193,7 +193,7 @@ public:
 	#endif
 
 	template<class InputIterator> istring(InputIterator begin,InputIterator
-		end,const allocator_type &a=allocator_type()) 
+		end,const allocator_type &/*a*/=allocator_type()) 
 		: string(begin,end) { }
 	
 	// --- explicit number conversion constructors

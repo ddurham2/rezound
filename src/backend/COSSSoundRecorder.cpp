@@ -233,7 +233,9 @@ void COSSSoundRecorder::threadWork(std::stop_token stop)
 	{
 		const int bits=16; // ??? this needs to be passed in as how it was initialized! and there needs to be a choice of recording mode
 		int8_t read_buffer[BUFFER_SIZE_BYTES]; 
+#if defined(SAMPLE_TYPE_FLOAT)
 		sample_t _converted_buffer[BUFFER_SIZE_BYTES/sizeof(sample_t)];
+#endif
 		void *write_buffer;
 
 		while(!stop.stop_requested())

@@ -39,9 +39,6 @@ public:
 
 	using ActionParamDialog::show; // this overload is in addition to the inherited one
 	bool show(AFrontendHooks::RezSaveParameters &parameters);
-
-private:
-	ComboTextParamValue *sampleFormat;
 };
 
 #endif

@@ -30,6 +30,7 @@ public:
 	{
 	}
 
+    using QDialog::exec; // this overload is in addition to the inherited one
     int exec(const map<const string,RezAction *> &actionRegistry)
 	{
         for(map<const string,RezAction *>::const_iterator i=actionRegistry.begin(); i!=actionRegistry.end(); i++)

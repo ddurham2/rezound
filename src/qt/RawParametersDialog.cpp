@@ -69,9 +69,9 @@ RawParametersDialog::RawParametersDialog(QWidget *mainWindow) :
 			endians.push_back(_("Big Endian (non-Intel)"));
 		endianCombo=addComboTextEntry(p,N_("Byte Order:"),endians,ActionParamDialog::cpvtAsInteger,"");
 
-		dataStartEdit=addNumericTextEntry(p,N_("Data Start:"),_("bytes"),0,0,MAX_LENGTH-1);
+		dataStartEdit=addNumericTextEntry(p,N_("Data Start:"),_("bytes"),0,0,(double)(MAX_LENGTH-1));
 		dataStartEdit->setDecimals(0);
-		dataLengthEdit=addNumericTextEntry(p,N_("Data length:"),_("frames"),0,0,MAX_LENGTH-1,_("normally leave this 0"));
+		dataLengthEdit=addNumericTextEntry(p,N_("Data length:"),_("frames"),0,0,(double)(MAX_LENGTH-1),_("normally leave this 0"));
 		dataLengthEdit->setDecimals(0);
 }
 

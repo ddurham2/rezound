@@ -42,6 +42,7 @@ public:
 	CueListDialog(QWidget *mainWindow);
 	~CueListDialog() override;
 
+	using QDialog::exec; // this overload is in addition to the inherited one
 	int exec(CLoadedSound *loadedSound);
 
 private Q_SLOTS:

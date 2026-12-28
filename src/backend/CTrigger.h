@@ -61,12 +61,6 @@ private:
 			data=_data;
 		}
 
-		REvent(const REvent &src)
-		{
-			triggerFunc=src.triggerFunc;
-			data=src.data;
-		}
-
 		bool operator==(const REvent &src)
 		{
 			if(triggerFunc==src.triggerFunc && data==src.data)

@@ -10,9 +10,7 @@
 CVariedRepeatEffect::CVariedRepeatEffect(const AActionFactory *_factory,const CActionSound *actionSound,const CLFODescription &_LFODescription,float _time) :
 	AAction(_factory,actionSound),
 	LFODescription(_LFODescription),
-	time(_time),
-
-	origTotalLength(0)
+	time(_time)
 {
 	// want also to be able to mix onto the existing data
 

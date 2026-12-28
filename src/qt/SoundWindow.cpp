@@ -210,9 +210,7 @@ protected:
 			delta=viewport()->width()/3;
 
 		// handle direction
-		if(e->angleDelta().y()<0)
-			delta=delta;
-		else
+		if(e->angleDelta().y()>=0)
 			delta=-delta;
 
 		horizontalScrollBar()->setValue(horizontalScrollBar()->value()+delta);

@@ -20,6 +20,7 @@ public:
 	{
 	}
 
+    using QDialog::exec; // this overload is in addition to the inherited one
     int exec(CLoadedSound *loadedSound)
 	{
 		textEdit->setPlainText(loadedSound->sound->getUserNotes().c_str());

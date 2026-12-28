@@ -43,6 +43,7 @@ public:
 	}
 
 
+	using QDialog::exec; // this overload is in addition to the inherited one
 	int exec(ASoundRecorder *_recorder)
 	{
 		recorder=_recorder;
