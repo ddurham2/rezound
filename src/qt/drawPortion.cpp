@@ -112,14 +112,8 @@ void drawPortion(int left,int width,QPainter *dc,CSound *sound,int canvasWidth,i
 
 	try
 	{
-		struct // created this just because the code came over from C++Builder
-		{
-			int Left,Right,Top,Bottom;
-		} R;
-
-
 		// Clip Boundries
-		int top,bottom,right;
+		int right;
 
 		if(left<0)
 		{
@@ -130,9 +124,7 @@ void drawPortion(int left,int width,QPainter *dc,CSound *sound,int canvasWidth,i
 		if(width<=0)
 			return;
 
-		top=0;
 		right=left+width-1;
-		bottom=canvasHeight-1;
 
 		if(right>=canvasWidth)
 		{

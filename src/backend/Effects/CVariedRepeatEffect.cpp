@@ -29,7 +29,6 @@ CVariedRepeatEffect::~CVariedRepeatEffect()
 bool CVariedRepeatEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
 {
 	const sample_pos_t start=actionSound->start;
-	const sample_pos_t stop=actionSound->stop;
 	const sample_pos_t selectionLength=actionSound->selectionLength();
 	const sample_pos_t lTime=s_to_samples(time,actionSound->sound->getSampleRate());
 

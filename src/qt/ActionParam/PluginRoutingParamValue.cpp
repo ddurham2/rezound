@@ -291,8 +291,6 @@ void PluginRoutingParamValue::drawCanvas(QPaintEvent *e)
 {
 	QPainter p(canvas);
 
-	const int width=this->width();
-	const int height=this->height();
 
 	p.fillRect(e->rect(),COL_BACKGROUND);
 

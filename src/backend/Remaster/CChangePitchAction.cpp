@@ -46,7 +46,6 @@ bool CChangePitchAction::doActionSizeSafe(CActionSound *actionSound,bool prepare
 {
 #ifdef AVAIL_PITCH_CHANGE
 	const sample_pos_t start=actionSound->start;
-	const sample_pos_t stop=actionSound->stop;
 	const sample_pos_t selectionLength=actionSound->selectionLength();
 
 	if(deltaSemitones==0.0)

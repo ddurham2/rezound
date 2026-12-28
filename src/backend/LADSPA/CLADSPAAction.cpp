@@ -264,7 +264,6 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 						{ // looping
 							const sample_pos_t start=srcStartPositions[t][i];
 							const sample_pos_t stop=srcStopPositions[t][i];
-							const sample_pos_t len=(stop-start)+1;
 							while(k<amount)
 							{
 								int l=min((sample_pos_t)amount-(sample_pos_t)k,(stop-srcPos)+1);

@@ -80,7 +80,6 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 				sample_fpos_t startPosition=loadedSound->channel->getStartPosition();
 				sample_fpos_t stopPosition=loadedSound->channel->getStopPosition();
 				const sample_fpos_t audioLength=loadedSound->sound->getLength();
-				const sample_fpos_t selectionLength=stopPosition-startPosition;
 
 				const sample_fpos_t recStartPosition=macroStore->getValue<sample_pos_t>(key DOT "positioning" DOT "startPosition");
 				const sample_fpos_t recStopPosition=macroStore->getValue<sample_pos_t>(key DOT "positioning" DOT "stopPosition");

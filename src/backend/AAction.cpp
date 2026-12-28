@@ -705,7 +705,7 @@ run-through on paper would help
 			const CrossfadeFadeMethods crossfadeFadeMethod=actionSound->doChannel[i] ? gCrossfadeFadeMethod : cfmLinear; // TTT
 
 			sample_pos_t srcPos=0;
-			sample_pos_t srcOffset=crossfadeStopLength-crossfadeStopTime; // amount that we're not using of the stop.. so the *end* of the data will match up
+			// ??? srcPos should probably start at crossfadeStopLength-crossfadeStopTime (the amount that we're not using of the stop) so the *end* of the data will match up
 
 			// crossfade with what already there and what's in the temp audio pool
 			if(crossfadeStopTime>1) // avoid divide by zero

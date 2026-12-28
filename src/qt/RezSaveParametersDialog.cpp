@@ -37,7 +37,7 @@ RezSaveParametersDialog::RezSaveParametersDialog(QWidget *mainWindow) :
 			sampleFormats.push_back(_("24 Bit Integer"));
 			sampleFormats.push_back(_("32 Bit Integer"));
 			sampleFormats.push_back(_("32 Bit Float"));
-		ComboTextParamValue *sampleFormat=addComboTextEntry(p,N_("Sample Format"),sampleFormats,ActionParamDialog::cpvtAsInteger,"");
+		addComboTextEntry(p,N_("Sample Format"),sampleFormats,ActionParamDialog::cpvtAsInteger,"");
 }
 
 static AudioEncodingTypes indexToSampleFormat(int index)
