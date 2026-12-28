@@ -76,7 +76,7 @@ void CMacroRecorder::stopRecording()
 			sort(macroNames.begin(),macroNames.end()); 
 
 			// remove duplicates
-			unique(macroNames.begin(),macroNames.end());
+			macroNames.erase(unique(macroNames.begin(),macroNames.end()),macroNames.end());
 
 			// write new macro name list to file
 			file->setValue<vector<string> >("MacroNames",macroNames);
