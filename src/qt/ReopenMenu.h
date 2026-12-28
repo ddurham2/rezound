@@ -55,6 +55,7 @@ private Q_SLOTS:
 
 		CActionParameters actionParameters(gSoundFileManager);
 		actionParameters.set<vector<string> >("filenames",filenames);
+		actionParameters.set<bool>("openAsRaw",false); // the history doesn't record how a file was opened
 
 		reopenActionFactory->performAction(nullptr,&actionParameters,false);
 	}
