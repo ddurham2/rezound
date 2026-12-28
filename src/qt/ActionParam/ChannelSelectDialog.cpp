@@ -103,9 +103,9 @@ bool ChannelSelectDialog::show(CActionSound *_actionSound,CActionParameters * /*
 			ret|=_actionSound->doChannel[t];
 		}
 
-		return 1;
+		return ret;
 	}
-	return 0;
+	return false;
 
 }
 
