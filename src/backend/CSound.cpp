@@ -639,7 +639,7 @@ void CSound::moveChannelsFromTemp(int tempAudioPoolKey,const bool whichChannels[
 }
 
 
-static const bool isAllChannels(CSound *sound,const bool whichChannels[MAX_CHANNELS])
+static bool isAllChannels(CSound *sound,const bool whichChannels[MAX_CHANNELS])
 {
 	unsigned count=0;
 	for(unsigned t=0;t<sound->getChannelCount();t++)
@@ -1428,7 +1428,7 @@ const string CSound::getTimePosition(sample_pos_t samplePos,int secondsDecimalPl
 }
 
 #include <stdio.h> // for sscanf
-const sample_pos_t CSound::getPositionFromTime(const string time,bool &wasInvalid) const
+sample_pos_t CSound::getPositionFromTime(const string time,bool &wasInvalid) const
 {
 	wasInvalid=false;
 	sample_pos_t samplePos=0;
@@ -1941,7 +1941,7 @@ void CSound::setIsModified(bool v)
 	_isModified=v;
 }
 
-const bool CSound::isModified() const
+bool CSound::isModified() const
 {
 	return(_isModified);
 }
@@ -1953,7 +1953,7 @@ const bool CSound::isModified() const
 // --- Cue Methods -------------------------------------
 // -----------------------------------------------------
 
-const size_t CSound::getCueCount() const
+size_t CSound::getCueCount() const
 {
 	return(cueAccesser->getSize());
 }
@@ -1965,7 +1965,7 @@ const string CSound::getCueName(size_t index) const
 	return((*cueAccesser)[index].name);
 }
 
-const sample_pos_t CSound::getCueTime(size_t index) const
+sample_pos_t CSound::getCueTime(size_t index) const
 {
 	if(index>=getCueCount())
 		throw runtime_error(string(__func__)+" -- index is out of bounds: "+istring(index));
@@ -1982,7 +1982,7 @@ void CSound::setCueTime(size_t index,sample_pos_t newTime)
 	rebuildCueIndex();
 }
 
-const bool CSound::isCueAnchored(size_t index) const
+bool CSound::isCueAnchored(size_t index) const
 {
 	if(index>=getCueCount())
 		throw runtime_error(string(__func__)+" -- index is out of bounds: "+istring(index));

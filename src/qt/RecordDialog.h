@@ -188,7 +188,7 @@ private:
 	int blinkTimerID;
 	vector<QProgressBar *> meters;
 
-	const sample_pos_t getMaxDuration()
+	sample_pos_t getMaxDuration()
 	{
 		if(limitDurationCheckBox->isChecked())
 		{
@@ -203,7 +203,7 @@ private:
 		return NIL_SAMPLE_POS;
 	}
 
-	const double getStartThreshold()
+	double getStartThreshold()
 	{
 		if(beginOnThresholdCheckBox->isChecked())
 		{

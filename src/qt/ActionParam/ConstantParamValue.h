@@ -51,14 +51,14 @@ public:
 
 	void setUnits(const string units);
 
-	const double getValue() const;
+	double getValue() const;
 	void setValue(const double value);
 
-	const int getScalar() const;
+	int getScalar() const;
 	void setScalar(const int scalar);
 
-	const int getMinScalar() const;
-	const int getMaxScalar() const;
+	int getMinScalar() const;
+	int getMaxScalar() const;
 
 	const string getName() const;
 

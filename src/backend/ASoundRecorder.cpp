@@ -357,7 +357,7 @@ string ASoundRecorder::getRecordedLengthS() const
 	return sound->getTimePosition(writePos-origLength);
 }
 
-const sample_pos_t ASoundRecorder::getRecordedLength() const
+sample_pos_t ASoundRecorder::getRecordedLength() const
 {
 	return writePos-origLength;
 }

@@ -51,7 +51,7 @@ public:
     ~DiskEntityParamValue() override;
 
 	const string getEntityName() const;
-	const bool getOpenAsRaw() const; // the notion of 'raw' is really only applicable for a type of detAudioFilename and can be ignored for other types
+	bool getOpenAsRaw() const; // the notion of 'raw' is really only applicable for a type of detAudioFilename and can be ignored for other types
 	void setEntityName(const string entityName,bool openAsRaw=false);
 
 	const string getName() const;
@@ -59,7 +59,7 @@ public:
 	void setTipText(const string &text);
 	string getTipText() const;
 
-	const DiskEntityTypes getEntityType() const;
+	DiskEntityTypes getEntityType() const;
 
 	void readFromFile(const string &prefix,CNestedDataFile *f);
 	void writeToFile(const string &prefix,CNestedDataFile *f);

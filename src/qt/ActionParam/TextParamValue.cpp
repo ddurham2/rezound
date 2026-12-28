@@ -98,7 +98,7 @@ void TextParamValue::on_valueTextBox_textChanged(const QString &text)
 	Q_EMIT changed();
 }
 
-const double TextParamValue::getValue()
+double TextParamValue::getValue()
 {
 	return valueSpinner->value();
 }
@@ -131,7 +131,7 @@ void TextParamValue::setStep(const double step)
 	valueSpinner->setSingleStep(step);
 }
 
-const double TextParamValue::getStep() const
+double TextParamValue::getStep() const
 {
 	return valueSpinner->singleStep();
 }
@@ -141,7 +141,7 @@ void TextParamValue::setDecimals(const int decimals)
 	valueSpinner->setDecimals(decimals);
 }
 
-const int TextParamValue::getDecimals() const
+int TextParamValue::getDecimals() const
 {
 	return valueSpinner->decimals();
 }

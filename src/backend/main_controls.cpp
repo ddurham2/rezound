@@ -146,7 +146,7 @@ void recordMacro()
 
 //---------------------------------------------------------------------------
 
-const bool exitReZound(ASoundFileManager *soundFileManager)
+bool exitReZound(ASoundFileManager *soundFileManager)
 {
 	try
 	{

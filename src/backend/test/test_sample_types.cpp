@@ -17,31 +17,31 @@
 namespace old_table {
 // verbatim from CSound_defs.h before it became a template
 // (the narrowing int16->int8 and int32->int16 conversions truncated toward zero; see NarrowingRoundsDown)
-template<typename from_sample_t,typename to_sample_t> static inline const to_sample_t old_convert_sample(const from_sample_t sample);
-	template<> inline const int8_t old_convert_sample<int8_t,int8_t>(const int8_t sample) { return sample; }
-	template<> inline const int16_t old_convert_sample<int8_t,int16_t>(const int8_t sample) { return sample*256; }
-	template<> inline const float old_convert_sample<int8_t,float>(const int8_t sample) { return ((float)sample)/127.0f; }
-	template<> inline const int8_t old_convert_sample<int16_t,int8_t>(const int16_t sample) { return sample/256; }
-	template<> inline const int16_t old_convert_sample<int16_t,int16_t>(const int16_t sample) { return sample; }
-	template<> inline const int24_t old_convert_sample<int16_t,int24_t>(const int16_t sample) { int24_t r; r.set(sample*256); return r; }
-	template<> inline const int32_t old_convert_sample<int16_t,int32_t>(const int16_t sample) { return sample*65536; }
-	template<> inline const float old_convert_sample<int16_t,float>(const int16_t sample) { return (float)sample/32767.0f; }
-	template<> inline const double old_convert_sample<int16_t,double>(const int16_t sample) { return (double)sample/32767.0; }
-	template<> inline const int16_t old_convert_sample<int24_t,int16_t>(const int24_t sample) { return sample.get()>>8; }
-	template<> inline const int24_t old_convert_sample<int24_t,int24_t>(const int24_t sample) { return sample; }
-	template<> inline const float old_convert_sample<int24_t,float>(const int24_t sample) { return sample.get()/8388607.0f; }
-	template<> inline const int16_t old_convert_sample<int32_t,int16_t>(const int32_t sample) { return sample/65536; }
-	template<> inline const int32_t old_convert_sample<int32_t,int32_t>(const int32_t sample) { return sample; }
-	template<> inline const float old_convert_sample<int32_t,float>(const int32_t sample) { return ((double)sample)/2147483647.0; }
-	template<> inline const int8_t old_convert_sample<float,int8_t>(const float sample) { return (int8_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*127.0f); }
-	template<> inline const int16_t old_convert_sample<float,int16_t>(const float sample) { return (int16_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*32767.0f); }
-	template<> inline const int24_t old_convert_sample<float,int24_t>(const float sample) { int24_t r; r.set((int_fast32_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*8388607.0f)); return r; }
-	template<> inline const int32_t old_convert_sample<float,int32_t>(const float sample) { return (int32_t) floor((double)(sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample)) * 2147483647.0); }
-	template<> inline const float old_convert_sample<float,float>(const float sample) { return sample; }
-	template<> inline const double old_convert_sample<float,double>(const float sample) { return (double)sample; }
-	template<> inline const int16_t old_convert_sample<double,int16_t>(const double sample) { return (int16_t)floor((sample>1.0 ? 1.0 : (sample<-1.0 ? -1.0 : sample))*32767.0); }
-	template<> inline const float old_convert_sample<double,float>(const double sample) { return (float)sample; }
-	template<> inline const double old_convert_sample<double,double>(const double sample) { return sample; }
+template<typename from_sample_t,typename to_sample_t> static inline to_sample_t old_convert_sample(const from_sample_t sample);
+	template<> inline int8_t old_convert_sample<int8_t,int8_t>(const int8_t sample) { return sample; }
+	template<> inline int16_t old_convert_sample<int8_t,int16_t>(const int8_t sample) { return sample*256; }
+	template<> inline float old_convert_sample<int8_t,float>(const int8_t sample) { return ((float)sample)/127.0f; }
+	template<> inline int8_t old_convert_sample<int16_t,int8_t>(const int16_t sample) { return sample/256; }
+	template<> inline int16_t old_convert_sample<int16_t,int16_t>(const int16_t sample) { return sample; }
+	template<> inline int24_t old_convert_sample<int16_t,int24_t>(const int16_t sample) { int24_t r; r.set(sample*256); return r; }
+	template<> inline int32_t old_convert_sample<int16_t,int32_t>(const int16_t sample) { return sample*65536; }
+	template<> inline float old_convert_sample<int16_t,float>(const int16_t sample) { return (float)sample/32767.0f; }
+	template<> inline double old_convert_sample<int16_t,double>(const int16_t sample) { return (double)sample/32767.0; }
+	template<> inline int16_t old_convert_sample<int24_t,int16_t>(const int24_t sample) { return sample.get()>>8; }
+	template<> inline int24_t old_convert_sample<int24_t,int24_t>(const int24_t sample) { return sample; }
+	template<> inline float old_convert_sample<int24_t,float>(const int24_t sample) { return sample.get()/8388607.0f; }
+	template<> inline int16_t old_convert_sample<int32_t,int16_t>(const int32_t sample) { return sample/65536; }
+	template<> inline int32_t old_convert_sample<int32_t,int32_t>(const int32_t sample) { return sample; }
+	template<> inline float old_convert_sample<int32_t,float>(const int32_t sample) { return ((double)sample)/2147483647.0; }
+	template<> inline int8_t old_convert_sample<float,int8_t>(const float sample) { return (int8_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*127.0f); }
+	template<> inline int16_t old_convert_sample<float,int16_t>(const float sample) { return (int16_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*32767.0f); }
+	template<> inline int24_t old_convert_sample<float,int24_t>(const float sample) { int24_t r; r.set((int_fast32_t)floorf((sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample))*8388607.0f)); return r; }
+	template<> inline int32_t old_convert_sample<float,int32_t>(const float sample) { return (int32_t) floor((double)(sample>1.0f ? 1.0f : (sample<-1.0f ? -1.0f : sample)) * 2147483647.0); }
+	template<> inline float old_convert_sample<float,float>(const float sample) { return sample; }
+	template<> inline double old_convert_sample<float,double>(const float sample) { return (double)sample; }
+	template<> inline int16_t old_convert_sample<double,int16_t>(const double sample) { return (int16_t)floor((sample>1.0 ? 1.0 : (sample<-1.0 ? -1.0 : sample))*32767.0); }
+	template<> inline float old_convert_sample<double,float>(const double sample) { return (float)sample; }
+	template<> inline double old_convert_sample<double,double>(const double sample) { return sample; }
 }
 
 namespace {

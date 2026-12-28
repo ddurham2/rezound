@@ -85,7 +85,7 @@ public:
 	CGraphParamValueIterator(const CGraphParamValueNodeList &nodes,const sample_pos_t iterationLength);
 	virtual ~CGraphParamValueIterator();
 
-	const double next();
+	double next();
 
 private:
 	const CGraphParamValueNodeList nodes;

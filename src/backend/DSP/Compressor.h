@@ -133,7 +133,7 @@ public:
 		levelDetector.readLevel(s);
 	}
 
-	const mix_sample_t processSample(const mix_sample_t inputSample,const mix_sample_t levelSample)
+	mix_sample_t processSample(const mix_sample_t inputSample,const mix_sample_t levelSample)
 	{
 		const mix_sample_t level=levelDetector.readLevel(levelSample);
 		
@@ -190,7 +190,7 @@ public:
 	}
 
 
-	const unsigned getWindowTime() const
+	unsigned getWindowTime() const
 	{
 		return windowTime; // the value this was constructed with
 	}

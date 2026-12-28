@@ -146,7 +146,7 @@ void CFile::seek(const offset_t position,RHandle &handle) const
 	handle.position=position;
 }
 
-const CFile::offset_t CFile::tell(RHandle &handle) const
+CFile::offset_t CFile::tell(RHandle &handle) const
 {
 	return handle.position;
 }
@@ -235,7 +235,7 @@ void CFile::sync() const
 	//fsync(fd);
 }
 
-const CFile::offset_t CFile::getActualSize() const
+CFile::offset_t CFile::getActualSize() const
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");
@@ -249,7 +249,7 @@ const CFile::offset_t CFile::getActualSize() const
 	return statBuf.st_size;
 }
 
-const CFile::offset_t CFile::getSize() const
+CFile::offset_t CFile::getSize() const
 {
 	if(!isOpen())
 		throw runtime_error(string(__func__)+" -- not opened");

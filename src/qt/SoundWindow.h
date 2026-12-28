@@ -21,8 +21,8 @@ class SoundWindowScrollArea;
 class IWaveDrawing : public QWidget
 {
 public:
-	virtual const int getCueScreenX(size_t cueIndex) const=0;
-	virtual const sample_pos_t getSamplePosForScreenX(int X) const=0;
+	virtual int getCueScreenX(size_t cueIndex) const=0;
+	virtual sample_pos_t getSamplePosForScreenX(int X) const=0;
 };
 
 #define NIL_CUE_INDEX (0xffffffff)
@@ -53,14 +53,14 @@ public:
 	// horz
 		enum HorzRecenterTypes { hrtNone,hrtAuto,hrtStart,hrtStop,hrtLeftEdge };
 	void setHorzZoom(double v,HorzRecenterTypes horzRecenterType=hrtNone,bool forceUpdate=false);
-	const double getHorzZoom() const;
-	const sample_pos_t getHorzSize() const;
+	double getHorzZoom() const;
+	sample_pos_t getHorzSize() const;
 
 	void setHorzOffset(sample_pos_t v);
-	const sample_pos_t getHorzOffset() const;
-	const sample_pos_t getHorzOffsetToCenterTime(sample_pos_t time) const;
-	const sample_pos_t getHorzOffsetToCenterStartPos() const;
-	const sample_pos_t getHorzOffsetToCenterStopPos() const;
+	sample_pos_t getHorzOffset() const;
+	sample_pos_t getHorzOffsetToCenterTime(sample_pos_t time) const;
+	sample_pos_t getHorzOffsetToCenterStartPos() const;
+	sample_pos_t getHorzOffsetToCenterStopPos() const;
 
 	void horzZoomInSome() { horzZoomSlider->triggerAction(QAbstractSlider::SliderPageStepAdd); }
 	void horzZoomOutSome() { horzZoomSlider->triggerAction(QAbstractSlider::SliderPageStepSub); }
@@ -71,11 +71,11 @@ public:
 
 	// vert 
 	void setVertZoom(float v,bool forceUpdate=false);
-	const float getVertZoom() const;
-	const int getVertSize() const;
+	float getVertZoom() const;
+	int getVertSize() const;
 
 	void setVertOffset(int v);
-	const int getVertOffset() const;
+	int getVertOffset() const;
 
 
 
@@ -86,19 +86,19 @@ public:
 	void showAmount(double seconds,sample_pos_t pos,int marginPixels=0);
 	void centerStartPos();
 	void centerStopPos();
-	const bool isStartPosOnScreen() const;
-	const bool isStopPosOnScreen() const;
-	const sample_fpos_t getRenderedDrawSelectStart() const;
-	const sample_fpos_t getRenderedDrawSelectStop() const;
-	const sample_fpos_t getDrawSelectStart() const;
-	const sample_fpos_t getDrawSelectStop() const;
+	bool isStartPosOnScreen() const;
+	bool isStopPosOnScreen() const;
+	sample_fpos_t getRenderedDrawSelectStart() const;
+	sample_fpos_t getRenderedDrawSelectStop() const;
+	sample_fpos_t getDrawSelectStart() const;
+	sample_fpos_t getDrawSelectStop() const;
 
 
-	const sample_pos_t snapPositionToCue(sample_pos_t p) const;
-	const int getCueScreenX(size_t cueIndex) const override;
+	sample_pos_t snapPositionToCue(sample_pos_t p) const;
+	int getCueScreenX(size_t cueIndex) const override;
 
 
-	const sample_pos_t getSamplePosForScreenX(int X) const override;
+	sample_pos_t getSamplePosForScreenX(int X) const override;
 	sample_pos_t getLeftEdgePosition() const { return getSamplePosForScreenX(0); }
 	void setSelectStartFromScreen(sample_pos_t X);
 	void setSelectStopFromScreen(sample_pos_t X);

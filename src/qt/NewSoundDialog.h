@@ -34,11 +34,11 @@ public:
 	}
 
 	const string getFilename() const { return filenameEdit->text().toStdString(); }
-	const bool getRawFormat() const { return rawFormatCheckBox->isChecked(); }
+	bool getRawFormat() const { return rawFormatCheckBox->isChecked(); }
 	void setFilename(const string f,const bool _rawFormat=false) { filenameEdit->setText(f.c_str()); rawFormatCheckBox->setChecked(_rawFormat); }
-	const unsigned getChannelCount() const { return channelCountComboBox->currentText().toUInt(); }
-	const unsigned getSampleRate() const { return sampleRateComboBox->currentText().toUInt(); }
-	const sample_pos_t getLength() const { return (sample_pos_t)(lengthComboBox->currentText().toUInt())*(sample_pos_t)getSampleRate(); }
+	unsigned getChannelCount() const { return channelCountComboBox->currentText().toUInt(); }
+	unsigned getSampleRate() const { return sampleRateComboBox->currentText().toUInt(); }
+	sample_pos_t getLength() const { return (sample_pos_t)(lengthComboBox->currentText().toUInt())*(sample_pos_t)getSampleRate(); }
 
 	void hideFilename(bool hide) { filenameLabel->setVisible(!hide); filenameEdit->setVisible(!hide); browseButton->setVisible(!hide); }
 	void hideChannelCount(bool hide) { channelCountLabel->setVisible(!hide); channelCountComboBox->setVisible(!hide); }

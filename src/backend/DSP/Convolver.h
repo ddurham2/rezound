@@ -182,7 +182,7 @@ public:
 	}
 
 
-	const size_t getChunkSize() const
+	size_t getChunkSize() const
 	{
 		return N;
 	}
@@ -237,12 +237,12 @@ public:
 		dataPos=0;
 	}
 
-	const fftw_real readSample()
+	fftw_real readSample()
 	{
 		return data[dataPos++]/fW;
 	}
 
-	const fftw_real readEndingSample()
+	fftw_real readEndingSample()
 	{
 		return overlap[overlapPos++]/fW;
 	}
@@ -256,7 +256,7 @@ public:
 			overlap[t]=0;
 	}
 
-	const size_t getFilterKernelSize() const
+	size_t getFilterKernelSize() const
 	{
 		return M;
 	}
@@ -295,7 +295,7 @@ private:
 	size_t overlapPos;
 
 
-	const size_t getFFTWindowSize() const
+	size_t getFFTWindowSize() const
 	{
 		if(M<=0)
 			throw runtime_error(string(__func__)+" -- filter kernel length is <= 0 -- "+istring(M));

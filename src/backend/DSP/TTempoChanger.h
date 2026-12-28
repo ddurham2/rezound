@@ -82,7 +82,7 @@ public:
 	{
 	}
 
-	const sample_t getSample()
+	sample_t getSample()
 	{
 		if(outputBufferOffset<outputBufferSize)
 			// data available to read

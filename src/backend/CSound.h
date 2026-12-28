@@ -235,13 +235,13 @@ public:
 
 
 	const string getTimePosition(sample_pos_t samplePos,int secondsDecimalPlaces=3,bool includeUnits=true) const;
-	const sample_pos_t getPositionFromTime(const string time,bool &wasInvalid) const;
+	sample_pos_t getPositionFromTime(const string time,bool &wasInvalid) const;
 	const string getAudioDataSize() const;
 	const string getAudioDataSize(sample_pos_t sampleCount) const; // with this object's format
 	const string getPoolFileSize() const;
 
 	void setIsModified(bool v);
-	const bool isModified() const;
+	bool isModified() const;
 
 	// --------------------------------------------------------------------------
 	// these members are used to manage the cues which a sound object can contain
@@ -335,14 +335,14 @@ public:
 
 	};
 
-	const size_t getCueCount() const;
+	size_t getCueCount() const;
 
 	const string getCueName(size_t index) const;
 
-	const sample_pos_t getCueTime(size_t index) const;
+	sample_pos_t getCueTime(size_t index) const;
 	void setCueTime(size_t index,sample_pos_t newTime);
 
-	const bool isCueAnchored(size_t index) const;
+	bool isCueAnchored(size_t index) const;
 
 	void addCue(const string &name,const sample_pos_t time,const bool isAnchored);
 	void insertCue(size_t index,const string &name,const sample_pos_t time,const bool isAnchored);

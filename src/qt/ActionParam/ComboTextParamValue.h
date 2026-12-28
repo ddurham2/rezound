@@ -44,7 +44,7 @@ public:
     ComboTextParamValue(const char *name,const vector<string> &items,bool isEditable);
     ~ComboTextParamValue() override;
 
-	const int getIntegerValue(); // returns the index into the items given at construction of the selected item (or if isEditable it returns the numeric representation of the current string value in the combo box.. this needs to be changed really)
+	int getIntegerValue(); // returns the index into the items given at construction of the selected item (or if isEditable it returns the numeric representation of the current string value in the combo box.. this needs to be changed really)
 	void setIntegerValue(const int value);
 
 	const string getStringValue(); // returns the text of the selected item

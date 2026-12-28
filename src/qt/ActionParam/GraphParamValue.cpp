@@ -262,7 +262,7 @@ void GraphParamValue::on_horzDeformSlider_sliderReleased()
 	pushUndo();
 }
 
-const int GraphParamValue::getCueScreenX(size_t cueIndex) const
+int GraphParamValue::getCueScreenX(size_t cueIndex) const
 {
 	sample_fpos_t X=((sample_fpos_t)sound->getCueTime(cueIndex)/hScalar-hOffset);
 	if(X>=(-CUE_RADIUS-1) && X<(background->width()+CUE_RADIUS+1)) // ??? not sure about this call to width() it was just "width" in the old code
@@ -271,7 +271,7 @@ const int GraphParamValue::getCueScreenX(size_t cueIndex) const
 		return CUE_OFF_SCREEN;
 }
 
-const sample_pos_t GraphParamValue::getSamplePosForScreenX(int X) const
+sample_pos_t GraphParamValue::getSamplePosForScreenX(int X) const
 {
 	sample_fpos_t p=sample_fpos_floor((X+(sample_fpos_t)hOffset)*hScalar);
 	if(p<0)
@@ -977,7 +977,7 @@ void GraphParamValue::clearStatus()
 }
 	
 
-const int GraphParamValue::getScalar() const
+int GraphParamValue::getScalar() const
 {
 	return scalarSpinner->isHidden() ? vertValueMapper->getDefaultScalar() : vertValueMapper->getScalar();
 }
@@ -992,7 +992,7 @@ void GraphParamValue::setScalar(const int scalar)
 	updateNumbers();
 }
 
-const int GraphParamValue::getMinScalar() const
+int GraphParamValue::getMinScalar() const
 {
 	/*
 	int lo=0,hi=0;
@@ -1003,7 +1003,7 @@ const int GraphParamValue::getMinScalar() const
 	return vertValueMapper->getMinScalar();
 }
 
-const int GraphParamValue::getMaxScalar() const
+int GraphParamValue::getMaxScalar() const
 {
 	/*
 	int lo=0,hi=0;

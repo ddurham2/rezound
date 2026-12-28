@@ -227,7 +227,7 @@ CGraphParamValueIterator::~CGraphParamValueIterator()
 {
 }
 
-const double CGraphParamValueIterator::next()
+double CGraphParamValueIterator::next()
 {
 	if(t<segmentLength)
 	{

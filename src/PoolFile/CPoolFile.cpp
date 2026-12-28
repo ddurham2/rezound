@@ -379,12 +379,12 @@ void CPoolFile::closeFile(const bool _defrag,const bool _removeFile)
 	init();
 }
 
-const bool CPoolFile::isOpen() const
+bool CPoolFile::isOpen() const
 {
 	return opened;
 }
 
-const CPoolFile::p_addr_t CPoolFile::getFileSize() const
+CPoolFile::p_addr_t CPoolFile::getFileSize() const
 {
 	return blockFile.getActualSize();
 }
@@ -534,7 +534,7 @@ void CPoolFile::removePool(const string poolName,const bool throwIfNotExists)
 	removePool(id);
 }
 
-const CPoolFile::alignment_t CPoolFile::getPoolAlignment(const poolId_t poolId) const
+CPoolFile::alignment_t CPoolFile::getPoolAlignment(const poolId_t poolId) const
 {
 	if(!opened)
 		throw runtime_error(string(__func__)+" -- no file is open");
@@ -546,7 +546,7 @@ const CPoolFile::alignment_t CPoolFile::getPoolAlignment(const poolId_t poolId) 
 	return alignment;
 }
 
-const CPoolFile::alignment_t CPoolFile::getPoolAlignment(const string poolName) const
+CPoolFile::alignment_t CPoolFile::getPoolAlignment(const string poolName) const
 {
 	return getPoolAlignment(getPoolIdByName(poolName));
 }
@@ -607,7 +607,7 @@ void CPoolFile::swapPools(const string poolName1,const string poolName2)
 
 
 
-const bool CPoolFile::prvGetPoolIdByName(const string poolName,poolId_t &poolId) const
+bool CPoolFile::prvGetPoolIdByName(const string poolName,poolId_t &poolId) const
 {
 	auto i=poolNames.find(poolName);
 	if(i==poolNames.end())
@@ -617,7 +617,7 @@ const bool CPoolFile::prvGetPoolIdByName(const string poolName,poolId_t &poolId)
 	return true;
 }
 
-const CPoolFile::poolId_t CPoolFile::getPoolIdByName(const string poolName) const
+CPoolFile::poolId_t CPoolFile::getPoolIdByName(const string poolName) const
 {
 	if(!opened)
 		throw runtime_error(string(__func__)+" -- no file is open");
@@ -629,14 +629,14 @@ const CPoolFile::poolId_t CPoolFile::getPoolIdByName(const string poolName) cons
 		throw runtime_error(string(__func__)+" -- name not found: "+poolName);
 }
 
-const size_t CPoolFile::getPoolIndexCount() const
+size_t CPoolFile::getPoolIndexCount() const
 {
 	if(!opened)
 		throw runtime_error(string(__func__)+" -- no file is open");
 	return poolNames.size();
 }
 
-const CPoolFile::poolId_t CPoolFile::getPoolIdByIndex(const size_t index) const // where index is 0 to getPoolIndexCount()-1
+CPoolFile::poolId_t CPoolFile::getPoolIdByIndex(const size_t index) const // where index is 0 to getPoolIndexCount()-1
 {
 	if(index>=poolNames.size())
 		throw runtime_error(string(__func__)+" -- index out of bounds: "+istring(index));
@@ -661,13 +661,13 @@ const string CPoolFile::getPoolNameById(const poolId_t poolId) const
 	exit(0);
 	return "";
 }
-const bool  CPoolFile::isValidPoolId(const poolId_t poolId) const
+bool  CPoolFile::isValidPoolId(const poolId_t poolId) const
 {
 	return poolId<pools.size() && pools[poolId].isValid;
 }
 
 
-const bool CPoolFile::containsPool(const string poolName) const
+bool CPoolFile::containsPool(const string poolName) const
 {
 	return poolNames.find(poolName)!=poolNames.end();
 }
@@ -682,7 +682,7 @@ void CPoolFile::sharedLock() const
 	++m_sharedLockCount;
 }
 
-const bool CPoolFile::sharedTrylock() const
+bool CPoolFile::sharedTrylock() const
 {
 	if (structureMutex.try_lock_shared()) {
 		++m_sharedLockCount;
@@ -697,7 +697,7 @@ void CPoolFile::sharedUnlock() const
 	structureMutex.unlock_shared();
 }
 
-const size_t CPoolFile::getSharedLockCount() const
+size_t CPoolFile::getSharedLockCount() const
 {
 	return m_sharedLockCount;
 }
@@ -709,7 +709,7 @@ void CPoolFile::exclusiveLock() const
 	m_isExclusiveLocked = true;
 }
 
-const bool CPoolFile::exclusiveTrylock() const
+bool CPoolFile::exclusiveTrylock() const
 {
 	if (structureMutex.try_lock()) {
 		assert(!m_isExclusiveLocked);
@@ -725,7 +725,7 @@ void CPoolFile::exclusiveUnlock() const
 	structureMutex.unlock();
 }
 
-const bool CPoolFile::isExclusiveLocked() const
+bool CPoolFile::isExclusiveLocked() const
 {
 	return m_isExclusiveLocked;
 }
@@ -880,7 +880,7 @@ void CPoolFile::verifyAllBlockInfo(bool expectContinuousPhysicalAllocs)
 	pasm.verify(expectContinuousPhysicalAllocs);
 }
 
-const CPoolFile::p_addr_t CPoolFile::getProceedingPoolSizes(const poolId_t poolId) const
+CPoolFile::p_addr_t CPoolFile::getProceedingPoolSizes(const poolId_t poolId) const
 {
 	p_addr_t proceedingPoolSizes=0;
 	for(size_t t=0;t<poolId;t++)
@@ -891,7 +891,7 @@ const CPoolFile::p_addr_t CPoolFile::getProceedingPoolSizes(const poolId_t poolI
 	return proceedingPoolSizes;
 }
 
-const CPoolFile::blocksize_t CPoolFile::getMaxBlockSizeFromAlignment(const alignment_t alignment) const
+CPoolFile::blocksize_t CPoolFile::getMaxBlockSizeFromAlignment(const alignment_t alignment) const
 {
 	if(maxBlockSize<=(maxBlockSize%alignment))
 		throw runtime_error(string(__func__)+" -- alignment size is too big");
@@ -899,7 +899,7 @@ const CPoolFile::blocksize_t CPoolFile::getMaxBlockSizeFromAlignment(const align
 	return maxBlockSize-(maxBlockSize%alignment);
 }
 
-const CPoolFile::l_addr_t CPoolFile::getPoolSize(const poolId_t poolId) const
+CPoolFile::l_addr_t CPoolFile::getPoolSize(const poolId_t poolId) const
 {
 	if(!isValidPoolId(poolId))
 		throw runtime_error(string(__func__)+" -- invalid poolId parameter: "+istring(poolId));
@@ -907,7 +907,7 @@ const CPoolFile::l_addr_t CPoolFile::getPoolSize(const poolId_t poolId) const
 	return pools[poolId].size;
 }
 
-const CPoolFile::l_addr_t CPoolFile::getPoolSize(const string poolName) const
+CPoolFile::l_addr_t CPoolFile::getPoolSize(const string poolName) const
 {
 	return getPoolSize(getPoolIdByName(poolName));
 }
@@ -1243,7 +1243,7 @@ void CPoolFile::buildSATFromFile(CFile *f,const p_addr_t readWhere,int formatVer
 
 
 // SAT operations
-const size_t CPoolFile::findSATBlockContaining(const poolId_t poolId,const l_addr_t where,bool &atStartOfBlock) const
+size_t CPoolFile::findSATBlockContaining(const poolId_t poolId,const l_addr_t where,bool &atStartOfBlock) const
 {
 	if(SAT[poolId].empty())
 		throw runtime_error(string(__func__)+" -- SAT is empty");
@@ -1254,7 +1254,7 @@ const size_t CPoolFile::findSATBlockContaining(const poolId_t poolId,const l_add
 }
 
 
-const bool CPoolFile::isInWindow(const p_addr_t start,const p_addr_t end,const p_addr_t windowStart,const p_addr_t windowEnd)
+bool CPoolFile::isInWindow(const p_addr_t start,const p_addr_t end,const p_addr_t windowStart,const p_addr_t windowEnd)
 {
 	if(start<=windowStart && end>=windowStart)
 		return true;
@@ -2303,21 +2303,21 @@ CPoolFile::RLogicalBlock &CPoolFile::RLogicalBlock::operator=(const RLogicalBloc
 	return *this;
 }
 
-const bool CPoolFile::RLogicalBlock::operator==(const RLogicalBlock &src) const
+bool CPoolFile::RLogicalBlock::operator==(const RLogicalBlock &src) const
 {
 	if(logicalStart==src.logicalStart)
 		return true;
 	return false;
 }
 
-const bool CPoolFile::RLogicalBlock::operator<(const RLogicalBlock &src) const
+bool CPoolFile::RLogicalBlock::operator<(const RLogicalBlock &src) const
 {
 	if(src.logicalStart>logicalStart)
 		return true;
 	return false;
 }
 
-const size_t CPoolFile::RLogicalBlock::getMemSize(int formatVersion)
+size_t CPoolFile::RLogicalBlock::getMemSize(int formatVersion)
 {
 	return (formatVersion==0 ? sizeof(uint32_t) : sizeof(p_addr_t))+sizeof(size)+sizeof(physicalStart);
 }
@@ -2818,7 +2818,7 @@ void CPoolFile::CPhysicalAddressSpaceManager::set_file_size(const p_addr_t newSi
 	file.setSize(newSize+leadingDataSize);
 }
 
-const CPoolFile::p_addr_t CPoolFile::CPhysicalAddressSpaceManager::get_file_size() const
+CPoolFile::p_addr_t CPoolFile::CPhysicalAddressSpaceManager::get_file_size() const
 {
 	return max(file.getSize(),(CFile::offset_t)leadingDataSize)-leadingDataSize;
 }

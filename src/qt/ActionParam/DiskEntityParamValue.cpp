@@ -101,7 +101,7 @@ const string DiskEntityParamValue::getEntityName() const
 	return decodeFilenamePresetParameter(entityNameTextBox->text().toStdString());
 }
 
-const bool DiskEntityParamValue::getOpenAsRaw() const
+bool DiskEntityParamValue::getOpenAsRaw() const
 {
 	if(openAsRawCheckBox)
 		return openAsRawCheckBox->checkState()==Qt::Checked;
@@ -132,7 +132,7 @@ string DiskEntityParamValue::getTipText() const
 	return label->toolTip().toStdString();
 }
 
-const DiskEntityParamValue::DiskEntityTypes DiskEntityParamValue::getEntityType() const
+DiskEntityParamValue::DiskEntityTypes DiskEntityParamValue::getEntityType() const
 {
 	return entityType;
 }

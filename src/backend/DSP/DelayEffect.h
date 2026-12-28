@@ -85,7 +85,7 @@ public:
 	{
 	}
 
-	const mix_sample_t processSample(const mix_sample_t inputSample)
+	mix_sample_t processSample(const mix_sample_t inputSample)
 	{
 		mix_sample_t fedbackSample=inputSample;
 		mix_sample_t outputSample=inputSample;

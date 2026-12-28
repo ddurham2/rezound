@@ -75,11 +75,11 @@ public:
     void swapWith(GraphParamValue *src);
 
 	// ??? these necessary?
-	const int getScalar() const;
+	int getScalar() const;
 	void setScalar(const int scalar);
 
-	const int getMinScalar() const;
-	const int getMaxScalar() const;
+	int getMinScalar() const;
+	int getMaxScalar() const;
 	// -------- ^^^
 
 	const string getName() const;
@@ -89,8 +89,8 @@ public:
 	void writeToFile(const string &prefix,CNestedDataFile *f) const;
 
 
-	const int getCueScreenX(size_t cueIndex) const override;
-	const sample_pos_t getSamplePosForScreenX(int X) const override;
+	int getCueScreenX(size_t cueIndex) const override;
+	sample_pos_t getSamplePosForScreenX(int X) const override;
 
 protected:
 	bool eventFilter(QObject *w,QEvent *e) override;
