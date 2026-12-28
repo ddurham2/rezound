@@ -189,10 +189,10 @@ CGenerateToneAction *CGenerateToneActionFactory::manufactureAction(const CAction
 	return new CGenerateToneAction(
 		this,
 		actionSound,
-		actionParameters->getValue<double>("Length"),
-		actionParameters->getValue<double>("Volume"),
-		actionParameters->getValue<double>("Frequency"),
-		(CGenerateToneAction::ToneTypes)actionParameters->getValue<unsigned>("Tone Type")
+		actionParameters->require<double>("Length"),
+		actionParameters->require<double>("Volume"),
+		actionParameters->require<double>("Frequency"),
+		(CGenerateToneAction::ToneTypes)actionParameters->require<unsigned>("Tone Type")
 	);
 }	
 

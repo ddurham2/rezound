@@ -160,9 +160,9 @@ CDelayEffect *CSimpleDelayEffectFactory::manufactureAction(const CActionSound *a
 
 
 	// need to be able to get vectors from actionParameters
-	auto a=actionParameters->getValue<float>("Delay");
-	auto b=actionParameters->getValue<float>("Gain");
-	auto c=actionParameters->getValue<float>("Feedback");
+	auto a=actionParameters->require<float>("Delay");
+	auto b=actionParameters->require<float>("Gain");
+	auto c=actionParameters->require<float>("Feedback");
 
 	return(new CDelayEffect(this,actionSound,
 		1,

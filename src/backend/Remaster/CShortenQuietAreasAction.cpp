@@ -303,11 +303,11 @@ CShortenQuietAreasAction *CShortenQuietAreasActionFactory::manufactureAction(con
 	return new CShortenQuietAreasAction(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Threshold for Quiet"),
-		actionParameters->getValue<float>("Must Remain Quiet for"),
-		actionParameters->getValue<float>("Must Remain Unquiet for"),
-		actionParameters->getValue<float>("Level Detector Window Time"),
-		actionParameters->getValue<float>("Shorten Found Area To")
+		actionParameters->require<float>("Threshold for Quiet"),
+		actionParameters->require<float>("Must Remain Quiet for"),
+		actionParameters->require<float>("Must Remain Unquiet for"),
+		actionParameters->require<float>("Level Detector Window Time"),
+		actionParameters->require<float>("Shorten Found Area To")
 		);
 }
 

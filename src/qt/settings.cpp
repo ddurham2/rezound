@@ -20,7 +20,7 @@
 
 #include "settings.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 
 bool gDrawVerticalCuePositions=true;
@@ -60,17 +60,19 @@ void readFrontendSettings()
 
 void writeFrontendSettings()
 {
-	gSettingsRegistry->setValue<bool>("FOX" DOT "drawVerticalCuePositions",gDrawVerticalCuePositions);
-	gSettingsRegistry->setValue<bool>("FOX" DOT "snapToCues",gSnapToCues);
-	gSettingsRegistry->setValue<unsigned>("FOX" DOT "snapToCueDistance",gSnapToCueDistance);
+	CConfigFile::Writer w=gSettingsRegistry->edit();
 
-	gSettingsRegistry->setValue<bool>("FOX" DOT "followPlayPosition",gFollowPlayPosition);
+	w.set<bool>("FOX" DOT "drawVerticalCuePositions",gDrawVerticalCuePositions);
+	w.set<bool>("FOX" DOT "snapToCues",gSnapToCues);
+	w.set<unsigned>("FOX" DOT "snapToCueDistance",gSnapToCueDistance);
 
-	gSettingsRegistry->setValue<bool>("FOX" DOT "renderClippingWarning",gRenderClippingWarning);
+	w.set<bool>("FOX" DOT "followPlayPosition",gFollowPlayPosition);
 
-	gSettingsRegistry->setValue<double>("FOX" DOT "initialLengthToShow",gInitialLengthToShow);
+	w.set<bool>("FOX" DOT "renderClippingWarning",gRenderClippingWarning);
 
-	gSettingsRegistry->setValue<vector<bool> >("FOX" DOT "showTimeUnits",gShowTimeUnits);
+	w.set<double>("FOX" DOT "initialLengthToShow",gInitialLengthToShow);
+
+	w.set<vector<bool> >("FOX" DOT "showTimeUnits",gShowTimeUnits);
 }
 
 

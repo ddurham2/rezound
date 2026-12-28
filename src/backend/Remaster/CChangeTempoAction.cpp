@@ -146,13 +146,13 @@ CChangeTempoAction *CChangeTempoActionFactory::manufactureAction(const CActionSo
 	return new CChangeTempoAction(
 		this,
 		actionSound,
-		actionParameters->getValue<double>("Tempo Change"),
-		actionParameters->getValue<bool>("Use Anti-alias Filter"),
-		actionParameters->getValue<unsigned>("Anti-alias Filter Length"),
-		actionParameters->getValue<bool>("Use Quick Seek"),
-		actionParameters->getValue<unsigned>("Sequence Length"),
-		actionParameters->getValue<unsigned>("Seek Window Length"),
-		actionParameters->getValue<unsigned>("Overlap Length")
+		actionParameters->require<double>("Tempo Change"),
+		actionParameters->require<bool>("Use Anti-alias Filter"),
+		actionParameters->require<unsigned>("Anti-alias Filter Length"),
+		actionParameters->require<bool>("Use Quick Seek"),
+		actionParameters->require<unsigned>("Sequence Length"),
+		actionParameters->require<unsigned>("Seek Window Length"),
+		actionParameters->require<unsigned>("Overlap Length")
 	);
 }
 

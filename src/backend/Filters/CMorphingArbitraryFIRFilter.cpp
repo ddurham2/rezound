@@ -254,13 +254,13 @@ CMorphingArbitraryFIRFilter *CMorphingArbitraryFIRFilterFactory::manufactureActi
 	return new CMorphingArbitraryFIRFilter(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Wet/Dry Mix"),
-		actionParameters->getValue<CGraphParamValueNodeList>("Frequency Response 1"),
-		actionParameters->getValue<CGraphParamValueNodeList>("Frequency Response 2"),
-		actionParameters->getValue<bool>("Use LFO"),
-		actionParameters->getValue<CLFODescription>("Sweep LFO"),
-		actionParameters->getValue<unsigned>("Kernel Length"),
-		actionParameters->getValue<bool>("Undelay")
+		actionParameters->require<float>("Wet/Dry Mix"),
+		actionParameters->require<CGraphParamValueNodeList>("Frequency Response 1"),
+		actionParameters->require<CGraphParamValueNodeList>("Frequency Response 2"),
+		actionParameters->require<bool>("Use LFO"),
+		actionParameters->require<CLFODescription>("Sweep LFO"),
+		actionParameters->require<unsigned>("Kernel Length"),
+		actionParameters->require<bool>("Undelay")
 	);
 }
 

@@ -70,8 +70,8 @@ bool SwapChannelsDialog::show(CActionSound *_actionSound,CActionParameters *acti
 		return false;
 	else if(_actionSound->sound->getChannelCount()==2)
 	{ // only one possibility of swapping the two channels
-		actionParameters->setValue<unsigned>("Channel A",0);
-		actionParameters->setValue<unsigned>("Channel B",1);
+		actionParameters->set<unsigned>("Channel A",0);
+		actionParameters->set<unsigned>("Channel B",1);
 		return true;
 	}
 	else

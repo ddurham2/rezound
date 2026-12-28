@@ -30,7 +30,7 @@
 #include "../FrontendHooks.h"
 #include "../settings.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 #include "../../backend/ASoundTranslator.h"
 
 //#include "utils.h"
@@ -137,20 +137,20 @@ DiskEntityParamValue::DiskEntityTypes DiskEntityParamValue::getEntityType() cons
 	return entityType;
 }
 
-void DiskEntityParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void DiskEntityParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	const string key=prefix DOT getName();
-	const string v=f->getValue<string>(key);
-	setEntityName(v,f->getValue<bool>(key+" AsRaw"));
+	const string v=f->get<string>(key,{});
+	setEntityName(v,f->get<bool>(key+" AsRaw",{}));
 }
 
-void DiskEntityParamValue::writeToFile(const string &prefix,CNestedDataFile *f)
+void DiskEntityParamValue::writeToFile(const string &prefix,CDataTree *f)
 {
 	const string key=prefix DOT getName();
-	f->setValue<string>(key,encodeFilenamePresetParameter(entityNameTextBox->text().toStdString()));
+	f->set<string>(key,encodeFilenamePresetParameter(entityNameTextBox->text().toStdString()));
 
 	if(openAsRawCheckBox)
-		f->setValue<bool>(key+" AsRaw",openAsRawCheckBox->checkState()==Qt::Checked);
+		f->set<bool>(key+" AsRaw",openAsRawCheckBox->checkState()==Qt::Checked);
 }
 
 

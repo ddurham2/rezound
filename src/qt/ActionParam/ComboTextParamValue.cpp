@@ -26,7 +26,7 @@
 
 #include <istring>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 ComboTextParamValue::ComboTextParamValue(const char *_name,const vector<string> &_items,bool _isEditable) :
 	asString(false),
@@ -148,16 +148,16 @@ void ComboTextParamValue::disable()
 	setEnabled(false);
 }
 
-void ComboTextParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void ComboTextParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	if(asString)
 	{
 		throw runtime_error(string(__func__)+" -- unimplemented");
 		/*
 		const string key=prefix DOT getName() DOT "value";
-		if(f->keyExists(key))
+		if(f->exists(key))
 		{
-			const string s=f->getValue<string>(key);
+			const string s=f->get<string>(key,{});
 			setStringValue(s);
 		}
 		else
@@ -167,9 +167,9 @@ void ComboTextParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 	else
 	{
 		const string key=prefix DOT getName() DOT "index";
-		if(f->keyExists(key))
+		if(f->exists(key))
 		{
-			const int i=f->getValue<int>(key);
+			const int i=f->get<int>(key,{});
 			if(i>=0 && i<comboBox->count())
 				setIntegerValue(i);
 		}
@@ -178,13 +178,13 @@ void ComboTextParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 	}
 }
 
-void ComboTextParamValue::writeToFile(const string &prefix,CNestedDataFile *f)
+void ComboTextParamValue::writeToFile(const string &prefix,CDataTree *f)
 {
 	const string key=prefix DOT getName();
 	if(asString)
-		f->setValue<string>(key DOT "value",getStringValue());
+		f->set<string>(key DOT "value",getStringValue());
 	else
-		f->setValue<int>(key DOT "index",getIntegerValue());
+		f->set<int>(key DOT "index",getIntegerValue());
 }
 
 

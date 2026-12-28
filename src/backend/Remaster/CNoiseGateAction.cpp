@@ -143,10 +143,10 @@ CNoiseGateAction *CNoiseGateActionFactory::manufactureAction(const CActionSound 
 	return(new CNoiseGateAction(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Window Time"),
-		actionParameters->getValue<float>("Threshold"),
-		actionParameters->getValue<float>("Gain Attack Time"),
-		actionParameters->getValue<float>("Gain Release Time")
+		actionParameters->require<float>("Window Time"),
+		actionParameters->require<float>("Threshold"),
+		actionParameters->require<float>("Gain Attack Time"),
+		actionParameters->require<float>("Gain Release Time")
 	));
 }
 

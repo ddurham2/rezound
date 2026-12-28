@@ -37,7 +37,7 @@
 
 class QImage;
 class CGraphParamNode;
-class CNestedDataFile;
+class CDataTree;
 class CHorzRuler;
 
 /*
@@ -85,8 +85,8 @@ public:
 	const string getName() const;
 
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f) const;
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f) const;
 
 
 	int getCueScreenX(size_t cueIndex) const override;

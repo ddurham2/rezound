@@ -41,7 +41,7 @@
 
 #include <CPath.h>
 #include <istring>
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "SoundFileManager.h"
 #include "../../backend/CLoadedSound.h"
@@ -1666,7 +1666,7 @@ void PluginRoutingParamValue::resetSoundList()
 	}
 }
 
-void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void PluginRoutingParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	RESET_WIRE_COLOR
 	const string key=prefix DOT getName();
@@ -1676,15 +1676,15 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 	//getApp()->forceRefresh(); // redraw NOW
 
 	// read sources
-	const size_t sourceCount=f->getValue<size_t>(key DOT "sourceCount");
+	const size_t sourceCount=f->get<size_t>(key DOT "sourceCount",{});
 	for(size_t t=0;t<sourceCount;t++)
 	{
 		bool sourceCreated=false;
 		const string source_key=key DOT "source"+istring(t);
 
-		const size_t nodeCount=f->getValue<size_t>(source_key DOT "nodeCount");
+		const size_t nodeCount=f->get<size_t>(source_key DOT "nodeCount",{});
 
-		if(f->getValue<bool>(source_key DOT "actionSound"))
+		if(f->get<bool>(source_key DOT "actionSound",{}))
 		{ // this source was the action Sound
 			// find the soundFileManagerIndex of actionSound
 			size_t actionSoundIndex=0xffffffff;
@@ -1703,7 +1703,7 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 		}
 		else
 		{ // try to find one with the filename that was saved with the preset
-			const string filename=f->getValue<string>(source_key DOT "filename");
+			const string filename=f->get<string>(source_key DOT "filename",{});
 			bool found=false;
 			for(size_t k=0;k<gSoundFileManager->getOpenedCount();k++)
 			{
@@ -1770,14 +1770,14 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 
 			// the howMuch combobox
 			if(N_sources[N_sources.size()-1].howMuch)
-				N_sources[N_sources.size()-1].howMuch->setCurrentIndex(f->getValue<int>(source_key DOT "howMuch"));
+				N_sources[N_sources.size()-1].howMuch->setCurrentIndex(f->get<int>(source_key DOT "howMuch",{}));
 
 			// set wdro (when data runs out)
 			for(size_t i=0;i<nodeCount;i++)
 			{
 				if(i>=N_sources[N_sources.size()-1].nodes.size())
 					break;
-				const int wdro=f->getValue<int>(source_key DOT "wdro"+istring(i));
+				const int wdro=f->get<int>(source_key DOT "wdro"+istring(i),{});
 				if(wdro<N_sources[N_sources.size()-1].nodes[i].u.source.wdro->count())
 					N_sources[N_sources.size()-1].nodes[i].u.source.wdro->setCurrentIndex(wdro);
 			}
@@ -1785,13 +1785,13 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 	}
 	
 	// read instances
-	const size_t instanceCount=f->getValue<size_t>(key DOT "instanceCount");
+	const size_t instanceCount=f->get<size_t>(key DOT "instanceCount",{});
 	for(size_t t=0;t<instanceCount;t++)
 		newInstance();
 
 	// read output
 	createOutput();
-	const size_t outputChannelCount=f->getValue<size_t>(key DOT "outputChannelCount");
+	const size_t outputChannelCount=f->get<size_t>(key DOT "outputChannelCount",{});
 	for(size_t t=actionSound->getChannelCount();t<outputChannelCount;t++)
 	{
 		createOutputChannel();
@@ -1804,22 +1804,22 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 
 	// read connections
 	const string connections_key=key DOT "connections";
-	const size_t connectionCount=f->getValue<size_t>(connections_key DOT "connectionCount");
+	const size_t connectionCount=f->get<size_t>(connections_key DOT "connectionCount",{});
 	for(size_t t=0;t<connectionCount;t++)
 	{
 		const string connection_key=connections_key DOT "c"+istring(t);
 
-		const float gain=f->getValue<float>(connection_key DOT "gain");
+		const float gain=f->get<float>(connection_key DOT "gain",{});
 
 		RNodeDesc src;
-		src.family=(RNodeDesc::Families)f->getValue<int>(connection_key DOT "srcFamily");
-		src.entityIndex=f->getValue<size_t>(connection_key DOT "srcEntity");
-		src.nodeIndex=f->getValue<size_t>(connection_key DOT "srcNode");
+		src.family=(RNodeDesc::Families)f->get<int>(connection_key DOT "srcFamily",{});
+		src.entityIndex=f->get<size_t>(connection_key DOT "srcEntity",{});
+		src.nodeIndex=f->get<size_t>(connection_key DOT "srcNode",{});
 
 		RNodeDesc dest;
-		dest.family=(RNodeDesc::Families)f->getValue<int>(connection_key DOT "destFamily");
-		dest.entityIndex=f->getValue<size_t>(connection_key DOT "destEntity");
-		dest.nodeIndex=f->getValue<size_t>(connection_key DOT "destNode");
+		dest.family=(RNodeDesc::Families)f->get<int>(connection_key DOT "destFamily",{});
+		dest.entityIndex=f->get<size_t>(connection_key DOT "destEntity",{});
+		dest.nodeIndex=f->get<size_t>(connection_key DOT "destNode",{});
 
 		if(isValidConnection(src,dest))
 		{ // nodes exist, connection would be valid, so connect
@@ -1832,7 +1832,7 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 	initialLayout();
 }
 
-void PluginRoutingParamValue::writeToFile(const string &prefix,CNestedDataFile *f) const
+void PluginRoutingParamValue::writeToFile(const string &prefix,CDataTree *f) const
 {
 	/*
 	 * We definately want to save how the current action sound was routed
@@ -1845,46 +1845,46 @@ void PluginRoutingParamValue::writeToFile(const string &prefix,CNestedDataFile *
 	const string key=prefix DOT getName();
 
 	// write sources
-	f->setValue<size_t>(key DOT "sourceCount",N_sources.size());
+	f->set<size_t>(key DOT "sourceCount",N_sources.size());
 	for(size_t t=0;t<N_sources.size();t++)
 	{
 		const string source_key=key DOT "source"+istring(t);
 
-		f->setValue<size_t>(source_key DOT "nodeCount",N_sources[t].nodes.size());
+		f->set<size_t>(source_key DOT "nodeCount",N_sources[t].nodes.size());
 
 		if(gSoundFileManager->getSound(N_sources[t].nodes[0].u.source.soundFileManagerIndex)->sound==actionSound)
-			f->setValue<bool>(source_key DOT "actionSound",true);
-		f->setValue<string>(source_key DOT "filename",gSoundFileManager->getSound(N_sources[t].nodes[0].u.source.soundFileManagerIndex)->getFilename());
+			f->set<bool>(source_key DOT "actionSound",true);
+		f->set<string>(source_key DOT "filename",gSoundFileManager->getSound(N_sources[t].nodes[0].u.source.soundFileManagerIndex)->getFilename());
 		if(N_sources[t].howMuch)
-			f->setValue<int>(source_key DOT "howMuch",N_sources[t].howMuch->currentIndex());
+			f->set<int>(source_key DOT "howMuch",N_sources[t].howMuch->currentIndex());
 
 		for(size_t k=0;k<N_sources[t].nodes.size();k++)
 		{ // write all attributes of each node
-			f->setValue<int>(source_key DOT "wdro"+istring(k),N_sources[t].nodes[k].u.source.wdro->currentIndex());
+			f->set<int>(source_key DOT "wdro"+istring(k),N_sources[t].nodes[k].u.source.wdro->currentIndex());
 		}
 	}
 
 	// write instances
-	f->setValue<size_t>(key DOT "instanceCount",N_instances.size());
+	f->set<size_t>(key DOT "instanceCount",N_instances.size());
 
 	// write output
-	f->setValue<size_t>(key DOT "outputChannelCount",N_output.nodes.size());
+	f->set<size_t>(key DOT "outputChannelCount",N_output.nodes.size());
 
 	// write information about connections between nodes
 	const string connections_key=key DOT "connections";
-	f->setValue<size_t>(connections_key DOT "connectionCount",connections.size());
+	f->set<size_t>(connections_key DOT "connectionCount",connections.size());
 	for(size_t t=0;t<connections.size();t++)
 	{
 		const string connection_key=connections_key DOT "c"+istring(t);
-		f->setValue<float>(connection_key DOT "gain",connections[t].gain);
+		f->set<float>(connection_key DOT "gain",connections[t].gain);
 
-		f->setValue<int>(connection_key DOT "srcFamily",connections[t].src.family);
-		f->setValue<size_t>(connection_key DOT "srcEntity",connections[t].src.entityIndex);
-		f->setValue<size_t>(connection_key DOT "srcNode",connections[t].src.nodeIndex);
+		f->set<int>(connection_key DOT "srcFamily",connections[t].src.family);
+		f->set<size_t>(connection_key DOT "srcEntity",connections[t].src.entityIndex);
+		f->set<size_t>(connection_key DOT "srcNode",connections[t].src.nodeIndex);
 
-		f->setValue<int>(connection_key DOT "destFamily",connections[t].dest.family);
-		f->setValue<size_t>(connection_key DOT "destEntity",connections[t].dest.entityIndex);
-		f->setValue<size_t>(connection_key DOT "destNode",connections[t].dest.nodeIndex);
+		f->set<int>(connection_key DOT "destFamily",connections[t].dest.family);
+		f->set<size_t>(connection_key DOT "destEntity",connections[t].dest.entityIndex);
+		f->set<size_t>(connection_key DOT "destNode",connections[t].dest.nodeIndex);
 	}
 }
 

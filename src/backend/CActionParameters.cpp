@@ -26,7 +26,7 @@ CActionParameters::CActionParameters(ASoundFileManager *_soundFileManager) :
 }
 
 CActionParameters::CActionParameters(const CActionParameters &src) :
-	CNestedDataFile(src),
+	CDataTree(src),
 	soundFileManager(src.soundFileManager)
 {
 }

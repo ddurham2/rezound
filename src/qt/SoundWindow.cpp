@@ -291,9 +291,9 @@ protected:
 
 			CActionParameters actionParameters(nullptr);
 
-			actionParameters.setValue<string>("name",gAddCueAtClick_CueName);
-			actionParameters.setValue<sample_pos_t>("position",position);
-			actionParameters.setValue<bool>("isAnchored",gAddCueAtClick_Anchored);
+			actionParameters.set<string>("name",gAddCueAtClick_CueName);
+			actionParameters.set<sample_pos_t>("position",position);
+			actionParameters.set<bool>("isAnchored",gAddCueAtClick_Anchored);
 
 			wv->addCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 			wv->updateFromEdit();
@@ -802,10 +802,10 @@ protected:
 
 			// set cue to new position except use an AAction object so it goes on the undo stack
 			CActionParameters actionParameters(nullptr);
-			actionParameters.setValue<unsigned>("index",cueClicked);
-			actionParameters.setValue<sample_pos_t>("position",newCueTime);
-			actionParameters.setValue<sample_pos_t>("restoreStartPosition",origStartPosition);
-			actionParameters.setValue<sample_pos_t>("restoreStopPosition",origStopPosition);
+			actionParameters.set<unsigned>("index",cueClicked);
+			actionParameters.set<sample_pos_t>("position",newCueTime);
+			actionParameters.set<sample_pos_t>("restoreStartPosition",origStartPosition);
+			actionParameters.set<sample_pos_t>("restoreStopPosition",origStopPosition);
 			moveCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 		}
 
@@ -894,7 +894,7 @@ protected:
 			focusNextCue();
 
 			CActionParameters actionParameters(nullptr);
-			actionParameters.setValue<unsigned>("index",removeCueIndex);
+			actionParameters.set<unsigned>("index",removeCueIndex);
 			removeCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 			if(removeCueIndex<focusedCueIndex)
 				focusedCueIndex--; // decrement since we just remove one below it
@@ -1006,9 +1006,9 @@ private Q_SLOTS:
 		CActionParameters actionParameters(nullptr);
 
 		// the initial values for the cue dialog
-		actionParameters.setValue<string>("name","Cue1");
-		actionParameters.setValue<sample_pos_t>("position",position);
-		actionParameters.setValue<bool>("isAnchored",false);
+		actionParameters.set<string>("name","Cue1");
+		actionParameters.set<sample_pos_t>("position",position);
+		actionParameters.set<bool>("isAnchored",false);
 
 		addCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 		wv->updateFromEdit();
@@ -1055,10 +1055,10 @@ private Q_SLOTS:
 		CActionParameters actionParameters(nullptr);
 
 		// add the parameters for the dialog to display initially
-		actionParameters.setValue<unsigned>("index",cueClicked);
-		actionParameters.setValue<string>("name",wv->loadedSound->sound->getCueName(cueClicked));
-		actionParameters.setValue<sample_pos_t>("position",wv->loadedSound->sound->getCueTime(cueClicked));
-		actionParameters.setValue<bool>("isAnchored",wv->loadedSound->sound->isCueAnchored(cueClicked));
+		actionParameters.set<unsigned>("index",cueClicked);
+		actionParameters.set<string>("name",wv->loadedSound->sound->getCueName(cueClicked));
+		actionParameters.set<sample_pos_t>("position",wv->loadedSound->sound->getCueTime(cueClicked));
+		actionParameters.set<bool>("isAnchored",wv->loadedSound->sound->isCueAnchored(cueClicked));
 
 		replaceCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 
@@ -1069,7 +1069,7 @@ private Q_SLOTS:
 	void onRemoveCue()
 	{
 		CActionParameters actionParameters(nullptr);
-		actionParameters.setValue<unsigned>("index",cueClicked);
+		actionParameters.set<unsigned>("index",cueClicked);
 		removeCueActionFactory->performAction(wv->loadedSound,&actionParameters,false);
 
 		wv->wvsa->viewport()->update();

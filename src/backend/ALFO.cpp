@@ -592,19 +592,19 @@ ALFO *CLFORegistry::createLFO(const CLFODescription &desc,const unsigned sampleR
 	throw runtime_error(string(__func__)+" -- unhandled LFOType (index): "+istring(desc.LFOType));
 }
 
-void CLFODescription::writeToFile(CNestedDataFile *f,const string key) const
+void CLFODescription::writeToFile(CDataTree *f,const string key) const
 {
-	f->setValue<float>(key DOT "amp",amp);
-	f->setValue<float>(key DOT "freq",freq);
-	f->setValue<float>(key DOT "phase",phase);
-	f->setValue<size_t>(key DOT "type",LFOType);
+	f->set<float>(key DOT "amp",amp);
+	f->set<float>(key DOT "freq",freq);
+	f->set<float>(key DOT "phase",phase);
+	f->set<size_t>(key DOT "type",LFOType);
 }
 
-void CLFODescription::readFromFile(const CNestedDataFile *f,const string key)
+void CLFODescription::readFromFile(const CDataTree *f,const string key)
 {
-	amp=f->getValue<float>(key DOT "amp");
-	freq=f->getValue<float>(key DOT "freq");
-	phase=f->getValue<float>(key DOT "phase");
-	LFOType=f->getValue<size_t>(key DOT "type");
+	amp=f->get<float>(key DOT "amp",{});
+	freq=f->get<float>(key DOT "freq",{});
+	phase=f->get<float>(key DOT "phase",{});
+	LFOType=f->get<size_t>(key DOT "type",{});
 }
 

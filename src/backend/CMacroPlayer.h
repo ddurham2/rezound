@@ -6,7 +6,7 @@
 using namespace std;
 
 class ASoundFileManager;
-class CNestedDataFile;
+class CDataTree;
 class CLoadedSound;
 
 #include "CRunMacroAction.h"
@@ -14,15 +14,15 @@ class CLoadedSound;
 class CMacroPlayer
 {
 public:
-	static const vector<string> getMacroNames(const CNestedDataFile *macroStore);
+	static const vector<string> getMacroNames(const CDataTree *macroStore);
 
-	CMacroPlayer(const CNestedDataFile *macroStore,const string macroName);
+	CMacroPlayer(const CDataTree *macroStore,const string macroName);
 	virtual ~CMacroPlayer();
 
 	bool doMacro(ASoundFileManager *soundFileManager);
 
 private:
-	const CNestedDataFile *macroStore;
+	const CDataTree *macroStore;
 	const string macroName;
 	CRanMacroActionFactory ranMacroActionFactory;
 

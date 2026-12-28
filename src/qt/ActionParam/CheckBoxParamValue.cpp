@@ -20,7 +20,7 @@
 
 #include "CheckBoxParamValue.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 /*
 	- This is the text entry widget used over and over by ReZound on action dialogs
@@ -81,12 +81,12 @@ string CheckBoxParamValue::getTipText() const
 	return checkBox->toolTip().toStdString();
 }
 
-void CheckBoxParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void CheckBoxParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	const string key=prefix DOT getName() DOT "value";
-	if(f->keyExists(key))
+	if(f->exists(key))
 	{
-		const bool v=f->getValue<bool>(key);
+		const bool v=f->get<bool>(key,{});
 		setValue(v);
 	}
 	else
@@ -95,9 +95,9 @@ void CheckBoxParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 	Q_EMIT changed();
 }
 
-void CheckBoxParamValue::writeToFile(const string &prefix,CNestedDataFile *f)
+void CheckBoxParamValue::writeToFile(const string &prefix,CDataTree *f)
 {
 	const string key=prefix DOT getName();
-	f->setValue<bool>(key DOT "value",getValue());
+	f->set<bool>(key DOT "value",getValue());
 }
 

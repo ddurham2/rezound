@@ -74,15 +74,15 @@ bool SaveOptionsDialog::show(SaveOptions &options)
 		switch(o.type)
 		{
 		case SaveOption::tChoice:
-			o.value=(int)actionParameters.getValue<unsigned>(o.label);
+			o.value=(int)actionParameters.require<unsigned>(o.label);
 			break;
 		case SaveOption::tInteger:
-			o.value=(int)(actionParameters.getValue<double>(o.label)+0.5);
+			o.value=(int)(actionParameters.require<double>(o.label)+0.5);
 			if(o.value<o.minValue) o.value=o.minValue;
 			if(o.value>o.maxValue) o.value=o.maxValue;
 			break;
 		case SaveOption::tBoolean:
-			o.value=actionParameters.getValue<bool>(o.label) ? 1 : 0;
+			o.value=actionParameters.require<bool>(o.label) ? 1 : 0;
 			break;
 		}
 	}

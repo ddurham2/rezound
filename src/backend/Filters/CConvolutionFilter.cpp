@@ -284,20 +284,20 @@ CConvolutionFilter *CConvolutionFilterFactory::manufactureAction(const CActionSo
 	return(new CConvolutionFilter(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Wet/Dry Mix"),
+		actionParameters->require<float>("Wet/Dry Mix"),
 
-		actionParameters->getValue<float>("Input Gain"),
-		actionParameters->getValue<float>("Output Gain"),
-		actionParameters->getValue<float>("Input Lowpass"),
-		actionParameters->getValue<float>("Predelay"),
+		actionParameters->require<float>("Input Gain"),
+		actionParameters->require<float>("Output Gain"),
+		actionParameters->require<float>("Input Lowpass"),
+		actionParameters->require<float>("Predelay"),
 
-		actionParameters->getValue<string>("Filter Kernel"),
-		actionParameters->getValue<bool>("Filter Kernel OpenAsRaw"),
-		actionParameters->getValue<float>("FK Gain"),
-		actionParameters->getValue<float>("FK Lowpass"),
-		actionParameters->getValue<float>("FK Rate"),
-		actionParameters->getValue<bool>("Reverse"),
-		actionParameters->getValue<bool>("Wrap Decay back to Beginning")
+		actionParameters->require<string>("Filter Kernel"),
+		actionParameters->require<bool>("Filter Kernel OpenAsRaw"),
+		actionParameters->require<float>("FK Gain"),
+		actionParameters->require<float>("FK Lowpass"),
+		actionParameters->require<float>("FK Rate"),
+		actionParameters->require<bool>("Reverse"),
+		actionParameters->require<bool>("Wrap Decay back to Beginning")
 	));
 }
 

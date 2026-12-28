@@ -34,7 +34,9 @@ class CNestedDataFile
 {
 public:
 	static const string delim; // the scope separator character so it can be changed easily
+	#ifndef DOT // CDataTree.h defines it the same way
 	#define DOT +(CNestedDataFile::delim)+
+	#endif
 
 	// create a scope from this filename
 	CNestedDataFile(const string filename="",bool saveOnEachEdit=false);
@@ -120,6 +122,7 @@ private:
 	};
 
 	friend class CVariant;
+	friend class CLegacyConfigConverter; // reads the tree to convert it to JSON
 
 	string filename;
 	CVariant *root;

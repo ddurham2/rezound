@@ -75,7 +75,7 @@ bool RezSaveParametersDialog::show(AFrontendHooks::RezSaveParameters &_parameter
 
 	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
-		_parameters.audioEncodingType=indexToSampleFormat(actionParameters.getValue<unsigned>("Sample Format"));
+		_parameters.audioEncodingType=indexToSampleFormat(actionParameters.require<unsigned>("Sample Format"));
 		return true;
 	}
 	else

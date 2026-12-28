@@ -268,10 +268,10 @@ CAdaptiveNormalizeActionFactory::~CAdaptiveNormalizeActionFactory()
 CAdaptiveNormalizeAction *CAdaptiveNormalizeActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
 {
 	return new CAdaptiveNormalizeAction(this,actionSound,
-		actionParameters->getValue<float>("Normalization Level"),
-		actionParameters->getValue<float>("Window Time"),
-		actionParameters->getValue<float>("Maximum Gain"),
-		actionParameters->getValue<bool>("Lock Channels"))
+		actionParameters->require<float>("Normalization Level"),
+		actionParameters->require<float>("Window Time"),
+		actionParameters->require<float>("Maximum Gain"),
+		actionParameters->require<bool>("Lock Channels"))
 	;
 }
 

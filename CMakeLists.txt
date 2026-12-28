@@ -44,7 +44,8 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_LDFLAGS_FLAGS} -Xlinker --allow-multiple-def
 
 	# TODO see about eliminating all but this first one and let everything include src/...
 include_directories("${SRC_ROOT}")
-include_directories("${SRC_ROOT}/src/misc") # for istring and CNestedDataFile
+include_directories("${SRC_ROOT}/src/misc") # for istring and config
+include_directories("${SRC_ROOT}/src/deprecated") # for the legacy CNestedDataFile, read only to convert old files
 include_directories("${SRC_ROOT}/src/PoolFile")
 include_directories("${SRC_ROOT}/src/backend")
 
@@ -103,8 +104,26 @@ endif()
 
 
 
+# nlohmann/json, for the settings and data files (src/misc/config).  v3.12.0's
+# release archive, checked by hash so the download can't change under us; its
+# json.hpp is the same as the one in the tagged commit (55f93686).
+include(FetchContent)
+if (POLICY CMP0135) # give extracted files the time of extraction; CMake 3.24+ warns if this is not set
+	cmake_policy(SET CMP0135 NEW)
+endif()
+FetchContent_Declare(
+  nlohmann_json
+  URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+  URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+)
+FetchContent_MakeAvailable(nlohmann_json)
+# its header is not ours to keep free of warnings
+get_target_property(_nlohmann_json_includes nlohmann_json INTERFACE_INCLUDE_DIRECTORIES)
+set_target_properties(nlohmann_json PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_nlohmann_json_includes}")
+
 add_subdirectory(po)
 add_subdirectory(src/misc)
+add_subdirectory(src/deprecated)
 add_subdirectory(src/PoolFile)
 add_subdirectory(src/backend)
 add_subdirectory(src/qt)
@@ -140,9 +159,9 @@ configure_file(${CMAKE_CURRENT_LIST_DIR}/config/config.h.in ${CMAKE_CURRENT_BINA
 # installation (other than the binary in the frontend src folder)
 install(
 	FILES 
-		share/presets.dat
-		share/menu.dat
-		share/key_bindings.dat
+		share/presets.json
+		share/menu.json
+		share/key_bindings.json
 		share/impulse_hall1.wav
 		src/qt/images/icon_logo_32.png
 	DESTINATION share/${REZOUND_PACKAGE}

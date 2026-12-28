@@ -126,13 +126,13 @@ CChangePitchAction *CChangePitchActionFactory::manufactureAction(const CActionSo
 	return new CChangePitchAction(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Semitones"),
-		actionParameters->getValue<bool>("Use Anti-alias Filter"),
-		actionParameters->getValue<unsigned>("Anti-alias Filter Length"),
-		actionParameters->getValue<bool>("Use Quick Seek"),
-		actionParameters->getValue<unsigned>("Sequence Length"),
-		actionParameters->getValue<unsigned>("Seek Window Length"),
-		actionParameters->getValue<unsigned>("Overlap Length")
+		actionParameters->require<float>("Semitones"),
+		actionParameters->require<bool>("Use Anti-alias Filter"),
+		actionParameters->require<unsigned>("Anti-alias Filter Length"),
+		actionParameters->require<bool>("Use Quick Seek"),
+		actionParameters->require<unsigned>("Sequence Length"),
+		actionParameters->require<unsigned>("Seek Window Length"),
+		actionParameters->require<unsigned>("Overlap Length")
 	);
 }
 

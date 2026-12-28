@@ -182,15 +182,15 @@ bool PasteChannelsDialog::show(CActionSound *_actionSound,CActionParameters *act
 	{
 		pasteChannels.clear();
 
-		actionParameters->setValue<unsigned>(_("MixMethod"),(pcdc.mixTypeComboBox->itemData(pcdc.mixTypeComboBox->currentIndex()).toUInt()));
+		actionParameters->set<unsigned>(_("MixMethod"),(pcdc.mixTypeComboBox->itemData(pcdc.mixTypeComboBox->currentIndex()).toUInt()));
 		
 		if(pcdc.repeatTypeComboBox->currentIndex()==0)
 		{ // repeating it a given number of times
-			actionParameters->setValue<double>(_("Repeat Count"),repeatCountSlider->getValue());
+			actionParameters->set<double>(_("Repeat Count"),repeatCountSlider->getValue());
 		}
 		else
 		{ // repeating it for a given number of seconds
-			actionParameters->setValue<double>(_("Repeat Count"),
+			actionParameters->set<double>(_("Repeat Count"),
 				(double)( (sample_fpos_t)repeatTimeSlider->getValue() * actionSound->sound->getSampleRate() / clipboard->getLength(actionSound->sound->getSampleRate()) )
 			);
 		}

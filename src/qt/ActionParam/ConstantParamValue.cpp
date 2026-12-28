@@ -29,7 +29,7 @@
 #include <istring>
 #include <algorithm>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 //#include "../utils.h"
 
@@ -236,25 +236,25 @@ void ConstantParamValue::disable()
 	setEnabled(false);
 }
 
-void ConstantParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void ConstantParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	const string key=prefix DOT getName();
 
-	const double value=f->keyExists(key DOT "value") ? f->getValue<double>(key DOT "value") : valueMapper->getDefaultValue();
-	const int scalar=f->keyExists(key DOT "scalar") ? f->getValue<int>(key DOT "scalar") : valueMapper->getDefaultScalar();
+	const double value=f->exists(key DOT "value") ? f->get<double>(key DOT "value",{}) : valueMapper->getDefaultValue();
+	const int scalar=f->exists(key DOT "scalar") ? f->get<int>(key DOT "scalar",{}) : valueMapper->getDefaultScalar();
 
 	setScalar(scalar);
 	prvSetValue(value);
 
 }
 
-void ConstantParamValue::writeToFile(const string &prefix,CNestedDataFile *f) const
+void ConstantParamValue::writeToFile(const string &prefix,CDataTree *f) const
 {
 	const string key=prefix DOT getName();
 
-	f->setValue<double>(key DOT "value",getValue());
+	f->set<double>(key DOT "value",getValue());
 	if(getMinScalar()!=getMaxScalar())
-		f->setValue<int>(key DOT "scalar",getScalar());
+		f->set<int>(key DOT "scalar",getScalar());
 }
 
 

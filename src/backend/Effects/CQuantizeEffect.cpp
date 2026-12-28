@@ -112,9 +112,9 @@ CQuantizeEffect *CQuantizeEffectFactory::manufactureAction(const CActionSound *a
 	return(new CQuantizeEffect(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("Quantum Count"),
-		actionParameters->getValue<float>("Input Gain"),
-		actionParameters->getValue<float>("Output Gain")
+		actionParameters->require<unsigned>("Quantum Count"),
+		actionParameters->require<float>("Input Gain"),
+		actionParameters->require<float>("Output Gain")
 	));
 }
 

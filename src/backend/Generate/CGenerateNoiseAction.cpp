@@ -269,11 +269,11 @@ CGenerateNoiseAction *CGenerateNoiseActionFactory::manufactureAction(const CActi
 	return new CGenerateNoiseAction(
 		this,
 		actionSound,
-		actionParameters->getValue<double>("Length"),
-		actionParameters->getValue<double>("Volume"),
-		(CGenerateNoiseAction::NoiseTypes)actionParameters->getValue<unsigned>("Noise Color"),
-		(CGenerateNoiseAction::StereoImage)actionParameters->getValue<unsigned>("Stereo Image"),
-		actionParameters->getValue<double>("Max Particle Velocity")
+		actionParameters->require<double>("Length"),
+		actionParameters->require<double>("Volume"),
+		(CGenerateNoiseAction::NoiseTypes)actionParameters->require<unsigned>("Noise Color"),
+		(CGenerateNoiseAction::StereoImage)actionParameters->require<unsigned>("Stereo Image"),
+		actionParameters->require<double>("Max Particle Velocity")
 	);
 }	
 

@@ -149,7 +149,7 @@ void MainWindow::setSoundPlayerForMeters(ASoundPlayer *player)
 void MainWindow::restoreDockState() // called by FrontendHooks
 {
 	// restore how toolbars were positioned
-	const string state=urldecode(gSettingsRegistry->getValue<string>("Qt4" DOT "mainWindowDockState"));
+	const string state=urldecode(gSettingsRegistry->get<string>("Qt4" DOT "mainWindowDockState",{}));
 	restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION);
 }
 
@@ -173,7 +173,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 		//enableAutoRepeat(getApp()->getDisplay(),true); // QQQ (didn't work just putting this after application->run() in main.cpp)
 
 		QByteArray stateInfo=saveState(DOCK_STATE_INFO_VERSION);
-		gSettingsRegistry->setValue<string>("Qt4" DOT "mainWindowDockState",urlencode(string(stateInfo.data(),stateInfo.size())));
+		gSettingsRegistry->edit().set<string>("Qt4" DOT "mainWindowDockState",urlencode(string(stateInfo.data(),stateInfo.size())));
 
 		QApplication::exit(0);
 		return;
@@ -471,7 +471,7 @@ void MainWindow::timerEvent(QTimerEvent *ev)
 void MainWindow::registerAction(RezAction *action)
 {
 	// initially parent all actions to the main window and reparent when it's added to 
-	// the menu, which is how we later know if it ended up being handled by menu.dat
+	// the menu, which is how we later know if it ended up being handled by menu.json
 	action->setParent(this);
 
 	const string strippedActionName=action->getStrippedUntranslatedText();
@@ -723,7 +723,7 @@ static const string stripAmpersand(const string str)
 	return istring(str).maximalSearchAndReplace("&","");
 }
 
-void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,const string menuKey,const string actionName)
+void MainWindow::buildMenu(QMenu *menu,const CDataTree *menuLayoutFile,const string menuKey,const string actionName)
 {
 	if(actionName=="-") 
 	{
@@ -732,11 +732,11 @@ void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,con
 	}
 
 	// if the item is a submenu item, recur for each item in it; otherwise, add as normal menu item
-	if(menuLayoutFile->keyExists(menuKey)==CNestedDataFile::ktScope)
+	if(menuLayoutFile->exists(menuKey)==CDataTree::ktScope)
 	{	// add as a submenu
 		QMenu *submenu=nullptr;
 
-		const size_t DOTCount=istring(menuKey).count(CNestedDataFile::delim);
+		const size_t DOTCount=istring(menuKey).count(CDataTree::delim);
 		if(DOTCount==0)
 		{	// we've been passed just the layout name
 			// this is the theorical place to create menubar, but in Qt, it's already part of the mainWindow
@@ -757,9 +757,9 @@ void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,con
 		}
 
 		const string menuItemsKey=menuKey DOT "menuitems";
-		if(menuLayoutFile->keyExists(menuItemsKey)==CNestedDataFile::ktValue)
+		if(menuLayoutFile->exists(menuItemsKey)==CDataTree::ktValue)
 		{
-			const vector<string> menuItems=menuLayoutFile->getValue<vector<string> >(menuItemsKey);
+			const vector<string> menuItems=menuLayoutFile->get<vector<string> >(menuItemsKey,{});
 			for(size_t t=0;t<menuItems.size();t++) 
 			{
 				const string name=menuItems[t];
@@ -784,9 +784,9 @@ void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,con
 			RezAction *action=actionRegistry[strippedItemName];
 
 			// change menu name's caption if there is an alias defined: 'origMenuName="new menu name";' in the same scope as where menuitems is defined
-			if(menuLayoutFile->keyExists(menuKey)==CNestedDataFile::ktValue) 
+			if(menuLayoutFile->exists(menuKey)==CDataTree::ktValue) 
 			{
-				const string alias=menuLayoutFile->getValue<string>(menuKey);
+				const string alias=menuLayoutFile->get<string>(menuKey,{});
 /*
 				if(alias!=action->text())
 				{
@@ -809,49 +809,38 @@ void MainWindow::buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,con
 	}
 }
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CConfigFile.h>
 void MainWindow::createMenus()
 {
 	buildActionMap();	
        
 	// Try to find out which set of menu information we should load and which file contains the menu information.
-	// The default menu layout is 'default' in .../share/.../menu.dat
+	// The default menu layout is 'default' in .../share/.../menu.json; others come from the user's menu.json
 
 	// ??? make this a global setting instead of a lookup here 
 	//	NOTE: this would be the first frontend specific global setting (but this isn't the only lookup (showAbout() also does it))
 	string menuLayout;
-        if(gSettingsRegistry->keyExists("MenuLayout"))
-		menuLayout=gSettingsRegistry->getValue<string>("MenuLayout");
+        if(gSettingsRegistry->exists("MenuLayout"))
+		menuLayout=gSettingsRegistry->get<string>("MenuLayout",{});
 	else
 		menuLayout="default";
 
 	tryAgain:
 
-	string menuLayoutFilename;
-	if(menuLayout=="default")
-		menuLayoutFilename=gSysDataDirectory+CPath::dirDelim+"menu.dat";
-	else
-		menuLayoutFilename=gUserDataDirectory+CPath::dirDelim+"menu.dat";
-	
-	const CNestedDataFile *menuLayoutFile=new CNestedDataFile(menuLayoutFilename);
-	try
-	{
-		if(	menuLayoutFile->keyExists(menuLayout)!=CNestedDataFile::ktScope || 
-			menuLayoutFile->keyExists(menuLayout DOT "menuitems")!=CNestedDataFile::ktValue)
-		{
-			Warning(menuLayout+".menuitems array does not exist in requested menu layout '"+ menuLayout+"' in '"+menuLayoutFilename+"'");
-			menuLayout="default"; // go around again and use the default menu layout
-			goto tryAgain;
-		}
+	const unique_ptr<const CConfigFile> menuLayoutFile(menuLayout=="default" ? new CConfigFile(gSysDataDirectory+CPath::dirDelim+"menu.json") : openUserConfigFile("menu"));
+	const string menuLayoutFilename=menuLayoutFile->getFilename();
 
-		buildMenu(nullptr,menuLayoutFile,menuLayout,menuLayout);
-		delete menuLayoutFile;
-	}
-	catch(...)
+	if(	menuLayoutFile->exists(menuLayout)!=CDataTree::ktScope || 
+		menuLayoutFile->exists(menuLayout DOT "menuitems")!=CDataTree::ktValue)
 	{
-		delete menuLayoutFile;
-		throw;
+		if(menuLayout=="default")
+			throw runtime_error("the default menu layout is missing from "+menuLayoutFilename);
+		Warning(menuLayout+".menuitems array does not exist in requested menu layout '"+ menuLayout+"' in '"+menuLayoutFilename+"'");
+		menuLayout="default"; // go around again and use the default menu layout
+		goto tryAgain;
 	}
+
+	buildMenu(nullptr,&menuLayoutFile->data(),menuLayout,menuLayout);
 
 	// give feedback about actions that didn't get mapped to a menu on screen
 	for(map<const string,RezAction *>::iterator i=actionRegistry.begin();i!=actionRegistry.end();i++)
@@ -884,7 +873,7 @@ void MainWindow::buildLADSPAMenus()
 		menu->addAction(_("Like PATH, set LADSPA_PATH to point"));
 		menu->addAction(_("to a directory(s) containing LADSPA"));
 		menu->addAction(_("plugin .so file at least once.  Or"));
-		menu->addAction(_("edit the value in ~/.rezound/registry.dat"));
+		menu->addAction(_("edit the value in ~/.config/rezound/registry.json"));
 	}
 	else
 	{
@@ -977,9 +966,9 @@ void MainWindow::setupKeyBindings()
 		a->setShortcutContext(Qt::WindowShortcut);
 
 
-		if(gKeyBindingsStore->keyExists(name)==CNestedDataFile::ktValue)
+		if(gKeyBindingsStore->exists(name)==CDataTree::ktValue)
 		{
-			const string value=gKeyBindingsStore->getValue<string>(name);
+			const string value=gKeyBindingsStore->get<string>(name,{});
 			if(value=="")
 			{
 				a->setShortcut(QKeySequence());

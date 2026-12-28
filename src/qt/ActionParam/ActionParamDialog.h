@@ -48,7 +48,7 @@ class QMainWindow;
 
 #include "../../backend/AActionParamMapper.h"
 
-class CNestedDataFile;
+class CDataTree;
 
 class ActionParamDialog : public ModalDialog, public AActionDialog
 {
@@ -158,7 +158,7 @@ private:
 	QWidget *newPanel(bool horz,QWidget *parent,bool createMargin=true,bool createFrame=false);
 
 	void buildPresetLists();
-	void buildPresetList(CNestedDataFile *f,QListWidget *list);
+	void buildPresetList(const CDataTree *f,QListWidget *list);
 
 	unsigned findParamByName(const string name) const;
 };

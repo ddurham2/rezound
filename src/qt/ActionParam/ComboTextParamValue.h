@@ -35,7 +35,7 @@
  * getValue and setValue pertain to the index of the items
  */
 
-class CNestedDataFile;
+class CDataTree;
 
 class ComboTextParamValue : public QWidget, public Ui::ComboTextParamValue
 {
@@ -66,8 +66,8 @@ public:
 	void enable();
 	void disable();
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f);
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f);
 
 	bool asString;
 

@@ -3,7 +3,7 @@
 #include "settings.h"
 #include "StatusComm.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "RezAction.h"
 
@@ -77,6 +77,7 @@ public:
 
 		int ret=QDialog::exec();
 
+		CConfigFile::Writer w=gKeyBindingsStore->edit();
 		for(int t=list->topLevelItemCount()-1; t>=0; t--)
 		{
 			QTreeWidgetItem *i=list->takeTopLevelItem(t);
@@ -88,11 +89,14 @@ public:
 				else
 					a->setShortcut(QKeySequence::fromString(i->text(1)));
 
-				gKeyBindingsStore->setValue<string>(a->getStrippedUntranslatedText(),a->shortcut().toString().toStdString());
+				w.set<string>(a->getStrippedUntranslatedText(),a->shortcut().toString().toStdString());
 			}
 			delete i;
 		}
-		gKeyBindingsStore->save();
+		if(ret)
+			w.commit();
+		else
+			w.ignore();
 		list->clear();
 
 		return ret;

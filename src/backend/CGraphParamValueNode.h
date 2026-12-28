@@ -27,6 +27,8 @@
 
 #include "CSound_defs.h"
 
+#include <config/CDataTree.h>
+
 class CGraphParamValueNode
 {
 public:
@@ -38,27 +40,15 @@ public:
 	CGraphParamValueNode(const CGraphParamValueNode &src);
 
 	CGraphParamValueNode &operator=(const CGraphParamValueNode &rhs);
+
+	// stored as {"x": x, "y": y}
+	void writeToFile(CDataTree *f,const string key) const;
+	void readFromFile(const CDataTree *f,const string key);
 };
 
 //typedef TBasicList<CGraphParamValueNode> CGraphParamValueNodeList;
 using CGraphParamValueNodeList = vector<CGraphParamValueNode>;
 
-#include <CNestedDataFile/anytype.h>
-template<> inline const CGraphParamValueNode string_to_anytype<CGraphParamValueNode>(const string &_str,CGraphParamValueNode &ret) 
-{
-	const string str=s2at::remove_surrounding_quotes(_str); 
-	const size_t pos=str.find("|"); 
-	//ret.x=atof(str.substr(0,pos).c_str());  using below to ensure locale issues aren't a problem
-	string_to_anytype(str.substr(0,pos).c_str(),ret.x);
-	//ret.y=atof(str.substr(pos+1).c_str());  using below to ensure locale issues aren't a problem
-	string_to_anytype(str.substr(pos+1).c_str(),ret.y); 
-	return ret; 
-}
-
-template<> inline const string anytype_to_string<CGraphParamValueNode>(const CGraphParamValueNode &any) 
-{
-	return "\""+anytype_to_string<double>(any.x)+"|"+anytype_to_string<double>(any.y)+"\""; 
-}
 
 
 

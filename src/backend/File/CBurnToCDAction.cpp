@@ -585,14 +585,14 @@ CBurnToCDAction *CBurnToCDActionFactory::manufactureAction(const CActionSound *a
 	return new CBurnToCDAction(
 		this,
 		actionSound,
-		actionParameters->getValue<string>("Temp Space Directory"),
-		actionParameters->getValue<string>("Path to cdrdao"),
-		actionParameters->getValue<unsigned>("Burn Speed")+1, /* +1 because it's the zero-based index into a list of numbers */
-		actionParameters->getValue<unsigned>("Gap Between Tracks"),
-		actionParameters->getValue<string>("Device"),
-		actionParameters->getValue<string>("Extra cdrdao Options"),
-		(actionParameters->getValue<unsigned>("Applies to")==1), // 0 -> "Entire File", 1 -> "Selection Only"
-		actionParameters->getValue<bool>("Simulate Burn Only")
+		actionParameters->require<string>("Temp Space Directory"),
+		actionParameters->require<string>("Path to cdrdao"),
+		actionParameters->require<unsigned>("Burn Speed")+1, /* +1 because it's the zero-based index into a list of numbers */
+		actionParameters->require<unsigned>("Gap Between Tracks"),
+		actionParameters->require<string>("Device"),
+		actionParameters->require<string>("Extra cdrdao Options"),
+		(actionParameters->require<unsigned>("Applies to")==1), // 0 -> "Entire File", 1 -> "Selection Only"
+		actionParameters->require<bool>("Simulate Burn Only")
 	);
 }
 

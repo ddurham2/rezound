@@ -90,9 +90,9 @@ CDuplicateChannelEdit *CDuplicateChannelEditFactory::manufactureAction(const CAc
 	return new CDuplicateChannelEdit(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("Which Channel"),
-		actionParameters->getValue<unsigned>("Insert Where"),
-		actionParameters->getValue<unsigned>("How Many Times")
+		actionParameters->require<unsigned>("Which Channel"),
+		actionParameters->require<unsigned>("Insert Where"),
+		actionParameters->require<unsigned>("How Many Times")
 	);
 }
 

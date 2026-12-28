@@ -272,15 +272,15 @@ CCompressorAction *CCompressorActionFactory::manufactureAction(const CActionSoun
 	return(new CCompressorAction(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Window Time"),
-		actionParameters->getValue<float>("Threshold"),
-		actionParameters->getValue<float>("Ratio"),
-		actionParameters->getValue<float>("Attack Time"),
-		actionParameters->getValue<float>("Release Time"),
-		actionParameters->getValue<float>("Input Gain"),
-		actionParameters->getValue<float>("Output Gain"),
-		actionParameters->getValue<bool>("Lock Channels"),
-		actionParameters->getValue<bool>("Look Ahead For Level")
+		actionParameters->require<float>("Window Time"),
+		actionParameters->require<float>("Threshold"),
+		actionParameters->require<float>("Ratio"),
+		actionParameters->require<float>("Attack Time"),
+		actionParameters->require<float>("Release Time"),
+		actionParameters->require<float>("Input Gain"),
+		actionParameters->require<float>("Output Gain"),
+		actionParameters->require<bool>("Lock Channels"),
+		actionParameters->require<bool>("Look Ahead For Level")
 	));
 }
 

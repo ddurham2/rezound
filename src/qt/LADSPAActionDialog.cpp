@@ -217,16 +217,16 @@ void LADSPAActionDialog::initGUI()
 
 #include "StatusComm.h"
 #include "settings.h" // for gSettingsRegistry
-#include "../misc/CNestedDataFile/CNestedDataFile.h"
+#include <config/CDataTree.h>
 bool LADSPAActionDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	// doing lazy GUI initializing because it can be SO time expensive given the number of LADSPA plugins that may be loaded
 	initGUI();
 
 	// warn user about fftw and LADSPA combined
-	if(gSettingsRegistry->getValue<bool>("LADSPA_FFTW_warning_shown")!=true)
+	if(gSettingsRegistry->get<bool>("LADSPA_FFTW_warning_shown",{})!=true)
 	{
-		gSettingsRegistry->setValue<bool>("LADSPA_FFTW_warning_shown","true");
+		gSettingsRegistry->edit().set<bool>("LADSPA_FFTW_warning_shown",true);
 		Warning(_("THIS IS THE ONLY TIME THIS WARNING WILL BE SHOWN. SO READ IT!!!\n\nSOME LADSPA plugins use libfftw.  libfftw can be configured to use either floats or doubles as its native sample format (but not both at the same time).  If the LADSPA plugins on this system were compiled with a differently configured libfftw than ReZound was built with, then you may receive garbage from the LADSPA plugin.  If this is the case, then either rebuild ReZound or the LADSPA plugins to make the types match."));
 	}
 
@@ -245,9 +245,9 @@ bool LADSPAActionDialog::show(CActionSound *_actionSound,CActionParameters *acti
 		// divide values that are sample rates by the sample rate
 		for(size_t t=0;t<sampleRateMappers.size();t++)
 		{
-			actionParameters->setValue<double>(
+			actionParameters->set<double>(
 				sampleRateMappers[t].first,
-				actionParameters->getValue<double>(sampleRateMappers[t].first)/_actionSound->sound->getSampleRate()
+				actionParameters->require<double>(sampleRateMappers[t].first)/_actionSound->sound->getSampleRate()
 			);
 		}
 

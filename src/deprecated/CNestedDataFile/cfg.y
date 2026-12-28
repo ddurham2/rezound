@@ -43,9 +43,9 @@
 #include <stack>
 #include <stdexcept>
 
-#include "src/misc/CNestedDataFile/CNestedDataFile.h"
-#include "src/misc/CNestedDataFile/anytype.h"
-#include "src/misc/CNestedDataFile/cfg_types.h"
+#include "src/deprecated/CNestedDataFile/CNestedDataFile.h"
+#include "src/deprecated/CNestedDataFile/anytype.h"
+#include "src/deprecated/CNestedDataFile/cfg_types.h"
 
 using namespace std;
 

@@ -29,22 +29,22 @@ using namespace std;
 /*
  * This is a repository to which settings can be saved
  */
-class CNestedDataFile;
-extern CNestedDataFile *gSettingsRegistry;
+#include <config/CConfigFile.h>
+extern CConfigFile *gSettingsRegistry;
 #define GET_SETTING(key,variable,type)					\
-	if(gSettingsRegistry->keyExists((key)))				\
-		variable= gSettingsRegistry->getValue<type>((key));
+	if(gSettingsRegistry->exists((key))==CDataTree::ktValue)	\
+		variable=gSettingsRegistry->get<type>((key),variable);
 
 /*
  * Used to store macros that the user defines
  */
-extern CNestedDataFile *gUserMacroStore;
+extern CConfigFile *gUserMacroStore;
 
 /*
  * Used to store key bindings to actions that the user defines, or that may be defined by default
  */
-extern CNestedDataFile *gKeyBindingsStore;
-extern const CNestedDataFile *gDefaultKeyBindingsStore;
+extern CConfigFile *gKeyBindingsStore;		// reads gDefaultKeyBindingsStore for keys it doesn't have
+extern const CConfigFile *gDefaultKeyBindingsStore;
 
 
 /*
@@ -54,10 +54,20 @@ extern string gPromptDialogDirectory;
 
 
 /*
- * These are the paths to the /usr/share/rezound or ~/.rezound directories
+ * These are the paths to the /usr/share/rezound or ~/.config/rezound directories
  */
-extern string gUserDataDirectory;		// "~/.rezound"
+extern string gUserConfigDirectory;		// "$XDG_CONFIG_HOME/rezound", by default "~/.config/rezound"
+extern string gLegacyUserDataDirectory;		// "~/.rezound", where older versions kept the files gUserConfigDirectory has now
 extern string gSysDataDirectory;		// "/usr/share/rezound" (or from whereever the --prefix was set)
+
+/*
+ * Opens name.json in gUserConfigDirectory.  If it doesn't exist but
+ * gLegacyUserDataDirectory has name.dat, from an older version, that is
+ * converted to it first (and left in place).  If the file can't be read,
+ * this reports the error and returns a CConfigFile with no file, so the
+ * unreadable one is never overwritten.
+ */
+CConfigFile *openUserConfigFile(const string name);
 
 // if the value of gSysDataDirectory+"/" is a prefix of filename, then replace with "$share/"
 const string encodeFilenamePresetParameter(const string filename);
@@ -65,11 +75,8 @@ const string encodeFilenamePresetParameter(const string filename);
 const string decodeFilenamePresetParameter(const string filename);
 
 
-extern string gUserPresetsFilename;		// gUserDataDirectory+"/presets.dat"
-extern CNestedDataFile *gUserPresetsFile;	// opened to gUserPresetsFilename
-
-extern string gSysPresetsFilename;		// gSysDataDirectory+"/presets.dat"
-extern CNestedDataFile *gSysPresetsFile;	// opened to gSysPresetsFilename
+extern CConfigFile *gUserPresetsFile;		// gUserConfigDirectory+"/presets.json"
+extern CConfigFile *gSysPresetsFile;		// gSysDataDirectory+"/presets.json"
 
 
 extern string gDefaultAudioMethod;		// contains the value of the --audio-method=... argument

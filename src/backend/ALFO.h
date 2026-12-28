@@ -26,7 +26,7 @@
 #include "CSound_defs.h"
 
 #include <string>
-class CNestedDataFile;
+#include <config/CDataTree.h>
 
 /* --- ALFO ---------------------
  *  - This is an abstract class used to generate an LFO value
@@ -89,24 +89,10 @@ public:
 	float amp,freq,phase;
 	size_t LFOType;
 
-	void writeToFile(CNestedDataFile *f,const string key) const;
-	void readFromFile(const CNestedDataFile *f,const string key);
+	void writeToFile(CDataTree *f,const string key) const;
+	void readFromFile(const CDataTree *f,const string key);
 };
 
-#include <CNestedDataFile/anytype.h>
-template<> inline const CLFODescription string_to_anytype<CLFODescription>(const string &str,CLFODescription &ret) 
-{
-	 CNestedDataFile f;
-	 f.parseString(s2at::remove_surrounding_quotes(str));
-	 ret.readFromFile(&f,"");
-	 return ret;
-}
-
-template<> inline const string anytype_to_string<CLFODescription>(const CLFODescription &any) 
-{
-	CNestedDataFile f; any.writeToFile(&f,"");
-	return "\""+s2at::escape_chars(istring(f.asString()).searchAndReplace("\n"," ",true))+"\"";
-}
 
 class CLFORegistry
 {

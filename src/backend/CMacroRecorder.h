@@ -6,7 +6,7 @@
 #include <string>
 using namespace std;
 
-class CNestedDataFile;
+class CConfigFile;
 class CActionParameters;
 class ASoundFileManager;
 class CLoadedSound;
@@ -19,10 +19,10 @@ public:
 
 	bool isRecording() const;
 
-	void startRecording(CNestedDataFile *file,const string macroName);
+	void startRecording(CConfigFile *file,const string macroName);
 	void stopRecording();
 
-	static void removeMacro(CNestedDataFile *file,const string macroName);
+	static void removeMacro(CConfigFile *file,const string macroName);
 
 		// this is called by AActionFactory::performAction() before the action is actually performed .. a hook point for all actions performed
 		// loadedSound is optional and is used when the selection positions are needed for calculating how to set the selection positions at playback
@@ -38,7 +38,7 @@ public:
 
 PRIVATE:
 	bool recording;
-	CNestedDataFile *file;
+	CConfigFile *file;
 	string macroName;
 	string key;
 	unsigned actionCount;

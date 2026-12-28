@@ -51,6 +51,18 @@ CGraphParamValueNode &CGraphParamValueNode::operator=(const CGraphParamValueNode
 	return *this;
 }
 
+void CGraphParamValueNode::writeToFile(CDataTree *f,const string key) const
+{
+	f->set<double>(key DOT "x",x);
+	f->set<double>(key DOT "y",y);
+}
+
+void CGraphParamValueNode::readFromFile(const CDataTree *f,const string key)
+{
+	x=f->require<double>(key DOT "x");
+	y=f->require<double>(key DOT "y");
+}
+
 
 
 // - Simply creates a list of two nodes, (x: 0.0, y: v) and (x: 1.0, y: v)

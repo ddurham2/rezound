@@ -75,8 +75,8 @@ CSwapChannelsEdit *CSwapChannelsEditFactory::manufactureAction(const CActionSoun
 	return(new CSwapChannelsEdit(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("Channel A"),
-		actionParameters->getValue<unsigned>("Channel B")
+		actionParameters->require<unsigned>("Channel A"),
+		actionParameters->require<unsigned>("Channel B")
 	));
 }
 

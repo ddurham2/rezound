@@ -25,7 +25,7 @@ CRunMacroAction::~CRunMacroAction()
 
 bool CRunMacroAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
-	CMacroPlayer p(gUserMacroStore,macroName);
+	CMacroPlayer p(&gUserMacroStore->data(),macroName);
 	p.doMacro(soundFileManager);
 	return false; // pretend it was cancelled so this object doesn't go onto the undo stack
 }
@@ -55,7 +55,7 @@ CRunMacroActionFactory::~CRunMacroActionFactory()
 
 CRunMacroAction *CRunMacroActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
 {
-	return new CRunMacroAction(this,actionSound,actionParameters->getSoundFileManager(),actionParameters->getValue<string>("Macro Name"));
+	return new CRunMacroAction(this,actionSound,actionParameters->getSoundFileManager(),actionParameters->require<string>("Macro Name"));
 }
 
 
@@ -127,6 +127,6 @@ CRanMacroActionFactory::~CRanMacroActionFactory()
 
 CRanMacroAction *CRanMacroActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
 {
-	return new CRanMacroAction(this,actionSound,actionParameters->getSoundFileManager(),actionParameters->getValue<string>("Macro Name"),actionParameters->getValue<unsigned>("ActionCount"));
+	return new CRanMacroAction(this,actionSound,actionParameters->getSoundFileManager(),actionParameters->require<string>("Macro Name"),actionParameters->require<unsigned>("ActionCount"));
 }
 

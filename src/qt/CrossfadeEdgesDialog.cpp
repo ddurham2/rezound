@@ -58,9 +58,9 @@ void CrossfadeEdgesDialog::showIt()
 	setValue(2,gCrossfadeFadeMethod);
     if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
-		gCrossfadeStartTime=actionParameters.getValue<double>("Crossfade Start Edge");
-		gCrossfadeStopTime=actionParameters.getValue<double>("Crossfade Stop Edge");
-		gCrossfadeFadeMethod=(CrossfadeFadeMethods)actionParameters.getValue<unsigned>("Crossfade Fade Method");
+		gCrossfadeStartTime=actionParameters.require<double>("Crossfade Start Edge");
+		gCrossfadeStopTime=actionParameters.require<double>("Crossfade Stop Edge");
+		gCrossfadeFadeMethod=(CrossfadeFadeMethods)actionParameters.require<unsigned>("Crossfade Fade Method");
 	}
 }
 

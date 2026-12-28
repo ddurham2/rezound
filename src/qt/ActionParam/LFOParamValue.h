@@ -28,7 +28,7 @@
 
 #include "../backend/ALFO.h"
 
-class CNestedDataFile;
+class CDataTree;
 class ConstantParamValue;
 
 #include "ui_LFOParamValue.h"
@@ -48,8 +48,8 @@ public:
 
 	const string getName() const;
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f);
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f);
 
 private Q_SLOTS:
 	void on_LFOTypeComboBox_currentIndexChanged(int index);

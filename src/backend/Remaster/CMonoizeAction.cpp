@@ -278,13 +278,13 @@ CMonoizeAction *CMonoizeActionFactory::manufactureAction(const CActionSound *act
 {
 	vector<float> gains;
 	for(unsigned t=0;t<actionSound->sound->getChannelCount();t++)
-		gains.push_back(actionParameters->getValue<float>(N_("Channel ")+istring(t)));
+		gains.push_back(actionParameters->require<float>(N_("Channel ")+istring(t)));
 
 	return new CMonoizeAction(
 		this,
 		actionSound,
 		gains,
-		(CMonoizeAction::MonoizeMethods)actionParameters->getValue<unsigned>("Method")
+		(CMonoizeAction::MonoizeMethods)actionParameters->require<unsigned>("Method")
 	);
 }
 

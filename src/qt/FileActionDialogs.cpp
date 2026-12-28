@@ -45,11 +45,11 @@ bool NewAudioFileActionDialog::show(CActionSound * /*actionSound*/,CActionParame
 	
 	if(gFrontendHooks->promptForNewSoundParameters(filename,rawFormat,false,channelCount,false,sampleRate,false,length,false))
 	{
-		actionParameters->setValue<string>("filename",filename);
-		actionParameters->setValue<bool>("rawFormat",rawFormat);
-		actionParameters->setValue<unsigned>("channelCount",channelCount);
-		actionParameters->setValue<unsigned>("sampleRate",sampleRate);
-		actionParameters->setValue<sample_pos_t>("length",length);
+		actionParameters->set<string>("filename",filename);
+		actionParameters->set<bool>("rawFormat",rawFormat);
+		actionParameters->set<unsigned>("channelCount",channelCount);
+		actionParameters->set<unsigned>("sampleRate",sampleRate);
+		actionParameters->set<sample_pos_t>("length",length);
 		return true;
 	}
 	return false;
@@ -70,9 +70,9 @@ bool OpenAudioFileActionDialog::show(CActionSound * /*actionSound*/,CActionParam
 	bool openAsRaw=false;
 	if(gFrontendHooks->promptForOpenSoundFilenames(filenames,readOnly,openAsRaw))
 	{
-		actionParameters->setValue<vector<string> >("filenames",filenames);
-		actionParameters->setValue<bool>("readOnly",readOnly);
-		actionParameters->setValue<bool>("openAsRaw",openAsRaw);
+		actionParameters->set<vector<string> >("filenames",filenames);
+		actionParameters->set<bool>("readOnly",readOnly);
+		actionParameters->set<bool>("openAsRaw",openAsRaw);
 		return true;
 	}
 	return false;
@@ -106,8 +106,8 @@ bool SaveAsAudioFileActionDialog::show(CActionSound *_actionSound,CActionParamet
 	bool saveAsRaw=false;
 	if(gFrontendHooks->promptForSaveSoundFilename(filename,saveAsRaw))
 	{
-		actionParameters->setValue<string>("filename",filename);
-		actionParameters->setValue<bool>("saveAsRaw",saveAsRaw);
+		actionParameters->set<string>("filename",filename);
+		actionParameters->set<bool>("saveAsRaw",saveAsRaw);
 		
 		return true;
 	}
@@ -206,7 +206,7 @@ const string BurnToCDDialog::getExplanation() const
 // --- run macro dialog -----------------------
 
 #include "../backend/CMacroRecorder.h"
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 #include <CPath.h>
 
 RunMacroDialog::RunMacroDialog(QWidget *mainWindow) :
@@ -222,7 +222,7 @@ RunMacroDialog::RunMacroDialog(QWidget *mainWindow) :
 
 bool RunMacroDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
-	vector<string> items=gUserMacroStore->getValue<vector<string> >("MacroNames");
+	vector<string> items=gUserMacroStore->get<vector<string> >("MacroNames",{});
 	getComboText("Macro Name")->setItems(items);
 
 	return ActionParamDialog::show(_actionSound,actionParameters);
@@ -236,7 +236,7 @@ void RunMacroDialog::onRemoveClicked()
 	{
 		CMacroRecorder::removeMacro(gUserMacroStore,macroName);
 
-		vector<string> items=gUserMacroStore->getValue<vector<string> >("MacroNames");
+		vector<string> items=gUserMacroStore->get<vector<string> >("MacroNames",{});
 		getComboText("Macro Name")->setItems(items);
 	}
 }

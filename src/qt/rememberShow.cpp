@@ -32,7 +32,7 @@
 #include <string>
 #include <algorithm>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "settings.h"
 
@@ -54,17 +54,17 @@ bool rememberShow(QWidget *window,const string windowTitle)
 	inThis=true;
 
 	const string title="Qt4" DOT "WindowDimensions" DOT windowTitle;
-	if(!gSettingsRegistry->keyExists(title+"_X"))
+	if(!gSettingsRegistry->exists(title+"_X"))
 	{
 		inThis=false;
 		return false;
 	}
 	else
 	{
-		[[maybe_unused]] int x=gSettingsRegistry->getValue<int>(title+"_X");
-		[[maybe_unused]] int y=gSettingsRegistry->getValue<int>(title+"_Y");
-		int width=gSettingsRegistry->getValue<int>(title+"_W");
-		int height=gSettingsRegistry->getValue<int>(title+"_H");
+		[[maybe_unused]] int x=gSettingsRegistry->get<int>(title+"_X",{});
+		[[maybe_unused]] int y=gSettingsRegistry->get<int>(title+"_Y",{});
+		int width=gSettingsRegistry->get<int>(title+"_W",{});
+		int height=gSettingsRegistry->get<int>(title+"_H",{});
 
 		//x+=decorWidth;
 		//y+=decorHeight;
@@ -103,9 +103,10 @@ void rememberHide(QWidget *window,const string windowTitle)
 {
 	const string title="Qt4" DOT "WindowDimensions" DOT windowTitle;
 	//printf("closing window: %s %d %d\n",window->title().toStdString().c_str(),window->x(),window->y());
-	gSettingsRegistry->setValue<int>(title+"_X",window->x()/*-decorWidth*/);
-	gSettingsRegistry->setValue<int>(title+"_Y",window->y()/*-decorHeight*/);
-	gSettingsRegistry->setValue<int>(title+"_W",window->width());
-	gSettingsRegistry->setValue<int>(title+"_H",window->height());
+	CConfigFile::Writer w=gSettingsRegistry->edit();
+	w.set<int>(title+"_X",window->x()/*-decorWidth*/);
+	w.set<int>(title+"_Y",window->y()/*-decorHeight*/);
+	w.set<int>(title+"_W",window->width());
+	w.set<int>(title+"_H",window->height());
 }
 

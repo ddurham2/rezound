@@ -483,12 +483,12 @@ size_t ASoundPlayer::getFrequencyAnalysisOctaveStride() const
 
 #include "AStatusComm.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 {
 	// if the registry doesn't already contain a methods setting, then create the default one
-	if(gSettingsRegistry->keyExists("AudioOutputMethods")!=CNestedDataFile::ktValue)
+	if(gSettingsRegistry->exists("AudioOutputMethods")!=CDataTree::ktValue)
 	{
 		vector<string> methods;
 		methods.push_back("pulse");
@@ -496,14 +496,14 @@ ASoundPlayer *ASoundPlayer::createInitializedSoundPlayer()
 		methods.push_back("alsa");
 		methods.push_back("jack");
 		methods.push_back("portaudio");
-		gSettingsRegistry->setValue("AudioOutputMethods",methods);
+		gSettingsRegistry->edit().set<vector<string> >("AudioOutputMethods",methods);
 	}
 
 
 	bool initializeThrewException=false;
 	ASoundPlayer *soundPlayer=nullptr;
 
-	auto methods=gSettingsRegistry->getValue<vector<string> >("AudioOutputMethods");
+	auto methods=gSettingsRegistry->get<vector<string> >("AudioOutputMethods",{});
 	
 	// add --audio-method=... to the beginning
 	if(gDefaultAudioMethod!="")

@@ -27,7 +27,7 @@
 #include <stdexcept>
 #include <set>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 // --- SaveOption --------------------------------------------------
 
@@ -281,11 +281,11 @@ bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &opt
 		for(auto &o : options)
 		{
 			const string key=keyPrefix DOT o.key;
-			if(o.fromSound || gSettingsRegistry->keyExists(key)!=CNestedDataFile::ktValue)
+			if(o.fromSound || gSettingsRegistry->exists(key)!=CDataTree::ktValue)
 				continue;
 			if(o.type==SaveOption::tChoice)
 			{ // choices are remembered by name since the list can differ between builds
-				const auto value=gSettingsRegistry->getValue<string>(key);
+				const auto value=gSettingsRegistry->get<string>(key,{});
 				for(size_t i=0;i<o.choices.size();i++)
 				{
 					if(o.choices[i]==value)
@@ -294,7 +294,7 @@ bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &opt
 			}
 			else
 			{
-				const int value=gSettingsRegistry->getValue<int>(key);
+				const int value=gSettingsRegistry->get<int>(key,{});
 				if(value>=o.minValue && value<=o.maxValue)
 					o.value=value;
 			}
@@ -319,10 +319,10 @@ bool ASoundTranslator::getSaveOptions(const SoundFormat &format,SaveOptions &opt
 			if(o.type==SaveOption::tChoice)
 			{
 				if(o.value>=0 && (size_t)o.value<o.choices.size())
-					gSettingsRegistry->setValue<string>(key,o.choices[o.value]);
+					gSettingsRegistry->edit().set<string>(key,o.choices[o.value]);
 			}
 			else
-				gSettingsRegistry->setValue<int>(key,o.value);
+				gSettingsRegistry->edit().set<int>(key,o.value);
 		}
 	}
 

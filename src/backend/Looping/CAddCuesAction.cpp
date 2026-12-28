@@ -107,9 +107,9 @@ CAddCuesAction *CAddNCuesActionFactory::manufactureAction(const CActionSound *ac
 	return new CAddCuesAction(
 		this,
 		actionSound,
-		actionParameters->getValue<string>("Cue Name"),
-		actionParameters->getValue<unsigned>("Cue Count"),
-		actionParameters->getValue<bool>("Anchor Cues in Time")
+		actionParameters->require<string>("Cue Name"),
+		actionParameters->require<unsigned>("Cue Count"),
+		actionParameters->require<bool>("Anchor Cues in Time")
 		);
 }
 
@@ -130,9 +130,9 @@ CAddCuesAction *CAddTimedCuesActionFactory::manufactureAction(const CActionSound
 	return new CAddCuesAction(
 		this,
 		actionSound,
-		actionParameters->getValue<string>("Cue Name"),
-		actionParameters->getValue<double>("Time Interval"),
-		actionParameters->getValue<bool>("Anchor Cues in Time")
+		actionParameters->require<string>("Cue Name"),
+		actionParameters->require<double>("Time Interval"),
+		actionParameters->require<bool>("Anchor Cues in Time")
 		);
 }
 

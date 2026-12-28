@@ -28,7 +28,7 @@
 
 #include <istring>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "../../backend/CSound.h"
 
@@ -1116,14 +1116,14 @@ void GraphParamValue::setUndoButtonsState()
 }
 
 
-void GraphParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void GraphParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	pushUndo();
 
 	const string key=prefix DOT getName();
 
-	if(f->keyExists(key DOT "scalar"))
-		setScalar(f->getValue<int>(key DOT "scalar"));
+	if(f->exists(key DOT "scalar"))
+		setScalar(f->get<int>(key DOT "scalar",{}));
 	else	
 		setScalar(vertValueMapper->getDefaultScalar());
 
@@ -1131,10 +1131,10 @@ void GraphParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 
 	const string k1=key DOT "node_positions";
 	const string k2=key DOT "node_values";
-	if(f->keyExists(k1)==CNestedDataFile::ktValue && f->keyExists(k2)==CNestedDataFile::ktValue)
+	if(f->exists(k1)==CDataTree::ktValue && f->exists(k2)==CDataTree::ktValue)
 	{
-		const vector<double> positions=f->getValue<vector<double> >(k1);
-		const vector<double> values=f->getValue<vector<double> >(k2);
+		const vector<double> positions=f->get<vector<double> >(k1,{});
+		const vector<double> values=f->get<vector<double> >(k2,{});
 
 		// ??? I could either save the node x and values as [0,1], or I could use save the actual values ( <-- currently)
 		for(size_t t=0;t<positions.size();t++)
@@ -1144,22 +1144,22 @@ void GraphParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 	else
 		clearNodes();
 
-	if(f->keyExists(key DOT "horzDeformSlider")==CNestedDataFile::ktValue)
-		horzDeformSlider->setValue(f->getValue<int>(key DOT "horzDeformSlider"));
-	if(f->keyExists(key DOT "vertDeformSlider")==CNestedDataFile::ktValue)
-		vertDeformSlider->setValue(f->getValue<int>(key DOT "vertDeformSlider"));
+	if(f->exists(key DOT "horzDeformSlider")==CDataTree::ktValue)
+		horzDeformSlider->setValue(f->get<int>(key DOT "horzDeformSlider",{}));
+	if(f->exists(key DOT "vertDeformSlider")==CDataTree::ktValue)
+		vertDeformSlider->setValue(f->get<int>(key DOT "vertDeformSlider",{}));
 
 	updateNumbers();
 	update();
 	graphCanvas->update();
 }
 
-void GraphParamValue::writeToFile(const string &prefix,CNestedDataFile *f) const
+void GraphParamValue::writeToFile(const string &prefix,CDataTree *f) const
 {
 	const string key=prefix DOT getName();
 
 	if(getMinScalar()!=getMaxScalar())
-		f->setValue<int>(key DOT "scalar",getScalar());
+		f->set<int>(key DOT "scalar",getScalar());
 
 	vector<double> positions,values;
 	for(size_t t=0;t<nodes.size();t++)
@@ -1169,15 +1169,15 @@ void GraphParamValue::writeToFile(const string &prefix,CNestedDataFile *f) const
 	}
 
 	const string k1=key DOT "node_positions";
-	f->setValue<vector<double> >(k1,positions);
+	f->set<vector<double> >(k1,positions);
 
 	const string k2=key DOT "node_values";
-	f->setValue<vector<double> >(k2,values);
+	f->set<vector<double> >(k2,values);
 
 	if(getMinScalar()!=getMaxScalar())
-		f->setValue<int>(key DOT "scalar",getScalar());
+		f->set<int>(key DOT "scalar",getScalar());
 
-	f->setValue<int>(key DOT "horzDeformSlider",horzDeformSlider->value());
-	f->setValue<int>(key DOT "vertDeformSlider",vertDeformSlider->value());
+	f->set<int>(key DOT "horzDeformSlider",horzDeformSlider->value());
+	f->set<int>(key DOT "vertDeformSlider",vertDeformSlider->value());
 }
 

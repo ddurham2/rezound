@@ -103,15 +103,15 @@ void CueListDialog::onAddCue()
 	const size_t cueIndex=currentCueIndex();
 	if(cueIndex!=NO_CUE)
 	{ // start from the selected cue
-		actionParameters.setValue<string>("name",m_loadedSound->sound->getCueName(cueIndex));
-		actionParameters.setValue<sample_pos_t>("position",m_loadedSound->sound->getCueTime(cueIndex));
-		actionParameters.setValue<bool>("isAnchored",m_loadedSound->sound->isCueAnchored(cueIndex));
+		actionParameters.set<string>("name",m_loadedSound->sound->getCueName(cueIndex));
+		actionParameters.set<sample_pos_t>("position",m_loadedSound->sound->getCueTime(cueIndex));
+		actionParameters.set<bool>("isAnchored",m_loadedSound->sound->isCueAnchored(cueIndex));
 	}
 	else
 	{
-		actionParameters.setValue<string>("name","Cue1");
-		actionParameters.setValue<sample_pos_t>("position",0);
-		actionParameters.setValue<bool>("isAnchored",false);
+		actionParameters.set<string>("name","Cue1");
+		actionParameters.set<sample_pos_t>("position",0);
+		actionParameters.set<bool>("isAnchored",false);
 	}
 
 	m_addCueActionFactory->performAction(m_loadedSound,&actionParameters,false);
@@ -125,7 +125,7 @@ void CueListDialog::onRemoveCue()
 		return;
 
 	CActionParameters actionParameters(nullptr);
-	actionParameters.setValue<unsigned>("index",cueIndex);
+	actionParameters.set<unsigned>("index",cueIndex);
 	m_removeCueActionFactory->performAction(m_loadedSound,&actionParameters,false);
 	rebuildCueList();
 }
@@ -137,10 +137,10 @@ void CueListDialog::onEditCue()
 		return;
 
 	CActionParameters actionParameters(nullptr);
-	actionParameters.setValue<unsigned>("index",cueIndex);
-	actionParameters.setValue<string>("name",m_loadedSound->sound->getCueName(cueIndex));
-	actionParameters.setValue<sample_pos_t>("position",m_loadedSound->sound->getCueTime(cueIndex));
-	actionParameters.setValue<bool>("isAnchored",m_loadedSound->sound->isCueAnchored(cueIndex));
+	actionParameters.set<unsigned>("index",cueIndex);
+	actionParameters.set<string>("name",m_loadedSound->sound->getCueName(cueIndex));
+	actionParameters.set<sample_pos_t>("position",m_loadedSound->sound->getCueTime(cueIndex));
+	actionParameters.set<bool>("isAnchored",m_loadedSound->sound->isCueAnchored(cueIndex));
 	m_replaceCueActionFactory->performAction(m_loadedSound,&actionParameters,false);
 	rebuildCueList();
 }

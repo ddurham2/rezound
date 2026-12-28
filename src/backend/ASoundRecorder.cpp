@@ -448,28 +448,28 @@ void ASoundRecorder::removeStatusTrigger(TriggerFunc triggerFunc,void *data)
 #include "CPortAudioSoundRecorder.h"
 #include "CJACKSoundRecorder.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "AStatusComm.h"
 
 ASoundRecorder *ASoundRecorder::createInitializedSoundRecorder(CSound *sound)
 {
 	// if the registry doesn't already contain a methods setting, then create the default one
-	if(gSettingsRegistry->keyExists("AudioInputMethods")!=CNestedDataFile::ktValue)
+	if(gSettingsRegistry->exists("AudioInputMethods")!=CDataTree::ktValue)
 	{
 		vector<string> methods;
 		methods.push_back("oss");
 		methods.push_back("alsa");
 		methods.push_back("jack");
 		methods.push_back("portaudio");
-		gSettingsRegistry->setValue("AudioInputMethods",methods);
+		gSettingsRegistry->edit().set<vector<string> >("AudioInputMethods",methods);
 	}
 
 
 	bool initializeThrewException=false;
 	ASoundRecorder *soundRecorder=nullptr;
 
-	auto methods=gSettingsRegistry->getValue<vector<string> >("AudioInputMethods");
+	auto methods=gSettingsRegistry->get<vector<string> >("AudioInputMethods",{});
 
 	// add --audio-method=... to the beginning
 	if(gDefaultAudioMethod!="")

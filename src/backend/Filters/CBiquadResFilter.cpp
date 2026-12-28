@@ -149,9 +149,9 @@ CBiquadResFilter *CBiquadResLowpassFilterFactory::manufactureAction(const CActio
 		this,
 		actionSound,
 		CBiquadResFilter::ftLowpass,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Cutoff Frequency"),
-		actionParameters->getValue<float>("Resonance")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Cutoff Frequency"),
+		actionParameters->require<float>("Resonance")
 	));
 }
 
@@ -172,9 +172,9 @@ CBiquadResFilter *CBiquadResHighpassFilterFactory::manufactureAction(const CActi
 		this,
 		actionSound,
 		CBiquadResFilter::ftHighpass,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Cutoff Frequency"),
-		actionParameters->getValue<float>("Resonance")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Cutoff Frequency"),
+		actionParameters->require<float>("Resonance")
 	));
 }
 
@@ -195,9 +195,9 @@ CBiquadResFilter *CBiquadResBandpassFilterFactory::manufactureAction(const CActi
 		this,
 		actionSound,
 		CBiquadResFilter::ftBandpass,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Center Frequency"),
-		actionParameters->getValue<float>("Resonance")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Center Frequency"),
+		actionParameters->require<float>("Resonance")
 	));
 }
 

@@ -29,7 +29,7 @@
 
 #include <istring>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "../StatusComm.h"
 #include "../settings.h"
@@ -511,7 +511,7 @@ bool ActionParamDialog::show(CActionSound *_actionSound,CActionParameters *actio
 
 	// restore the splitter's position
 	{
-		const string d=urldecode(gSettingsRegistry->getValue<string>("Qt4" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString()));
+		const string d=urldecode(gSettingsRegistry->get<string>("Qt4" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),{}));
 		if(!d.empty())
 			apdc.splitter->restoreState(QByteArray(d.data(),d.size()));
 	}
@@ -552,7 +552,7 @@ reshow:
 						if(retValueConvs[t]!=nullptr)
 							ret=retValueConvs[t](ret);
 
-						actionParameters->setValue<double>(slider->getName(),ret);
+						actionParameters->set<double>(slider->getName(),ret);
 						addedParameters.push_back(slider->getName());
 					}
 					break;
@@ -565,7 +565,7 @@ reshow:
 						if(retValueConvs[t]!=nullptr)
 							ret=retValueConvs[t](ret);
 
-						actionParameters->setValue<double>(textEntry->getName(),ret);	
+						actionParameters->set<double>(textEntry->getName(),ret);	
 						addedParameters.push_back(textEntry->getName());
 					}
 					break;
@@ -574,7 +574,7 @@ reshow:
 					{
 						TextParamValue *textEntry=(TextParamValue *)parameters[t].second;
 						const string ret=textEntry->getText();
-						actionParameters->setValue<string>(textEntry->getName(),ret);	
+						actionParameters->set<string>(textEntry->getName(),ret);	
 						addedParameters.push_back(textEntry->getName());
 					}
 					break;
@@ -584,10 +584,10 @@ reshow:
 						DiskEntityParamValue *diskEntityEntry=(DiskEntityParamValue *)parameters[t].second;
 						const string ret=diskEntityEntry->getEntityName();
 
-						actionParameters->setValue<string>(diskEntityEntry->getName(),ret);	
+						actionParameters->set<string>(diskEntityEntry->getName(),ret);	
 
 						if(diskEntityEntry->getEntityType()==DiskEntityParamValue::detAudioFilename)
-							actionParameters->setValue<bool>(diskEntityEntry->getName()+" OpenAsRaw",diskEntityEntry->getOpenAsRaw());	
+							actionParameters->set<bool>(diskEntityEntry->getName()+" OpenAsRaw",diskEntityEntry->getOpenAsRaw());	
 						addedParameters.push_back(diskEntityEntry->getName());
 					}
 					break;
@@ -597,12 +597,12 @@ reshow:
 						ComboTextParamValue *comboTextEntry=(ComboTextParamValue *)parameters[t].second;
 						if(comboTextEntry->asString)
 						{ // return the text of the item selected
-							actionParameters->setValue<string>(comboTextEntry->getName(),comboTextEntry->getStringValue());
+							actionParameters->set<string>(comboTextEntry->getName(),comboTextEntry->getStringValue());
 						}
 						else
 						{ // return values as integer of the index that was selected
 							int ret=comboTextEntry->getIntegerValue();
-							actionParameters->setValue<unsigned>(comboTextEntry->getName(),(unsigned)ret);	
+							actionParameters->set<unsigned>(comboTextEntry->getName(),(unsigned)ret);	
 						}
 						addedParameters.push_back(comboTextEntry->getName());
 					}
@@ -613,7 +613,7 @@ reshow:
 						CheckBoxParamValue *checkBoxEntry=(CheckBoxParamValue *)parameters[t].second;
 						bool ret=checkBoxEntry->getValue();
 
-						actionParameters->setValue<bool>(checkBoxEntry->getName(),ret);	
+						actionParameters->set<bool>(checkBoxEntry->getName(),ret);	
 						addedParameters.push_back(checkBoxEntry->getName());
 					}
 					break;
@@ -630,7 +630,7 @@ reshow:
 								nodes[i].y=retValueConvs[t](nodes[i].y);
 						}
 
-						actionParameters->setValue<CGraphParamValueNodeList>(graph->getName(),nodes);
+						actionParameters->set<CGraphParamValueNodeList>(graph->getName(),nodes);
 						addedParameters.push_back(graph->getName());
 					}
 					break;
@@ -638,7 +638,7 @@ reshow:
 				case ptLFO:
 					{
                         LFOParamValue *LFOEntry=(LFOParamValue *)parameters[t].second;
-						actionParameters->setValue<CLFODescription>(LFOEntry->getName(),LFOEntry->getValue());
+						actionParameters->set<CLFODescription>(LFOEntry->getName(),LFOEntry->getValue());
 						addedParameters.push_back(LFOEntry->getName());
 					}
 					break;
@@ -646,7 +646,7 @@ reshow:
 				case ptPluginRouting:
 					{
                         PluginRoutingParamValue *pluginRoutingEntry=(PluginRoutingParamValue *)parameters[t].second;
-						actionParameters->setValue<CPluginMapping>(pluginRoutingEntry->getName(),pluginRoutingEntry->getValue());
+						actionParameters->set<CPluginMapping>(pluginRoutingEntry->getName(),pluginRoutingEntry->getValue());
 						addedParameters.push_back(pluginRoutingEntry->getName());
 					}
 					break;
@@ -663,7 +663,7 @@ reshow:
 			{
 				Message(e.what());
 				for(size_t t=0;t<addedParameters.size();t++)
-					actionParameters->removeKey(addedParameters[t]);
+					actionParameters->remove(addedParameters[t]);
 				goto reshow;
 			}
 			else
@@ -675,7 +675,7 @@ reshow:
 	if(showPresetPanel)
 	{
 		const QByteArray d=apdc.splitter->saveState();
-		gSettingsRegistry->setValue<string>("Qt4" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),urlencode(string(d.constData(),d.size())));
+		gSettingsRegistry->edit().set<string>("Qt4" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),urlencode(string(d.constData(),d.size())));
 	}
 
 	//hide(); // hide now and ... 
@@ -689,16 +689,16 @@ void ActionParamDialog::hide()
 
 void ActionParamDialog::onPresetUseButton()
 {
-	CNestedDataFile *presetsFile;
+	const CDataTree *presetsFile;
 	QListWidget *listBox;
 	if(sender()==apdc.useNativePresetButton || sender()==apdc.nativePresetList)
 	{
-		presetsFile=gSysPresetsFile;
+		presetsFile=&gSysPresetsFile->data();
 		listBox=apdc.nativePresetList;
 	}
 	else //if(sender()==apdc.useUserPresetButton || sender()==apdc.userPresetList)
 	{
-		presetsFile=gUserPresetsFile;
+		presetsFile=&gUserPresetsFile->data();
 		listBox=apdc.userPresetList;
 	}
 
@@ -778,25 +778,29 @@ void ActionParamDialog::onPresetSaveButton()
 		}
 
 		// make sure it doesn't contain DOT
-		if(name.find(CNestedDataFile::delim)!=string::npos)
+		if(name.find(CDataTree::delim)!=string::npos)
 		{
-			Error(_("Preset Name cannot contain")+string(" '")+string(CNestedDataFile::delim)+"'");
+			Error(_("Preset Name cannot contain")+string(" '")+string(CDataTree::delim)+"'");
 			goto askAgain;
 		}
 
+		CConfigFile::Writer w=gUserPresetsFile->edit();
 		try
 		{
-			CNestedDataFile *presetsFile=gUserPresetsFile;
+			CDataTree *presetsFile=&w.data();
 
 
 			const string title=presetPrefix+getOrigTitle().toStdString() DOT name;
 
 			bool alreadyExists=false;
-			if(presetsFile->keyExists(title))
+			if(presetsFile->exists(title))
 			{
 				alreadyExists=true;
 				if(Question(_("Overwrite Existing Preset")+string(" '")+name+"'",yesnoQues)!=yesAns)
+				{
+					w.ignore();
 					return;
+				}
 			}
 
 			for(unsigned t=0;t<parameters.size();t++)
@@ -845,16 +849,15 @@ void ActionParamDialog::onPresetSaveButton()
 			if(!alreadyExists)
 			{
 				const string key=presetPrefix+getOrigTitle().toStdString() DOT "names";
-				vector<string> names=presetsFile->getValue<vector<string> >(key);
+				vector<string> names=presetsFile->get<vector<string> >(key,{});
 				names.push_back(name);
-				presetsFile->setValue<vector<string> >(key,names);
+				presetsFile->set<vector<string> >(key,names);
 				buildPresetList(presetsFile,apdc.userPresetList);
 			}
-				
-			presetsFile->save();
 		}
 		catch(exception &e)
 		{
+			w.ignore(); // don't save half a preset
 			Error(e.what());
 		}
 	}
@@ -867,20 +870,20 @@ void ActionParamDialog::onPresetRemoveButton()
 		string name=apdc.userPresetList->currentItem()->text().toStdString().substr(4);
 		if(Question(_("Remove Preset")+string(" '")+name+"'",yesnoQues)==yesAns)
 		{
-			CNestedDataFile *presetsFile=gUserPresetsFile;
+			CConfigFile::Writer w=gUserPresetsFile->edit();
+			CDataTree *presetsFile=&w.data();
 
 			const string key=presetPrefix+getOrigTitle().toStdString() DOT name;
 
 			// remove preset's values
-			presetsFile->removeKey(key);
+			presetsFile->remove(key);
 
 			// remove preset's name from the names array
-			vector<string> names=presetsFile->getValue<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names");
+			vector<string> names=presetsFile->get<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names",{});
 			names.erase(names.begin()+apdc.userPresetList->currentRow());
-			presetsFile->setValue<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names",names);
+			presetsFile->set<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names",names);
 
 			buildPresetList(presetsFile,apdc.userPresetList);
-			presetsFile->save();
 		}
 	}
 	else
@@ -897,13 +900,13 @@ void ActionParamDialog::buildPresetLists()
 
 		// load presets from file
 
-		if(gSysPresetsFile->keyExists(presetPrefix+getOrigTitle().toStdString() DOT "names"))
+		if(gSysPresetsFile->exists(presetPrefix+getOrigTitle().toStdString() DOT "names"))
 		{
 			apdc.nativePresetList->show();
 			apdc.useNativePresetButton->show();
 			try
 			{
-				buildPresetList(gSysPresetsFile,apdc.nativePresetList);
+				buildPresetList(&gSysPresetsFile->data(),apdc.nativePresetList);
 				if(currentNativePresetItem<apdc.nativePresetList->count())
 					apdc.nativePresetList->setCurrentRow(currentNativePresetItem);
 			}
@@ -921,7 +924,7 @@ void ActionParamDialog::buildPresetLists()
 	
 		try
 		{
-			buildPresetList(gUserPresetsFile,apdc.userPresetList);
+			buildPresetList(&gUserPresetsFile->data(),apdc.userPresetList);
 			if(currentUserPresetItem<apdc.userPresetList->count())
 				apdc.userPresetList->setCurrentRow(currentUserPresetItem);
 		}
@@ -936,9 +939,9 @@ void ActionParamDialog::buildPresetLists()
 		apdc.presetsFrame->hide();
 }
 
-void ActionParamDialog::buildPresetList(CNestedDataFile *f,QListWidget *list)
+void ActionParamDialog::buildPresetList(const CDataTree *f,QListWidget *list)
 {
-	const vector<string> names=f->getValue<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names");
+	const vector<string> names=f->get<vector<string> >(presetPrefix+getOrigTitle().toStdString() DOT "names",{});
 	list->clear();
 	for(size_t t=0;t<names.size();t++)
 		list->addItem((istring(t,3,true)+" "+names[t]).c_str());

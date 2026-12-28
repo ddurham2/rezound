@@ -74,9 +74,9 @@ CAddCueAction *CAddCueActionFactory::manufactureAction(const CActionSound *actio
 	return new CAddCueAction(
 		this,
 		actionSound,
-		actionParameters->getValue<string>("name"),
-		actionParameters->getValue<sample_pos_t>("position"),
-		actionParameters->getValue<bool>("isAnchored")
+		actionParameters->require<string>("name"),
+		actionParameters->require<sample_pos_t>("position"),
+		actionParameters->require<bool>("isAnchored")
 	);
 }
 
@@ -154,7 +154,7 @@ CRemoveCueAction *CRemoveCueActionFactory::manufactureAction(const CActionSound 
 	return new CRemoveCueAction(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("index")
+		actionParameters->require<unsigned>("index")
 	);
 }
 
@@ -213,10 +213,10 @@ CReplaceCueAction *CReplaceCueActionFactory::manufactureAction(const CActionSoun
 	return new CReplaceCueAction(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("index"),
-		actionParameters->getValue<string>("name"),
-		actionParameters->getValue<sample_pos_t>("position"),
-		actionParameters->getValue<bool>("isAnchored")
+		actionParameters->require<unsigned>("index"),
+		actionParameters->require<string>("name"),
+		actionParameters->require<sample_pos_t>("position"),
+		actionParameters->require<bool>("isAnchored")
 	);
 }
 
@@ -280,14 +280,11 @@ CMoveCueAction *CMoveCueActionFactory::manufactureAction(const CActionSound *act
 	return new CMoveCueAction(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("index"),
-		actionParameters->getValue<sample_pos_t>("position"),
+		actionParameters->require<unsigned>("index"),
+		actionParameters->require<sample_pos_t>("position"),
 		
-		(actionParameters->keyExists("restoreStartPosition") ? 
-			actionParameters->getValue<sample_pos_t>("restoreStartPosition") : NIL_SAMPLE_POS),
-
-		(actionParameters->keyExists("restoreStopPosition") ? 
-			actionParameters->getValue<sample_pos_t>("restoreStopPosition") : NIL_SAMPLE_POS)
+		actionParameters->get<sample_pos_t>("restoreStartPosition",NIL_SAMPLE_POS),
+		actionParameters->get<sample_pos_t>("restoreStopPosition",NIL_SAMPLE_POS)
 	);
 }
 

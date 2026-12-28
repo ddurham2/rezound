@@ -23,7 +23,7 @@
 #include <QHBoxLayout>
 #include <QListView>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "ConstantParamValue.h"
 
@@ -149,10 +149,10 @@ QString LFOParamValue::getTipText() const
 }
 */
 
-void LFOParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void LFOParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	const string key=prefix DOT getName();
-	const string LFOName=f->keyExists(key DOT "name") ? f->getValue<string>(key DOT "name") : "Constant";
+	const string LFOName=f->exists(key DOT "name") ? f->get<string>(key DOT "name",{}) : "Constant";
 	try
 	{
 		const int LFOIndex=gLFORegistry.getIndexByName(LFOName);
@@ -176,10 +176,10 @@ void LFOParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 	phaseSlider->readFromFile(key,f);
 }
 
-void LFOParamValue::writeToFile(const string &prefix,CNestedDataFile *f)
+void LFOParamValue::writeToFile(const string &prefix,CDataTree *f)
 {
 	const string key=prefix DOT getName();
-	f->setValue<string>(key DOT "name", gLFORegistry.getName(LFOTypeComboBox->itemData(LFOTypeComboBox->currentIndex()).toInt()) );
+	f->set<string>(key DOT "name", gLFORegistry.getName(LFOTypeComboBox->itemData(LFOTypeComboBox->currentIndex()).toInt()) );
 
 	if(amplitudeSlider->getName()!="")
 		amplitudeSlider->writeToFile(key,f);

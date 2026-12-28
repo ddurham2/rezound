@@ -54,7 +54,7 @@ private Q_SLOTS:
 		filenames.push_back(item->text().toStdString());
 
 		CActionParameters actionParameters(gSoundFileManager);
-		actionParameters.setValue<vector<string> >("filenames",filenames);
+		actionParameters.set<vector<string> >("filenames",filenames);
 
 		reopenActionFactory->performAction(nullptr,&actionParameters,false);
 	}

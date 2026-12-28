@@ -32,7 +32,7 @@
 #include <stdexcept>
 #include <string>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "ASoundPlayer.h"
 static ASoundPlayer *gSoundPlayer=nullptr; // saved value for deinitialize
@@ -95,27 +95,24 @@ bool initializeBackend(ASoundPlayer *&soundPlayer,int argc,char *argv[])
 		readBackendSettings();
 		readFrontendSettings();
 
-		// instantiate the user macro store
-		try
-		{
-			gUserMacroStore=new CNestedDataFile(gUserDataDirectory+istring(CPath::dirDelim)+"macros.dat",false);
-		}
-		catch(exception &e)
-		{
-			Error(string("Error reading user macro store -- ")+e.what());
-		}
+		// the user's macros
+		gUserMacroStore=openUserConfigFile("macros");
 
-		// instantiate the key bindings store
-		try
+		// the key bindings: the user's, falling back on the defaults
+		gKeyBindingsStore=openUserConfigFile("key_bindings");
 		{
-			gKeyBindingsStore=new CNestedDataFile(gUserDataDirectory+istring(CPath::dirDelim)+"key_bindings.dat",false);
-			gDefaultKeyBindingsStore=new CNestedDataFile(gSysDataDirectory+istring(CPath::dirDelim)+"key_bindings.dat",false);
-			gKeyBindingsStore->setAlternateReadFile(gDefaultKeyBindingsStore);
+			const string defaultsFilename=gSysDataDirectory+istring(CPath::dirDelim)+"key_bindings.json";
+			try
+			{
+				gDefaultKeyBindingsStore=new CConfigFile(defaultsFilename);
+			}
+			catch(exception &e)
+			{
+				gDefaultKeyBindingsStore=new CConfigFile();
+				Error(string("Error reading ")+defaultsFilename+" -- "+e.what());
+			}
 		}
-		catch(exception &e)
-		{
-			Error(string("Error reading user macro store -- ")+e.what());
-		}
+		gKeyBindingsStore->setFallback(gDefaultKeyBindingsStore);
 
 
 		// -- 2
@@ -252,17 +249,15 @@ void deinitializeBackend()
 
 	// -- 1
 
-	gKeyBindingsStore->save();
+	// (every change to these files was saved when it was made)
 	delete gKeyBindingsStore;
 	delete gDefaultKeyBindingsStore;
 
-	gUserMacroStore->save();
 	delete gUserMacroStore;
 
 	writeFrontendSettings();
 	writeBackendSettings();
 
-	gSettingsRegistry->save();
 	delete gSettingsRegistry;
 
 }
@@ -349,7 +344,7 @@ static void printUsage(const string app)
 	printf("\n");
 	printf("Notes:\n");
 	printf("\t- Anything after a '--' flag will be assumed as a filename to load\n");
-	printf("\t- The file ~/.rezound/registry.dat does contain some settings that\n\t  can only be changed by editing the file (right now)\n");
+	printf("\t- The file ~/.config/rezound/registry.json does contain some settings that\n\t  can only be changed by editing the file (right now)\n");
 
 	printf("\n");
 	printf("Source code:\n\thttps://github.com/ddurham2/rezound\n");

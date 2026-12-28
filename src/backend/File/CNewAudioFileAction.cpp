@@ -36,11 +36,11 @@ CNewAudioFileAction::~CNewAudioFileAction()
 bool CNewAudioFileAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	return actionParameters->getSoundFileManager()->createNew(
-		actionParameters->getValue<string>("filename"),
-		actionParameters->getValue<unsigned>("channelCount"),
-		actionParameters->getValue<unsigned>("sampleRate"),
-		actionParameters->getValue<sample_pos_t>("length"),
-		actionParameters->getValue<bool>("rawFormat")
+		actionParameters->require<string>("filename"),
+		actionParameters->require<unsigned>("channelCount"),
+		actionParameters->require<unsigned>("sampleRate"),
+		actionParameters->require<sample_pos_t>("length"),
+		actionParameters->require<bool>("rawFormat")
 	);
 }
 

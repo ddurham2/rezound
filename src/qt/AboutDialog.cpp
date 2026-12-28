@@ -30,7 +30,7 @@
 #include <QTextBrowser>
 #include <QVBoxLayout>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 #include "settings.h"
 #include "../backend/license.h"
@@ -156,22 +156,23 @@ AboutDialog::AboutDialog(QWidget *parent) :
 void AboutDialog::showOnStartup(QWidget *parent)
 {
 	// show the dialog some fixed number of times every time the version changes
-	const string version=gSettingsRegistry->getValue<string>("SeenAboutDialogVersion");
-	const int count=gSettingsRegistry->getValue<int>("SeenAboutDialogCount");
+	const string version=gSettingsRegistry->get<string>("SeenAboutDialogVersion",{});
+	const int count=gSettingsRegistry->get<int>("SeenAboutDialogCount",{});
 	if(version!=REZOUND_VERSION)
 	{ // different version
-		gSettingsRegistry->setValue<string>("SeenAboutDialogVersion",REZOUND_VERSION);
-		gSettingsRegistry->setValue<int>("SeenAboutDialogCount",1);
+		CConfigFile::Writer w=gSettingsRegistry->edit();
+		w.set<string>("SeenAboutDialogVersion",REZOUND_VERSION);
+		w.set<int>("SeenAboutDialogCount",1);
 
 		// if the version has changed from the previous run, then forget all window positions/sizes and splitter positions
-		gSettingsRegistry->removeKey("SplitterPositions");
-		gSettingsRegistry->removeKey("WindowDimensions");
+		w.remove("SplitterPositions");
+		w.remove("WindowDimensions");
 	}
 	else
 	{ // same version, now check count or increment count
 		if(count>2)
 			return; // been seen 3 times already
-		gSettingsRegistry->setValue<int>("SeenAboutDialogCount",count+1);
+		gSettingsRegistry->edit().set<int>("SeenAboutDialogCount",count+1);
 	}
 
 	AboutDialog dialog(parent);

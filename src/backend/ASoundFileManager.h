@@ -30,7 +30,7 @@ class ASoundFileManager;
 #include <map>
 
 class CLoadedSound;
-class CNestedDataFile;
+class CConfigFile;
 class ASoundPlayer;
 class ASoundTranslator;
 
@@ -44,7 +44,7 @@ class ASoundFileManager
 {
 public:
 
-	ASoundFileManager(ASoundPlayer *soundPlayer,CNestedDataFile *loadedRegistryFile);
+	ASoundFileManager(ASoundPlayer *soundPlayer,CConfigFile *loadedRegistryFile);
 	// should a destructor be responsible for closing all files???
 	virtual ~ASoundFileManager() { }
 
@@ -119,7 +119,7 @@ private:
 
 	ASoundPlayer *soundPlayer;
 
-	CNestedDataFile *loadedRegistryFile;
+	CConfigFile *loadedRegistryFile;
 
 	// returns false if cancelled
 	bool prvOpen(const string filename,bool readOnly,bool registerFilename,bool asRaw=false,const ASoundTranslator *translatorToUse=nullptr);

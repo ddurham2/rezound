@@ -65,10 +65,12 @@ Before attempting to build ReZound you will need to have (or are encouraged to h
 normal group of regular libraries and headers for compiling packages. 
 
 
-4. bison -- This is required for building the config file parser.
+4. bison and flex -- These build the parser that reads the settings files 
+older versions of ReZound wrote (~/.rezound/*.dat), so they can be converted 
+to the JSON files used now (~/.config/rezound/*.json).
 
-5. flex -- (free-lex) This is commonly installed, but there should be a package 
-for your distro.  I have not tried building ReZound using lex.
+The JSON library (nlohmann/json) is downloaded by CMake when it configures 
+the build, as googletest is for the tests.
 
 
 

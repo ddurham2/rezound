@@ -30,13 +30,13 @@
 
 class SoundWindow;
 class MainWindow;
-class CNestedDataFile;
+class CConfigFile;
 
 
 class SoundFileManager : public ASoundFileManager
 {
 public:
-    SoundFileManager(MainWindow *mainWindow,ASoundPlayer *soundPlayer,CNestedDataFile *loadedRegistryFile);
+    SoundFileManager(MainWindow *mainWindow,ASoundPlayer *soundPlayer,CConfigFile *loadedRegistryFile);
     ~SoundFileManager() override;
 
     void untoggleActiveForAllSoundWindows(SoundWindow *exceptThisOne);

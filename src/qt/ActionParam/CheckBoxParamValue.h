@@ -30,7 +30,7 @@
 
 #include <string>
 
-class CNestedDataFile;
+class CDataTree;
 
 class CheckBoxParamValue : public QWidget, public Ui::CheckBoxParamValue
 {
@@ -52,8 +52,8 @@ public:
 	void setTipText(const string &text);
 	string getTipText() const;
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f);
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f);
 
 Q_SIGNALS:
 	void changed();

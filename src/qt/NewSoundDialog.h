@@ -6,7 +6,7 @@
 #include "../backend/AFrontendHooks.h"
 #include "../misc/istring"
 #include "../misc/CPath.h"
-#include "../misc/CNestedDataFile/CNestedDataFile.h"
+#include <config/CDataTree.h>
 
 #include <QFileDialog>
 
@@ -122,27 +122,28 @@ private:
 	{
 		// ??? could I possibly use the streaming features of FOX? or would that recreate the widgets on restore?
 		const string keyPrefix="Qt4" DOT "Defaults" DOT getOrigTitle().toStdString();
-		gSettingsRegistry->removeKey(keyPrefix);
+		CConfigFile::Writer w=gSettingsRegistry->edit();
+		w.remove(keyPrefix);
 		if(rememberAsDefaultCheckBox->isChecked())
 		{
-			gSettingsRegistry->setValue(keyPrefix DOT "filename",getFilename());
-			gSettingsRegistry->setValue(keyPrefix DOT "rawFormat",getRawFormat());
-			gSettingsRegistry->setValue(keyPrefix DOT "channelCount",getChannelCount());
-			gSettingsRegistry->setValue(keyPrefix DOT "sampleRate",getSampleRate());
-			gSettingsRegistry->setValue(keyPrefix DOT "length",lengthComboBox->currentText().toStdString());
+			w.set<string>(keyPrefix DOT "filename",getFilename());
+			w.set<bool>(keyPrefix DOT "rawFormat",getRawFormat());
+			w.set<unsigned>(keyPrefix DOT "channelCount",getChannelCount());
+			w.set<unsigned>(keyPrefix DOT "sampleRate",getSampleRate());
+			w.set<string>(keyPrefix DOT "length",lengthComboBox->currentText().toStdString());
 		}
 	}
 
 	void restoreDefault()
 	{
 		const string keyPrefix="Qt4" DOT "Defaults" DOT getOrigTitle().toStdString();
-		if(gSettingsRegistry->keyExists(keyPrefix))
+		if(gSettingsRegistry->exists(keyPrefix))
 		{
-			filenameEdit->setText(				gSettingsRegistry->getValue<string>	(keyPrefix DOT "filename").c_str());
-			rawFormatCheckBox->setChecked(			gSettingsRegistry->getValue<bool>	(keyPrefix DOT "rawFormat"));
-			channelCountComboBox->setEditText(istring(	gSettingsRegistry->getValue<unsigned>	(keyPrefix DOT "channelCount")).c_str()); // ??? test me
-			sampleRateComboBox->setEditText(istring(	gSettingsRegistry->getValue<unsigned>	(keyPrefix DOT "sampleRate")).c_str());
-			lengthComboBox->setEditText(istring(		gSettingsRegistry->getValue<sample_pos_t>(keyPrefix DOT "length")).c_str());
+			filenameEdit->setText(				gSettingsRegistry->get<string>(keyPrefix DOT "filename",{}).c_str());
+			rawFormatCheckBox->setChecked(			gSettingsRegistry->get<bool>(keyPrefix DOT "rawFormat",{}));
+			channelCountComboBox->setEditText(istring(	gSettingsRegistry->get<unsigned>(keyPrefix DOT "channelCount",{})).c_str()); // ??? test me
+			sampleRateComboBox->setEditText(istring(	gSettingsRegistry->get<unsigned>(keyPrefix DOT "sampleRate",{})).c_str());
+			lengthComboBox->setEditText(istring(		gSettingsRegistry->get<sample_pos_t>(keyPrefix DOT "length",{})).c_str());
 
 			rememberAsDefaultCheckBox->setChecked(true);
 		}

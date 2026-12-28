@@ -13,7 +13,7 @@
 using namespace std;
 
 class AActionFactory;
-class CNestedDataFile;
+class CDataTree;
 class ASoundPlayer;
 
 // docked
@@ -97,7 +97,7 @@ private:
     map<const string,RezAction *> actionRegistry;
     void registerAction(RezAction *action);
 	void buildActionMap();
-	void buildMenu(QMenu *menu,const CNestedDataFile *menuLayoutFile,const string menuKey,const string actionName);
+	void buildMenu(QMenu *menu,const CDataTree *menuLayoutFile,const string menuKey,const string actionName);
 	void buildLADSPAMenus();
 
 

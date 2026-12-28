@@ -64,7 +64,7 @@ AActionFactory::~AActionFactory()
 {
 }
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 // ??? need to pass a flag for 'allowUndo'
 bool AActionFactory::performAction(CLoadedSound *loadedSound,CActionParameters *actionParameters,bool showChannelSelectDialog,bool actionParametersAlreadySetup,bool &wentOntoUndoStack)
 {

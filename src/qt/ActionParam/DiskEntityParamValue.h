@@ -28,7 +28,7 @@
 
 #include <string>
 
-class CNestedDataFile;
+class CDataTree;
 
 /*
 	This widget is added to action dialogs and can be used to select various types 
@@ -61,8 +61,8 @@ public:
 
 	DiskEntityTypes getEntityType() const;
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f);
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f);
 
 private Q_SLOTS:
 	void on_browseButton_clicked();

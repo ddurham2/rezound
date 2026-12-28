@@ -98,8 +98,8 @@ CVariedRepeatEffect *CVariedRepeatEffectFactory::manufactureAction(const CAction
 	return(new CVariedRepeatEffect(
 		this,
 		actionSound,
-		actionParameters->getValue<CLFODescription>("LFO"),
-		actionParameters->getValue<double>("Time")
+		actionParameters->require<CLFODescription>("LFO"),
+		actionParameters->require<double>("Time")
 		)
 	);
 }

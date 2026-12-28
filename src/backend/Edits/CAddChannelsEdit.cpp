@@ -71,8 +71,8 @@ CAddChannelsEdit *CAddChannelsEditFactory::manufactureAction(const CActionSound 
 	return new CAddChannelsEdit(
 		this,
 		actionSound,
-		actionParameters->getValue<unsigned>("Insert Where"),
-		actionParameters->getValue<unsigned>("Insert Count")
+		actionParameters->require<unsigned>("Insert Where"),
+		actionParameters->require<unsigned>("Insert Count")
 	);
 }
 

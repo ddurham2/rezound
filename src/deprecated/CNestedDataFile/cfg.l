@@ -30,8 +30,8 @@
 
 #include <istring>
 
-#include "src/misc/CNestedDataFile/CNestedDataFile.h"
-#include "src/misc/CNestedDataFile/cfg_types.h"
+#include "src/deprecated/CNestedDataFile/CNestedDataFile.h"
+#include "src/deprecated/CNestedDataFile/cfg_types.h"
 
 #include "cfg.tab.hpp"
 

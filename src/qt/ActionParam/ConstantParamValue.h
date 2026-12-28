@@ -33,7 +33,7 @@ class ConstantParamValue;
 #include "../../backend/AActionParamMapper.h"
 #include "ui_ConstantParamValue.h"
 
-class CNestedDataFile;
+class CDataTree;
 
 class ConstantParamValue : public QFrame, public Ui::ConstantParamValue
 {
@@ -68,8 +68,8 @@ public:
 	void enable();
 	void disable();
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f) const;
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f) const;
 
 protected:
 	bool eventFilter(QObject *w,QEvent *e) override;

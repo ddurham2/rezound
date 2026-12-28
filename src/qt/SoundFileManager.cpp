@@ -34,7 +34,7 @@
 
 SoundFileManager *gSoundFileManager=nullptr;
 
-SoundFileManager::SoundFileManager(MainWindow *_mainWindow,ASoundPlayer *_soundPlayer,CNestedDataFile *_loadedRegistryFile) :
+SoundFileManager::SoundFileManager(MainWindow *_mainWindow,ASoundPlayer *_soundPlayer,CConfigFile *_loadedRegistryFile) :
 	ASoundFileManager(_soundPlayer,_loadedRegistryFile),
 	previousActiveWindow(nullptr),
 	mainWindow(_mainWindow)

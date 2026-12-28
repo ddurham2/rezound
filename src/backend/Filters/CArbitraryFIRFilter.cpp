@@ -214,10 +214,10 @@ CArbitraryFIRFilter *CArbitraryFIRFilterFactory::manufactureAction(const CAction
 	return(new CArbitraryFIRFilter(
 		this,
 		actionSound,
-		actionParameters->getValue<float>("Wet/Dry Mix"),
-		actionParameters->getValue<CGraphParamValueNodeList>("Frequency Response"),
-		actionParameters->getValue<unsigned>("Kernel Length"),
-		actionParameters->getValue<bool>("Undelay")
+		actionParameters->require<float>("Wet/Dry Mix"),
+		actionParameters->require<CGraphParamValueNodeList>("Frequency Response"),
+		actionParameters->require<unsigned>("Kernel Length"),
+		actionParameters->require<bool>("Undelay")
 	));
 }
 

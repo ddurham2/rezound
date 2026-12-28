@@ -203,16 +203,16 @@ CSimpleBalanceActionFactory::~CSimpleBalanceActionFactory()
 CBalanceAction *CSimpleBalanceActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
 {
 	CGraphParamValueNodeList g;
-	g.push_back(CGraphParamValueNode(0.0,actionParameters->getValue<float>("Balance")));
-	g.push_back(CGraphParamValueNode(1.0,actionParameters->getValue<float>("Balance")));
+	g.push_back(CGraphParamValueNode(0.0,actionParameters->require<float>("Balance")));
+	g.push_back(CGraphParamValueNode(1.0,actionParameters->require<float>("Balance")));
 
 	return new CBalanceAction(
 		this,
 		actionSound,
 		g,
-		actionParameters->getValue<unsigned>("Channel A"),
-		actionParameters->getValue<unsigned>("Channel B"),
-		(CBalanceAction::BalanceTypes)actionParameters->getValue<unsigned>("Balance Type")
+		actionParameters->require<unsigned>("Channel A"),
+		actionParameters->require<unsigned>("Channel B"),
+		(CBalanceAction::BalanceTypes)actionParameters->require<unsigned>("Balance Type")
 	);
 }
 
@@ -232,10 +232,10 @@ CBalanceAction *CCurvedBalanceActionFactory::manufactureAction(const CActionSoun
 	return new CBalanceAction(
 		this,
 		actionSound,
-		actionParameters->getValue<CGraphParamValueNodeList>("Balance Curve"),
-		actionParameters->getValue<unsigned>("Channel A"),
-		actionParameters->getValue<unsigned>("Channel B"),
-		(CBalanceAction::BalanceTypes)actionParameters->getValue<unsigned>("Balance Type")
+		actionParameters->require<CGraphParamValueNodeList>("Balance Curve"),
+		actionParameters->require<unsigned>("Channel A"),
+		actionParameters->require<unsigned>("Channel B"),
+		(CBalanceAction::BalanceTypes)actionParameters->require<unsigned>("Balance Type")
 	);
 }
 

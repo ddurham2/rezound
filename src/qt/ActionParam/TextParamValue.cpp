@@ -24,7 +24,7 @@
 
 #include <istring>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 /*
 	- This is the text entry widget used over and over by ReZound on action dialogs
@@ -163,15 +163,15 @@ string TextParamValue::getTipText() const
 	return titleLabel->toolTip().toStdString();
 }
 
-void TextParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
+void TextParamValue::readFromFile(const string &prefix,const CDataTree *f)
 {
 	const string key=prefix DOT getName() DOT "value";
-	if(f->keyExists(key))
+	if(f->exists(key))
 	{
 		if(isNumeric)
-			setValue(f->getValue<double>(key));
+			setValue(f->get<double>(key,{}));
 		else
-			setText(f->getValue<string>(key));
+			setText(f->get<string>(key,{}));
 	}
 	else
 	{
@@ -183,12 +183,12 @@ void TextParamValue::readFromFile(const string &prefix,CNestedDataFile *f)
 	Q_EMIT changed();
 }
 
-void TextParamValue::writeToFile(const string &prefix,CNestedDataFile *f)
+void TextParamValue::writeToFile(const string &prefix,CDataTree *f)
 {
 	const string key=prefix DOT getName();
 	if(isNumeric)
-		f->setValue<double>(key DOT "value",getValue());
+		f->set<double>(key DOT "value",getValue());
 	else
-		f->setValue<string>(key DOT "value",getText());
+		f->set<string>(key DOT "value",getText());
 }
 

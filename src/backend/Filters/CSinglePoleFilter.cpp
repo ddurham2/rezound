@@ -161,8 +161,8 @@ CSinglePoleFilter *CSinglePoleLowpassFilterFactory::manufactureAction(const CAct
 		this,
 		actionSound,
 		CSinglePoleFilter::ftLowpass,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Cutoff Frequency")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Cutoff Frequency")
 	));
 }
 
@@ -183,8 +183,8 @@ CSinglePoleFilter *CSinglePoleHighpassFilterFactory::manufactureAction(const CAc
 		this,
 		actionSound,
 		CSinglePoleFilter::ftHighpass,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Cutoff Frequency")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Cutoff Frequency")
 	));
 }
 
@@ -205,9 +205,9 @@ CSinglePoleFilter *CBandpassFilterFactory::manufactureAction(const CActionSound 
 		this,
 		actionSound,
 		CSinglePoleFilter::ftBandpass,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Center Frequency"),
-		actionParameters->getValue<float>("Band Width")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Center Frequency"),
+		actionParameters->require<float>("Band Width")
 	));
 }
 
@@ -228,9 +228,9 @@ CSinglePoleFilter *CNotchFilterFactory::manufactureAction(const CActionSound *ac
 		this,
 		actionSound,
 		CSinglePoleFilter::ftNotch,
-		actionParameters->getValue<float>("Gain"),
-		actionParameters->getValue<float>("Center Frequency"),
-		actionParameters->getValue<float>("Band Width")
+		actionParameters->require<float>("Gain"),
+		actionParameters->require<float>("Center Frequency"),
+		actionParameters->require<float>("Band Width")
 	));
 }
 

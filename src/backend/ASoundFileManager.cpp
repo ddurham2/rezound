@@ -28,7 +28,7 @@
 #include <stdexcept>
 #include <CPath.h>
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CConfigFile.h>
 
 #include "CLoadedSound.h"
 #include "ASoundPlayer.h"
@@ -38,7 +38,7 @@
 
 #include "ASoundRecorder.h"
 
-ASoundFileManager::ASoundFileManager(ASoundPlayer *_soundPlayer,CNestedDataFile *_loadedRegistryFile) :
+ASoundFileManager::ASoundFileManager(ASoundPlayer *_soundPlayer,CConfigFile *_loadedRegistryFile) :
 	soundPlayer(_soundPlayer),
 	loadedRegistryFile(_loadedRegistryFile)
 {
@@ -470,7 +470,7 @@ const string ASoundFileManager::getUntitledFilename(const string directory,const
 const vector<string> ASoundFileManager::loadFilesInRegistry()
 {
 	vector<string> errors;
-	const auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	const auto reg=loadedRegistryFile->get<vector<string> >(LOADED_REG_KEY,{});
 	for(auto filename : reg)
 	{
 		try
@@ -500,20 +500,20 @@ void ASoundFileManager::registerFilename(const string filename)
 	if(isFilenameRegistered(filename))
 		throw(runtime_error(string(__func__)+" -- file already registered"));
 
-	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->get<vector<string> >(LOADED_REG_KEY,{});
 	reg.push_back(filename);
-	loadedRegistryFile->setValue<vector<string> >(LOADED_REG_KEY,reg);
+	loadedRegistryFile->edit().set<vector<string> >(LOADED_REG_KEY,reg);
 }
 
 void ASoundFileManager::unregisterFilename(const string filename)
 {
-	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->get<vector<string> >(LOADED_REG_KEY,{});
 	for(size_t t=0;t<reg.size();t++)
 	{
 		if(reg[t]==filename)
 		{
 			reg.erase(reg.begin()+t);
-			loadedRegistryFile->setValue<vector<string> >(LOADED_REG_KEY,reg);
+			loadedRegistryFile->edit().set<vector<string> >(LOADED_REG_KEY,reg);
 			break;
 		}
 	}
@@ -521,7 +521,7 @@ void ASoundFileManager::unregisterFilename(const string filename)
 
 bool ASoundFileManager::isFilenameRegistered(const string filename)
 {
-	auto reg=loadedRegistryFile->getValue<vector<string> >(LOADED_REG_KEY);
+	auto reg=loadedRegistryFile->get<vector<string> >(LOADED_REG_KEY,{});
 	for(const auto &t : reg)
 	{
 		if(t==filename)
@@ -535,9 +535,9 @@ void ASoundFileManager::updateReopenHistory(const string filename)
 // ??? I think it would really make sense just to write this as a vector value since it's that way in memory
 	// rewrite the reopen history to the gSettingsRegistry
 	vector<string> reopenFilenames;
-	for(size_t t=0;gSettingsRegistry->keyExists("ReopenHistory" DOT "item"+istring(t));t++)
+	for(size_t t=0;gSettingsRegistry->exists("ReopenHistory" DOT "item"+istring(t));t++)
 	{
-		const auto h=gSettingsRegistry->getValue<string>("ReopenHistory" DOT "item"+istring(t));
+		const auto h=gSettingsRegistry->get<string>("ReopenHistory" DOT "item"+istring(t),{});
 		if(h!=filename)
 			reopenFilenames.push_back(h);
 	}
@@ -547,14 +547,15 @@ void ASoundFileManager::updateReopenHistory(const string filename)
 		
 	reopenFilenames.insert(reopenFilenames.begin(),filename);
 
+	CConfigFile::Writer w=gSettingsRegistry->edit();
 	for(size_t t=0;t<reopenFilenames.size();t++)
-		gSettingsRegistry->setValue<string>("ReopenHistory" DOT "item"+istring(t),reopenFilenames[t]);
+		w.set<string>("ReopenHistory" DOT "item"+istring(t),reopenFilenames[t]);
 }
 
 size_t ASoundFileManager::getReopenHistorySize() const
 {
 	size_t t;
-	for(t=0;t<gMaxReopenHistory && gSettingsRegistry->keyExists("ReopenHistory" DOT "item"+istring(t));t++);
+	for(t=0;t<gMaxReopenHistory && gSettingsRegistry->exists("ReopenHistory" DOT "item"+istring(t));t++);
 
 	return t;
 }
@@ -562,8 +563,8 @@ size_t ASoundFileManager::getReopenHistorySize() const
 const string ASoundFileManager::getReopenHistoryItem(const size_t index) const
 {
 	const string key="ReopenHistory" DOT "item"+istring(index);
-	if(gSettingsRegistry->keyExists(key))
-		return gSettingsRegistry->getValue<string>(key);
+	if(gSettingsRegistry->exists(key))
+		return gSettingsRegistry->get<string>(key,{});
 	else
 		return "";
 }

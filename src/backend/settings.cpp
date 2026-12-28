@@ -26,18 +26,19 @@
 
 #include <istring>
 
-CNestedDataFile *gSettingsRegistry=nullptr;
+CConfigFile *gSettingsRegistry=nullptr;
 
-CNestedDataFile *gUserMacroStore=nullptr;
+CConfigFile *gUserMacroStore=nullptr;
 
-CNestedDataFile *gKeyBindingsStore=nullptr;
-const CNestedDataFile *gDefaultKeyBindingsStore=nullptr;
+CConfigFile *gKeyBindingsStore=nullptr;
+const CConfigFile *gDefaultKeyBindingsStore=nullptr;
 
 
 string gPromptDialogDirectory="";
 
 
-string gUserDataDirectory="";
+string gUserConfigDirectory="";
+string gLegacyUserDataDirectory="";
 string gSysDataDirectory="";
 
 const string encodeFilenamePresetParameter(const string _filename)
@@ -57,11 +58,8 @@ const string decodeFilenamePresetParameter(const string _filename)
 }
 
 
-string gUserPresetsFilename="";
-CNestedDataFile *gUserPresetsFile=nullptr;
-
-string gSysPresetsFilename="";
-CNestedDataFile *gSysPresetsFile=nullptr;
+CConfigFile *gUserPresetsFile=nullptr;
+CConfigFile *gSysPresetsFile=nullptr;
 
 
 string gDefaultAudioMethod="";
@@ -153,42 +151,71 @@ map<string,AActionFactory *> gRegisteredActionFactories;
 #include <stdexcept>
 
 #include <CPath.h>
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CConfigFile.h>
+#include <convertLegacyConfig.h>
+
+CConfigFile *openUserConfigFile(const string name)
+{
+	const string filename=gUserConfigDirectory+"/"+name+".json";
+	const string legacyFilename=gLegacyUserDataDirectory+"/"+name+".dat";
+
+	if(!CPath(filename).exists() && CPath(legacyFilename).exists())
+	{
+		try
+		{
+			const CDataTree converted=convertLegacyConfigFile(legacyFilename);
+			CConfigFile *f=new CConfigFile(filename);
+			try
+			{
+				CConfigFile::Writer w=f->edit();
+				w.data().setJSON(converted.json());
+				w.commit();
+			}
+			catch(...)
+			{
+				delete f;
+				throw;
+			}
+			printf("converted %s to %s (the old file is left as it was)\n",legacyFilename.c_str(),filename.c_str());
+			return f;
+		}
+		catch(exception &e)
+		{
+			Error(string("Error converting ")+legacyFilename+" to "+filename+" -- "+e.what()+"\n\nStarting with an empty "+filename);
+		}
+	}
+
+	try
+	{
+		return new CConfigFile(filename);
+	}
+	catch(exception &e)
+	{
+		Error(string("Error reading ")+filename+" -- "+e.what()+"\n\nChanges to it won't be saved until it is fixed or removed");
+		return new CConfigFile();
+	}
+}
 
 /* read backend setting variables with the exception of gUserDataDir */
 void readBackendSettings()
 {
-	// make sure that ~/.rezound exists
-	gUserDataDirectory=string(getenv("HOME"))+istring(CPath::dirDelim)+".rezound";
-	const int mkdirResult=mkdir(gUserDataDirectory.c_str(),0700);
-	const int mkdirErrno=errno;
-	if(mkdirResult!=0 && mkdirErrno!=EEXIST)
-		throw(runtime_error(string(__func__)+" -- error creating "+gUserDataDirectory+" -- "+strerror(mkdirErrno)));
+	// a change to a settings file that couldn't be saved is reported to the user
+	CConfigFile::setSaveErrorHandler([](const string &message) { Error(string("Error saving settings -- ")+message); });
 
-
-		// if there is an error opening the registry file then
-		// the system probably crashed... delete the registry file and
-		// warn user that the previous run history is lost.. but that
-		// they may beable to recover the last edits if they go load
-		// the files that were being edited (since the pool files will
-		// still exist for all previously open files)
-	const string registryFilename=gUserDataDirectory+istring(CPath::dirDelim)+"registry.dat";
-		// ??? this can be more easily handled with a createIfMissing flag 
-	try
+	// make sure that ~/.config/rezound exists
 	{
-		delete gSettingsRegistry;
-		gSettingsRegistry=new CNestedDataFile(registryFilename,true);
+		const char *xdgConfigHome=getenv("XDG_CONFIG_HOME");
+		const string configHome=(xdgConfigHome!=nullptr && xdgConfigHome[0]=='/') ? string(xdgConfigHome) : string(getenv("HOME"))+"/.config";
+		gUserConfigDirectory=configHome+"/rezound";
+		for(const string &dir:{configHome,gUserConfigDirectory})
+		{
+			if(mkdir(dir.c_str(),0700)!=0 && errno!=EEXIST)
+				throw runtime_error(string(__func__)+" -- error creating "+dir+" -- "+strerror(errno));
+		}
 	}
-	catch(exception &e)
-	{
-		// well, then start with an empty one
-				// ??? call a function to setup the initial registry, we could either insert values manually, or copy a file from the share dir and maybe have to change a couple of things specific to this user
-				// 	because later I expect there to be many necesary default settings
-		gSettingsRegistry=new CNestedDataFile("",true);
-		gSettingsRegistry->setFilename(gUserDataDirectory+"/registry.dat");
+	gLegacyUserDataDirectory=string(getenv("HOME"))+"/.rezound";
 
-		Error(string("Error reading registry -- ")+e.what());
-	}
+	gSettingsRegistry=openUserConfigFile("registry");
 
 	// determine where the share data is located
 	{
@@ -204,20 +231,20 @@ void readBackendSettings()
 			gSysDataDirectory=SOURCE_DIR"/share";
 		// next try the registry setting
 		// TODO this needs to be something we can alter at install time.. at least the whole prefix may need to be re-written or simply computed from the location of the binary.. and let all values which are based on prefix use the variable rather than hardcoding it.. rather, hardcode a single instance of prefix within the binary or none.. and always compute based on binary location?.. unless it was specified at configure time.. actually need it to not be configurable if we're going to assume relative path from binary
-		else if(gSettingsRegistry->keyExists("shareDirectory") && CPath(gSettingsRegistry->getValue<string>("shareDirectory")).exists())
-			gSysDataDirectory=gSettingsRegistry->getValue<string>("shareDirectory");
+		else if(gSettingsRegistry->exists("shareDirectory") && CPath(gSettingsRegistry->get<string>("shareDirectory",{})).exists())
+			gSysDataDirectory=gSettingsRegistry->get<string>("shareDirectory",{});
 		// finally fall back on the #define set by configure saying where ReZound will be installed
 		else
 			gSysDataDirectory=DATA_DIR"/rezound";
 
 		recheckShareDataDir:
 
-		string checkFile=gSysDataDirectory+istring(CPath::dirDelim)+"presets.dat";
+		string checkFile=gSysDataDirectory+istring(CPath::dirDelim)+"presets.json";
 
-		// now, if the presets.dat file doesn't exist in the share data dir, ask for a setting
+		// now, if the presets.json file doesn't exist in the share data dir, ask for a setting
 		if(!CPath(checkFile).exists())
 		{
-			if(Question("presets.dat not found in share data dir, '"+gSysDataDirectory+"'.\n  Would you like to manually select the share data directory directory?",yesnoQues)==yesAns)
+			if(Question("presets.json not found in share data dir, '"+gSysDataDirectory+"'.\n  Would you like to manually select the share data directory directory?",yesnoQues)==yesAns)
 			{
 				gFrontendHooks->promptForDirectory(gSysDataDirectory,"Select Share Data Directory");
 				goto recheckShareDataDir;
@@ -231,31 +258,20 @@ void readBackendSettings()
 	}
 
 
-	// parse the system presets
-	gSysPresetsFilename=gSysDataDirectory+istring(CPath::dirDelim)+"presets.dat";
-	gSysPresetsFile=new CNestedDataFile("",false);
+	// read the system presets
+	const string sysPresetsFilename=gSysDataDirectory+istring(CPath::dirDelim)+"presets.json";
 	try
 	{
-		gSysPresetsFile->parseFile(gSysPresetsFilename);
+		gSysPresetsFile=new CConfigFile(sysPresetsFilename);
 	}
 	catch(exception &e)
 	{
+		gSysPresetsFile=new CConfigFile();
 		Error(e.what());
 	}
 
-	
-	// parse the user presets
-	gUserPresetsFilename=gUserDataDirectory+istring(CPath::dirDelim)+"presets.dat";
-	CPath(gUserPresetsFilename).touch();
-	gUserPresetsFile=new CNestedDataFile("",false);
-	try
-	{
-		gUserPresetsFile->parseFile(gUserPresetsFilename);
-	}
-	catch(exception &e)
-	{
-		Error(e.what());
-	}
+	// and the user's
+	gUserPresetsFile=openUserConfigFile("presets");
 	
 	GET_SETTING("promptDialogDirectory",gPromptDialogDirectory,string)
 
@@ -354,35 +370,37 @@ void readBackendSettings()
 	GET_SETTING("Meters" DOT "Analyzer" DOT "peakFallRate",gAnalyzerPeakFallRate,double)
 
 
-	if(gSettingsRegistry->keyExists("crossfadeEdges"))
+	if(gSettingsRegistry->exists("crossfadeEdges"))
 	{
-		gCrossfadeEdges= (CrossfadeEdgesTypes)gSettingsRegistry->getValue<int>("crossfadeEdges");
-		gCrossfadeStartTime= gSettingsRegistry->getValue<float>("crossfadeStartTime");
-		gCrossfadeStopTime= gSettingsRegistry->getValue<float>("crossfadeStopTime");
-		gCrossfadeFadeMethod= (CrossfadeFadeMethods)gSettingsRegistry->getValue<int>("crossfadeFadeMethod");
+		gCrossfadeEdges= (CrossfadeEdgesTypes)gSettingsRegistry->get<int>("crossfadeEdges",{});
+		gCrossfadeStartTime= gSettingsRegistry->get<float>("crossfadeStartTime",{});
+		gCrossfadeStopTime= gSettingsRegistry->get<float>("crossfadeStopTime",{});
+		gCrossfadeFadeMethod= (CrossfadeFadeMethods)gSettingsRegistry->get<int>("crossfadeFadeMethod",{});
 	}
 }
 
 void writeBackendSettings()
 {
-	gSettingsRegistry->setValue<string>("shareDirectory",gSysDataDirectory);
-	gSettingsRegistry->setValue<string>("promptDialogDirectory",gPromptDialogDirectory);
+	CConfigFile::Writer w=gSettingsRegistry->edit();
+
+	w.set<string>("shareDirectory",gSysDataDirectory);
+	w.set<string>("promptDialogDirectory",gPromptDialogDirectory);
 
 
-	gSettingsRegistry->setValue<unsigned>("DesiredOutputSampleRate",gDesiredOutputSampleRate);
-	gSettingsRegistry->setValue<unsigned>("DesiredOutputChannelCount",gDesiredOutputChannelCount);
-	gSettingsRegistry->setValue<int>("DesiredOutputBufferCount",gDesiredOutputBufferCount);
-	gSettingsRegistry->setValue<unsigned>("DesiredOutputBufferSize",gDesiredOutputBufferSize);
+	w.set<unsigned>("DesiredOutputSampleRate",gDesiredOutputSampleRate);
+	w.set<unsigned>("DesiredOutputChannelCount",gDesiredOutputChannelCount);
+	w.set<int>("DesiredOutputBufferCount",gDesiredOutputBufferCount);
+	w.set<unsigned>("DesiredOutputBufferSize",gDesiredOutputBufferSize);
 
 
 #ifdef ENABLE_OSS
-	gSettingsRegistry->setValue<string>("OSSOutputDevice",gOSSOutputDevice);
-	gSettingsRegistry->setValue<string>("OSSInputDevice",gOSSInputDevice);
+	w.set<string>("OSSOutputDevice",gOSSOutputDevice);
+	w.set<string>("OSSInputDevice",gOSSInputDevice);
 #endif
 
 #ifdef ENABLE_PORTAUDIO
-	gSettingsRegistry->setValue<int>("PortAudioOutputDevice",gPortAudioOutputDevice);
-	gSettingsRegistry->setValue<int>("PortAudioInputDevice",gPortAudioInputDevice);
+	w.set<int>("PortAudioOutputDevice",gPortAudioOutputDevice);
+	w.set<int>("PortAudioInputDevice",gPortAudioInputDevice);
 #endif
 
 #ifdef ENABLE_JACK
@@ -390,65 +408,65 @@ void writeBackendSettings()
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
 	{
 		if(gJACKOutputPortNames[t]!="")
-			gSettingsRegistry->setValue<string>("JACKOutputPortName"+istring(t+1),gJACKOutputPortNames[t]);
+			w.set<string>("JACKOutputPortName"+istring(t+1),gJACKOutputPortNames[t]);
 		else
 		{
-			gSettingsRegistry->removeKey("JACKOutputPortName"+istring(t+2));
+			w.remove("JACKOutputPortName"+istring(t+2));
 			break;
 		}
 	}
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
 	{
 		if(gJACKInputPortNames[t]!="")
-			gSettingsRegistry->setValue<string>("JACKInputPortName"+istring(t+1),gJACKInputPortNames[t]);
+			w.set<string>("JACKInputPortName"+istring(t+1),gJACKInputPortNames[t]);
 		else
 		{
-			gSettingsRegistry->removeKey("JACKInputPortName"+istring(t+2));
+			w.remove("JACKInputPortName"+istring(t+2));
 			break;
 		}
 	}
 #endif
 
-	gSettingsRegistry->setValue<string>("LADSPA_PATH",gLADSPAPath);
+	w.set<string>("LADSPA_PATH",gLADSPAPath);
 
-	gSettingsRegistry->setValue<string>("primaryWorkDir",gPrimaryWorkDir);
-	gSettingsRegistry->setValue<string>("fallbackWorkDir",gFallbackWorkDir);
+	w.set<string>("primaryWorkDir",gPrimaryWorkDir);
+	w.set<string>("fallbackWorkDir",gFallbackWorkDir);
 
-	gSettingsRegistry->setValue<string>("clipboardDir",gClipboardDir);
-	gSettingsRegistry->setValue<string>("clipboardFilenamePrefix",gClipboardFilenamePrefix);
-	gSettingsRegistry->setValue<size_t>("whichClipboard",gWhichClipboard);
+	w.set<string>("clipboardDir",gClipboardDir);
+	w.set<string>("clipboardFilenamePrefix",gClipboardFilenamePrefix);
+	w.set<size_t>("whichClipboard",gWhichClipboard);
 
-	gSettingsRegistry->setValue<size_t>("ReopenHistory" DOT "maxReopenHistory",gMaxReopenHistory);
+	w.set<size_t>("ReopenHistory" DOT "maxReopenHistory",gMaxReopenHistory);
 
-	gSettingsRegistry->setValue<float>("skipMiddleMarginSeconds",gSkipMiddleMarginSeconds);
-	gSettingsRegistry->setValue<float>("loopGapLengthSeconds",gLoopGapLengthSeconds);
+	w.set<float>("skipMiddleMarginSeconds",gSkipMiddleMarginSeconds);
+	w.set<float>("loopGapLengthSeconds",gLoopGapLengthSeconds);
 
-	gSettingsRegistry->setValue<float>("playPositionShift",gPlayPositionShift);
+	w.set<float>("playPositionShift",gPlayPositionShift);
 
-	gSettingsRegistry->setValue<string>("addCueWhilePlaying_CueName",gAddCueWhilePlaying_CueName);
-	gSettingsRegistry->setValue<bool>("addCueWhilePlaying_Anchored",gAddCueWhilePlaying_Anchored);
+	w.set<string>("addCueWhilePlaying_CueName",gAddCueWhilePlaying_CueName);
+	w.set<bool>("addCueWhilePlaying_Anchored",gAddCueWhilePlaying_Anchored);
 
-	gSettingsRegistry->setValue<string>("addCueAtClick_CueName",gAddCueAtClick_CueName);
-	gSettingsRegistry->setValue<bool>("addCueAtClick_Anchored",gAddCueAtClick_Anchored);
+	w.set<string>("addCueAtClick_CueName",gAddCueAtClick_CueName);
+	w.set<bool>("addCueAtClick_Anchored",gAddCueAtClick_Anchored);
 
-	gSettingsRegistry->setValue<unsigned>("Meters" DOT "meterUpdateTime",gMeterUpdateTime);
+	w.set<unsigned>("Meters" DOT "meterUpdateTime",gMeterUpdateTime);
 
-	gSettingsRegistry->setValue<bool>("Meters" DOT "Level" DOT "enabled",gLevelMetersEnabled);
-	gSettingsRegistry->setValue<unsigned>("Meters" DOT "Level" DOT "RMSWindowTime",gMeterRMSWindowTime);
-	gSettingsRegistry->setValue<unsigned>("Meters" DOT "Level" DOT "maxPeakFallDelayTime",gMaxPeakFallDelayTime);
-	gSettingsRegistry->setValue<double>("Meters" DOT "Level" DOT "maxPeakFallRate",gMaxPeakFallRate);
+	w.set<bool>("Meters" DOT "Level" DOT "enabled",gLevelMetersEnabled);
+	w.set<unsigned>("Meters" DOT "Level" DOT "RMSWindowTime",gMeterRMSWindowTime);
+	w.set<unsigned>("Meters" DOT "Level" DOT "maxPeakFallDelayTime",gMaxPeakFallDelayTime);
+	w.set<double>("Meters" DOT "Level" DOT "maxPeakFallRate",gMaxPeakFallRate);
 
-	gSettingsRegistry->setValue<bool>("Meters" DOT "StereoPhase" DOT "enabled",gStereoPhaseMetersEnabled);
-	gSettingsRegistry->setValue<unsigned>("Meters" DOT "StereoPhase" DOT "pointCount",gStereoPhaseMeterPointCount);
-	gSettingsRegistry->setValue<bool>("Meters" DOT "StereoPhase" DOT "unrotate",gStereoPhaseMeterUnrotate);
+	w.set<bool>("Meters" DOT "StereoPhase" DOT "enabled",gStereoPhaseMetersEnabled);
+	w.set<unsigned>("Meters" DOT "StereoPhase" DOT "pointCount",gStereoPhaseMeterPointCount);
+	w.set<bool>("Meters" DOT "StereoPhase" DOT "unrotate",gStereoPhaseMeterUnrotate);
 
-	gSettingsRegistry->setValue<bool>("Meters" DOT "Analyzer" DOT "enabled",gFrequencyAnalyzerEnabled);
-	gSettingsRegistry->setValue<unsigned>("Meters" DOT "Analyzer" DOT "peakFallDelayTime",gAnalyzerPeakFallDelayTime);
-	gSettingsRegistry->setValue<double>("Meters" DOT "Analyzer" DOT "peakFallRate",gAnalyzerPeakFallRate);
+	w.set<bool>("Meters" DOT "Analyzer" DOT "enabled",gFrequencyAnalyzerEnabled);
+	w.set<unsigned>("Meters" DOT "Analyzer" DOT "peakFallDelayTime",gAnalyzerPeakFallDelayTime);
+	w.set<double>("Meters" DOT "Analyzer" DOT "peakFallRate",gAnalyzerPeakFallRate);
 
-	gSettingsRegistry->setValue<int>("crossfadeEdges",(int)gCrossfadeEdges);
-	gSettingsRegistry->setValue<float>("crossfadeStartTime",gCrossfadeStartTime);
-	gSettingsRegistry->setValue<float>("crossfadeStopTime",gCrossfadeStopTime);
-	gSettingsRegistry->setValue<int>("crossfadeFadeMethod",(int)gCrossfadeFadeMethod);
+	w.set<int>("crossfadeEdges",(int)gCrossfadeEdges);
+	w.set<float>("crossfadeStartTime",gCrossfadeStartTime);
+	w.set<float>("crossfadeStopTime",gCrossfadeStopTime);
+	w.set<int>("crossfadeFadeMethod",(int)gCrossfadeFadeMethod);
 }
 

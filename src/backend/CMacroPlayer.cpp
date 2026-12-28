@@ -8,19 +8,19 @@
 #include "AFrontendHooks.h"
 #include "ASoundClipboard.h"
 
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 #include <TTempVarSetter.h>
 
 #include <algorithm>
 #include <map>
 using namespace std;
 
-const vector<string> CMacroPlayer::getMacroNames(const CNestedDataFile *macroStore)
+const vector<string> CMacroPlayer::getMacroNames(const CDataTree *macroStore)
 {
-	return macroStore->getValue<vector<string> >("MacroNames");
+	return macroStore->get<vector<string> >("MacroNames",{});
 }
 
-CMacroPlayer::CMacroPlayer(const CNestedDataFile *_macroStore,const string _macroName) :
+CMacroPlayer::CMacroPlayer(const CDataTree *_macroStore,const string _macroName) :
 	macroStore(_macroStore),
 	macroName(_macroName)
 {
@@ -44,18 +44,18 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 	try
 	{
 		// for each action in the macro
-		auto actionCount=macroStore->getValue<unsigned>(macroName DOT "actionCount");
+		auto actionCount=macroStore->get<unsigned>(macroName DOT "actionCount",{});
 		bool ret=true;
 		for(unsigned actionIndex=0;actionIndex<actionCount;actionIndex++)
 		{
 			const string key=macroName DOT "action"+istring(actionIndex,3,true);
 
 			// retrieve the action name (that must match one of the registered action names)
-			const auto actionName=macroStore->getValue<string>(key DOT "actionName");
+			const auto actionName=macroStore->get<string>(key DOT "actionName",{});
 
-			if(macroStore->keyExists(key DOT "activeSoundIndex"))
+			if(macroStore->exists(key DOT "activeSoundIndex"))
 			{
-				const auto activeSoundIndex=macroStore->getValue<size_t>(key DOT "activeSoundIndex");
+				const auto activeSoundIndex=macroStore->get<size_t>(key DOT "activeSoundIndex",{});
 				if(activeSoundIndex>=soundFileManager->getOpenedCount())
 				{ // index is out of range (could prompt for which sound to set to active at this point rather than bailing completely)
 					Error(_("At this point when the macro was recorded the selected sound was changed to position: ")+istring(activeSoundIndex+1)+"\n\n"+_("No audio file is loaded in this position now as the macro is being played back.\n\nThe macro playback is bailing."));
@@ -75,22 +75,22 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 			CLoadedSound *loadedSound=soundFileManager->getActive();
 
 			// set the start and stop positions according to how the macro says
-			if(loadedSound && macroStore->getValue<bool>(key DOT "selectionPositionsAreApplicable"))
+			if(loadedSound && macroStore->get<bool>(key DOT "selectionPositionsAreApplicable",{}))
 			{
 				sample_fpos_t startPosition=loadedSound->channel->getStartPosition();
 				sample_fpos_t stopPosition=loadedSound->channel->getStopPosition();
 				const sample_fpos_t audioLength=loadedSound->sound->getLength();
 
-				const sample_fpos_t recStartPosition=macroStore->getValue<sample_pos_t>(key DOT "positioning" DOT "startPosition");
-				const sample_fpos_t recStopPosition=macroStore->getValue<sample_pos_t>(key DOT "positioning" DOT "stopPosition");
-				const sample_fpos_t recAudioLength=macroStore->getValue<sample_pos_t>(key DOT "positioning" DOT "audioLength");
+				const sample_fpos_t recStartPosition=macroStore->get<sample_pos_t>(key DOT "positioning" DOT "startPosition",{});
+				const sample_fpos_t recStopPosition=macroStore->get<sample_pos_t>(key DOT "positioning" DOT "stopPosition",{});
+				const sample_fpos_t recAudioLength=macroStore->get<sample_pos_t>(key DOT "positioning" DOT "audioLength",{});
 				const sample_fpos_t recSelectionLength=recStopPosition-recStartPosition;
 
-				const AFrontendHooks::MacroActionParameters::SelectionPositioning recStartPosPositioning=(AFrontendHooks::MacroActionParameters::SelectionPositioning)macroStore->getValue<unsigned>(key DOT "positioning" DOT "startPosPositioning");
-				const AFrontendHooks::MacroActionParameters::SelectionPositioning recStopPosPositioning=(AFrontendHooks::MacroActionParameters::SelectionPositioning)macroStore->getValue<unsigned>(key DOT "positioning" DOT "stopPosPositioning");
+				const AFrontendHooks::MacroActionParameters::SelectionPositioning recStartPosPositioning=(AFrontendHooks::MacroActionParameters::SelectionPositioning)macroStore->get<unsigned>(key DOT "positioning" DOT "startPosPositioning",{});
+				const AFrontendHooks::MacroActionParameters::SelectionPositioning recStopPosPositioning=(AFrontendHooks::MacroActionParameters::SelectionPositioning)macroStore->get<unsigned>(key DOT "positioning" DOT "stopPosPositioning",{});
 
-				const auto recStartPosCueName=macroStore->getValue<string>(key DOT "positioning" DOT "startPosCueName");
-				const auto recStopPosCueName=macroStore->getValue<string>(key DOT "positioning" DOT "stopPosCueName");
+				const auto recStartPosCueName=macroStore->get<string>(key DOT "positioning" DOT "startPosCueName",{});
+				const auto recStopPosCueName=macroStore->get<string>(key DOT "positioning" DOT "stopPosCueName",{});
 
 				size_t cueIndex;
 				switch(recStartPosPositioning)
@@ -180,11 +180,11 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 			
 			// retrieve the parameters for doing the action
 			CActionParameters actionParameters(soundFileManager);
-			actionParameters.readFromFile(macroStore,key DOT "parameters");
+			actionParameters.copyFrom(*macroStore,key DOT "parameters");
 
 			// perhaps see if the user wants to use the action parameters stored in the macro or not
 			bool actionParametersFilledOut=true;
-			if(macroStore->getValue<bool>(key DOT "askToPromptForActionParametersAtPlayback") && actionFactory->hasDialog())
+			if(macroStore->get<bool>(key DOT "askToPromptForActionParametersAtPlayback",{}) && actionFactory->hasDialog())
 			{
 				if(Question(_("Action: ")+actionName+"\n\n"+_("This action in the macro was marked to ask this question when the macro was recorded.\n\nWould you like to use choose new action parameters now, overriding the ones chosen when the macro was recorded?"),yesnoQues)==yesAns)
 					actionParametersFilledOut=false;
@@ -192,7 +192,7 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 
 			// set the clipboard to the same one as when the macro was recorded
 			{
-				const auto clipboardDesc=macroStore->getValue<string>(key DOT "selectedClipboardDescription");
+				const auto clipboardDesc=macroStore->get<string>(key DOT "selectedClipboardDescription",{});
 				if(clipboardDesc!="")
 				{
 					bool found=false;
@@ -211,10 +211,10 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 			}
 
 			// backup and temporarily set the crossfade settings
-			TTempVarSetter<CrossfadeEdgesTypes> t1(gCrossfadeEdges, (CrossfadeEdgesTypes)macroStore->getValue<unsigned>(key DOT "positioning" DOT "crossfadeEdges") );
-			TTempVarSetter<float> t2(gCrossfadeStartTime, macroStore->getValue<float>(key DOT "positioning" DOT "crossfadeStartTime") );
-			TTempVarSetter<float> t3(gCrossfadeStopTime, macroStore->getValue<float>(key DOT "positioning" DOT "crossfadeStopTime") );
-			TTempVarSetter<CrossfadeFadeMethods> t4(gCrossfadeFadeMethod, (CrossfadeFadeMethods)macroStore->getValue<unsigned>(key DOT "positioning" DOT "crossfadeFadeMethod") );
+			TTempVarSetter<CrossfadeEdgesTypes> t1(gCrossfadeEdges, (CrossfadeEdgesTypes)macroStore->get<unsigned>(key DOT "positioning" DOT "crossfadeEdges",{}) );
+			TTempVarSetter<float> t2(gCrossfadeStartTime, macroStore->get<float>(key DOT "positioning" DOT "crossfadeStartTime",{}) );
+			TTempVarSetter<float> t3(gCrossfadeStopTime, macroStore->get<float>(key DOT "positioning" DOT "crossfadeStopTime",{}) );
+			TTempVarSetter<CrossfadeFadeMethods> t4(gCrossfadeFadeMethod, (CrossfadeFadeMethods)macroStore->get<unsigned>(key DOT "positioning" DOT "crossfadeFadeMethod",{}) );
 
 			bool wentOntoUndoStack=false; /*??? this value isn't really necessary.. I could just see if the stack's size changed and assume from that*/
 
@@ -263,8 +263,8 @@ void CMacroPlayer::addRanMacroActions(const map<CLoadedSound *,unsigned> &action
 		if(actionCount>1)
 		{ // "run" a CRanMacroAction on the sound so that undo will prompt for undoing all the macro's actions or just one
 			CActionParameters actionParameters(soundFileManager);
-			actionParameters.setValue<string>("Macro Name",_macroName);
-			actionParameters.setValue<unsigned>("ActionCount",actionCount);
+			actionParameters.set<string>("Macro Name",_macroName);
+			actionParameters.set<unsigned>("ActionCount",actionCount);
 			
 			ranMacroActionFactory.performAction(loaded,&actionParameters,true);
 		}

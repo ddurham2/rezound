@@ -50,17 +50,17 @@ bool CueDialog::show(CActionSound *actionSound,CActionParameters *actionParamete
 {
 	m_actionSound=actionSound;
 
-	m_cueName->setText(QString::fromStdString(actionParameters->getValue<string>("name")));
-	m_cueTime->setText(QString::fromStdString(actionSound->sound->getTimePosition(actionParameters->getValue<sample_pos_t>("position"),5,false)));
-	m_isAnchored->setChecked(actionParameters->getValue<bool>("isAnchored"));
+	m_cueName->setText(QString::fromStdString(actionParameters->require<string>("name")));
+	m_cueTime->setText(QString::fromStdString(actionSound->sound->getTimePosition(actionParameters->require<sample_pos_t>("position"),5,false)));
+	m_isAnchored->setChecked(actionParameters->require<bool>("isAnchored"));
 	m_cueName->setFocus();
 	m_cueName->selectAll();
 
 	if(exec())
 	{
-		actionParameters->setValue<string>("name",m_cueNameValue);
-		actionParameters->setValue<sample_pos_t>("position",m_cueTimeValue);
-		actionParameters->setValue<bool>("isAnchored",m_isAnchoredValue);
+		actionParameters->set<string>("name",m_cueNameValue);
+		actionParameters->set<sample_pos_t>("position",m_cueTimeValue);
+		actionParameters->set<bool>("isAnchored",m_isAnchoredValue);
 		return true;
 	}
 	return false;

@@ -235,12 +235,12 @@ add_library(backend STATIC
 	unit_conv.h
 )
 
-target_link_libraries(backend misc PoolFile)
+target_link_libraries(backend misc deprecated PoolFile)
 
 
 
 # audio I/O method
-message("Tests for methods to use for audio I/O will follow below.  The method actually used will be determined at run-time depending on the order of the values in the ~/.rezound/registry.dat file in AudioOutput(or Input)Methods and will depend on which method first initializes successfully.  Alternatively, there is an --audio-method=... flag to the rezound binary to choose which method to try first.  See 'rezound --help' for more information.")
+message("Tests for methods to use for audio I/O will follow below.  The method actually used will be determined at run-time depending on the order of the values in the ~/.config/rezound/registry.json file in AudioOutput(or Input)Methods and will depend on which method first initializes successfully.  Alternatively, there is an --audio-method=... flag to the rezound binary to choose which method to try first.  See 'rezound --help' for more information.")
 
 if (ENABLE_OSS OR NOT DEFINED ENABLE_OSS)
 	check_include_file(sys/soundcard.h HAVE_SOUNDCARD_H)

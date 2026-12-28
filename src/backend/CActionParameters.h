@@ -36,10 +36,10 @@ class CActionParameters;
 #include "CGraphParamValueNode.h"
 
 class ASoundFileManager;
-#include <CNestedDataFile/CNestedDataFile.h>
+#include <config/CDataTree.h>
 
 
-class CActionParameters : public CNestedDataFile
+class CActionParameters : public CDataTree
 {
 public:
 	CActionParameters(ASoundFileManager *soundFileManager);

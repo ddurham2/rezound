@@ -37,7 +37,7 @@ class QScrollArea;
 class QTimer;
 class QSlider;
 
-class CNestedDataFile;
+class CDataTree;
 class CLoadedSound;
 class CSound;
 
@@ -65,8 +65,8 @@ public:
 	const CPluginMapping getValue() const;
 	//void setValue(const CPluginMapping &value) const;
 
-	void readFromFile(const string &prefix,CNestedDataFile *f);
-	void writeToFile(const string &prefix,CNestedDataFile *f) const;
+	void readFromFile(const string &prefix,const CDataTree *f);
+	void writeToFile(const string &prefix,CDataTree *f) const;
 
 
 	void drawCanvas(QPaintEvent *e);
