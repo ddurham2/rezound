@@ -38,6 +38,7 @@ public:
 	VoxOpenParametersDialog(QWidget *mainWindow);
 	~VoxOpenParametersDialog() override{}
 
+	using ActionParamDialog::show; // this overload is in addition to the inherited one
 	bool show(AFrontendHooks::VoxParameters &parameters);
 
 private:

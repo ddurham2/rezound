@@ -37,6 +37,7 @@ public:
 	RezSaveParametersDialog(QWidget *mainWindow);
 	~RezSaveParametersDialog() override{}
 
+	using ActionParamDialog::show; // this overload is in addition to the inherited one
 	bool show(AFrontendHooks::RezSaveParameters &parameters);
 
 private:

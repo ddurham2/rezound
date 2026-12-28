@@ -40,6 +40,7 @@ public:
 	~SaveOptionsDialog() override{}
 
 	// options holds the values to show on entry and the user's choices on return
+	using ActionParamDialog::show; // this overload is in addition to the inherited one
 	bool show(SaveOptions &options);
 
 private:
