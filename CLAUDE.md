@@ -31,7 +31,7 @@ make -j$(nproc)
 
 ## Tests
 
-There are two GoogleTest suites. CMake downloads googletest with FetchContent at configure time (`src/PoolFile/test` makes it available, and `src/backend/test` reuses it).
+There are two GoogleTest suites. CMake downloads googletest with FetchContent at configure time (`src/PoolFile/test` makes it available, and `src/backend/test` reuses it). It is pinned to a commit archive and checked with `URL_HASH`; to update it, change both (`git ls-remote https://github.com/google/googletest refs/tags/<tag>` gives the commit).
 
 - `src/PoolFile/test/test_poolfile.cpp`: CPoolFile basics.
 - `src/backend/test/test_backend.cpp`: builds real `CSound`s in a temporary work directory and runs actions on them directly. It checks that undo restores audio exactly and that peak chunks match the audio after edits and undo. Its stress test, `edit_and_undo_while_playing`, plays the sound through `TestSoundPlayer` (an `ASoundPlayer` with no device whose thread calls `mixSoundPlayerChannels()` like a device would) while repeatedly running and undoing actions; a watchdog aborts with `DEADLOCK` if a step stalls for 20 seconds. Set `REZOUND_STRESS_ITERATIONS` (default 200) for longer runs.

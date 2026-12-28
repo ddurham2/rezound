@@ -7,7 +7,9 @@ if (POLICY CMP0135) # give extracted files the time of extraction; CMake 3.24+ w
 endif()
 FetchContent_Declare(
   googletest
-  URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
+  # v1.17.0, pinned by commit and checked by hash so the download can't change under us
+  URL https://github.com/google/googletest/archive/52eb8108c5bdec04579160ae17225d66034bd723.zip
+  URL_HASH SHA256=9a56a54ae784394ff664cd55e8f4c9a03b503ebf0cb99576321c78ab3d87ca84
 )
 
 # For Windows: Prevent overriding the parent project's compiler/linker settings
