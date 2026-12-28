@@ -2143,10 +2143,10 @@ void CPoolFile::invalidateCachedBlock(RCachedBlock *cachedBlock)
 	}
 	else
 	{
-		auto i=activeCachedBlocks.find(cachedBlock);
-		if(i!=activeCachedBlocks.end())
+		auto active_i=activeCachedBlocks.find(cachedBlock);
+		if(active_i!=activeCachedBlocks.end())
 		{
-			activeCachedBlocks.erase(i);
+			activeCachedBlocks.erase(active_i);
 			printf("I think a mem-leak just occurred!\n");
 			if(find(unusedCachedBlocks.begin(),unusedCachedBlocks.end(),cachedBlock)==unusedCachedBlocks.end()
 			&& find(unreferencedCachedBlocks.begin(),unreferencedCachedBlocks.end(),cachedBlock)==unreferencedCachedBlocks.end())
@@ -2543,8 +2543,8 @@ dprintf("partial_free: case 3\n");
 			else
 			{ // (case 4) create a new left-most hole
 dprintf("partial_free: case 4\n");
-				auto holes_i=holes.insert(holes.begin(),make_pair(addr,newHoleSize));
-				holeSizeIndex.insert(make_pair(newHoleSize,holes_i));
+				auto newHole_i=holes.insert(holes.begin(),make_pair(addr,newHoleSize));
+				holeSizeIndex.insert(make_pair(newHoleSize,newHole_i));
 			}
 		}
 	}

@@ -201,10 +201,10 @@ void ASoundRecorder::onData(sample_t *samples,const size_t _sampleFramesRecorded
 		if(DCOffsetCompensation[i]!=0)
 		{
 			sample_t *_samples=samples+i;
-			const mix_sample_t DCOffsetCompensation=this->DCOffsetCompensation[i];
+			const mix_sample_t compensation=this->DCOffsetCompensation[i];
 			for(size_t t=0;t<sampleFramesRecorded;t++)
 			{
-				*_samples=ClipSample(*_samples+DCOffsetCompensation);
+				*_samples=ClipSample(*_samples+compensation);
 				_samples+=channelCount;
 			}
 		}
@@ -237,10 +237,10 @@ void ASoundRecorder::onData(sample_t *samples,const size_t _sampleFramesRecorded
 	for(unsigned i=0;i<channelCount;i++)
 	{
 		const sample_t *_samples=samples+i;
-		double &DCOffsetSum=this->DCOffsetSum[i];
+		double &offsetSum=this->DCOffsetSum[i];
 		for(size_t t=0;t<sampleFramesRecorded;t++)
 		{
-			DCOffsetSum+=*_samples;
+			offsetSum+=*_samples;
 			// next sample in interleaved format
 			_samples+=channelCount;
 		}

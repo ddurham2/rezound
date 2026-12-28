@@ -385,11 +385,11 @@ for(int t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 	
 	for(size_t t=0;t<bandLowerIndexes.size();t++)
 	{
-		const size_t l=bandLowerIndexes[t];
-		const size_t u=bandUpperIndexes[t];
+		const size_t lower=bandLowerIndexes[t];
+		const size_t upper=bandUpperIndexes[t];
 
 		float sum=0;
-		for(size_t i=l;i<u;i++)
+		for(size_t i=lower;i<upper;i++)
 		{
 			const fftw_real re=data[i];
 			const fftw_real im= (i==ASP_ANALYSIS_BUFFER_SIZE/2) ? 0 : data[ASP_ANALYSIS_BUFFER_SIZE-i];
@@ -402,7 +402,7 @@ for(int t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
 			if(sum<power)
 				sum=power;
 		}
-		//sum/=(u-l);
+		//sum/=(upper-lower);
 		//sum=sqrt(sum);
 		//v.push_back(sum);
 		

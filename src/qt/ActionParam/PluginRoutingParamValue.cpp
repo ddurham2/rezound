@@ -1060,9 +1060,9 @@ void PluginRoutingParamValue::newSource(CLoadedSound *loaded,size_t soundFileMan
 
 			source->layout()->addWidget(w);
 	
-			QLabel *label=new QLabel(_("Use"));
-			label->setFont(textFont);
-			w->layout()->addWidget(label);
+			QLabel *useLabel=new QLabel(_("Use"));
+			useLabel->setFont(textFont);
+			w->layout()->addWidget(useLabel);
 
 			QComboBox *c=new QComboBox;
 				// these have to maintain the order in CPluginMapping::RInputDesc::WhenDataRunsOut because the index ends up being the value of that enum
@@ -1095,10 +1095,10 @@ void PluginRoutingParamValue::newSource(CLoadedSound *loaded,size_t soundFileMan
 			nodeParent->layout()->addWidget(wdroControl);
 
 
-			QLabel *label=new QLabel(istring(i+1).c_str()/*,FOXIcons->plugin_wave,JUSTIFY_RIGHT|ICON_BEFORE_TEXT | LAYOUT_FILL_X*/); // ??? need text and icon
-			//label->setTarget(this);
-			//label->setSelector(ID_SOURCE_CHANNEL);
-			nodeParent->layout()->addWidget(label);
+			QLabel *channelLabel=new QLabel(istring(i+1).c_str()/*,FOXIcons->plugin_wave,JUSTIFY_RIGHT|ICON_BEFORE_TEXT | LAYOUT_FILL_X*/); // ??? need text and icon
+			//channelLabel->setTarget(this);
+			//channelLabel->setSelector(ID_SOURCE_CHANNEL);
+			nodeParent->layout()->addWidget(channelLabel);
 
 
 			N_source.nodes.push_back(REntity::RNode(&N_source,nodeParent,REntity::RNode::tOutput));
@@ -1773,13 +1773,13 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 				N_sources[N_sources.size()-1].howMuch->setCurrentIndex(f->getValue<int>(source_key DOT "howMuch"));
 
 			// set wdro (when data runs out)
-			for(size_t t=0;t<nodeCount;t++)
+			for(size_t i=0;i<nodeCount;i++)
 			{
-				if(t>=N_sources[N_sources.size()-1].nodes.size())
+				if(i>=N_sources[N_sources.size()-1].nodes.size())
 					break;
-				const int wdro=f->getValue<int>(source_key DOT "wdro"+istring(t));
-				if(wdro<N_sources[N_sources.size()-1].nodes[t].u.source.wdro->count())
-					N_sources[N_sources.size()-1].nodes[t].u.source.wdro->setCurrentIndex(wdro);
+				const int wdro=f->getValue<int>(source_key DOT "wdro"+istring(i));
+				if(wdro<N_sources[N_sources.size()-1].nodes[i].u.source.wdro->count())
+					N_sources[N_sources.size()-1].nodes[i].u.source.wdro->setCurrentIndex(wdro);
 			}
 		}
 	}
@@ -1807,19 +1807,19 @@ void PluginRoutingParamValue::readFromFile(const string &prefix,CNestedDataFile 
 	const size_t connectionCount=f->getValue<size_t>(connections_key DOT "connectionCount");
 	for(size_t t=0;t<connectionCount;t++)
 	{
-		const string key=connections_key DOT "c"+istring(t);
+		const string connection_key=connections_key DOT "c"+istring(t);
 
-		const float gain=f->getValue<float>(key DOT "gain");
+		const float gain=f->getValue<float>(connection_key DOT "gain");
 
 		RNodeDesc src;
-		src.family=(RNodeDesc::Families)f->getValue<int>(key DOT "srcFamily");
-		src.entityIndex=f->getValue<size_t>(key DOT "srcEntity");
-		src.nodeIndex=f->getValue<size_t>(key DOT "srcNode");
+		src.family=(RNodeDesc::Families)f->getValue<int>(connection_key DOT "srcFamily");
+		src.entityIndex=f->getValue<size_t>(connection_key DOT "srcEntity");
+		src.nodeIndex=f->getValue<size_t>(connection_key DOT "srcNode");
 
 		RNodeDesc dest;
-		dest.family=(RNodeDesc::Families)f->getValue<int>(key DOT "destFamily");
-		dest.entityIndex=f->getValue<size_t>(key DOT "destEntity");
-		dest.nodeIndex=f->getValue<size_t>(key DOT "destNode");
+		dest.family=(RNodeDesc::Families)f->getValue<int>(connection_key DOT "destFamily");
+		dest.entityIndex=f->getValue<size_t>(connection_key DOT "destEntity");
+		dest.nodeIndex=f->getValue<size_t>(connection_key DOT "destNode");
 
 		if(isValidConnection(src,dest))
 		{ // nodes exist, connection would be valid, so connect
@@ -1875,16 +1875,16 @@ void PluginRoutingParamValue::writeToFile(const string &prefix,CNestedDataFile *
 	f->setValue<size_t>(connections_key DOT "connectionCount",connections.size());
 	for(size_t t=0;t<connections.size();t++)
 	{
-		const string key=connections_key DOT "c"+istring(t);
-		f->setValue<float>(key DOT "gain",connections[t].gain);
+		const string connection_key=connections_key DOT "c"+istring(t);
+		f->setValue<float>(connection_key DOT "gain",connections[t].gain);
 
-		f->setValue<int>(key DOT "srcFamily",connections[t].src.family);
-		f->setValue<size_t>(key DOT "srcEntity",connections[t].src.entityIndex);
-		f->setValue<size_t>(key DOT "srcNode",connections[t].src.nodeIndex);
+		f->setValue<int>(connection_key DOT "srcFamily",connections[t].src.family);
+		f->setValue<size_t>(connection_key DOT "srcEntity",connections[t].src.entityIndex);
+		f->setValue<size_t>(connection_key DOT "srcNode",connections[t].src.nodeIndex);
 
-		f->setValue<int>(key DOT "destFamily",connections[t].dest.family);
-		f->setValue<size_t>(key DOT "destEntity",connections[t].dest.entityIndex);
-		f->setValue<size_t>(key DOT "destNode",connections[t].dest.nodeIndex);
+		f->setValue<int>(connection_key DOT "destFamily",connections[t].dest.family);
+		f->setValue<size_t>(connection_key DOT "destEntity",connections[t].dest.entityIndex);
+		f->setValue<size_t>(connection_key DOT "destNode",connections[t].dest.nodeIndex);
 	}
 }
 

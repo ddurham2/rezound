@@ -533,10 +533,10 @@ void CNestedDataFile::CVariant::asString(string &acc,int indent,const string &_n
 
 		// write non scopes first (just to look nicer)
 		bool more=false;
-		for(const auto &[name,value] : members)
+		for(const auto &[memberName,value] : members)
 		{
 			if(value.type!=ktScope)
-				value.asString(acc,indent+1,name);
+				value.asString(acc,indent+1,memberName);
 			else
 				more=true;
 		}
@@ -544,10 +544,10 @@ void CNestedDataFile::CVariant::asString(string &acc,int indent,const string &_n
 			acc+='\n';
 
 		// write scopes after non-scopes
-		for(const auto &[name,value] : members)
+		for(const auto &[memberName,value] : members)
 		{
 			if(value.type==ktScope)
-				value.asString(acc,indent+1,name);
+				value.asString(acc,indent+1,memberName);
 		}
 
 		if(indent>=0) // not root scope

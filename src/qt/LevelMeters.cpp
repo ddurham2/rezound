@@ -526,25 +526,25 @@ void LevelMeters::initialize(unsigned channelCount,bool justCleanup)
 		// add a balance meter for every 2 level meters
 		if((t%2)==1)
 		{
-			QLabel *l;
+			QLabel *label;
 			QWidget *c=new QWidget(frame);
 			c->setLayout(new QHBoxLayout);
 			c->layout()->setContentsMargins(0,0,0,0);
 			c->layout()->setSpacing(2);
 
-			l=new QLabel(c);
-			l->setPalette(palette());
-			l->setText("-1.0");
-			c->layout()->addWidget(l);
+			label=new QLabel(c);
+			label->setPalette(palette());
+			label->setText("-1.0");
+			c->layout()->addWidget(label);
 
             BalanceMeter *bm=new BalanceMeter(c,m_levelMeters[t-1],m_levelMeters[t]);
 			m_balanceMeters.push_back(bm);
 			c->layout()->addWidget(bm);
 
-			l=new QLabel(c);
-			l->setPalette(palette());
-			l->setText("+1.0");
-			c->layout()->addWidget(l);
+			label=new QLabel(c);
+			label->setPalette(palette());
+			label->setText("+1.0");
+			c->layout()->addWidget(label);
 
 			gridLayout->addWidget(c,row,0);
 

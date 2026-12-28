@@ -1801,9 +1801,9 @@ void CSound::saveMetaInfo()
 		poolFile.clearPool(metaInfoPoolID);
 		poolFile.setPoolAlignment(metaInfoPoolID,sizeof(RFormatInfo));
 
-		CFormatInfoPoolAccesser b=poolFile.getPoolAccesser<RFormatInfo>(metaInfoPoolID);
-		b.append(1);
-		b[0]=r;
+		CFormatInfoPoolAccesser newInfo=poolFile.getPoolAccesser<RFormatInfo>(metaInfoPoolID);
+		newInfo.append(1);
+		newInfo[0]=r;
 	}
 
 	// really slows things down especially for recording 

@@ -262,11 +262,11 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 						}
 						else if(inputMapping[t][i].wdro==CPluginMapping::RInputDesc::wdroLoop)
 						{ // looping
-							const sample_pos_t start=srcStartPositions[t][i];
-							const sample_pos_t stop=srcStopPositions[t][i];
+							const sample_pos_t loopStart=srcStartPositions[t][i];
+							const sample_pos_t loopStop=srcStopPositions[t][i];
 							while(k<amount)
 							{
-								int l=min((sample_pos_t)amount-(sample_pos_t)k,(stop-srcPos)+1);
+								int l=min((sample_pos_t)amount-(sample_pos_t)k,(loopStop-srcPos)+1);
 
 								if(i==0)
 								{
@@ -280,8 +280,8 @@ bool CLADSPAAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 								}
 
 
-								if(srcPos>stop)
-									srcPos=start;
+								if(srcPos>loopStop)
+									srcPos=loopStart;
 							}
 						}
 						else

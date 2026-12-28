@@ -281,7 +281,7 @@ TEST_P(FormatRoundTrip, AudioCuesAndNotes)
 }
 
 INSTANTIATE_TEST_SUITE_P(Formats,FormatRoundTrip,::testing::Values("wav","aiff","au","flac","ogg","opus","mp3","m4a","mka","wv","sf"),
-	[](const ::testing::TestParamInfo<const char *> &info){ return string(info.param); });
+	[](const ::testing::TestParamInfo<const char *> &testInfo){ return string(testInfo.param); });
 
 TEST_F(TranslatorTest, SavingARangeKeepsOnlyItsCuesRelativeToItsStart)
 {
@@ -371,8 +371,8 @@ TEST_P(RezRoundTrip, AudioCuesAndNotes)
 }
 
 INSTANTIATE_TEST_SUITE_P(Encodings,RezRoundTrip,::testing::Values(aetPCMSigned16BitInteger,aetPCM32BitFloat,aetPCMSigned8BitInteger,aetPCMSigned24BitInteger,aetPCMSigned32BitInteger),
-	[](const ::testing::TestParamInfo<AudioEncodingTypes> &info){
-		switch(info.param)
+	[](const ::testing::TestParamInfo<AudioEncodingTypes> &testInfo){
+		switch(testInfo.param)
 		{
 		case aetPCMSigned16BitInteger: return string("int16");
 		case aetPCM32BitFloat: return string("float");
