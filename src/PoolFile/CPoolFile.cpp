@@ -2730,7 +2730,7 @@ void CPoolFile::CPhysicalAddressSpaceManager::join_blocks(p_addr_t addr1,p_addr_
 		throw runtime_error(string(__func__)+" -- addr1 and addr2 are not adjacent");
 }
 
-void CPoolFile::CPhysicalAddressSpaceManager::buildFromSAT(const vector<vector<RLogicalBlock> > &SAT)
+void CPoolFile::CPhysicalAddressSpaceManager::buildFromSAT(const vector<vector<RLogicalBlock> > &logicalBlocks)
 {
 	lastAllocAppended=false;
 	alloced.clear();
@@ -2738,11 +2738,11 @@ void CPoolFile::CPhysicalAddressSpaceManager::buildFromSAT(const vector<vector<R
 	holeSizeIndex.clear();
 
 	// create list of just alloced stuff
-	for(size_t x=0;x<SAT.size();x++)
+	for(size_t x=0;x<logicalBlocks.size();x++)
 	{
-		for(size_t y=0;y<SAT[x].size();y++)
+		for(size_t y=0;y<logicalBlocks[x].size();y++)
 		{
-			alloced.insert(make_pair(SAT[x][y].physicalStart,SAT[x][y].size));
+			alloced.insert(make_pair(logicalBlocks[x][y].physicalStart,logicalBlocks[x][y].size));
 		}
 	}
 

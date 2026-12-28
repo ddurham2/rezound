@@ -23,7 +23,6 @@ private:
 	CLFODescription LFODescription;
 	float time;
 
-	sample_pos_t origTotalLength;
 
 };
 

@@ -339,7 +339,7 @@ private:
 			// together, making only addr1 an allocated block of a now larger size
 		void join_blocks(p_addr_t addr1,p_addr_t addr2);
 
-		void buildFromSAT(const vector<vector<RLogicalBlock> > &SAT);
+		void buildFromSAT(const vector<vector<RLogicalBlock> > &logicalBlocks);
 
 		void make_file_smallest();
 

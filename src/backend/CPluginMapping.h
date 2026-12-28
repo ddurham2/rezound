@@ -88,18 +88,6 @@ public:
 		{
 		}
 
-		// default is fine: RInputDesc(const RInputDesc &src) (??? not if I make something a string though)
-
-		RInputDesc &operator=(const RInputDesc &rhs)
-		{
-			soundFileManagerIndex=rhs.soundFileManagerIndex;
-			channel=rhs.channel;
-			wdro=rhs.wdro;
-			howMuch=rhs.howMuch;
-			gain=rhs.gain;
-			return *this;
-		}
-
 		void writeToFile(CNestedDataFile *f,const string key) const;
 		void readFromFile(const CNestedDataFile *f,const string key);
 	};

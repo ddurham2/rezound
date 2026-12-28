@@ -49,7 +49,7 @@ template <class pool_element_t> TStaticPoolAccesser<pool_element_t>::~TStaticPoo
 	// CPoolAccesserBase unregisters from the pool file
 }
 
-template <class pool_element_t> TStaticPoolAccesser<pool_element_t> &TStaticPoolAccesser<pool_element_t>::operator=(const TStaticPoolAccesser<pool_element_t> &rhs)
+template <class pool_element_t> TStaticPoolAccesser<pool_element_t> &TStaticPoolAccesser<pool_element_t>::operator=(const TStaticPoolAccesser<pool_element_t> &/*rhs*/)
 {
 	throw(runtime_error(string(__func__)+" -- it is invalid to assign TStaticPoolAccesser<pool_element_t> objects; the copy constructor must be used"));
 }

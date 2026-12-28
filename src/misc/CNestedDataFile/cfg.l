@@ -79,7 +79,7 @@ string currentFilename;
 %option prefix="cfg_"
 %option never-interactive
 %option stack
-%option nounput noyy_top_state
+%option noinput nounput noyy_top_state
 
 %x COMMENT
 
