@@ -39,8 +39,6 @@ public:
 	void initialize(CSound *sound) override;
 	void deinitialize() override;
 
-	void redo();
-
 private:
 	PaStream *stream;
 	bool initialized;

@@ -42,8 +42,6 @@ public:
 	void initialize(CSound *sound) override;
 	void deinitialize() override;
 
-	void redo();
-
 private:
 	bool initialized;
 	snd_pcm_t *capture_handle;

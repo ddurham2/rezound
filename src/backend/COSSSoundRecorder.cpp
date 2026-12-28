@@ -227,73 +227,8 @@ void COSSSoundRecorder::deinitialize()
 	}
 }
 
-void COSSSoundRecorder::redo()
-{
-/* 
-	   When recording, if the user hits redo, there may be 
-	recorded buffers within OSS that we haven't read yet, 
-	so we need to flush them.
-	   I do this by setting the file descripter to 
-	non-blocking and then attempt read 1+the number of 
-	fragments waiting to be read and protect the reads with 
-	a mutex so the recording thread won't read and send the 
-	data to the derivation
-*/
-
-/*
-	*** However, I would have expected that this code was necessary, 
-	but in many test records (without this code) I never found it to 
-	be a problem, so I'm not going to enable the code which should 
-	prevent the problem until I see it as a problem.  Mainly because 
-	I can't test that it's doing what its supposed to do.  Maybe it 
-	would show up as a problem on a sound card driver which would 
-	buffer more than 64k, because that's all the emu10k1 drivers will 
-	buffer.  Or perhaps I could test the recording under a heavily 
-	loaded machine where the recording thread wouldn't be able to get
-	around to reading as readily.
-
-	redoMutex.lock();
-	try
-	{
-*/
-		ASoundRecorder::redo();
-/*
-
-		// I want to clear out the buffers already recorded that I haven't read yet
-		fcntl(audio_fd,F_SETFL,O_NONBLOCK);
-
-		audio_buf_info info;
-		if(ioctl(audio_fd, SNDCTL_DSP_GETISPACE, &info)==-1)
-		{
-			close(audio_fd);
-			throw(runtime_error(string(__func__)+" -- error getting the buffering parameters -- "+strerror(errno)));
-		}
-		printf("OSS record: info.fragments: %d\n",info.fragments);
-
-		sample_t buffer[BUFFER_SIZE_BYTES/sizeof(sample_t)]; 
-		for(int t=0;t<info.fragments+1;t++)
-			read(audio_fd,buffer,BUFFER_SIZE_BYTES);
-
-		int f=fcntl(audio_fd,F_GETFL);
-		f&=~O_NONBLOCK;
-		fcntl(audio_fd,F_SETFL,f);
-
-		redoMutex.unlock();
-	}
-	catch(...)
-	{
-		redoMutex.unlock();
-		throw;
-	}
-
-*/
-}
-
 void COSSSoundRecorder::threadWork(std::stop_token stop)
 {
-/*
-	bool redoMutexLocked=false;
-*/
 	try
 	{
 		const int bits=16; // ??? this needs to be passed in as how it was initialized! and there needs to be a choice of recording mode
@@ -303,11 +238,6 @@ void COSSSoundRecorder::threadWork(std::stop_token stop)
 
 		while(!stop.stop_requested())
 		{
-/*
-			redoMutex.lock();
-			redoMutexLocked=true;
-*/
-
 			int len,err;
 
 			if((len=read(audio_fd,read_buffer,BUFFER_SIZE_BYTES))!=BUFFER_SIZE_BYTES)
@@ -343,27 +273,15 @@ void COSSSoundRecorder::threadWork(std::stop_token stop)
 			}
 			// else wait a few milliseconds?
 
-/*
-			redoMutexLocked=false;
-			redoMutex.unlock();
-*/
 		}
 	}
 	catch(exception &e)
 	{
-/*
-		if(redoMutexLocked)
-			redoMutex.unlock();
-*/
 		fprintf(stderr,"exception caught in record thread: %s\n",e.what());
 
 	}
 	catch(...)
 	{
-/*
-		if(redoMutexLocked)
-			redoMutex.unlock();
-*/
 		fprintf(stderr,"unknown exception caught in record thread\n");
 
 	}

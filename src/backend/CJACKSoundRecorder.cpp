@@ -151,12 +151,6 @@ void CJACKSoundRecorder::deinitialize()
 	ASoundRecorder::deinitialize();
 }
 
-void CJACKSoundRecorder::redo()
-{
-	// ??? clear JACK's recording buffers if possible/necessary?
-	ASoundRecorder::redo();
-}
-
 int CJACKSoundRecorder::processAudio(jack_nframes_t nframes,void *arg)
 {
 	auto *that=(CJACKSoundRecorder *)arg;
