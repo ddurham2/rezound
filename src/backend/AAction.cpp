@@ -212,7 +212,7 @@ AAction::AAction(const AActionFactory *_factory,const CActionSound *_actionSound
 
 	factory(_factory),
 
-	actionSound(_actionSound ? new CActionSound(*_actionSound) : nullptr),
+	origActionSound(_actionSound ? new CActionSound(*_actionSound) : nullptr),
 	willResize(false),
 	done(false),
 	oldSelectStart(NIL_SAMPLE_POS),
@@ -244,9 +244,9 @@ AAction::~AAction()
 	// Removing the temp pools changes the structure of the sound's pool file, so it needs the
 	// exclusive lock; otherwise playback, which reads under a shared lock, races with it.
 	// Actions are destroyed with no lock held (e.g. right after being undone).
-	if(actionSound.get() && (tempAudioPoolKey!=-1 || tempAudioPoolKey2!=-1 || tempCrossfadePoolKeyStart!=-1 || tempCrossfadePoolKeyStop!=-1))
+	if(origActionSound.get() && (tempAudioPoolKey!=-1 || tempAudioPoolKey2!=-1 || tempCrossfadePoolKeyStart!=-1 || tempCrossfadePoolKeyStop!=-1))
 	{
-		CSoundLocker sl(actionSound->sound,true);
+		CSoundLocker sl(origActionSound->sound,true);
 		freeAllTempPools();
 	}
 }
@@ -274,25 +274,25 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 
 	if(factory->requiresALoadedSound && !doingAMacro)
 	{
-		origIsModified=actionSound->sound->isModified();
-		actionSound->sound->setIsModified(actionSound->sound->isModified() || doesWarrantSaving());
+		origIsModified=origActionSound->sound->isModified();
+		origActionSound->sound->setIsModified(origActionSound->sound->isModified() || doesWarrantSaving());
 
 		willResize=_willResize;
 
 		// even though the AAction derived class might not resize the sound, we will if crossfading is to be done
-		willResize|= (actionSound->doCrossfadeEdges!=cetNone && crossfadeEdgesIsApplicable);
+		willResize|= (origActionSound->doCrossfadeEdges!=cetNone && crossfadeEdgesIsApplicable);
 
 		doActionRecursionCount++;
 		try
 		{
-			CSoundLocker sl(actionSound->sound, willResize);
+			CSoundLocker sl(origActionSound->sound, willResize);
 
 			// save the cues so that if they are modified by the action, then they can be restored at undo
 			if(prepareForUndo)
 			{
 				restoreCues.clear();
-				for(size_t t=0;t<actionSound->sound->getCueCount();t++)
-					restoreCues.push_back(CSound::RCue(actionSound->sound->getCueName(t).c_str(),actionSound->sound->getCueTime(t),actionSound->sound->isCueAnchored(t)));
+				for(size_t t=0;t<origActionSound->sound->getCueCount();t++)
+					restoreCues.push_back(CSound::RCue(origActionSound->sound->getCueName(t).c_str(),origActionSound->sound->getCueTime(t),origActionSound->sound->isCueAnchored(t)));
 			}
 
 			if(channel!=nullptr)
@@ -306,7 +306,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 					restoreOutputRoutes=channel->getOutputRoutes();
 			}
 
-			std::unique_ptr<CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : nullptr);
+			std::unique_ptr<CActionSound> _actionSound(origActionSound.get() ? new CActionSound(*origActionSound) : nullptr);
 
 			if(crossfadeEdgesIsApplicable)
 				prepareForInnerCrossfade(_actionSound.get());
@@ -316,7 +316,7 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 
 			// restore the original value for isModified unless we didn't prepare for undo
 			if(!ret)
-				actionSound->sound->setIsModified(origIsModified || !prepareForUndo);
+				origActionSound->sound->setIsModified(origIsModified || !prepareForUndo);
 
 			// make sure that the start and stop positions are in range after the action
 			if(_actionSound->start<0)
@@ -356,9 +356,9 @@ bool AAction::doAction(CSoundPlayerChannel *channel,bool prepareForUndo,bool _wi
 
 			// before flushing, upgrade to an exclusive lock
 			sl.unlock();
-			CSoundLocker sl2(actionSound->sound, true);
+			CSoundLocker sl2(origActionSound->sound, true);
 
-			actionSound->sound->flush();
+			origActionSound->sound->flush();
 
 			sl2.unlock();
 
@@ -424,14 +424,14 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 		try
 		{
 			// willResize is set from doAction, and it's needed value should be consistent with the way the action will be undone
-			CSoundLocker sl(actionSound->sound, willResize);
+			CSoundLocker sl(origActionSound->sound, willResize);
 
 			if(canUndo()!=curYes)
 				throw runtime_error(string(__func__)+" -- cannot undo action");
 
 			uncrossfadeEdges();
 
-			std::unique_ptr<const CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : nullptr);
+			std::unique_ptr<const CActionSound> _actionSound(origActionSound.get() ? new CActionSound(*origActionSound) : nullptr);
 
 			undoActionSizeSafe(_actionSound.get());
 
@@ -448,12 +448,12 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 		
 			// before altering the cue pool or flushing, upgrade to an exclusive lock
 			sl.unlock();
-			CSoundLocker sl2(actionSound->sound, true);
+			CSoundLocker sl2(origActionSound->sound, true);
 
 			// restore the cues
-			actionSound->sound->clearCues();
+			origActionSound->sound->clearCues();
 			for(auto &restoreCue : restoreCues)
-				actionSound->sound->addCue(restoreCue.name,restoreCue.time,restoreCue.isAnchored);
+				origActionSound->sound->addCue(restoreCue.name,restoreCue.time,restoreCue.isAnchored);
 			restoreCues.clear();
 
 
@@ -462,7 +462,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 				channel->updateAfterEdit(restoreOutputRoutes);
 
 
-			actionSound->sound->flush();
+			origActionSound->sound->flush();
 
 			sl2.unlock();
 
@@ -491,14 +491,14 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 		}
 		undoActionRecursionCount--;
 
-		actionSound->sound->setIsModified(origIsModified);
+		origActionSound->sound->setIsModified(origIsModified);
 	}
 	else // if(undoingAMacro)
 	{
 		undoActionRecursionCount++;
 		try
 		{
-			std::unique_ptr<const CActionSound> _actionSound(actionSound.get() ? new CActionSound(*actionSound) : nullptr);
+			std::unique_ptr<const CActionSound> _actionSound(origActionSound.get() ? new CActionSound(*origActionSound) : nullptr);
 			undoActionSizeSafe(_actionSound.get());
 			done=false;
 		}
@@ -518,7 +518,7 @@ void AAction::undoAction(CSoundPlayerChannel *channel)
 
 AAction::CanUndoResults AAction::canUndo() const
 {
-	return canUndo(actionSound.get());
+	return canUndo(origActionSound.get());
 }
 
 void AAction::setSelection(sample_pos_t start,sample_pos_t stop,CSoundPlayerChannel *channel)
@@ -881,10 +881,10 @@ void AAction::uncrossfadeEdges()
 			allChannel=true;
 
 		if(crossfadeStopLength>0)
-			actionSound->sound->removeSpaceAndMoveDataFromTemp(allChannels,crossfadeStop,crossfadeStopLength,tempCrossfadePoolKeyStop,crossfadeStop,crossfadeStopLength*crossfadeMoveMul,false);
+			origActionSound->sound->removeSpaceAndMoveDataFromTemp(allChannels,crossfadeStop,crossfadeStopLength,tempCrossfadePoolKeyStop,crossfadeStop,crossfadeStopLength*crossfadeMoveMul,false);
 			
 		if(crossfadeStartLength>0)
-			actionSound->sound->removeSpaceAndMoveDataFromTemp(allChannels,crossfadeStart,crossfadeStartLength,tempCrossfadePoolKeyStart,crossfadeStart,crossfadeStartLength*crossfadeMoveMul,false);
+			origActionSound->sound->removeSpaceAndMoveDataFromTemp(allChannels,crossfadeStart,crossfadeStartLength,tempCrossfadePoolKeyStart,crossfadeStart,crossfadeStartLength*crossfadeMoveMul,false);
 			
 		didCrossfadeEdges=cetNone;
 	}
@@ -898,24 +898,24 @@ void AAction::freeAllTempPools()
 		// free the temp pools possibly used by moveSelectionToTempPools
 		if(tempAudioPoolKey!=-1)
 		{
-			actionSound->sound->removeTempAudioPools(tempAudioPoolKey);
+			origActionSound->sound->removeTempAudioPools(tempAudioPoolKey);
 			tempAudioPoolKey=-1;
 		}
 		if(tempAudioPoolKey2!=-1)
 		{
-			actionSound->sound->removeTempAudioPools(tempAudioPoolKey2);
+			origActionSound->sound->removeTempAudioPools(tempAudioPoolKey2);
 			tempAudioPoolKey2=-1;
 		}
 
 		// free the temp pools possibly used by crossfadeEdges
 		if(tempCrossfadePoolKeyStart!=-1)
 		{
-			actionSound->sound->removeTempAudioPools(tempCrossfadePoolKeyStart);
+			origActionSound->sound->removeTempAudioPools(tempCrossfadePoolKeyStart);
 			tempCrossfadePoolKeyStart=-1;
 		}
 		if(tempCrossfadePoolKeyStop!=-1)
 		{
-			actionSound->sound->removeTempAudioPools(tempCrossfadePoolKeyStop);
+			origActionSound->sound->removeTempAudioPools(tempCrossfadePoolKeyStop);
 			tempCrossfadePoolKeyStop=-1;
 		}
 		
