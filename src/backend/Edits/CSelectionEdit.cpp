@@ -45,8 +45,8 @@ static const char *gSelectionDescriptions[]=
 };
 
 
-CSelectionEdit::CSelectionEdit(const AActionFactory *factory,const CActionSound *actionSound,Selections _selection) :
-	AAction(factory,actionSound),
+CSelectionEdit::CSelectionEdit(const AActionFactory *_factory,const CActionSound *actionSound,Selections _selection) :
+	AAction(_factory,actionSound),
 	selection(_selection),
 	amount(-1.0),
 	selectStart(NIL_SAMPLE_POS),
@@ -54,8 +54,8 @@ CSelectionEdit::CSelectionEdit(const AActionFactory *factory,const CActionSound 
 {
 }
 
-CSelectionEdit::CSelectionEdit(const AActionFactory *factory,const CActionSound *actionSound,Selections _selection,const double _amount) :
-	AAction(factory,actionSound),
+CSelectionEdit::CSelectionEdit(const AActionFactory *_factory,const CActionSound *actionSound,Selections _selection,const double _amount) :
+	AAction(_factory,actionSound),
 	selection(_selection),
 	amount(_amount),
 	selectStart(NIL_SAMPLE_POS),
@@ -63,8 +63,8 @@ CSelectionEdit::CSelectionEdit(const AActionFactory *factory,const CActionSound 
 {
 }
 
-CSelectionEdit::CSelectionEdit(const AActionFactory *factory,const CActionSound *actionSound,sample_pos_t _selectStart,sample_pos_t _selectStop) :
-	AAction(factory,actionSound),
+CSelectionEdit::CSelectionEdit(const AActionFactory *_factory,const CActionSound *actionSound,sample_pos_t _selectStart,sample_pos_t _selectStop) :
+	AAction(_factory,actionSound),
 	selection(sSetSelectionPositions),
 	amount(-1.0),
 	selectStart(_selectStart),

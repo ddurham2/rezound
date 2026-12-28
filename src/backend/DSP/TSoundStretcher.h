@@ -186,8 +186,8 @@ private:
 		const auto iPos=(sample_pos_t)fPos;
 		const float p2=fPos-iPos;
 		const float p1=1.0-p2;
-		const sample_pos_t pos=iPos*frameSize+frameOffset;
-		return((sample_t)(p1*src[pos]+p2*src[pos+frameSize]));
+		const sample_pos_t _pos=iPos*frameSize+frameOffset;
+		return((sample_t)(p1*src[_pos]+p2*src[_pos+frameSize]));
 	}
 	sample_fpos_t linearInterpolate_GetCurrentSrcPosition() const
 	{

@@ -20,8 +20,8 @@
 
 #include "CRemoveDCAction.h"
 
-CRemoveDCAction::CRemoveDCAction(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound)
+CRemoveDCAction::CRemoveDCAction(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound)
 {
 }
 
@@ -114,8 +114,8 @@ void CRemoveDCAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CRemoveDCActionFactory::CRemoveDCActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Remove DC Component"),"",channelSelectDialog,nullptr)
+CRemoveDCActionFactory::CRemoveDCActionFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Remove DC Component"),"",_channelSelectDialog,nullptr)
 {
 }
 

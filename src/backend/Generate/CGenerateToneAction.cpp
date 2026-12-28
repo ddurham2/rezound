@@ -26,8 +26,8 @@
 #include <numbers>
 #include <istring>
 
-CGenerateToneAction::CGenerateToneAction(const AActionFactory *factory,const CActionSound *actionSound,const float _length,const float _volume,const float _frequency,const ToneTypes _toneType):
-	AAction(factory,actionSound),
+CGenerateToneAction::CGenerateToneAction(const AActionFactory *_factory,const CActionSound *actionSound,const float _length,const float _volume,const float _frequency,const ToneTypes _toneType):
+	AAction(_factory,actionSound),
 	length(_length),	// seconds
 	volume(_volume),	// 0 to 1 (a multiplier)
 	frequency(_frequency),	// Hz
@@ -174,8 +174,8 @@ void CGenerateToneAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CGenerateToneActionFactory::CGenerateToneActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Generate Tone"),_("Generate Tone"),channelSelectDialog,dialog)
+CGenerateToneActionFactory::CGenerateToneActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Generate Tone"),_("Generate Tone"),_channelSelectDialog,_dialog)
 {
 }
 

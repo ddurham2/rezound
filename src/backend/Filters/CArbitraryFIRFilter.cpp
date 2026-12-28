@@ -30,8 +30,8 @@
 
 #include "filters_util.h"
 
-CArbitraryFIRFilter::CArbitraryFIRFilter(const AActionFactory *factory,const CActionSound *actionSound,const float _wetdryMix,const CGraphParamValueNodeList &_freqResponse,const unsigned _kernelLength,const bool _removeDelay) :
-	AAction(factory,actionSound),
+CArbitraryFIRFilter::CArbitraryFIRFilter(const AActionFactory *_factory,const CActionSound *actionSound,const float _wetdryMix,const CGraphParamValueNodeList &_freqResponse,const unsigned _kernelLength,const bool _removeDelay) :
+	AAction(_factory,actionSound),
 
 	wetdryMix(_wetdryMix),
 	kernelLength(_kernelLength),
@@ -200,8 +200,8 @@ void CArbitraryFIRFilter::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CArbitraryFIRFilterFactory::CArbitraryFIRFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Arbitrary FIR Filter"),_("Finite Impulse Response Filter Given a Custom/User-Defined Frequency Response"),channelSelectDialog,dialog)
+CArbitraryFIRFilterFactory::CArbitraryFIRFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Arbitrary FIR Filter"),_("Finite Impulse Response Filter Given a Custom/User-Defined Frequency Response"),_channelSelectDialog,_dialog)
 {
 }
 

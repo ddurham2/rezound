@@ -24,8 +24,8 @@
 #include "../CActionParameters.h"
 
 
-CDuplicateChannelEdit::CDuplicateChannelEdit(const AActionFactory *factory,const CActionSound *actionSound,unsigned _whichChannel,unsigned _insertWhere,unsigned _insertCount) :
-	AAction(factory,actionSound),
+CDuplicateChannelEdit::CDuplicateChannelEdit(const AActionFactory *_factory,const CActionSound *actionSound,unsigned _whichChannel,unsigned _insertWhere,unsigned _insertCount) :
+	AAction(_factory,actionSound),
 
 	whichChannel(_whichChannel),
 	insertWhere(_insertWhere),
@@ -75,8 +75,8 @@ void CDuplicateChannelEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CDuplicateChannelEditFactory::CDuplicateChannelEditFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Duplicate Channel"),_("Duplicate Channel"),nullptr,dialog,true,false)
+CDuplicateChannelEditFactory::CDuplicateChannelEditFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Duplicate Channel"),_("Duplicate Channel"),nullptr,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

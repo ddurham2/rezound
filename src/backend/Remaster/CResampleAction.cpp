@@ -25,8 +25,8 @@
 
 #include "../DSP/TSoundStretcher.h"
 
-CResampleAction::CResampleAction(const AActionFactory *factory,const CActionSound *actionSound,const unsigned _newSampleRate) :
-	AAction(factory,actionSound),
+CResampleAction::CResampleAction(const AActionFactory *_factory,const CActionSound *actionSound,const unsigned _newSampleRate) :
+	AAction(_factory,actionSound),
 	undoRemoveLength(0),
 	newSampleRate(_newSampleRate),
 	oldSampleRate(0)
@@ -111,8 +111,8 @@ void CResampleAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CResampleActionFactory::CResampleActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Resample"),_("Change Sample Rate"),channelSelectDialog,dialog,true,false)
+CResampleActionFactory::CResampleActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Resample"),_("Change Sample Rate"),_channelSelectDialog,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

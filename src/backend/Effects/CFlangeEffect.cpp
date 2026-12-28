@@ -29,8 +29,8 @@
 #include "../CActionSound.h"
 
 // LFO Speed is in Hertz, LFO Depth is in ?,LFO Phase is in degrees, Delay is in milliseconds
-CFlangeEffect::CFlangeEffect(const AActionFactory *factory,const CActionSound *actionSound,float _delayTime,float _wetGain,float _dryGain,const CLFODescription &_flangeLFO,float _feedback) :
-	AAction(factory,actionSound),
+CFlangeEffect::CFlangeEffect(const AActionFactory *_factory,const CActionSound *actionSound,float _delayTime,float _wetGain,float _dryGain,const CLFODescription &_flangeLFO,float _feedback) :
+	AAction(_factory,actionSound),
 
 	// ??? perhaps I should do these conversions down in the code because I might someday be able to stream the action to disk for later use and the sampleRate would not necessarily be the same
 
@@ -125,8 +125,8 @@ void CFlangeEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CFlangeEffectFactory::CFlangeEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Flange"),"",channelSelectDialog,dialog)
+CFlangeEffectFactory::CFlangeEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Flange"),"",_channelSelectDialog,_dialog)
 {
 }
 

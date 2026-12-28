@@ -23,8 +23,8 @@
 #include "../CActionSound.h"
 #include "../CActionParameters.h"
 
-CChangeAmplitudeEffect::CChangeAmplitudeEffect(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_volumeCurve) :
-	AAction(factory,actionSound),
+CChangeAmplitudeEffect::CChangeAmplitudeEffect(const AActionFactory *_factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_volumeCurve) :
+	AAction(_factory,actionSound),
 	volumeCurve(_volumeCurve)
 {
 }
@@ -90,8 +90,8 @@ void CChangeAmplitudeEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CChangeVolumeEffectFactory::CChangeVolumeEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Change Volume"),"",channelSelectDialog,dialog)
+CChangeVolumeEffectFactory::CChangeVolumeEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Change Volume"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -110,8 +110,8 @@ CChangeAmplitudeEffect *CChangeVolumeEffectFactory::manufactureAction(const CAct
 
 // ---------------------------------------------
 
-CSimpleGainEffectFactory::CSimpleGainEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Gain"),"",channelSelectDialog,dialog)
+CSimpleGainEffectFactory::CSimpleGainEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Gain"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -129,8 +129,8 @@ CChangeAmplitudeEffect *CSimpleGainEffectFactory::manufactureAction(const CActio
 
 // ---------------------------------------------
 
-CCurvedGainEffectFactory::CCurvedGainEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Curved Gain"),_("Change Gain According to a Curve"),channelSelectDialog,dialog)
+CCurvedGainEffectFactory::CCurvedGainEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Curved Gain"),_("Change Gain According to a Curve"),_channelSelectDialog,_dialog)
 {
 }
 

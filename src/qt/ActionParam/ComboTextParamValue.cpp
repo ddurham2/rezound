@@ -28,7 +28,7 @@
 
 #include <CNestedDataFile/CNestedDataFile.h>
 
-ComboTextParamValue::ComboTextParamValue(const char *_name,const vector<string> &items,bool _isEditable) :
+ComboTextParamValue::ComboTextParamValue(const char *_name,const vector<string> &_items,bool _isEditable) :
 	asString(false),
 
 	name(_name),
@@ -40,7 +40,7 @@ ComboTextParamValue::ComboTextParamValue(const char *_name,const vector<string> 
 	label->setText(gettext(_name));
 	comboBox->setEditable(isEditable);
 
-	setItems(items);
+	setItems(_items);
 }
 
 ComboTextParamValue::~ComboTextParamValue()
@@ -78,21 +78,21 @@ void ComboTextParamValue::setIntegerValue(const int value)
 		comboBox->setCurrentIndex(value);
 }
 
-void ComboTextParamValue::setItems(const vector<string> &items)
+void ComboTextParamValue::setItems(const vector<string> &_items)
 {
-	this->items=items;
+	this->items=_items;
 	int n=comboBox->currentIndex();
 
 	comboBox->clear();
-	for(size_t t=0;t<items.size();t++)
-		comboBox->addItem(gettext(items[t].c_str()));
+	for(size_t t=0;t<_items.size();t++)
+		comboBox->addItem(gettext(_items[t].c_str()));
 
 	if(n>=0)
 		comboBox->setCurrentIndex(min(n,comboBox->count()-1));
 	else if(comboBox->count()>0)
 		comboBox->setCurrentIndex(0);
 
-	comboBox->setMaxVisibleItems(min((size_t)8,(size_t)items.size()));
+	comboBox->setMaxVisibleItems(min((size_t)8,(size_t)_items.size()));
 }
 
 const vector<string> ComboTextParamValue::getItems() const

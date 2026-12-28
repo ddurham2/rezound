@@ -31,8 +31,8 @@
 //??? could use a state machine or some sort of fuzzy state machine that doesnt raise the gain unless there is going to be a rise again in some minimum amount of time (actually could probably just use a delay line to do this)
 
 
-CAdaptiveNormalizeAction::CAdaptiveNormalizeAction(const AActionFactory *factory,const CActionSound *actionSound,float _normalizationLevel,float _windowTime,float _maxGain,bool _lockChannels) :
-	AAction(factory,actionSound),
+CAdaptiveNormalizeAction::CAdaptiveNormalizeAction(const AActionFactory *_factory,const CActionSound *actionSound,float _normalizationLevel,float _windowTime,float _maxGain,bool _lockChannels) :
+	AAction(_factory,actionSound),
 
 	normalizationLevel(_normalizationLevel),
 	windowTime(_windowTime),
@@ -57,9 +57,9 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 		moveSelectionToTempPools(actionSound,mmSelection,actionSound->selectionLength());
 
 //??? I dont know what the relationship is, but as maxGain goes down, normalizationLevel has to go up for something to be audible..
-	const mix_sample_t normalizationLevel=my_abs(dBFS_to_amp(this->normalizationLevel,MAX_SAMPLE));
+	const mix_sample_t _normalizationLevel=my_abs(dBFS_to_amp(this->normalizationLevel,MAX_SAMPLE));
 
-	const float maxGain=dB_to_scalar(this->maxGain); 
+	const float _maxGain=dB_to_scalar(this->maxGain); 
 	
 	const sample_pos_t windowSize=min(selectionLength,(sample_pos_t)ms_to_samples(windowTime,actionSound->sound->getSampleRate()));
 	const sample_pos_t hWindowSize=windowSize/2;
@@ -76,7 +76,7 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 
 				CStatusBar statusBar(_("Adaptive Normalize -- Channel ")+istring(++channelsDoneCount)+"/"+istring(actionSound->countChannels()),start,stop,true);
 
-				printf("normalization Level: %f -- windowSize: %lld windowTime: %f maxGain: %f\n",(double)normalizationLevel,(long long)windowSize,windowTime,maxGain);
+				printf("normalization Level: %f -- windowSize: %lld windowTime: %f maxGain: %f\n",(double)_normalizationLevel,(long long)windowSize,windowTime,_maxGain);
 
 				sample_pos_t srcPos=prepareForUndo ? 0 : start;
 				const CRezPoolAccesser src=prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i);
@@ -99,10 +99,10 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 					const auto s_input=(mix_sample_t)(src[srcPos++]);
 					const mix_sample_t currentLevel=detector.readLevel(s_level);
 
-					if(normalizationLevel>(maxGain*currentLevel))
-						dest[destPos]=ClipSample(s_input*maxGain);
+					if(_normalizationLevel>(_maxGain*currentLevel))
+						dest[destPos]=ClipSample(s_input*_maxGain);
 					else
-						dest[destPos]=ClipSample(s_input*normalizationLevel/currentLevel);
+						dest[destPos]=ClipSample(s_input*_normalizationLevel/currentLevel);
 
 					if(statusBar.update(destPos))
 					{ // cancelled
@@ -123,10 +123,10 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 					{
 						const mix_sample_t s_input=src[srcPos++];
 
-						if(normalizationLevel>(maxGain*currentLevel))
-							dest[destPos++]=ClipSample(s_input*maxGain);
+						if(_normalizationLevel>(_maxGain*currentLevel))
+							dest[destPos++]=ClipSample(s_input*_maxGain);
 						else
-							dest[destPos++]=ClipSample(s_input*normalizationLevel/currentLevel);
+							dest[destPos++]=ClipSample(s_input*_normalizationLevel/currentLevel);
 					}
 				}
 			}
@@ -176,10 +176,10 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 				for(unsigned i=0;i<nChannels;i++)
 				{
 					const auto s_input=(mix_sample_t)((*(srcs[i]))[srcPos]);
-					if(normalizationLevel>(maxGain*currentLevel))
-						(*(dests[i]))[destPos]=ClipSample(s_input*maxGain);
+					if(_normalizationLevel>(_maxGain*currentLevel))
+						(*(dests[i]))[destPos]=ClipSample(s_input*_maxGain);
 					else
-						(*(dests[i]))[destPos]=ClipSample(s_input*normalizationLevel/currentLevel);
+						(*(dests[i]))[destPos]=ClipSample(s_input*_normalizationLevel/currentLevel);
 				}
 				srcPos++;
 
@@ -210,10 +210,10 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 					{
 						const mix_sample_t s_input=(*(srcs[i]))[srcPos];
 
-						if(normalizationLevel>(maxGain*currentLevel))
-							(*(dests[i]))[destPos]=ClipSample(s_input*maxGain);
+						if(_normalizationLevel>(_maxGain*currentLevel))
+							(*(dests[i]))[destPos]=ClipSample(s_input*_maxGain);
 						else
-							(*(dests[i]))[destPos]=ClipSample(s_input*normalizationLevel/currentLevel);
+							(*(dests[i]))[destPos]=ClipSample(s_input*_normalizationLevel/currentLevel);
 					}
 					destPos++;
 					srcPos++;
@@ -256,8 +256,8 @@ const string CAdaptiveNormalizeAction::getExplanation()
 
 // --------------------------------------------------
 
-CAdaptiveNormalizeActionFactory::CAdaptiveNormalizeActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Adaptive Normalize"),_("Adaptive Normalize"),channelSelectDialog,dialog)
+CAdaptiveNormalizeActionFactory::CAdaptiveNormalizeActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Adaptive Normalize"),_("Adaptive Normalize"),_channelSelectDialog,_dialog)
 {
 }
 

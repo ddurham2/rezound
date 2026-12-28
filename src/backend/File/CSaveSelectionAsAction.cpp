@@ -23,8 +23,8 @@
 #include "../ASoundFileManager.h"
 #include "../CActionParameters.h"
 
-CSaveSelectionAsAction::CSaveSelectionAsAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager) :
-	AAction(factory,actionSound),
+CSaveSelectionAsAction::CSaveSelectionAsAction(const AActionFactory *_factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager) :
+	AAction(_factory,actionSound),
 	soundFileManager(_soundFileManager)
 {
 }

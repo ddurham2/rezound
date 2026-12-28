@@ -12,8 +12,8 @@
 #include <CPath.h>
 #include "CMacroPlayer.h"
 
-CRunMacroAction::CRunMacroAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager,const string _macroName) :
-	AAction(factory,actionSound),
+CRunMacroAction::CRunMacroAction(const AActionFactory *_factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager,const string _macroName) :
+	AAction(_factory,actionSound),
 	soundFileManager(_soundFileManager),
 	macroName(_macroName)
 {
@@ -43,8 +43,8 @@ void CRunMacroAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 
 // --------------------------------------------------
 
-CRunMacroActionFactory::CRunMacroActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Run Macro"),"",nullptr,dialog,false,false)
+CRunMacroActionFactory::CRunMacroActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Run Macro"),"",nullptr,_dialog,false,false)
 {
 	requiresALoadedSound=false;
 }
@@ -62,8 +62,8 @@ CRunMacroAction *CRunMacroActionFactory::manufactureAction(const CActionSound *a
 
 // --- for undoing a macro --------------------------------------------
 
-CRanMacroAction::CRanMacroAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager,const string _macroName,unsigned _actionCount) :
-	AAction(factory,actionSound),
+CRanMacroAction::CRanMacroAction(const AActionFactory *_factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager,const string _macroName,unsigned _actionCount) :
+	AAction(_factory,actionSound),
 	soundFileManager(_soundFileManager),
 	macroName(_macroName),
 	actionCount(_actionCount)

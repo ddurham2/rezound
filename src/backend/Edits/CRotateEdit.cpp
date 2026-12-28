@@ -22,8 +22,8 @@
 
 #include "../CActionParameters.h"
 
-CRotateEdit::CRotateEdit(const AActionFactory *factory,const CActionSound *actionSound,const RotateTypes _rotateType,const double _amount) :
-	AAction(factory,actionSound),
+CRotateEdit::CRotateEdit(const AActionFactory *_factory,const CActionSound *actionSound,const RotateTypes _rotateType,const double _amount) :
+	AAction(_factory,actionSound),
 	rotateType(_rotateType),
 
     		// convert seconds to samples
@@ -69,8 +69,8 @@ void CRotateEdit::rotate(const CActionSound *actionSound,const RotateTypes rotat
 // ---------------------------------------------
 
 
-CRotateLeftEditFactory::CRotateLeftEditFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("<< Rotate Left"),"",channelSelectDialog,dialog)
+CRotateLeftEditFactory::CRotateLeftEditFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("<< Rotate Left"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -91,8 +91,8 @@ CRotateEdit *CRotateLeftEditFactory::manufactureAction(const CActionSound *actio
 // ---------------------------------------------
 
 
-CRotateRightEditFactory::CRotateRightEditFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_(">> Rotate Right"),"",channelSelectDialog,dialog)
+CRotateRightEditFactory::CRotateRightEditFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_(">> Rotate Right"),"",_channelSelectDialog,_dialog)
 {
 }
 

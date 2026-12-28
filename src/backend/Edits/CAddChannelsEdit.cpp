@@ -24,8 +24,8 @@
 #include "../CActionParameters.h"
 
 
-CAddChannelsEdit::CAddChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound,unsigned _where,unsigned _count) :
-	AAction(factory,actionSound),
+CAddChannelsEdit::CAddChannelsEdit(const AActionFactory *_factory,const CActionSound *actionSound,unsigned _where,unsigned _count) :
+	AAction(_factory,actionSound),
 
 	where(_where),
 	count(_count)
@@ -56,8 +56,8 @@ void CAddChannelsEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CAddChannelsEditFactory::CAddChannelsEditFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Add Channels"),_("Add New Channels of Audio"),nullptr,dialog,true,false)
+CAddChannelsEditFactory::CAddChannelsEditFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Add Channels"),_("Add New Channels of Audio"),nullptr,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

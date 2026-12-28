@@ -28,8 +28,8 @@
 
 using CClipboardPoolAccesser = TPoolAccesser<sample_t>;
 
-CNativeSoundClipboard::CNativeSoundClipboard(const string description,const string _workingFilename) :
-	ASoundClipboard(description),
+CNativeSoundClipboard::CNativeSoundClipboard(const string _description,const string _workingFilename) :
+	ASoundClipboard(_description),
 	workingFilename(_workingFilename),
 	workingFile(REZOUND_POOLFILE_BLOCKSIZE,"ReZoundC"),
 
@@ -48,13 +48,13 @@ CNativeSoundClipboard::~CNativeSoundClipboard()
 	workingFile.closeFile(false,true);
 }
 
-void CNativeSoundClipboard::copyFrom(const CSound *sound,const bool whichChannels[MAX_CHANNELS],sample_pos_t start,sample_pos_t length)
+void CNativeSoundClipboard::copyFrom(const CSound *sound,const bool _whichChannels[MAX_CHANNELS],sample_pos_t start,sample_pos_t _length)
 {
-	int channelCount=0;
+	int _channelCount=0;
 	for(unsigned i=0;i<sound->getChannelCount();i++)
 	{
-		if(whichChannels[i])
-			channelCount++;
+		if(_whichChannels[i])
+			_channelCount++;
 	}
 
 	clearWhichChannels();
@@ -62,24 +62,24 @@ void CNativeSoundClipboard::copyFrom(const CSound *sound,const bool whichChannel
 	unsigned channelsDoneCount=0;
 	for(unsigned i=0;i<sound->getChannelCount();i++)
 	{
-		if(whichChannels[i])
+		if(_whichChannels[i])
 		{
 			const string poolName="Channel "+istring(i);
 			CClipboardPoolAccesser dest=workingFile.createPool<sample_t>(poolName);
 
-			if((length/100)>0)
+			if((_length/100)>0)
 			{
-				CStatusBar statusBar(_("Copying to Clipboard -- Channel ")+istring(++channelsDoneCount)+"/"+istring(channelCount),0,100,false);
+				CStatusBar statusBar(_("Copying to Clipboard -- Channel ")+istring(++channelsDoneCount)+"/"+istring(_channelCount),0,100,false);
 				for(sample_pos_t t=0;t<100;t++)
 				{
-					dest.copyData(t*(length/100),sound->getAudio(i),start+(t*(length/100)),length/100,true);
+					dest.copyData(t*(_length/100),sound->getAudio(i),start+(t*(_length/100)),_length/100,true);
 					statusBar.update(t);
 				}
 			}
-			dest.copyData(100*(length/100),sound->getAudio(i),start+(100*(length/100)),length%100,true);
+			dest.copyData(100*(_length/100),sound->getAudio(i),start+(100*(_length/100)),_length%100,true);
 
 			this->whichChannels[i]=true;
-			this->length=length;
+			this->length=_length;
 			this->sampleRate=sound->getSampleRate();
 			this->channelCount=sound->getChannelCount();
 		}
@@ -93,7 +93,7 @@ bool CNativeSoundClipboard::isReadOnly() const
 
 
 
-void CNativeSoundClipboard::copyTo(CSound *sound,unsigned destChannel,unsigned srcChannel,sample_pos_t start,sample_pos_t length,MixMethods mixMethod,SourceFitTypes fitSrc,bool invalidatePeakData)
+void CNativeSoundClipboard::copyTo(CSound *sound,unsigned destChannel,unsigned srcChannel,sample_pos_t start,sample_pos_t _length,MixMethods mixMethod,SourceFitTypes fitSrc,bool invalidatePeakData)
 {
 	if(destChannel>sound->getChannelCount())
 		throw runtime_error(string(__func__)+" -- destChannel (+"+istring(destChannel)+") out of range ("+istring(sound->getChannelCount())+")");
@@ -101,14 +101,14 @@ void CNativeSoundClipboard::copyTo(CSound *sound,unsigned destChannel,unsigned s
 		throw runtime_error(string(__func__)+" -- srcChannel (+"+istring(srcChannel)+") out of range ("+istring(channelCount)+")");
 	if(!whichChannels[srcChannel])
 		throw runtime_error(string(__func__)+" -- data does not exist in clipboard for srcChannel (+"+istring(srcChannel)+")");
-	if(length>getLength(sound->getSampleRate()) && fitSrc==sftNone)
-		throw runtime_error(string(__func__)+" -- length ("+istring(length)+")is greater than the amount of data in the clipboard ("+istring(getLength(sound->getSampleRate())+")"));
+	if(_length>getLength(sound->getSampleRate()) && fitSrc==sftNone)
+		throw runtime_error(string(__func__)+" -- length ("+istring(_length)+")is greater than the amount of data in the clipboard ("+istring(getLength(sound->getSampleRate())+")"));
 
 
 	const string poolName="Channel "+istring(srcChannel);
 	const CRezPoolAccesser src=workingFile.getPoolAccesser<sample_t>(poolName);
 
-	sound->mixSound(destChannel,start,src,0,sampleRate,length,mixMethod,fitSrc,invalidatePeakData,true);
+	sound->mixSound(destChannel,start,src,0,sampleRate,_length,mixMethod,fitSrc,invalidatePeakData,true);
 }
 
 sample_pos_t CNativeSoundClipboard::getLength(unsigned _sampleRate) const

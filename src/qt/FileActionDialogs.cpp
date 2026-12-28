@@ -35,7 +35,7 @@ NewAudioFileActionDialog::NewAudioFileActionDialog(QWidget *mainWindow) :
 {
 }
 
-bool NewAudioFileActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool NewAudioFileActionDialog::show(CActionSound * /*actionSound*/,CActionParameters *actionParameters)
 {
 	string filename=actionParameters->getSoundFileManager()->getUntitledFilename(gPromptDialogDirectory,"rez");
 	bool rawFormat=false;
@@ -63,7 +63,7 @@ OpenAudioFileActionDialog::OpenAudioFileActionDialog(QWidget *mainWindow) :
 {
 }
 
-bool OpenAudioFileActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool OpenAudioFileActionDialog::show(CActionSound * /*actionSound*/,CActionParameters *actionParameters)
 {
 	vector<string> filenames;
 	bool readOnly=false;
@@ -86,14 +86,14 @@ SaveAsAudioFileActionDialog::SaveAsAudioFileActionDialog(QWidget *mainWindow) :
 {
 }
 
-bool SaveAsAudioFileActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool SaveAsAudioFileActionDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	// find the CLoadedSound object in the ASoundFileManager object (??? would be nice if this were just passed in as some of the info)
 	ASoundFileManager *sfm=actionParameters->getSoundFileManager();
 	CLoadedSound *loaded=nullptr;
 	for(size_t t=0;t<sfm->getOpenedCount();t++)
 	{
-		if(sfm->getSound(t)->sound==actionSound->sound)
+		if(sfm->getSound(t)->sound==_actionSound->sound)
 		{
 			loaded=sfm->getSound(t);
 			break;
@@ -220,12 +220,12 @@ RunMacroDialog::RunMacroDialog(QWidget *mainWindow) :
 		p->layout()->addWidget(removeButton);
 }
 
-bool RunMacroDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool RunMacroDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	vector<string> items=gUserMacroStore->getValue<vector<string> >("MacroNames");
 	getComboText("Macro Name")->setItems(items);
 
-	return ActionParamDialog::show(actionSound,actionParameters);
+	return ActionParamDialog::show(_actionSound,actionParameters);
 }
 
 void RunMacroDialog::onRemoveClicked()

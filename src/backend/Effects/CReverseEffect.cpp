@@ -20,8 +20,8 @@
 
 #include "CReverseEffect.h"
 
-CReverseEffect::CReverseEffect(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound),
+CReverseEffect::CReverseEffect(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound),
 	allowCancel(true)
 {
 }
@@ -140,8 +140,8 @@ void CReverseEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CReverseEffectFactory::CReverseEffectFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Reverse"),"",channelSelectDialog,nullptr,false)
+CReverseEffectFactory::CReverseEffectFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Reverse"),"",_channelSelectDialog,nullptr,false)
 {
 }
 

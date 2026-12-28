@@ -26,8 +26,8 @@
 #include "../CLoadedSound.h"
 #include "../settings.h"
 
-CPasteAsNewEdit::CPasteAsNewEdit(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager) :
-    AAction(factory,actionSound),
+CPasteAsNewEdit::CPasteAsNewEdit(const AActionFactory *_factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager) :
+    AAction(_factory,actionSound),
     soundFileManager(_soundFileManager)
 {
 }

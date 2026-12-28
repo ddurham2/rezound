@@ -30,8 +30,8 @@
 
 #include "filters_util.h"
 
-CMorphingArbitraryFIRFilter::CMorphingArbitraryFIRFilter(const AActionFactory *factory,const CActionSound *actionSound,const float _wetdryMix,const CGraphParamValueNodeList &_freqResponse1,const CGraphParamValueNodeList &_freqResponse2,const bool _useLFO,const CLFODescription &_sweepLFODesc,const unsigned _kernelLength,const bool _removeDelay) :
-	AAction(factory,actionSound),
+CMorphingArbitraryFIRFilter::CMorphingArbitraryFIRFilter(const AActionFactory *_factory,const CActionSound *actionSound,const float _wetdryMix,const CGraphParamValueNodeList &_freqResponse1,const CGraphParamValueNodeList &_freqResponse2,const bool _useLFO,const CLFODescription &_sweepLFODesc,const unsigned _kernelLength,const bool _removeDelay) :
+	AAction(_factory,actionSound),
 
 	wetdryMix(_wetdryMix),
 	freqResponse1(_freqResponse1),
@@ -240,8 +240,8 @@ A longer Kernel Length will have better filter frequency resolution, but too lon
 
 // --------------------------------------------------
 
-CMorphingArbitraryFIRFilterFactory::CMorphingArbitraryFIRFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Morphing Arbitrary FIR Filter"),_("Animated Finite Impulse Response Filter Given two Custom/User-Defined Frequency Responses"),channelSelectDialog,dialog)
+CMorphingArbitraryFIRFilterFactory::CMorphingArbitraryFIRFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Morphing Arbitrary FIR Filter"),_("Animated Finite Impulse Response Filter Given two Custom/User-Defined Frequency Responses"),_channelSelectDialog,_dialog)
 {
 }
 

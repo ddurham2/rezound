@@ -37,7 +37,7 @@
 #include "../settings.h"
 
 CConvolutionFilter::CConvolutionFilter(
-	const AActionFactory *factory,
+	const AActionFactory *_factory,
 	const CActionSound *actionSound,
 	const float _wetdryMix,
 	const float _inputGain,
@@ -52,7 +52,7 @@ CConvolutionFilter::CConvolutionFilter(
 	const bool _reverseFilterKernel,
 	const bool _wrapDecay
 	) :
-	AAction(factory,actionSound),
+	AAction(_factory,actionSound),
 
 	wetdryMix(_wetdryMix),
 	inputGain(_inputGain),
@@ -270,8 +270,8 @@ void CConvolutionFilter::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CConvolutionFilterFactory::CConvolutionFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Convolution Filter"),_("Convolve One Audio File with this One.\nFree impulse files here: https://www.propellerheads.se/blog/free-reverb-resources-where-to-find-impulse-responses"),channelSelectDialog,dialog)
+CConvolutionFilterFactory::CConvolutionFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Convolution Filter"),_("Convolve One Audio File with this One.\nFree impulse files here: https://www.propellerheads.se/blog/free-reverb-resources-where-to-find-impulse-responses"),_channelSelectDialog,_dialog)
 {
 }
 

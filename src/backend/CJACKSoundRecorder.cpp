@@ -51,11 +51,11 @@ CJACKSoundRecorder::~CJACKSoundRecorder()
 	deinitialize();
 }
 
-void CJACKSoundRecorder::initialize(CSound *sound)
+void CJACKSoundRecorder::initialize(CSound *_sound)
 {
 	if(!initialized)
 	{
-		ASoundRecorder::initialize(sound);
+		ASoundRecorder::initialize(_sound);
 		try
 		{
 			// try to become a client of the JACK server
@@ -74,10 +74,10 @@ void CJACKSoundRecorder::initialize(CSound *sound)
 
 			sampleRateChanged(jack_get_sample_rate(client),this); // make note of the sample rate for this device
 
-			tempBuffer.resize(jack_get_buffer_size(client)*sound->getChannelCount());
+			tempBuffer.resize(jack_get_buffer_size(client)*_sound->getChannelCount());
 
 			// create two ports
-			channelCount=sound->getChannelCount(); // saved for later in deinitialize too
+			channelCount=_sound->getChannelCount(); // saved for later in deinitialize too
 			for(unsigned t=0;t<channelCount;t++)
 				input_ports[t]=jack_port_register(client,("input_"+istring(t+1)).c_str(),JACK_DEFAULT_AUDIO_TYPE,JackPortIsInput,0);
 

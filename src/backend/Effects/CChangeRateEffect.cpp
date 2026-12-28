@@ -33,8 +33,8 @@
  *
  */
 
-CChangeRateEffect::CChangeRateEffect(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_rateCurve) :
-	AAction(factory,actionSound),
+CChangeRateEffect::CChangeRateEffect(const AActionFactory *_factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_rateCurve) :
+	AAction(_factory,actionSound),
 	undoRemoveLength(0),
 	rateCurve(_rateCurve)
 {
@@ -230,8 +230,8 @@ void CChangeRateEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CSimpleChangeRateEffectFactory::CSimpleChangeRateEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Change Rate"),"",channelSelectDialog,dialog)
+CSimpleChangeRateEffectFactory::CSimpleChangeRateEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Change Rate"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -249,8 +249,8 @@ CChangeRateEffect *CSimpleChangeRateEffectFactory::manufactureAction(const CActi
 
 // ---------------------------------------------
 
-CCurvedChangeRateEffectFactory::CCurvedChangeRateEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Curved Change Rate"),_("Change Rate According to a Curve"),channelSelectDialog,dialog)
+CCurvedChangeRateEffectFactory::CCurvedChangeRateEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Curved Change Rate"),_("Change Rate According to a Curve"),_channelSelectDialog,_dialog)
 {
 }
 

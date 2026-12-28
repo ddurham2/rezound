@@ -66,16 +66,16 @@ static int sampleFormatToIndex(AudioEncodingTypes fmt)
 	}
 }
 
-bool RezSaveParametersDialog::show(AFrontendHooks::RezSaveParameters &parameters)
+bool RezSaveParametersDialog::show(AFrontendHooks::RezSaveParameters &_parameters)
 {
 	CActionParameters actionParameters(nullptr);
 
 	// set from defaults
-	getComboText("Sample Format")->setCurrentItem(sampleFormatToIndex(parameters.audioEncodingType));
+	getComboText("Sample Format")->setCurrentItem(sampleFormatToIndex(_parameters.audioEncodingType));
 
 	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
-		parameters.audioEncodingType=indexToSampleFormat(actionParameters.getValue<unsigned>("Sample Format"));
+		_parameters.audioEncodingType=indexToSampleFormat(actionParameters.getValue<unsigned>("Sample Format"));
 		return true;
 	}
 	else

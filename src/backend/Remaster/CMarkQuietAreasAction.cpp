@@ -26,8 +26,8 @@
 
 #include <utility>
 
-CMarkQuietAreasAction::CMarkQuietAreasAction(const AActionFactory *factory,const CActionSound *actionSound,const float _quietThreshold,const float _quietTime,const float _unquietTime,const float _detectorWindow,const string _quietBeginCue,const string _quietEndCue) :
-	AAction(factory,actionSound),
+CMarkQuietAreasAction::CMarkQuietAreasAction(const AActionFactory *_factory,const CActionSound *actionSound,const float _quietThreshold,const float _quietTime,const float _unquietTime,const float _detectorWindow,const string _quietBeginCue,const string _quietEndCue) :
+	AAction(_factory,actionSound),
 	quietThreshold(_quietThreshold),
 	quietTime(_quietTime),
 	unquietTime(_unquietTime),
@@ -45,9 +45,9 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool /*pr
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
-	const sample_t quietThreshold=dBFS_to_amp(this->quietThreshold);
-	const sample_pos_t quietTime=max((sample_pos_t)1,ms_to_samples(this->quietTime,actionSound->sound->getSampleRate()));
-	const sample_pos_t unquietTime=ms_to_samples(this->unquietTime,actionSound->sound->getSampleRate());
+	const sample_t _quietThreshold=dBFS_to_amp(this->quietThreshold);
+	const sample_pos_t _quietTime=max((sample_pos_t)1,ms_to_samples(this->quietTime,actionSound->sound->getSampleRate()));
+	const sample_pos_t _unquietTime=ms_to_samples(this->unquietTime,actionSound->sound->getSampleRate());
 
 
 	/*
@@ -85,7 +85,7 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool /*pr
 		switch(state)
 		{
 		case 0: // waiting for level to fall below threshold
-			if(l<=quietThreshold)
+			if(l<=_quietThreshold)
 			{
 				state=1;
 				quietCounter=0;
@@ -95,11 +95,11 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool /*pr
 			break;
 
 		case 1: // waiting for level that is below threshold to remain that way for quiet time
-			if(l>quietThreshold)
+			if(l>_quietThreshold)
 			{	// level wasn't below threshold for long enough
 				state=0;
 			}
-			else if(quietCounter>=quietTime)
+			else if(quietCounter>=_quietTime)
 			{ 	// level has now been below the threshold for long enough
 				state=2;
 				actionSound->sound->addCue(quietBeginCue,quietBeginPos,false);
@@ -110,7 +110,7 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool /*pr
 			break;
 
 		case 2: // level has been below the threshold for quiet time samples, now waiting for it to go back above the threshold
-			if(l>quietThreshold)
+			if(l>_quietThreshold)
 			{
 				state=3;
 				unquietCounter=0;
@@ -120,11 +120,11 @@ bool CMarkQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool /*pr
 			break;
 
 		case 3: // waiting for level to remain above the quiet threshold for unquiet time samples
-			if(l<=quietThreshold)
+			if(l<=_quietThreshold)
 			{ // level has fallen back below the treshold, start over waiting for unquiet time
 				state=2;
 			}
-			else if(unquietCounter>=unquietTime)
+			else if(unquietCounter>=_unquietTime)
 			{ // level has now been above the threshold for unquiet time samples
 				state=0;
 				actionSound->sound->addCue(quietEndCue,quietEndPos,false);

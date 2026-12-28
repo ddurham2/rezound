@@ -7,8 +7,8 @@
 
 #include "../CActionParameters.h"
 
-CCompressorAction::CCompressorAction(const AActionFactory *factory,const CActionSound *actionSound,float _windowTime,float _threshold,float _ratio,float _attackTime,float _releaseTime,float _inputGain,float _outputGain,bool _syncChannels,bool _lookAheadForLevel) :
-	AAction(factory,actionSound),
+CCompressorAction::CCompressorAction(const AActionFactory *_factory,const CActionSound *actionSound,float _windowTime,float _threshold,float _ratio,float _attackTime,float _releaseTime,float _inputGain,float _outputGain,bool _syncChannels,bool _lookAheadForLevel) :
+	AAction(_factory,actionSound),
 
 	windowTime(_windowTime),
 	threshold(_threshold),
@@ -258,8 +258,8 @@ const string CCompressorAction::getExplanation()
 
 // --------------------------------------------------
 
-CCompressorActionFactory::CCompressorActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Dynamic Range Compressor"),"",channelSelectDialog,dialog)
+CCompressorActionFactory::CCompressorActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Dynamic Range Compressor"),"",_channelSelectDialog,_dialog)
 {
 }
 

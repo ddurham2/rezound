@@ -22,8 +22,8 @@
 
 #include "../ASoundClipboard.h"
 
-CCopyCutDeleteEdit::CCopyCutDeleteEdit(const AActionFactory *factory,const CActionSound *actionSound,CCDType _type) :
-    AAction(factory,actionSound),
+CCopyCutDeleteEdit::CCopyCutDeleteEdit(const AActionFactory *_factory,const CActionSound *actionSound,CCDType _type) :
+    AAction(_factory,actionSound),
 
     type(_type)
 {
@@ -87,8 +87,8 @@ bool CCopyCutDeleteEdit::doesWarrantSaving() const
 
 // ---------------------------------------------
 
-CCopyEditFactory::CCopyEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Copy"),"",channelSelectDialog,nullptr,false,false)
+CCopyEditFactory::CCopyEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Copy"),"",_channelSelectDialog,nullptr,false,false)
 {
 }
 
@@ -106,8 +106,8 @@ CCopyCutDeleteEdit *CCopyEditFactory::manufactureAction(const CActionSound *acti
 // -----------------------------------
 
 
-CCutEditFactory::CCutEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Cut"),"",channelSelectDialog,nullptr)
+CCutEditFactory::CCutEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Cut"),"",_channelSelectDialog,nullptr)
 {
 }
 
@@ -125,8 +125,8 @@ CCopyCutDeleteEdit *CCutEditFactory::manufactureAction(const CActionSound *actio
 // -----------------------------------
 
 
-CDeleteEditFactory::CDeleteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Delete"),"",channelSelectDialog,nullptr)
+CDeleteEditFactory::CDeleteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Delete"),"",_channelSelectDialog,nullptr)
 {
 }
 

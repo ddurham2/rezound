@@ -834,7 +834,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 
 	const int positionInc=(seekSpeed>0) ? 1 : -1;
 
-	const LoopTypes loopType=this->loopType; // store current value
+	const LoopTypes _loopType=this->loopType; // store current value
 	if(playSelectionOnly)
 	{
 		sample_pos_t t;
@@ -885,7 +885,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 				tPrebufferPosition+=positionInc;
 				if(tPrebufferPosition>pos2)
 				{
-					if(loopType==ltLoopNone)
+					if(_loopType==ltLoopNone)
 					{
 						ret=true;
 						break;
@@ -893,7 +893,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 					else // is looped
 					{
 						tPrebufferPosition=pos1;
-						if(loopType==ltLoopGapBeforeRepeat)
+						if(_loopType==ltLoopGapBeforeRepeat)
 						{
 							// pad with zeros to avoid gap signal played slightly after the beginning of the next loop's audio
 							for(size_t k=t+channelCount;k<last;k+=channelCount)
@@ -947,7 +947,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 				tPrebufferPosition+=skipAmount;
 				if(tPrebufferPosition>pos2)
 				{
-					if(loopType==ltLoopNone)
+					if(_loopType==ltLoopNone)
 					{
 						tPrebufferPosition=pos2;
 						ret=true;
@@ -969,7 +969,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 	}
 
 	// if loopType is to skip most of the middle make pos2 the point to skip most of the middle
-	if(loopType==ltLoopSkipMost)
+	if(_loopType==ltLoopSkipMost)
 	{
 		// make sure there is at least 2 margins between pos1 and pos2
 		// and that the gap to be placed between the two margines is shorter than what will be skipped

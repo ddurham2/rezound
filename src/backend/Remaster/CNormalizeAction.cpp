@@ -26,8 +26,8 @@
 #include <algorithm>
 #include <vector>
 
-CNormalizeAction::CNormalizeAction(const AActionFactory *factory,const CActionSound *actionSound,float _normalizationLevel,unsigned _regionCount,bool _lockChannels) :
-	AAction(factory,actionSound),
+CNormalizeAction::CNormalizeAction(const AActionFactory *_factory,const CActionSound *actionSound,float _normalizationLevel,unsigned _regionCount,bool _lockChannels) :
+	AAction(_factory,actionSound),
 
 	normalizationLevel(_normalizationLevel),
 	regionCount(_regionCount),
@@ -51,9 +51,9 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	if(prepareForUndo)
 		moveSelectionToTempPools(actionSound,mmSelection,actionSound->selectionLength());
 
-	const mix_sample_t normalizationLevel=my_abs(dBFS_to_amp(this->normalizationLevel,MAX_SAMPLE));
-	const unsigned regionCount=min((sample_pos_t)selectionLength,max((sample_pos_t)1,(sample_pos_t)this->regionCount));
-	const sample_pos_t regionLength=selectionLength/regionCount;
+	const mix_sample_t _normalizationLevel=my_abs(dBFS_to_amp(this->normalizationLevel,MAX_SAMPLE));
+	const unsigned _regionCount=min((sample_pos_t)selectionLength,max((sample_pos_t)1,(sample_pos_t)this->regionCount));
+	const sample_pos_t regionLength=selectionLength/_regionCount;
 
 	// keep up with the max sample value in each region for each channel and the position of that max in the audio
 	vector<mix_sample_t> maxValues[MAX_CHANNELS];
@@ -71,7 +71,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 
 			CStatusBar statusBar(_("Analyzing -- Channel ")+istring(++channelsDoneCount)+"/"+istring(actionSound->countChannels()),srcOffset,srcOffset+selectionLength,true); 
 
-			for(unsigned t=0;t<regionCount;t++)
+			for(unsigned t=0;t<_regionCount;t++)
 			{
 				maxValues[i].push_back(src[srcOffset]);
 				maxValuePositions[i].push_back(srcOffset+posAdd);
@@ -100,7 +100,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	// channels per region and make all channels think that is the max
 	if(lockChannels)
 	{
-		for(unsigned t=0;t<regionCount;t++)
+		for(unsigned t=0;t<_regionCount;t++)
 		{
 			mix_sample_t maxValue=0;
 			sample_pos_t maxValuePosition=0;
@@ -129,7 +129,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	}	
 
 	// save some calculations if the regionCount is 1
-	if(regionCount==1)
+	if(_regionCount==1)
 	{
 		// now adjust the amplitude of the data according to the maxValues
 		unsigned channelsDoneCount=0;
@@ -144,7 +144,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 
 				CStatusBar statusBar(_("Normalizing -- Channel ")+istring(++channelsDoneCount)+"/"+istring(actionSound->countChannels()),start,stop,true); 
 
-				const float gain=(float)normalizationLevel/(float)maxValues[i][0];
+				const float gain=(float)_normalizationLevel/(float)maxValues[i][0];
 				for(sample_pos_t j=0;j<selectionLength;j++)
 				{
 					dest[destPos++]=ClipSample(src[srcOffset++]*gain);
@@ -183,7 +183,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 		}
 
 
-		sample_fpos_t fNormalizationLevel=normalizationLevel;
+		sample_fpos_t fNormalizationLevel=_normalizationLevel;
 
 		// now adjust the amplitude of the data according to the maxValues
 		unsigned channelsDoneCount=0;
@@ -198,7 +198,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 
 				CStatusBar statusBar(_("Normalizing -- Channel ")+istring(++channelsDoneCount)+"/"+istring(actionSound->countChannels()),start,stop,true); 
 
-				for(unsigned t=0;t<=regionCount;t++)
+				for(unsigned t=0;t<=_regionCount;t++)
 				{
 					// I'm doing all calculations in sample_fpos_t because of the mixes math with the positions and sample values
 					const sample_fpos_t x1=maxValuePositions[i][t];
@@ -250,8 +250,8 @@ void CNormalizeAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CNormalizeActionFactory::CNormalizeActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Normalize"),_("Normalize Amplitude"),channelSelectDialog,dialog)
+CNormalizeActionFactory::CNormalizeActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Normalize"),_("Normalize Amplitude"),_channelSelectDialog,_dialog)
 {
 }
 

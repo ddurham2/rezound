@@ -25,8 +25,8 @@
 
 #include "../DSP/TPitchChanger.h"
 
-CChangePitchAction::CChangePitchAction(const AActionFactory *factory,const CActionSound *actionSound,const float _deltaSemitones,bool _useAntiAliasFilter,unsigned _antiAliasFilterLength,bool _useQuickSeek,unsigned _sequenceLength,unsigned _seekingWindowLength,unsigned _overlapLength) :
-	AAction(factory,actionSound),
+CChangePitchAction::CChangePitchAction(const AActionFactory *_factory,const CActionSound *actionSound,const float _deltaSemitones,bool _useAntiAliasFilter,unsigned _antiAliasFilterLength,bool _useQuickSeek,unsigned _sequenceLength,unsigned _seekingWindowLength,unsigned _overlapLength) :
+	AAction(_factory,actionSound),
 	deltaSemitones(_deltaSemitones),
 
 	useAntiAliasFilter(_useAntiAliasFilter),
@@ -112,8 +112,8 @@ void CChangePitchAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CChangePitchActionFactory::CChangePitchActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Change Pitch"),_("Change Pitch"),channelSelectDialog,dialog)
+CChangePitchActionFactory::CChangePitchActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Change Pitch"),_("Change Pitch"),_channelSelectDialog,_dialog)
 {
 }
 

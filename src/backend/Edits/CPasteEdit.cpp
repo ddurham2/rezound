@@ -40,8 +40,8 @@
  */
 
 //                                                    const bool _pasteChannels[MAX_CHANNELS][MAX_CHANNELS]
-CPasteEdit::CPasteEdit(const AActionFactory *factory,const CActionSound *actionSound,const vector<vector<bool> > &_pasteChannels,PasteTypes _pasteType,MixMethods _mixMethod,double _repeatCount) :
-	AAction(factory,actionSound),
+CPasteEdit::CPasteEdit(const AActionFactory *_factory,const CActionSound *actionSound,const vector<vector<bool> > &_pasteChannels,PasteTypes _pasteType,MixMethods _mixMethod,double _repeatCount) :
+	AAction(_factory,actionSound),
 
 	pasteType(_pasteType),
 	mixMethod(_mixMethod),
@@ -281,18 +281,18 @@ bool CPasteEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
  * 	pasteChannels came from the user
  */
 //                                                          const bool pasteChannels[MAX_CHANNELS][MAX_CHANNELS]
-void CPasteEdit::pasteData(const ASoundClipboard * /*clipboard*/,const vector<vector<bool> > &pasteChannels,const CActionSound *actionSound,const sample_pos_t srcToUse,const double repeatCount,bool invalidatePeakData,MixMethods initialMixMethod,MixMethods nonInitialMixMethod,SourceFitTypes fitSrc)
+void CPasteEdit::pasteData(const ASoundClipboard * /*clipboard*/,const vector<vector<bool> > &_pasteChannels,const CActionSound *actionSound,const sample_pos_t srcToUse,const double _repeatCount,bool invalidatePeakData,MixMethods initialMixMethod,MixMethods nonInitialMixMethod,SourceFitTypes fitSrc)
 {
 	for(unsigned y=0;y<actionSound->sound->getChannelCount();y++)
 	{
 		bool first=true;
 		for(unsigned x=0;x<MAX_CHANNELS;x++)
 		{
-			if(pasteChannels[y][x])
+			if(_pasteChannels[y][x])
 			{
 				sample_pos_t start=actionSound->start;
 				double iRepeatCount;
-				const double fRepeatCount=modf(repeatCount,&iRepeatCount);
+				const double fRepeatCount=modf(_repeatCount,&iRepeatCount);
 
 				// do all the n iterations of repeatCount as n.xyz
 				for(unsigned k=0;k<(unsigned)iRepeatCount;k++)
@@ -310,7 +310,7 @@ void CPasteEdit::pasteData(const ASoundClipboard * /*clipboard*/,const vector<ve
 		}
 	}
 
-	const auto repeatedSrcToUse=(sample_pos_t)sample_fpos_floor((sample_fpos_t)srcToUse*repeatCount);
+	const auto repeatedSrcToUse=(sample_pos_t)sample_fpos_floor((sample_fpos_t)srcToUse*_repeatCount);
 	actionSound->stop=actionSound->start+repeatedSrcToUse-1;
 }
 
@@ -451,8 +451,8 @@ static double getRepeatCount(const CActionParameters *actionParameters)
 
 // ------------------------------
 
-CInsertPasteEditFactory::CInsertPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Insert Paste"),_("Insert at the Start Position"),channelSelectDialog,nullptr)
+CInsertPasteEditFactory::CInsertPasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Insert Paste"),_("Insert at the Start Position"),_channelSelectDialog,nullptr)
 {
 }
 
@@ -471,8 +471,8 @@ CHECK_FOR_DATA(CInsertPasteEditFactory)
 // -----------------------------------
 
 
-CReplacePasteEditFactory::CReplacePasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Replace Paste"),_("Replace the Selection"),channelSelectDialog,nullptr)
+CReplacePasteEditFactory::CReplacePasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Replace Paste"),_("Replace the Selection"),_channelSelectDialog,nullptr)
 {
 }
 
@@ -490,8 +490,8 @@ CHECK_FOR_DATA(CReplacePasteEditFactory)
 // -----------------------------------
 
 
-COverwritePasteEditFactory::COverwritePasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Overwrite Paste"),_("Overwrite Starting at the Start Position"),channelSelectDialog,nullptr)
+COverwritePasteEditFactory::COverwritePasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Overwrite Paste"),_("Overwrite Starting at the Start Position"),_channelSelectDialog,nullptr)
 {
 }
 
@@ -510,8 +510,8 @@ CHECK_FOR_DATA(COverwritePasteEditFactory)
 // -----------------------------------
 
 
-CLimitedOverwritePasteEditFactory::CLimitedOverwritePasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Limited Overwrite Paste"),_("Overwrite Starting at the Start Position But Not Beyond the Stop Position"),channelSelectDialog,nullptr)
+CLimitedOverwritePasteEditFactory::CLimitedOverwritePasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Limited Overwrite Paste"),_("Overwrite Starting at the Start Position But Not Beyond the Stop Position"),_channelSelectDialog,nullptr)
 {
 }
 
@@ -530,8 +530,8 @@ CHECK_FOR_DATA(CLimitedOverwritePasteEditFactory)
 // -----------------------------------
 
 
-CMixPasteEditFactory::CMixPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Mix Paste"),_("Mix Starting at the Start Position"),channelSelectDialog,nullptr)
+CMixPasteEditFactory::CMixPasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Mix Paste"),_("Mix Starting at the Start Position"),_channelSelectDialog,nullptr)
 {
 }
 
@@ -549,8 +549,8 @@ CHECK_FOR_DATA(CMixPasteEditFactory)
 // -----------------------------------
 
 
-CLimitedMixPasteEditFactory::CLimitedMixPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Limited Mix Paste"),_("Mix Starting at the Start Position But Not Beyond the Stop Position"),channelSelectDialog,nullptr)
+CLimitedMixPasteEditFactory::CLimitedMixPasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Limited Mix Paste"),_("Mix Starting at the Start Position But Not Beyond the Stop Position"),_channelSelectDialog,nullptr)
 {
 }
 
@@ -568,8 +568,8 @@ CHECK_FOR_DATA(CLimitedMixPasteEditFactory)
 // -----------------------------------
 
 
-CFitMixPasteEditFactory::CFitMixPasteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Fit Mix Paste"),_("Mix Starting at the Start Position But Change the Rate of the Clipboard to Fit Within the Selection"),channelSelectDialog,nullptr)
+CFitMixPasteEditFactory::CFitMixPasteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Fit Mix Paste"),_("Mix Starting at the Start Position But Change the Rate of the Clipboard to Fit Within the Selection"),_channelSelectDialog,nullptr)
 {
 }
 

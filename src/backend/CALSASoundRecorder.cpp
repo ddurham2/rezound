@@ -59,11 +59,11 @@ CALSASoundRecorder::~CALSASoundRecorder()
 	deinitialize();
 }
 
-void CALSASoundRecorder::initialize(CSound *sound)
+void CALSASoundRecorder::initialize(CSound *_sound)
 {
 	if(!initialized)
 	{
-		ASoundRecorder::initialize(sound);
+		ASoundRecorder::initialize(_sound);
 		try
 		{
 			snd_pcm_hw_params_t *hw_params;
@@ -80,20 +80,20 @@ void CALSASoundRecorder::initialize(CSound *sound)
 				throw runtime_error(string(__func__)+" -- cannot initialize hardware parameter structure -- "+snd_strerror(err));
 
 			// set sample rate
-			unsigned int sampleRate=sound->getSampleRate();
+			unsigned int sampleRate=_sound->getSampleRate();
 			unsigned int inSampleRate=sampleRate;
 			if((err = snd_pcm_hw_params_set_rate_near(capture_handle, hw_params, &inSampleRate, nullptr)) < 0)
 				throw runtime_error(string(__func__)+" -- cannot set sample rate -- "+snd_strerror(err));
 			if(sampleRate!=inSampleRate)
 			{
 				// ??? need to translate
-				Message("ALSA used a different sample rate ("+istring(inSampleRate)+") than what was asked for ("+istring(sound->getSampleRate())+")");
-				sound->setSampleRate(sampleRate);
+				Message("ALSA used a different sample rate ("+istring(inSampleRate)+") than what was asked for ("+istring(_sound->getSampleRate())+")");
+				_sound->setSampleRate(sampleRate);
 			}
 
 
 			// set number of channels
-			unsigned channelCount=sound->getChannelCount();
+			unsigned channelCount=_sound->getChannelCount();
 				// might need to use the near function
 			if((err = snd_pcm_hw_params_set_channels(capture_handle, hw_params, channelCount)) < 0)
 				throw runtime_error(string(__func__)+" -- cannot set channel count -- "+snd_strerror(err));

@@ -30,8 +30,8 @@
 
 #include "parse_segment_cues.h"
 
-CSaveAsMultipleFilesAction::CSaveAsMultipleFilesAction(const AActionFactory *factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager,const string _directory,const string _filenamePrefix,const string _filenameSuffix,const string _extension,bool _openSavedSegments,unsigned _segmentNumberOffset,bool _selectionOnly,bool _promptOnlyOnce) :
-	AAction(factory,actionSound),
+CSaveAsMultipleFilesAction::CSaveAsMultipleFilesAction(const AActionFactory *_factory,const CActionSound *actionSound,ASoundFileManager *_soundFileManager,const string _directory,const string _filenamePrefix,const string _filenameSuffix,const string _extension,bool _openSavedSegments,unsigned _segmentNumberOffset,bool _selectionOnly,bool _promptOnlyOnce) :
+	AAction(_factory,actionSound),
 	soundFileManager(_soundFileManager),
 	directory(_directory),
 	filenamePrefix(_filenamePrefix),
@@ -170,8 +170,8 @@ The \"Prompt Only Once for Save Parameters\" can be selected if you want the sam
 
 // ------------------------------
 
-CSaveAsMultipleFilesActionFactory::CSaveAsMultipleFilesActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Save As Multiple Files"),"",nullptr,dialog,false,false)
+CSaveAsMultipleFilesActionFactory::CSaveAsMultipleFilesActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Save As Multiple Files"),"",nullptr,_dialog,false,false)
 {
 }
 

@@ -64,11 +64,11 @@ SwapChannelsDialog::SwapChannelsDialog(QWidget *mainWindow) :
 
 #include "../backend/CActionParameters.h"
 
-bool SwapChannelsDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool SwapChannelsDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
-	if(actionSound->sound->getChannelCount()<2)
+	if(_actionSound->sound->getChannelCount()<2)
 		return false;
-	else if(actionSound->sound->getChannelCount()==2)
+	else if(_actionSound->sound->getChannelCount()==2)
 	{ // only one possibility of swapping the two channels
 		actionParameters->setValue<unsigned>("Channel A",0);
 		actionParameters->setValue<unsigned>("Channel B",1);
@@ -76,10 +76,10 @@ bool SwapChannelsDialog::show(CActionSound *actionSound,CActionParameters *actio
 	}
 	else
 	{
-		if(getComboText("Channel A")->getItems().size()!=actionSound->sound->getChannelCount())
+		if(getComboText("Channel A")->getItems().size()!=_actionSound->sound->getChannelCount())
 		{
 			vector<string> items;
-			for(size_t t=0;t<actionSound->sound->getChannelCount();t++)
+			for(size_t t=0;t<_actionSound->sound->getChannelCount();t++)
 				items.push_back(_("Channel ")+istring(t));
 
 			// set the combo boxes according to actionSound
@@ -89,7 +89,7 @@ bool SwapChannelsDialog::show(CActionSound *actionSound,CActionParameters *actio
 			getComboText("Channel B")->setCurrentItem(1);
 		}
 
-		return ActionParamDialog::show(actionSound,actionParameters);
+		return ActionParamDialog::show(_actionSound,actionParameters);
 	}
 }
 
@@ -118,24 +118,24 @@ DuplicateChannelDialog::DuplicateChannelDialog(QWidget *mainWindow) :
 		addNumericTextEntry(p,N_("How Many Times"),"",1,1,MAX_CHANNELS);
 }
 
-bool DuplicateChannelDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool DuplicateChannelDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
-	if(getComboText("Which Channel")->getItems().size()!=actionSound->sound->getChannelCount())
+	if(getComboText("Which Channel")->getItems().size()!=_actionSound->sound->getChannelCount())
 	{
 		vector<string> items;
-		for(size_t t=0;t<actionSound->sound->getChannelCount();t++)
+		for(size_t t=0;t<_actionSound->sound->getChannelCount();t++)
 			items.push_back(_("Channel ")+istring(t));
 
 		// set the combo boxes according to actionSound
 		getComboText("Which Channel")->setItems(items);
 		getComboText("Which Channel")->setCurrentItem(0);
 
-		items.push_back(_("Channel ")+istring(actionSound->sound->getChannelCount()));
+		items.push_back(_("Channel ")+istring(_actionSound->sound->getChannelCount()));
 		getComboText("Insert Where")->setItems(items);
 		getComboText("Insert Where")->setCurrentItem(1);
 	}
 
-	return ActionParamDialog::show(actionSound,actionParameters);
+	return ActionParamDialog::show(_actionSound,actionParameters);
 }
 // --- grow or slide selection dialog ---------
 

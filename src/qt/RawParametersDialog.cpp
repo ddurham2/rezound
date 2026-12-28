@@ -75,7 +75,7 @@ RawParametersDialog::RawParametersDialog(QWidget *mainWindow) :
 		dataLengthEdit->setDecimals(0);
 }
 
-bool RawParametersDialog::show(AFrontendHooks::RawParameters &parameters,bool showLoadRawParameters)
+bool RawParametersDialog::show(AFrontendHooks::RawParameters &_parameters,bool showLoadRawParameters)
 {
 	if(showLoadRawParameters)
 	{
@@ -99,29 +99,29 @@ bool RawParametersDialog::show(AFrontendHooks::RawParameters &parameters,bool sh
 
 	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
-		parameters.channelCount=channelsCombo->getIntegerValue();
-		parameters.sampleRate=sampleRateCombo->getIntegerValue();
+		_parameters.channelCount=channelsCombo->getIntegerValue();
+		_parameters.sampleRate=sampleRateCombo->getIntegerValue();
 
 		switch(sampleFormatCombo->getIntegerValue())
 		{
-			case 0: parameters.sampleFormat=AFrontendHooks::RawParameters::f8BitSignedPCM; break;
-			case 1: parameters.sampleFormat=AFrontendHooks::RawParameters::f8BitUnsignedPCM; break;
-			case 2: parameters.sampleFormat=AFrontendHooks::RawParameters::f16BitSignedPCM; break;
-			case 3: parameters.sampleFormat=AFrontendHooks::RawParameters::f16BitUnsignedPCM; break;
-			case 4: parameters.sampleFormat=AFrontendHooks::RawParameters::f24BitSignedPCM; break;
-			case 5: parameters.sampleFormat=AFrontendHooks::RawParameters::f24BitUnsignedPCM; break;
-			case 6: parameters.sampleFormat=AFrontendHooks::RawParameters::f32BitSignedPCM; break;
-			case 7: parameters.sampleFormat=AFrontendHooks::RawParameters::f32BitUnsignedPCM; break;
-			case 8: parameters.sampleFormat=AFrontendHooks::RawParameters::f32BitFloatPCM; break;
-			case 9: parameters.sampleFormat=AFrontendHooks::RawParameters::f64BitFloatPCM; break;
+			case 0: _parameters.sampleFormat=AFrontendHooks::RawParameters::f8BitSignedPCM; break;
+			case 1: _parameters.sampleFormat=AFrontendHooks::RawParameters::f8BitUnsignedPCM; break;
+			case 2: _parameters.sampleFormat=AFrontendHooks::RawParameters::f16BitSignedPCM; break;
+			case 3: _parameters.sampleFormat=AFrontendHooks::RawParameters::f16BitUnsignedPCM; break;
+			case 4: _parameters.sampleFormat=AFrontendHooks::RawParameters::f24BitSignedPCM; break;
+			case 5: _parameters.sampleFormat=AFrontendHooks::RawParameters::f24BitUnsignedPCM; break;
+			case 6: _parameters.sampleFormat=AFrontendHooks::RawParameters::f32BitSignedPCM; break;
+			case 7: _parameters.sampleFormat=AFrontendHooks::RawParameters::f32BitUnsignedPCM; break;
+			case 8: _parameters.sampleFormat=AFrontendHooks::RawParameters::f32BitFloatPCM; break;
+			case 9: _parameters.sampleFormat=AFrontendHooks::RawParameters::f64BitFloatPCM; break;
 			default:
 				throw runtime_error(string(__func__)+" -- unhandled index for sampleFormatCombo: "+istring(sampleFormatCombo->getIntegerValue()));
 		}
 		
-		parameters.endian= endianCombo->getIntegerValue()==0 ? AFrontendHooks::RawParameters::eLittleEndian : AFrontendHooks::RawParameters::eBigEndian;
+		_parameters.endian= endianCombo->getIntegerValue()==0 ? AFrontendHooks::RawParameters::eLittleEndian : AFrontendHooks::RawParameters::eBigEndian;
 
-		parameters.dataOffset=(unsigned)dataStartEdit->getValue();
-		parameters.dataLength=(unsigned)dataLengthEdit->getValue();
+		_parameters.dataOffset=(unsigned)dataStartEdit->getValue();
+		_parameters.dataLength=(unsigned)dataLengthEdit->getValue();
 
 		return true;
 	}

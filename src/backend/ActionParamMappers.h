@@ -9,8 +9,8 @@
 class CActionParamMapper_linear : public AActionParamMapper
 {
 public:
-	CActionParamMapper_linear(double defaultValue,int defaultScalar,int minScalar=0,int maxScalar=0) :
-		AActionParamMapper(defaultValue,defaultScalar,minScalar,maxScalar),
+	CActionParamMapper_linear(double _defaultValue,int _defaultScalar,int _minScalar=0,int _maxScalar=0) :
+		AActionParamMapper(_defaultValue,_defaultScalar,_minScalar,_maxScalar),
 		doFloor(false)
 	{
 	}
@@ -43,8 +43,8 @@ private:
 class CActionParamMapper_linear_bipolar : public AActionParamMapper
 {
 public:
-	CActionParamMapper_linear_bipolar(double defaultValue,int defaultScalar,int maxScalar) :
-		AActionParamMapper(defaultValue,defaultScalar,1,maxScalar),
+	CActionParamMapper_linear_bipolar(double _defaultValue,int _defaultScalar,int _maxScalar) :
+		AActionParamMapper(_defaultValue,_defaultScalar,1,_maxScalar),
 		mul(1.0)
 	{
 	}
@@ -72,8 +72,8 @@ private:
 class CActionParamMapper_linear_range_scaled : public AActionParamMapper
 {
 public:
-	CActionParamMapper_linear_range_scaled(double defaultValue,double _minValue,double _maxValue,int defaultScalar,int minScalar,int maxScalar) :
-		AActionParamMapper(defaultValue,defaultScalar,minScalar,maxScalar),
+	CActionParamMapper_linear_range_scaled(double _defaultValue,double _minValue,double _maxValue,int _defaultScalar,int _minScalar,int _maxScalar) :
+		AActionParamMapper(_defaultValue,_defaultScalar,_minScalar,_maxScalar),
 		minValue(_minValue),
 		maxValue(_maxValue),
 		doFloor(false)
@@ -109,8 +109,8 @@ private:
 class CActionParamMapper_linear_range : public CActionParamMapper_linear_range_scaled
 {
 public:
-	CActionParamMapper_linear_range(double defaultValue,double minValue,double maxValue) :
-		CActionParamMapper_linear_range_scaled(defaultValue,minValue,maxValue,1,0,0)
+	CActionParamMapper_linear_range(double _defaultValue,double _minValue,double _maxValue) :
+		CActionParamMapper_linear_range_scaled(_defaultValue,_minValue,_maxValue,1,0,0)
 	{
 	}
 
@@ -121,8 +121,8 @@ public:
 class CActionParamMapper_linear_min_to_scalar : public AActionParamMapper
 {
 public:
-	CActionParamMapper_linear_min_to_scalar(double defaultValue,double _minValue,int defaultScalar,int minScalar,int maxScalar) :
-		AActionParamMapper(defaultValue,defaultScalar,minScalar,maxScalar),
+	CActionParamMapper_linear_min_to_scalar(double _defaultValue,double _minValue,int _defaultScalar,int _minScalar,int _maxScalar) :
+		AActionParamMapper(_defaultValue,_defaultScalar,_minScalar,_maxScalar),
 		minValue(_minValue),
 		doFloor(false)
 	{
@@ -157,8 +157,8 @@ private:
 class CActionParamMapper_parabola_range : public AActionParamMapper
 { // ??? if I create a "CActionParamMapper_parabola_range_scaled" (like I did with linear) then make this class derive from it
 public:
-	CActionParamMapper_parabola_range(double defaultValue,double _minValue,double _maxValue) :
-		AActionParamMapper(defaultValue),
+	CActionParamMapper_parabola_range(double _defaultValue,double _minValue,double _maxValue) :
+		AActionParamMapper(_defaultValue),
 		minValue(_minValue),
 		maxValue(_maxValue)
 	{
@@ -184,8 +184,8 @@ private:
 class CActionParamMapper_recipsym : public AActionParamMapper
 {
 public:
-	CActionParamMapper_recipsym(double defaultValue,int defaultScalar,int minScalar,int maxScalar) :
-		AActionParamMapper(defaultValue,defaultScalar,minScalar,maxScalar)
+	CActionParamMapper_recipsym(double _defaultValue,int _defaultScalar,int _minScalar,int _maxScalar) :
+		AActionParamMapper(_defaultValue,_defaultScalar,_minScalar,_maxScalar)
 	{
 	}
 
@@ -205,8 +205,8 @@ public:
 class CActionParamMapper_dBFS : public AActionParamMapper
 {
 public:
-	CActionParamMapper_dBFS(double defaultValue) :
-		AActionParamMapper(defaultValue)
+	CActionParamMapper_dBFS(double _defaultValue) :
+		AActionParamMapper(_defaultValue)
 	{
 	}
 

@@ -20,8 +20,8 @@
 
 #include "CCropEdit.h"
 
-CCropEdit::CCropEdit(const AActionFactory *factory,const CActionSound *actionSound) :
-    AAction(factory,actionSound),
+CCropEdit::CCropEdit(const AActionFactory *_factory,const CActionSound *actionSound) :
+    AAction(_factory,actionSound),
 
     oldLength(0)
 {
@@ -66,8 +66,8 @@ void CCropEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CCropEditFactory::CCropEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Crop"),"",channelSelectDialog,nullptr)
+CCropEditFactory::CCropEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Crop"),"",_channelSelectDialog,nullptr)
 {
 }
 

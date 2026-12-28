@@ -20,8 +20,8 @@
 
 #include "CMakeSymetricAction.h"
 
-CMakeSymetricAction::CMakeSymetricAction(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound)
+CMakeSymetricAction::CMakeSymetricAction(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound)
 {
 }
 
@@ -93,8 +93,8 @@ void CMakeSymetricAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 //
-CMakeSymetricActionFactory::CMakeSymetricActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Make Symetric"),_("Make Symetric For Noise Loops"),channelSelectDialog,nullptr)
+CMakeSymetricActionFactory::CMakeSymetricActionFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Make Symetric"),_("Make Symetric For Noise Loops"),_channelSelectDialog,nullptr)
 {
 }
 

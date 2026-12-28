@@ -25,8 +25,8 @@
 
 #include "../DSP/Convolver.h"
 
-CTestEffect::CTestEffect(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound)
+CTestEffect::CTestEffect(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound)
 {
 }
 
@@ -199,8 +199,8 @@ void CTestEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CTestEffectFactory::CTestEffectFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory("Test","",channelSelectDialog,nullptr)
+CTestEffectFactory::CTestEffectFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory("Test","",_channelSelectDialog,nullptr)
 {
 }
 

@@ -49,7 +49,7 @@ CPortAudioSoundRecorder::~CPortAudioSoundRecorder()
 	Pa_Terminate();
 }
 
-void CPortAudioSoundRecorder::initialize(CSound *sound)
+void CPortAudioSoundRecorder::initialize(CSound *_sound)
 {
 	if(!initialized)
 	{
@@ -64,13 +64,13 @@ void CPortAudioSoundRecorder::initialize(CSound *sound)
 			#error unhandled SAMPLE_TYPE_xxx define
 #endif
 		
-		ASoundRecorder::initialize(sound);
+		ASoundRecorder::initialize(_sound);
 
 		// open a PortAudio stream
 #ifdef ENABLE_PORTAUDIO_V19
 		PaStreamParameters input = { 
                         gPortAudioOutputDevice, 
-                        static_cast<int>(sound->getChannelCount()),
+                        static_cast<int>(_sound->getChannelCount()),
                         sampleFormat, 
                         Pa_GetDeviceInfo(gPortAudioOutputDevice)->defaultLowInputLatency ,
                         nullptr};
@@ -78,7 +78,7 @@ void CPortAudioSoundRecorder::initialize(CSound *sound)
 			&stream,
 			&input,
 			nullptr,
-			sound->getSampleRate(),
+			_sound->getSampleRate(),
 			BUFFER_SIZE_FRAMES*12,
 			paClipOff|paDitherOff,
 			CPortAudioSoundRecorder::PortAudioCallback,

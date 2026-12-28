@@ -44,8 +44,8 @@ static int foo() {
 static int foofoo=foo();
 */
 
-CLADSPAAction::CLADSPAAction(const LADSPA_Descriptor *_desc,const AActionFactory *factory,const CActionSound *actionSound,const CActionParameters &_actionParameters) :
-	AAction(factory,actionSound),
+CLADSPAAction::CLADSPAAction(const LADSPA_Descriptor *_desc,const AActionFactory *_factory,const CActionSound *actionSound,const CActionParameters &_actionParameters) :
+	AAction(_factory,actionSound),
 	desc(_desc),
 	actionParameters(_actionParameters),
 	channelMapping(actionParameters.getValue<CPluginMapping>("Channel Mapping")),
@@ -536,8 +536,8 @@ void CLADSPAAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CLADSPAActionFactory::CLADSPAActionFactory(const LADSPA_Descriptor *_desc,AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(_desc->Name,string(_desc->Maker)+"\n"+string(_desc->Copyright),channelSelectDialog,dialog),
+CLADSPAActionFactory::CLADSPAActionFactory(const LADSPA_Descriptor *_desc,AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(_desc->Name,string(_desc->Maker)+"\n"+string(_desc->Copyright),_channelSelectDialog,_dialog),
 	desc(_desc)
 {
 }

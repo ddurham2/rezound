@@ -156,8 +156,8 @@ protected:
 class CPosSinLFO : public CSinLFO
 {
 public:
-	CPosSinLFO(float frequency,float initialAngle,unsigned sampleRate) :
-		CSinLFO(frequency,initialAngle,sampleRate)
+	CPosSinLFO(float _frequency,float initialAngle,unsigned sampleRate) :
+		CSinLFO(_frequency,initialAngle,sampleRate)
 	{
 	}
 
@@ -182,8 +182,8 @@ public:
 class CABSSinLFO : public CSinLFO
 {
 public:
-	CABSSinLFO(float frequency,float initialAngle,unsigned sampleRate) :
-		CSinLFO(frequency,initialAngle,sampleRate)
+	CABSSinLFO(float _frequency,float initialAngle,unsigned sampleRate) :
+		CSinLFO(_frequency,initialAngle,sampleRate)
 	{
 	}
 
@@ -333,8 +333,8 @@ public:
 class CSquareLFO : public CSinLFO
 {
 public:
-	CSquareLFO(float frequency,float initialAngle,unsigned sampleRate) :
-		CSinLFO(frequency,initialAngle,sampleRate)
+	CSquareLFO(float _frequency,float initialAngle,unsigned sampleRate) :
+		CSinLFO(_frequency,initialAngle,sampleRate)
 	{
 	}
 
@@ -357,8 +357,8 @@ public:
 class CPosSquareLFO : public CSinLFO
 {
 public:
-	CPosSquareLFO(float frequency,float initialAngle,unsigned sampleRate) :
-		CSinLFO(frequency,initialAngle,sampleRate)
+	CPosSquareLFO(float _frequency,float initialAngle,unsigned sampleRate) :
+		CSinLFO(_frequency,initialAngle,sampleRate)
 	{
 	}
 

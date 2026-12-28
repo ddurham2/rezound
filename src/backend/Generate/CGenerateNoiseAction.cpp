@@ -26,8 +26,8 @@
 #include "../CActionParameters.h"
 #include <cstdlib>
 
-CGenerateNoiseAction::CGenerateNoiseAction(const AActionFactory *factory,const CActionSound *actionSound,const double _noiseLength,const double _volume,const NoiseTypes _noiseType,const StereoImage _stereoImage,const double _maxParticleVelocity):
-	AAction(factory,actionSound),
+CGenerateNoiseAction::CGenerateNoiseAction(const AActionFactory *_factory,const CActionSound *actionSound,const double _noiseLength,const double _volume,const NoiseTypes _noiseType,const StereoImage _stereoImage,const double _maxParticleVelocity):
+	AAction(_factory,actionSound),
 	noiseLength(_noiseLength),	// seconds
 	volume(_volume),		// 0 to 1 (a multiplier)
 	noiseType(_noiseType),		// enum
@@ -254,8 +254,8 @@ void CGenerateNoiseAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CGenerateNoiseActionFactory::CGenerateNoiseActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Generate Noise"),_("Generate Various Colors of Noise"),channelSelectDialog,dialog)
+CGenerateNoiseActionFactory::CGenerateNoiseActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Generate Noise"),_("Generate Various Colors of Noise"),_channelSelectDialog,_dialog)
 {
 }
 

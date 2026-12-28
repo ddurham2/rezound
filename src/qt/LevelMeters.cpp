@@ -96,16 +96,16 @@ public:
 		return peakLevel;
 	}
 
-	const string getGrandMaxPeakLevelString(const sample_t maxPeakLevel) const
+	const string getGrandMaxPeakLevelString(const sample_t _maxPeakLevel) const
 	{
-		return (istring(amp_to_dBFS(maxPeakLevel),3,1,false)+" dBFS");
+		return (istring(amp_to_dBFS(_maxPeakLevel),3,1,false)+" dBFS");
 	}
 
-        void setGrandMaxPeakLevel(const sample_t maxPeakLevel)
+        void setGrandMaxPeakLevel(const sample_t _maxPeakLevel)
 	{
-		grandMaxPeakLevel=maxPeakLevel;
+		grandMaxPeakLevel=_maxPeakLevel;
 		if(grandMaxPeakLevelLabel)
-			grandMaxPeakLevelLabel->setText(getGrandMaxPeakLevelString(maxPeakLevel).c_str());
+			grandMaxPeakLevelLabel->setText(getGrandMaxPeakLevelString(_maxPeakLevel).c_str());
 	}
 										
 

@@ -22,8 +22,8 @@
 
 #include "../CActionParameters.h"
 
-CAddCuesAction::CAddCuesAction(const AActionFactory *factory,const CActionSound *actionSound,const string _cueName,const unsigned _cueCount,const bool _anchoredInTime) :
-	AAction(factory,actionSound),
+CAddCuesAction::CAddCuesAction(const AActionFactory *_factory,const CActionSound *actionSound,const string _cueName,const unsigned _cueCount,const bool _anchoredInTime) :
+	AAction(_factory,actionSound),
 	cueName(_cueName),
 	cueCount(_cueCount),
 	timeInterval(0.0),
@@ -31,8 +31,8 @@ CAddCuesAction::CAddCuesAction(const AActionFactory *factory,const CActionSound 
 {
 }
 
-CAddCuesAction::CAddCuesAction(const AActionFactory *factory,const CActionSound *actionSound,const string _cueName,const double _timeInterval,const bool _anchoredInTime) :
-	AAction(factory,actionSound),
+CAddCuesAction::CAddCuesAction(const AActionFactory *_factory,const CActionSound *actionSound,const string _cueName,const double _timeInterval,const bool _anchoredInTime) :
+	AAction(_factory,actionSound),
 	cueName(_cueName),
 	cueCount(0),
 	timeInterval(_timeInterval),

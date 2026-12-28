@@ -256,14 +256,14 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 	return true;
 }
 
-void CMacroPlayer::addRanMacroActions(const map<CLoadedSound *,unsigned> &actionCountsPerSound,ASoundFileManager *soundFileManager,const string macroName)
+void CMacroPlayer::addRanMacroActions(const map<CLoadedSound *,unsigned> &actionCountsPerSound,ASoundFileManager *soundFileManager,const string _macroName)
 {
 	for(const auto &[loaded,actionCount] : actionCountsPerSound)
 	{
 		if(actionCount>1)
 		{ // "run" a CRanMacroAction on the sound so that undo will prompt for undoing all the macro's actions or just one
 			CActionParameters actionParameters(soundFileManager);
-			actionParameters.setValue<string>("Macro Name",macroName);
+			actionParameters.setValue<string>("Macro Name",_macroName);
 			actionParameters.setValue<unsigned>("ActionCount",actionCount);
 			
 			ranMacroActionFactory.performAction(loaded,&actionParameters,true);

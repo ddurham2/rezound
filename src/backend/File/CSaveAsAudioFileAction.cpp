@@ -23,8 +23,8 @@
 #include "../CActionParameters.h"
 #include "../ASoundFileManager.h"
 
-CSaveAsAudioFileAction::CSaveAsAudioFileAction(const AActionFactory *factory,const CActionSound *actionSound,const CActionParameters *_actionParameters) :
-	AAction(factory,actionSound),
+CSaveAsAudioFileAction::CSaveAsAudioFileAction(const AActionFactory *_factory,const CActionSound *actionSound,const CActionParameters *_actionParameters) :
+	AAction(_factory,actionSound),
 	actionParameters(_actionParameters)
 {
 }
@@ -42,8 +42,8 @@ bool CSaveAsAudioFileAction::doActionSizeSafe(CActionSound * /*actionSound*/,boo
 
 // ------------------------------
 
-CSaveAsAudioFileActionFactory::CSaveAsAudioFileActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Save As"),_("Save an Audio File as a Chosen Filename"),nullptr,dialog,false,false)
+CSaveAsAudioFileActionFactory::CSaveAsAudioFileActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Save As"),_("Save an Audio File as a Chosen Filename"),nullptr,_dialog,false,false)
 {
 	selectionPositionsAreApplicable=false;
 }

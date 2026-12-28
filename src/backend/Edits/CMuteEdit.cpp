@@ -20,8 +20,8 @@
 
 #include "CMuteEdit.h"
 
-CMuteEdit::CMuteEdit(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound)
+CMuteEdit::CMuteEdit(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound)
 {
 }
 
@@ -58,8 +58,8 @@ void CMuteEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CMuteEditFactory::CMuteEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Mute"),"",channelSelectDialog,nullptr)
+CMuteEditFactory::CMuteEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Mute"),"",_channelSelectDialog,nullptr)
 {
 }
 

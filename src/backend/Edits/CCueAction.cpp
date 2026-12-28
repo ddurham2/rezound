@@ -25,8 +25,8 @@
 
 
 // -----------------------------------
-CAddCueAction::CAddCueAction(const AActionFactory *factory,const CActionSound *actionSound,const string _cueName,const sample_pos_t _cueTime,const bool _isAnchored) :
-	AAction(factory,actionSound),
+CAddCueAction::CAddCueAction(const AActionFactory *_factory,const CActionSound *actionSound,const string _cueName,const sample_pos_t _cueTime,const bool _isAnchored) :
+	AAction(_factory,actionSound),
 	
 // ??? maybe change this to an ASound::RCue object
 	cueName(_cueName),
@@ -59,8 +59,8 @@ AAction::CanUndoResults CAddCueAction::canUndo(const CActionSound * /*actionSoun
 
 // -----------------------------------
 
-CAddCueActionFactory::CAddCueActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Add Cue"),"",nullptr,dialog,true,false)
+CAddCueActionFactory::CAddCueActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Add Cue"),"",nullptr,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }
@@ -110,8 +110,8 @@ CAddCueAction *CAddCueWhilePlayingActionFactory::manufactureAction(const CAction
 
 // ----------------------------------- 
 
-CRemoveCueAction::CRemoveCueAction(const AActionFactory *factory,const CActionSound *actionSound,const size_t cueIndex) :
-	AAction(factory,actionSound),
+CRemoveCueAction::CRemoveCueAction(const AActionFactory *_factory,const CActionSound *actionSound,const size_t cueIndex) :
+	AAction(_factory,actionSound),
 	removeCueIndex(cueIndex)
 {
 }
@@ -161,8 +161,8 @@ CRemoveCueAction *CRemoveCueActionFactory::manufactureAction(const CActionSound 
 
 
 // -----------------------------------
-CReplaceCueAction::CReplaceCueAction(const AActionFactory *factory,const CActionSound *actionSound,const size_t _cueIndex,const string _cueName,const sample_pos_t _cueTime,const bool _isAnchored) :
-	AAction(factory,actionSound),
+CReplaceCueAction::CReplaceCueAction(const AActionFactory *_factory,const CActionSound *actionSound,const size_t _cueIndex,const string _cueName,const sample_pos_t _cueTime,const bool _isAnchored) :
+	AAction(_factory,actionSound),
 	
 	cueIndex(_cueIndex),
 
@@ -198,8 +198,8 @@ AAction::CanUndoResults CReplaceCueAction::canUndo(const CActionSound * /*action
 
 // -----------------------------------
 
-CReplaceCueActionFactory::CReplaceCueActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Replace Cue"),"",nullptr,dialog,true,false)
+CReplaceCueActionFactory::CReplaceCueActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Replace Cue"),"",nullptr,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }
@@ -222,8 +222,8 @@ CReplaceCueAction *CReplaceCueActionFactory::manufactureAction(const CActionSoun
 
 
 // -----------------------------------
-CMoveCueAction::CMoveCueAction(const AActionFactory *factory,const CActionSound *actionSound,const size_t _cueIndex,const sample_pos_t _cueTime,const sample_pos_t _restoreStartPosition,const sample_pos_t _restoreStopPosition) :
-	AAction(factory,actionSound),
+CMoveCueAction::CMoveCueAction(const AActionFactory *_factory,const CActionSound *actionSound,const size_t _cueIndex,const sample_pos_t _cueTime,const sample_pos_t _restoreStartPosition,const sample_pos_t _restoreStopPosition) :
+	AAction(_factory,actionSound),
 	
 	cueIndex(_cueIndex),
 	cueTime(_cueTime),

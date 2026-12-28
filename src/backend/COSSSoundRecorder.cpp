@@ -73,11 +73,11 @@ COSSSoundRecorder::~COSSSoundRecorder()
 	deinitialize();
 }
 
-void COSSSoundRecorder::initialize(CSound *sound)
+void COSSSoundRecorder::initialize(CSound *_sound)
 {
 	if(!initialized)
 	{
-		ASoundRecorder::initialize(sound);
+		ASoundRecorder::initialize(_sound);
 		try
 		{
 			// open OSS device
@@ -118,34 +118,34 @@ void COSSSoundRecorder::initialize(CSound *sound)
 
 
 			// set number of channels 
-			unsigned channelCount=sound->getChannelCount();
+			unsigned channelCount=_sound->getChannelCount();
 			if (ioctl(audio_fd, SNDCTL_DSP_CHANNELS, &channelCount)==-1)
 			{
 				const string errString=strerror(errno);
 				close(audio_fd);
 				throw(runtime_error(string(__func__)+" -- error setting the number of channels -- "+errString));
 			}
-			else if (channelCount!=sound->getChannelCount())
+			else if (channelCount!=_sound->getChannelCount())
 			{
 				close(audio_fd);
-				throw(runtime_error(string(__func__)+" -- error setting the number of channels -- the device does not support "+istring(sound->getChannelCount())+" channel recording"));
+				throw(runtime_error(string(__func__)+" -- error setting the number of channels -- the device does not support "+istring(_sound->getChannelCount())+" channel recording"));
 			}
 			//printf("OSS: channel count: %d\n",sound->getChannelCount());
 
 
 			// set the sample rate
-			unsigned sampleRate=sound->getSampleRate();
+			unsigned sampleRate=_sound->getSampleRate();
 			if (ioctl(audio_fd, SNDCTL_DSP_SPEED, &sampleRate)==-1) 
 			{
 				const string errString=strerror(errno);
 				close(audio_fd);
 				throw(runtime_error(string(__func__)+" -- error setting the sample rate -- "+errString));
 			} 
-			if (sampleRate!=sound->getSampleRate())
+			if (sampleRate!=_sound->getSampleRate())
 			{ 
 				// ??? need to translate
-				Message("OSS used a different sample rate ("+istring(sampleRate)+") than what was asked for ("+istring(sound->getSampleRate())+")");
-				sound->setSampleRate(sampleRate);
+				Message("OSS used a different sample rate ("+istring(sampleRate)+") than what was asked for ("+istring(_sound->getSampleRate())+")");
+				_sound->setSampleRate(sampleRate);
 				//close(audio_fd);
 				//throw(runtime_error(string(__func__)+" -- error setting the sample rate -- the sample rate is not supported"));
 			} 

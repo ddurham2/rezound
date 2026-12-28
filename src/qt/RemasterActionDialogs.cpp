@@ -89,18 +89,18 @@ SimpleBalanceActionDialog::SimpleBalanceActionDialog(QWidget *mainWindow) :
 		*/
 }
 
-bool SimpleBalanceActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool SimpleBalanceActionDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	// exact same implementation as CCurvedBalanceActionDialog::show()
 
-	if(actionSound->sound->getChannelCount()<2)
+	if(_actionSound->sound->getChannelCount()<2)
 		return false;
 	else
 	{
-		if(getComboText("Channel A")->getItems().size()!=actionSound->sound->getChannelCount()) // don't alter selected channels if they didn't change in number
+		if(getComboText("Channel A")->getItems().size()!=_actionSound->sound->getChannelCount()) // don't alter selected channels if they didn't change in number
 		{
 			vector<string> items;
-			for(size_t t=0;t<actionSound->sound->getChannelCount();t++)
+			for(size_t t=0;t<_actionSound->sound->getChannelCount();t++)
 				items.push_back(_("Channel ")+istring(t));
 
 			// set the combo boxes according to actionSound
@@ -110,7 +110,7 @@ bool SimpleBalanceActionDialog::show(CActionSound *actionSound,CActionParameters
 			getComboText("Channel B")->setCurrentItem(1);
 		}
 
-		return ActionParamDialog::show(actionSound,actionParameters);
+		return ActionParamDialog::show(_actionSound,actionParameters);
 	}
 }
 
@@ -159,18 +159,18 @@ CurvedBalanceActionDialog::CurvedBalanceActionDialog(QWidget *mainWindow) :
 		);
 }
 
-bool CurvedBalanceActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool CurvedBalanceActionDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	// exact same implementation as CSimpleBalanceActionDialog::show()
 
-	if(actionSound->sound->getChannelCount()<2)
+	if(_actionSound->sound->getChannelCount()<2)
 		return false;
 	else
 	{
-		if(getComboText("Channel A")->getItems().size()!=actionSound->sound->getChannelCount()) // don't alter selected channels if they didn't change in number
+		if(getComboText("Channel A")->getItems().size()!=_actionSound->sound->getChannelCount()) // don't alter selected channels if they didn't change in number
 		{
 			vector<string> items;
-			for(size_t t=0;t<actionSound->sound->getChannelCount();t++)
+			for(size_t t=0;t<_actionSound->sound->getChannelCount();t++)
 				items.push_back(_("Channel ")+istring(t));
 
 			// set the combo boxes according to actionSound
@@ -180,7 +180,7 @@ bool CurvedBalanceActionDialog::show(CActionSound *actionSound,CActionParameters
 			getComboText("Channel B")->setCurrentItem(1);
 		}
 
-		return ActionParamDialog::show(actionSound,actionParameters);
+		return ActionParamDialog::show(_actionSound,actionParameters);
 	}
 }
 
@@ -218,16 +218,16 @@ MonoizeActionDialog::MonoizeActionDialog(QWidget *mainWindow) :
 			);
 }
 
-bool MonoizeActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool MonoizeActionDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
-	if(actionSound->sound->getChannelCount()<1)
+	if(_actionSound->sound->getChannelCount()<1)
 		return false;
 	else
 	{
 		for(unsigned t=0;t<MAX_CHANNELS;t++)
-			showControl(N_("Channel ")+istring(t), t<actionSound->sound->getChannelCount() );
+			showControl(N_("Channel ")+istring(t), t<_actionSound->sound->getChannelCount() );
 
-		return ActionParamDialog::show(actionSound,actionParameters);
+		return ActionParamDialog::show(_actionSound,actionParameters);
 	}
 }
 

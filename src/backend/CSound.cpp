@@ -1421,8 +1421,8 @@ void CSound::mixSound(unsigned channel,sample_pos_t where,const CRezPoolAccesser
 
 const string CSound::getTimePosition(sample_pos_t samplePos,int secondsDecimalPlaces,bool includeUnits) const
 {
-	const sample_fpos_t sampleRate=getSampleRate();
-	const sample_fpos_t sTime=samplePos/sampleRate;
+	const sample_fpos_t _sampleRate=getSampleRate();
+	const sample_fpos_t sTime=samplePos/_sampleRate;
 
 	return seconds_to_string(sTime,secondsDecimalPlaces,includeUnits);
 }
