@@ -22,8 +22,8 @@
 
 #include "../CActionParameters.h"
 
-CInsertSilenceEdit::CInsertSilenceEdit(const AActionFactory *factory,const CActionSound *actionSound,const double _silenceLength) :
-	AAction(factory,actionSound),
+CInsertSilenceEdit::CInsertSilenceEdit(const AActionFactory *_factory,const CActionSound *actionSound,const double _silenceLength) :
+	AAction(_factory,actionSound),
 	silenceLength(_silenceLength),
 	origLength(0)
 {
@@ -67,8 +67,8 @@ void CInsertSilenceEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CInsertSilenceEditFactory::CInsertSilenceEditFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Insert Silence"),"",channelSelectDialog,dialog)
+CInsertSilenceEditFactory::CInsertSilenceEditFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Insert Silence"),"",_channelSelectDialog,_dialog)
 {
 }
 

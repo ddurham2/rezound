@@ -34,8 +34,8 @@
 
 using CClipboardPoolAccesser = TPoolAccesser<sample_t>;
 
-CRecordSoundClipboard::CRecordSoundClipboard(const string description,const string _workingFilename,ASoundPlayer *_soundPlayer) :
-	ASoundClipboard(description),
+CRecordSoundClipboard::CRecordSoundClipboard(const string _description,const string _workingFilename,ASoundPlayer *_soundPlayer) :
+	ASoundClipboard(_description),
 	workingFilename(_workingFilename),
 	workingFile(nullptr),
 	soundPlayer(_soundPlayer),
@@ -49,7 +49,7 @@ CRecordSoundClipboard::~CRecordSoundClipboard()
 	delete workingFile;workingFile=nullptr;
 }
 
-void CRecordSoundClipboard::copyFrom(const CSound * /*sound*/,const bool whichChannels[MAX_CHANNELS],sample_pos_t /*start*/,sample_pos_t /*length*/)
+void CRecordSoundClipboard::copyFrom(const CSound * /*sound*/,const bool /*whichChannels*/[MAX_CHANNELS],sample_pos_t /*start*/,sample_pos_t /*length*/)
 {
 	throw runtime_error(string(__func__)+" -- this clipboard is read-only");
 }
@@ -87,12 +87,12 @@ bool CRecordSoundClipboard::prepareForCopyTo()
 		string dummyFilename="";
 		bool dummyRaw=false;
 		unsigned channelCount;
-		unsigned sampleRate;
+		unsigned _sampleRate;
 		sample_pos_t dummyLength;
 
 #ifdef ENABLE_JACK
-		sampleRate=CJACKSoundPlayer::hack_sampleRate;
-		if(!gFrontendHooks->promptForNewSoundParameters(dummyFilename,dummyRaw,true,channelCount,false,sampleRate,true,dummyLength,true))
+		_sampleRate=CJACKSoundPlayer::hack_sampleRate;
+		if(!gFrontendHooks->promptForNewSoundParameters(dummyFilename,dummyRaw,true,channelCount,false,_sampleRate,true,dummyLength,true))
 		{
 			soundPlayer->doneRecording();
 			return false;
@@ -106,8 +106,8 @@ bool CRecordSoundClipboard::prepareForCopyTo()
 #endif
 
 		remove(workingFilename.c_str());
-		workingFile=new CSound(workingFilename,sampleRate,channelCount,1); // at least 1 sample is manditory
-		this->sampleRate=sampleRate;
+		workingFile=new CSound(workingFilename,_sampleRate,channelCount,1); // at least 1 sample is manditory
+		this->sampleRate=_sampleRate;
 
 		recorder=ASoundRecorder::createInitializedSoundRecorder(workingFile);
 
@@ -179,19 +179,19 @@ bool CRecordSoundClipboard::isEmpty() const
 	return workingFile==nullptr || (workingFile->getLength()<=1 && tempAudioPoolKey==0);
 }
 
-void CRecordSoundClipboard::temporarilyShortenLength(unsigned sampleRate,sample_pos_t changeTo)
+void CRecordSoundClipboard::temporarilyShortenLength(unsigned _sampleRate,sample_pos_t changeTo)
 {
 	if(workingFile==nullptr)
 		return;
 
 	CSoundLocker sl(workingFile, true);
 
-	if(changeTo>getLength(sampleRate))
+	if(changeTo>getLength(_sampleRate))
 		throw runtime_error(string(__func__)+" -- changeTo is greater than the current length");
-	if(changeTo==getLength(sampleRate))
+	if(changeTo==getLength(_sampleRate))
 		return;
 
-	auto newLength=(sample_pos_t)sample_fpos_floor((sample_fpos_t)changeTo/(sample_fpos_t)workingFile->getSampleRate()*(sample_fpos_t)sampleRate);
+	auto newLength=(sample_pos_t)sample_fpos_floor((sample_fpos_t)changeTo/(sample_fpos_t)workingFile->getSampleRate()*(sample_fpos_t)_sampleRate);
 	origLength=workingFile->getLength();
 
 	tempAudioPoolKey=workingFile->moveDataToTemp(whichChannels,newLength,workingFile->getLength()-newLength);

@@ -23,8 +23,8 @@
 #include "../CActionParameters.h"
 #include "../ASoundFileManager.h"
 
-CNewAudioFileAction::CNewAudioFileAction(const AActionFactory *factory,const CActionSound *actionSound,const CActionParameters *_actionParameters) :
-	AAction(factory,actionSound),
+CNewAudioFileAction::CNewAudioFileAction(const AActionFactory *_factory,const CActionSound *actionSound,const CActionParameters *_actionParameters) :
+	AAction(_factory,actionSound),
 	actionParameters(_actionParameters)
 {
 }
@@ -47,8 +47,8 @@ bool CNewAudioFileAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /
 
 // ------------------------------
 
-CNewAudioFileActionFactory::CNewAudioFileActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("New"),_("Create New Audio File"),nullptr,dialog,false,false)
+CNewAudioFileActionFactory::CNewAudioFileActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("New"),_("Create New Audio File"),nullptr,_dialog,false,false)
 {
 	requiresALoadedSound=false;
 	selectionPositionsAreApplicable=false;

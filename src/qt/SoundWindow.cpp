@@ -540,7 +540,7 @@ public:
 	size_t getClickedCue(int x,int y)
 	{
 		const size_t cueCount=wv->loadedSound->sound->getCueCount();
-		size_t cueClicked=NIL_CUE_INDEX;
+		size_t _cueClicked=NIL_CUE_INDEX;
 		if(cueCount>0)
 		{
 			// go in reverse order so that the more recent one created can be removed first
@@ -557,13 +557,13 @@ public:
 					if( ((x-X)*(x-X))+((y-Y)*(y-Y)) <= ((CUE_RADIUS+1)*(CUE_RADIUS+1)) )
 					{
 						cueClickedOffset=x-X;
-						cueClicked=t-1;
+						_cueClicked=t-1;
 						break;
 					}
 				}
 			}
 		}
-		return cueClicked;
+		return _cueClicked;
 	}
 
 	void focusNextCue()

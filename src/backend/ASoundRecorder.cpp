@@ -307,24 +307,24 @@ void ASoundRecorder::onData(sample_t *samples,const size_t _sampleFramesRecorded
 		if(stopPosition!=NIL_SAMPLE_POS && (this->writePos+(sample_pos_t)sampleFramesRecorded)>stopPosition)
 			sampleFramesRecorded=stopPosition-this->writePos;
 
-		sample_pos_t writePos=0;
+		sample_pos_t _writePos=0;
 		for(unsigned i=0;i<channelCount;i++)
 		{
 			CRezPoolAccesser a=sound->getAudio(i);
 			const sample_t *_samples=samples+i;
-			writePos=this->writePos;
+			_writePos=this->writePos;
 			for(size_t t=0;t<sampleFramesRecorded;t++)
 			{
-				a[writePos++]=*_samples;
+				a[_writePos++]=*_samples;
 				_samples+=channelCount;
 			}
 
 		}
 
 		prealloced-=sampleFramesRecorded;
-		this->writePos=writePos;
+		this->writePos=_writePos;
 
-		if(stopPosition!=NIL_SAMPLE_POS && writePos>=stopPosition)
+		if(stopPosition!=NIL_SAMPLE_POS && _writePos>=stopPosition)
 		{
 			prvStop();
 			return;

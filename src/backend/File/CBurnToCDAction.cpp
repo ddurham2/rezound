@@ -38,8 +38,8 @@
 
 #include "parse_segment_cues.h"
 
-CBurnToCDAction::CBurnToCDAction(const AActionFactory *factory,const CActionSound *_actionSound,const string _tempSpaceDir,const string _pathTo_cdrdao,const unsigned _burnSpeed,const unsigned _gapBetweenTracks,const string _device,const string _extra_cdrdao_options,const bool _selectionOnly,const bool _testOnly) :
-	AAction(factory,_actionSound),
+CBurnToCDAction::CBurnToCDAction(const AActionFactory *_factory,const CActionSound *_actionSound,const string _tempSpaceDir,const string _pathTo_cdrdao,const unsigned _burnSpeed,const unsigned _gapBetweenTracks,const string _device,const string _extra_cdrdao_options,const bool _selectionOnly,const bool _testOnly) :
+	AAction(_factory,_actionSound),
 	tempSpaceDir(_tempSpaceDir),
 	pathTo_cdrdao(_pathTo_cdrdao),
 	burnSpeed(_burnSpeed),
@@ -572,8 +572,8 @@ void CBurnToCDAction::showStatus(FILE *p)
 
 // ------------------------------
 
-CBurnToCDActionFactory::CBurnToCDActionFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Burn to CD"),"",nullptr,dialog,false,false)
+CBurnToCDActionFactory::CBurnToCDActionFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Burn to CD"),"",nullptr,_dialog,false,false)
 {
 }
 

@@ -20,8 +20,8 @@
 
 #include "CStubAction.h"
 
-CStubAction::CStubAction(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound)
+CStubAction::CStubAction(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound)
 {
 }
 
@@ -97,8 +97,8 @@ void CStubAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CStubActionFactory::CStubActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Stub"),"",channelSelectDialog,nullptr)
+CStubActionFactory::CStubActionFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Stub"),"",_channelSelectDialog,nullptr)
 {
 }
 

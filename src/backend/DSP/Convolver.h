@@ -171,14 +171,14 @@ public:
 	// the NEW set of coefficients MUST be the same size as the original one at construction
 	void setNewFilterKernel(const coefficient_t filterKernel[])
 	{
-		std::vector<fftw_real> data(W), xform(W+1);
-		fftw_plan p    = fftw_plan_r2r_1d(W, data.data(), xform.data(), FFTW_R2HC, FFTW_ESTIMATE);
-		fftw_plan un_p = fftw_plan_r2r_1d(W, xform.data(), data.data(), FFTW_HC2R, FFTW_ESTIMATE);
+		std::vector<fftw_real> _data(W), _xform(W+1);
+		fftw_plan _p    = fftw_plan_r2r_1d(W, _data.data(), _xform.data(), FFTW_R2HC, FFTW_ESTIMATE);
+		fftw_plan _un_p = fftw_plan_r2r_1d(W, _xform.data(), _data.data(), FFTW_HC2R, FFTW_ESTIMATE);
 
-		prepareFilterKernel(filterKernel,data.data(),xform.data(),p,un_p);
+		prepareFilterKernel(filterKernel,_data.data(),_xform.data(),_p,_un_p);
 
-		fftw_destroy_plan(p);
-		fftw_destroy_plan(un_p);
+		fftw_destroy_plan(_p);
+		fftw_destroy_plan(_un_p);
 	}
 
 
@@ -311,24 +311,24 @@ private:
 		throw runtime_error(string(__func__)+" -- cannot handle a filter kernel of size "+istring(M)+" -- perhaps simply another element needs to be added to fftw_good_sizes");
 	}
 	
-	void prepareFilterKernel(const coefficient_t filterKernel[],fftw_real data[],fftw_real xform[],fftw_plan p,fftw_plan un_p)
+	void prepareFilterKernel(const coefficient_t filterKernel[],fftw_real _data[],fftw_real _xform[],fftw_plan _p,fftw_plan /*un_p*/)
 	{
 			// ??? perhaps a parameter could be passed that would indicate what the filterKernel is.. whether it's time-domain or freq domain already
 
 		// convert the given time-domain kernel into a frequency-domain kernel
 		for(size_t t=0;t<M;t++) // copy to data
-			data[t]=filterKernel[t];
+			_data[t]=filterKernel[t];
 		for(size_t t=M;t<W;t++) // pad with zero
-			data[t]=0;
+			_data[t]=0;
 
-		fftw_execute(p);
-		xform[W]=0; // to help out macros
+		fftw_execute(_p);
+		_xform[W]=0; // to help out macros
 
 		// copy into kernel_real and kernel_img
 		for(size_t t=0;t<=W/2;t++)
 		{
-			kernel_real[t]=xform[t];
-			kernel_img[t]= (t==0 || t==W/2) ? 0 : xform[W-t];
+			kernel_real[t]=_xform[t];
+			kernel_img[t]= (t==0 || t==W/2) ? 0 : _xform[W-t];
 		}
 	}
 		

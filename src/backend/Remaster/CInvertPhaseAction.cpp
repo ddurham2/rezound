@@ -20,8 +20,8 @@
 
 #include "CInvertPhaseAction.h"
 
-CInvertPhaseAction::CInvertPhaseAction(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound),
+CInvertPhaseAction::CInvertPhaseAction(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound),
 	allowCancel(true)
 {
 }
@@ -112,8 +112,8 @@ void CInvertPhaseAction::undoActionSizeSafe(const CActionSound *_actionSound)
 
 // ------------------------------
 
-CInvertPhaseActionFactory::CInvertPhaseActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Invert Phase"),"",channelSelectDialog,nullptr)
+CInvertPhaseActionFactory::CInvertPhaseActionFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Invert Phase"),"",_channelSelectDialog,nullptr)
 {
 }
 

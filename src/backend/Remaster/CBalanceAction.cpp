@@ -23,8 +23,8 @@
 #include "../CActionSound.h"
 #include "../CActionParameters.h"
 
-CBalanceAction::CBalanceAction(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_balanceCurve,const unsigned _channelA,const unsigned _channelB,const BalanceTypes _balanceType) :
-	AAction(factory,actionSound),
+CBalanceAction::CBalanceAction(const AActionFactory *_factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_balanceCurve,const unsigned _channelA,const unsigned _channelB,const BalanceTypes _balanceType) :
+	AAction(_factory,actionSound),
 	balanceCurve(_balanceCurve),
 	channelA(_channelA),
 	channelB(_channelB),
@@ -191,8 +191,8 @@ Strict Balance: -100% means normal A and no B, 0 means normal A and normal B, 10
 
 // ---------------------------------------------
 
-CSimpleBalanceActionFactory::CSimpleBalanceActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Balance"),"",channelSelectDialog,dialog)
+CSimpleBalanceActionFactory::CSimpleBalanceActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Balance"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -218,8 +218,8 @@ CBalanceAction *CSimpleBalanceActionFactory::manufactureAction(const CActionSoun
 
 // ---------------------------------------------
 
-CCurvedBalanceActionFactory::CCurvedBalanceActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Curved Balance"),"",channelSelectDialog,dialog)
+CCurvedBalanceActionFactory::CCurvedBalanceActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Curved Balance"),"",_channelSelectDialog,_dialog)
 {
 }
 

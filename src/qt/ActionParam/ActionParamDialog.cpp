@@ -487,7 +487,7 @@ void ActionParamDialog::showControl(const string name,bool show)
 //	parameters[index].second->parentWidget()->recalc();
 }
 
-bool ActionParamDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool ActionParamDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	// couldn't do this from the ctor
 	if(firstShowing && !getExplanation().empty())
@@ -500,7 +500,7 @@ bool ActionParamDialog::show(CActionSound *actionSound,CActionParameters *action
 		connect(eb,&QPushButton::clicked,this,&ActionParamDialog::onExplainButton);
 	}
 
-	this->actionSound=actionSound;
+	this->actionSound=_actionSound;
 
 	bool retval=false;
 
@@ -522,12 +522,12 @@ bool ActionParamDialog::show(CActionSound *actionSound,CActionParameters *action
 	{
 		if(parameters[t].first==ptGraphWithWaveform)
 		{
-			((GraphParamValue *)parameters[t].second)->setSound(actionSound->sound,actionSound->start,actionSound->stop);
+			((GraphParamValue *)parameters[t].second)->setSound(_actionSound->sound,_actionSound->start,_actionSound->stop);
 			if(firstShowing)
 				((GraphParamValue *)parameters[t].second)->clearNodes();
 		}
 		else if(parameters[t].first==ptPluginRouting)
-            ((PluginRoutingParamValue *)parameters[t].second)->setSound(actionSound->sound);
+            ((PluginRoutingParamValue *)parameters[t].second)->setSound(_actionSound->sound);
 	}
 
 	firstShowing=false;

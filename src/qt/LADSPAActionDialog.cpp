@@ -218,7 +218,7 @@ void LADSPAActionDialog::initGUI()
 #include "StatusComm.h"
 #include "settings.h" // for gSettingsRegistry
 #include "../misc/CNestedDataFile/CNestedDataFile.h"
-bool LADSPAActionDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool LADSPAActionDialog::show(CActionSound *_actionSound,CActionParameters *actionParameters)
 {
 	// doing lazy GUI initializing because it can be SO time expensive given the number of LADSPA plugins that may be loaded
 	initGUI();
@@ -233,21 +233,21 @@ bool LADSPAActionDialog::show(CActionSound *actionSound,CActionParameters *actio
 	// set scalar to reflect sample rate
 	for(size_t t=0;t<sampleRateMappers.size();t++)
 	{
-		if((unsigned)sampleRateMappers[t].second->getScalar()!=actionSound->sound->getSampleRate())
+		if((unsigned)sampleRateMappers[t].second->getScalar()!=_actionSound->sound->getSampleRate())
 		{ // only interrupt previous value if the sample rate is now different
-			getSliderParam(sampleRateMappers[t].first)->setScalar(actionSound->sound->getSampleRate());
+			getSliderParam(sampleRateMappers[t].first)->setScalar(_actionSound->sound->getSampleRate());
 			getSliderParam(sampleRateMappers[t].first)->setValue(sampleRateMappers[t].second->getDefaultValue());
 			//getSliderParam(sampleRateMappers[t].first)->updateNumbers();
 		}
 	}
-	if(ActionParamDialog::show(actionSound,actionParameters))
+	if(ActionParamDialog::show(_actionSound,actionParameters))
 	{
 		// divide values that are sample rates by the sample rate
 		for(size_t t=0;t<sampleRateMappers.size();t++)
 		{
 			actionParameters->setValue<double>(
 				sampleRateMappers[t].first,
-				actionParameters->getValue<double>(sampleRateMappers[t].first)/actionSound->sound->getSampleRate()
+				actionParameters->getValue<double>(sampleRateMappers[t].first)/_actionSound->sound->getSampleRate()
 			);
 		}
 

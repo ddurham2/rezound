@@ -26,8 +26,8 @@
 #include "../DSP/Quantizer.h"
 
 
-CQuantizeEffect::CQuantizeEffect(const AActionFactory *factory,const CActionSound *actionSound,unsigned _quantumCount,float _inputGain,float _outputGain) :
-	AAction(factory,actionSound),
+CQuantizeEffect::CQuantizeEffect(const AActionFactory *_factory,const CActionSound *actionSound,unsigned _quantumCount,float _inputGain,float _outputGain) :
+	AAction(_factory,actionSound),
 
 	quantumCount(_quantumCount),
 	inputGain(_inputGain),
@@ -98,8 +98,8 @@ void CQuantizeEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CQuantizeEffectFactory::CQuantizeEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Quantize"),_("Quantize the Number of Possible Sample Levels"),channelSelectDialog,dialog)
+CQuantizeEffectFactory::CQuantizeEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Quantize"),_("Quantize the Number of Possible Sample Levels"),_channelSelectDialog,_dialog)
 {
 }
 

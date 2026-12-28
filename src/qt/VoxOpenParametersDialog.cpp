@@ -56,7 +56,7 @@ VoxOpenParametersDialog::VoxOpenParametersDialog(QWidget *mainWindow) :
 			
 }
 
-bool VoxOpenParametersDialog::show(AFrontendHooks::VoxParameters &parameters)
+bool VoxOpenParametersDialog::show(AFrontendHooks::VoxParameters &_parameters)
 {
 	CActionParameters actionParameters(nullptr);
 
@@ -64,8 +64,8 @@ bool VoxOpenParametersDialog::show(AFrontendHooks::VoxParameters &parameters)
 
 	if(ActionParamDialog::show(nullptr,&actionParameters))
 	{
-		parameters.channelCount=m_channels->getIntegerValue()+1;
-		parameters.sampleRate=m_sampleRate->getIntegerValue();
+		_parameters.channelCount=m_channels->getIntegerValue()+1;
+		_parameters.sampleRate=m_sampleRate->getIntegerValue();
 		return true;
 	}
 	else

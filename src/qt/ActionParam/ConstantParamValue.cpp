@@ -85,9 +85,9 @@ ConstantParamValue::~ConstantParamValue()
 {
 }
 
-void ConstantParamValue::setMinSize(int minWidth,int minHeight)
+void ConstantParamValue::setMinSize(int _minWidth,int _minHeight)
 {
-	setMinimumSize(minWidth,minHeight);
+	setMinimumSize(_minWidth,_minHeight);
 }
 
 void ConstantParamValue::setUnits(const string units)

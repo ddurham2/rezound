@@ -24,8 +24,8 @@
 #include "../CActionParameters.h"
 
 
-CRemoveChannelsEdit::CRemoveChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound),
+CRemoveChannelsEdit::CRemoveChannelsEdit(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound),
 	tempAudioPoolKey(-1),
 	sound(nullptr)
 {
@@ -75,8 +75,8 @@ void CRemoveChannelsEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CRemoveChannelsEditFactory::CRemoveChannelsEditFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Remove Channels"),_("Remove Channels of Audio"),nullptr,dialog,true,false)
+CRemoveChannelsEditFactory::CRemoveChannelsEditFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Remove Channels"),_("Remove Channels of Audio"),nullptr,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

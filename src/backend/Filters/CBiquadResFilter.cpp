@@ -26,8 +26,8 @@
 #include "../DSP/BiquadResFilters.h"
 #include "../unit_conv.h"
 
-CBiquadResFilter::CBiquadResFilter(const AActionFactory *factory,const CActionSound *actionSound,FilterTypes _filterType,float _gain,float _frequency,float _resonance) :
-	AAction(factory,actionSound),
+CBiquadResFilter::CBiquadResFilter(const AActionFactory *_factory,const CActionSound *actionSound,FilterTypes _filterType,float _gain,float _frequency,float _resonance) :
+	AAction(_factory,actionSound),
 	filterType(_filterType),
 	gain(_gain),
 	frequency(_frequency),
@@ -55,7 +55,7 @@ bool CBiquadResFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 			CRezPoolAccesser dest=actionSound->sound->getAudio(i);
 			const CRezPoolAccesser src=prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i);
 			sample_pos_t srcOffset=prepareForUndo ? start : 0;
-			const float gain=this->gain;
+			const float _gain=this->gain;
 
 			#define STATUS_BAR_UPDATE(t) \
 				if(statusBar.update(t)) \
@@ -76,7 +76,7 @@ bool CBiquadResFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 				TDSPBiquadResLowpassFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()),resonance);
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -89,7 +89,7 @@ bool CBiquadResFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 				TDSPBiquadResHighpassFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()),resonance);
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -102,7 +102,7 @@ bool CBiquadResFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 				TDSPBiquadResBandpassFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()),resonance);
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -134,8 +134,8 @@ void CBiquadResFilter::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CBiquadResLowpassFilterFactory::CBiquadResLowpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Biquad Resonant Lowpass Filter"),"",channelSelectDialog,dialog)
+CBiquadResLowpassFilterFactory::CBiquadResLowpassFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Biquad Resonant Lowpass Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -157,8 +157,8 @@ CBiquadResFilter *CBiquadResLowpassFilterFactory::manufactureAction(const CActio
 
 // --------------------------------------------------
 
-CBiquadResHighpassFilterFactory::CBiquadResHighpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Biquad Resonant Highpass Filter"),"",channelSelectDialog,dialog)
+CBiquadResHighpassFilterFactory::CBiquadResHighpassFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Biquad Resonant Highpass Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -180,8 +180,8 @@ CBiquadResFilter *CBiquadResHighpassFilterFactory::manufactureAction(const CActi
 
 // --------------------------------------------------
 
-CBiquadResBandpassFilterFactory::CBiquadResBandpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Biquad Resonant Bandpass Filter"),"",channelSelectDialog,dialog)
+CBiquadResBandpassFilterFactory::CBiquadResBandpassFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Biquad Resonant Bandpass Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 

@@ -151,20 +151,20 @@ void GraphParamValue::setSound(CSound *_sound,sample_pos_t _start,sample_pos_t _
 	clearStatus();
 }
 
-void GraphParamValue::setHorzParameters(const string horzAxisLabel,const string horzUnits,AActionParamMapper *_horzValueMapper)
+void GraphParamValue::setHorzParameters(const string _horzAxisLabel,const string _horzUnits,AActionParamMapper *_horzValueMapper)
 {
-	this->horzAxisLabel=horzAxisLabel;
-	this->horzUnits=horzUnits;
+	this->horzAxisLabel=_horzAxisLabel;
+	this->horzUnits=_horzUnits;
 	horzValueMapper=_horzValueMapper;
 
 	clearStatus();
 	updateNumbers();
 }
 
-void GraphParamValue::setVertParameters(const string vertAxisLabel,const string vertUnits,AActionParamMapper *_vertValueMapper)
+void GraphParamValue::setVertParameters(const string _vertAxisLabel,const string _vertUnits,AActionParamMapper *_vertValueMapper)
 {
-	this->vertAxisLabel=vertAxisLabel;
-	this->vertUnits=vertUnits;
+	this->vertAxisLabel=_vertAxisLabel;
+	this->vertUnits=_vertUnits;
 	vertValueMapper=_vertValueMapper;
 
 	scalarSpinner->setRange(vertValueMapper->getMinScalar(),vertValueMapper->getMaxScalar());

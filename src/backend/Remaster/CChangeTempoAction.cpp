@@ -25,8 +25,8 @@
 
 #include "../DSP/TTempoChanger.h"
 
-CChangeTempoAction::CChangeTempoAction(const AActionFactory *factory,const CActionSound *actionSound,const double _tempoChange,bool _useAntiAliasFilter,unsigned _antiAliasFilterLength,bool _useQuickSeek,unsigned _sequenceLength,unsigned _seekingWindowLength,unsigned _overlapLength) :
-	AAction(factory,actionSound),
+CChangeTempoAction::CChangeTempoAction(const AActionFactory *_factory,const CActionSound *actionSound,const double _tempoChange,bool _useAntiAliasFilter,unsigned _antiAliasFilterLength,bool _useQuickSeek,unsigned _sequenceLength,unsigned _seekingWindowLength,unsigned _overlapLength) :
+	AAction(_factory,actionSound),
 	undoRemoveLength(0),
 	tempoChange(_tempoChange),
 
@@ -132,8 +132,8 @@ void CChangeTempoAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ---------------------------------------------
 
-CChangeTempoActionFactory::CChangeTempoActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Change Tempo"),_("Change Tempo"),channelSelectDialog,dialog)
+CChangeTempoActionFactory::CChangeTempoActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Change Tempo"),_("Change Tempo"),_channelSelectDialog,_dialog)
 {
 }
 

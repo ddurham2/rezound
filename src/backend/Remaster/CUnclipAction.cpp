@@ -25,8 +25,8 @@
 
 #include "../unit_conv.h"
 
-CUnclipAction::CUnclipAction(const AActionFactory *factory,const CActionSound *actionSound) :
-	AAction(factory,actionSound)
+CUnclipAction::CUnclipAction(const AActionFactory *_factory,const CActionSound *actionSound) :
+	AAction(_factory,actionSound)
 {
 }
 
@@ -339,8 +339,8 @@ void CUnclipAction::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CUnclipActionFactory::CUnclipActionFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Unclip (just messing around)"),_("(NOTE: I was just messing around trying this.  It is really useless as is.  I'll work on it later) Unclip is used to fix by guessing the natural shape of a very short\nregions in the audio where the peak of a waveform was clipped"),channelSelectDialog,nullptr)
+CUnclipActionFactory::CUnclipActionFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Unclip (just messing around)"),_("(NOTE: I was just messing around trying this.  It is really useless as is.  I'll work on it later) Unclip is used to fix by guessing the natural shape of a very short\nregions in the audio where the peak of a waveform was clipped"),_channelSelectDialog,nullptr)
 {
 }
 

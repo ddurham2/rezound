@@ -67,14 +67,14 @@ ChannelSelectDialog::~ChannelSelectDialog()
 {
 }
 
-bool ChannelSelectDialog::show(CActionSound *actionSound,CActionParameters * /*actionParameters*/)
+bool ChannelSelectDialog::show(CActionSound *_actionSound,CActionParameters * /*actionParameters*/)
 {
-	this->actionSound=actionSound;
+	this->actionSound=_actionSound;
 
 	// don't show the dialog if there is only one channel
-	if(actionSound->sound->getChannelCount()<=1)
+	if(_actionSound->sound->getChannelCount()<=1)
 	{
-		actionSound->doChannel[0]=true;
+		_actionSound->doChannel[0]=true;
 		return true;
 	}
 	
@@ -83,11 +83,11 @@ bool ChannelSelectDialog::show(CActionSound *actionSound,CActionParameters * /*a
 	for(unsigned t=0;t<MAX_CHANNELS;t++)
 	{
 		checkBoxes[t]->setCheckState(Qt::Unchecked);
-		checkBoxes[t]->setVisible(t<actionSound->sound->getChannelCount());
+		checkBoxes[t]->setVisible(t<_actionSound->sound->getChannelCount());
 	}
 
-	for(unsigned t=0;t<actionSound->sound->getChannelCount();t++)
-		checkBoxes[t]->setCheckState(actionSound->doChannel[t] ? Qt::Checked : Qt::Unchecked);
+	for(unsigned t=0;t<_actionSound->sound->getChannelCount();t++)
+		checkBoxes[t]->setCheckState(_actionSound->doChannel[t] ? Qt::Checked : Qt::Unchecked);
 
 	/*
 	// when the number of shown or hidden widgets changes the frame needs to be told to recalc
@@ -99,8 +99,8 @@ bool ChannelSelectDialog::show(CActionSound *actionSound,CActionParameters * /*a
 		bool ret=false; // or all the checks together... if it's false, then it's like hitting cancel
 		for(unsigned t=0;t<MAX_CHANNELS;t++)
 		{
-			actionSound->doChannel[t]=checkBoxes[t]->checkState()==Qt::Checked ? true : false;
-			ret|=actionSound->doChannel[t];
+			_actionSound->doChannel[t]=checkBoxes[t]->checkState()==Qt::Checked ? true : false;
+			ret|=_actionSound->doChannel[t];
 		}
 
 		return 1;

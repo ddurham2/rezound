@@ -24,8 +24,8 @@
 #include "../CActionParameters.h"
 #include "../CLoadedSound.h"
 
-CCopyCutToNewEdit::CCopyCutToNewEdit(const AActionFactory *factory,const CActionSound *actionSound,CCType _type,ASoundFileManager *_soundFileManager) :
-    AAction(factory,actionSound),
+CCopyCutToNewEdit::CCopyCutToNewEdit(const AActionFactory *_factory,const CActionSound *actionSound,CCType _type,ASoundFileManager *_soundFileManager) :
+    AAction(_factory,actionSound),
 
     type(_type),
     soundFileManager(_soundFileManager)
@@ -95,8 +95,8 @@ bool CCopyCutToNewEdit::doesWarrantSaving() const
 
 // ---------------------------------------------
 
-CCopyToNewEditFactory::CCopyToNewEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Copy to New"),_("Copy to Selection to a Newly Created Sound Window"),channelSelectDialog,nullptr,false,false)
+CCopyToNewEditFactory::CCopyToNewEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Copy to New"),_("Copy to Selection to a Newly Created Sound Window"),_channelSelectDialog,nullptr,false,false)
 {
 }
 
@@ -114,8 +114,8 @@ CCopyCutToNewEdit *CCopyToNewEditFactory::manufactureAction(const CActionSound *
 // -----------------------------------
 
 
-CCutToNewEditFactory::CCutToNewEditFactory(AActionDialog *channelSelectDialog) :
-	AActionFactory(N_("Cut to New"),_("Cut and Move the Selection to a Newly Created Sound Window"),channelSelectDialog,nullptr)
+CCutToNewEditFactory::CCutToNewEditFactory(AActionDialog *_channelSelectDialog) :
+	AActionFactory(N_("Cut to New"),_("Cut and Move the Selection to a Newly Created Sound Window"),_channelSelectDialog,nullptr)
 {
 }
 

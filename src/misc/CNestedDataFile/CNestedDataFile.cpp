@@ -376,9 +376,9 @@ void CNestedDataFile::save() const
 	writeFile(filename);
 }
 
-void CNestedDataFile::writeFile(const string filename) const
+void CNestedDataFile::writeFile(const string _filename) const
 {
-	if(filename=="")
+	if(_filename=="")
 		return;
 
 	string acc;
@@ -386,9 +386,9 @@ void CNestedDataFile::writeFile(const string filename) const
 
 	std::unique_lock<std::mutex> l(cfg_parse_mutex);  // just to keep two threads from writing the file at the same time
 
-	FILE *f=fopen(filename.c_str(),"wt");
+	FILE *f=fopen(_filename.c_str(),"wt");
 	if(f==nullptr)
-		throw runtime_error(string(__func__)+" -- error opening file for write: "+filename);
+		throw runtime_error(string(__func__)+" -- error opening file for write: "+_filename);
 
 	fprintf(f,"// ReZound program generated data; be careful if modifying.  Modify ONLY when ReZound is NOT running.  Consider making a backup before modifying!\n\n");
 

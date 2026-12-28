@@ -5,8 +5,8 @@
 #include "../CActionSound.h"
 #include "../CActionParameters.h"
 
-CDistortionEffect::CDistortionEffect(const AActionFactory *factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_curve) :
-	AAction(factory,actionSound),
+CDistortionEffect::CDistortionEffect(const AActionFactory *_factory,const CActionSound *actionSound,const CGraphParamValueNodeList &_curve) :
+	AAction(_factory,actionSound),
 	curve(_curve)
 {
 }
@@ -82,8 +82,8 @@ void CDistortionEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CDistortionEffectFactory::CDistortionEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Distortion"),"",channelSelectDialog,dialog)
+CDistortionEffectFactory::CDistortionEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Distortion"),"",_channelSelectDialog,_dialog)
 {
 }
 

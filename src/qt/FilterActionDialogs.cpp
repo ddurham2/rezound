@@ -35,8 +35,8 @@ static const double froo=log(80.0/(24.0+80.0))/log(0.5); // this is to make the 
 class CActionParamMapper_dB_gain : public AActionParamMapper
 {
 public:
-	CActionParamMapper_dB_gain(double defaultValue) :
-		AActionParamMapper(defaultValue)
+	CActionParamMapper_dB_gain(double _defaultValue) :
+		AActionParamMapper(_defaultValue)
 	{
 	}
 
@@ -172,8 +172,8 @@ public:
 class CActionParamMapper_arbitraryFIRFilter_amp : public AActionParamMapper
 {
 public:
-	CActionParamMapper_arbitraryFIRFilter_amp(double defaultValue,int defaultScalar,int minScalar,int maxScalar) :
-		AActionParamMapper(defaultValue,defaultScalar,minScalar,maxScalar)
+	CActionParamMapper_arbitraryFIRFilter_amp(double _defaultValue,int _defaultScalar,int _minScalar,int _maxScalar) :
+		AActionParamMapper(_defaultValue,_defaultScalar,_minScalar,_maxScalar)
 	{
 	}
 
@@ -199,8 +199,8 @@ public:
 	unsigned baseFrequency;
 	unsigned numberOfOctaves;
 
-	CActionParamMapper_arbitraryFIRFilter_kernelLength(double defaultValue) :
-		AActionParamMapper(defaultValue)
+	CActionParamMapper_arbitraryFIRFilter_kernelLength(double _defaultValue) :
+		AActionParamMapper(_defaultValue)
 	{
 	}
 

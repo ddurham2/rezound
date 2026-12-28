@@ -800,7 +800,7 @@ void CPoolFile::verifyAllBlockInfo(bool expectContinuousPhysicalAllocs)
 
 		l_addr_t expectedStart=0;
 	
-		const blocksize_t maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
+		const blocksize_t _maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
 		
 		for(size_t t=0;t<SAT[poolId].size();t++)
 		{
@@ -836,7 +836,7 @@ void CPoolFile::verifyAllBlockInfo(bool expectContinuousPhysicalAllocs)
 				const RLogicalBlock &nextLogicalBlock=SAT[poolId][t+1];
 				
 				if((logicalBlock.physicalStart+logicalBlock.size)==nextLogicalBlock.physicalStart && 
-				   (logicalBlock.size+nextLogicalBlock.size)<=maxBlockSize)
+				   (logicalBlock.size+nextLogicalBlock.size)<=_maxBlockSize)
 				{
 					printf("NOTE: two blocks could be joined: %u and %u\n",(unsigned)t,(unsigned)t+1);
 					logicalBlock.print();
@@ -1201,7 +1201,7 @@ void CPoolFile::buildSATFromFile(CFile *f,const p_addr_t readWhere,int formatVer
 		std::unique_ptr<uint8_t[]> mem(new uint8_t[memSize]);
 		f->read(mem.get(),memSize,fileHandle);
 
-		const blocksize_t maxBlockSize=poolInfo.isValid ? getMaxBlockSizeFromAlignment(poolInfo.alignment) : 0;
+		const blocksize_t _maxBlockSize=poolInfo.isValid ? getMaxBlockSizeFromAlignment(poolInfo.alignment) : 0;
 
 		// read each SAT entry from that mem buffer and put into the actual SAT data-member
 		size_t offset=0;
@@ -1213,16 +1213,16 @@ void CPoolFile::buildSATFromFile(CFile *f,const p_addr_t readWhere,int formatVer
 			// divide the size of the block just read into pieces that will fit into maxBlockSize sizes blocks
 			// just in case the maxBlockSize is smaller than it used to be
 			const blocksize_t blockSize=logicalBlock.size;
-			for(blocksize_t j=0;j<blockSize/maxBlockSize;j++)
+			for(blocksize_t j=0;j<blockSize/_maxBlockSize;j++)
 			{
-				logicalBlock.size=maxBlockSize;
+				logicalBlock.size=_maxBlockSize;
 
 				sortedInsert(SAT[poolId],logicalBlock);
 
-				logicalBlock.logicalStart+=maxBlockSize;
-				logicalBlock.physicalStart+=maxBlockSize;
+				logicalBlock.logicalStart+=_maxBlockSize;
+				logicalBlock.physicalStart+=_maxBlockSize;
 			}
-			logicalBlock.size=blockSize%maxBlockSize;
+			logicalBlock.size=blockSize%_maxBlockSize;
 			if(logicalBlock.size>0)
 				sortedInsert(SAT[poolId],logicalBlock);
 
@@ -1281,7 +1281,7 @@ void CPoolFile::joinAdjacentBlocks(const poolId_t poolId)
 
 void CPoolFile::joinAdjacentBlocks(const poolId_t poolId,const size_t firstBlockIndex,const size_t blockCount)
 {
-	const blocksize_t maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
+	const blocksize_t _maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
 
 	for(size_t t=firstBlockIndex;t<=firstBlockIndex+blockCount;t++)
 	{
@@ -1298,7 +1298,7 @@ void CPoolFile::joinAdjacentBlocks(const poolId_t poolId,const size_t firstBlock
 			const l_addr_t newSize=b1.size+b2.size;
 
 			// size of blocks if joined doesn't make a block too big
-			if(newSize<=maxBlockSize)
+			if(newSize<=_maxBlockSize)
 			{ // now join blocks blockIndex and blockIndex+1
 
 				pasm.join_blocks(b1.physicalStart,b2.physicalStart);
@@ -1414,16 +1414,16 @@ bool CPoolFile::defrag()
 			if(!pools[poolId].isValid)
 				continue;
 
-			const blocksize_t maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
+			const blocksize_t _maxBlockSize=getMaxBlockSizeFromAlignment(pools[poolId].alignment);
 
-			const l_addr_t blockCount=pools[poolId].size/maxBlockSize;
+			const l_addr_t blockCount=pools[poolId].size/_maxBlockSize;
 			for(l_addr_t t=0;t<=blockCount;t++)
 			{
-				const l_addr_t blockSize= (t!=blockCount) ? maxBlockSize : pools[poolId].size%maxBlockSize;
+				const l_addr_t blockSize= (t!=blockCount) ? _maxBlockSize : pools[poolId].size%_maxBlockSize;
 				if(blockSize>0)
 				{
 					RLogicalBlock b;
-					b.logicalStart=t*maxBlockSize;
+					b.logicalStart=t*_maxBlockSize;
 					b.physicalStart=physicallyWhere;
 					b.size=blockSize;
 		
@@ -1557,8 +1557,8 @@ void CPoolFile::insertSpace(const poolId_t poolId,const l_addr_t peWhere,const l
 	const l_addr_t bWhere=peWhere*bAlignment;
 	const l_addr_t bCount=peCount*bAlignment;
 
-	const blocksize_t maxBlockSize=getMaxBlockSizeFromAlignment(bAlignment);
-	const size_t newLogicalBlockCount=(bCount/maxBlockSize);
+	const blocksize_t _maxBlockSize=getMaxBlockSizeFromAlignment(bAlignment);
+	const size_t newLogicalBlockCount=(bCount/_maxBlockSize);
 	bool didSplitOne=false;
 
 	size_t logicalBlockIndex=SAT[poolId].size();
@@ -1637,7 +1637,7 @@ dprintf("insertSpace - case 3/6\n");
 		if(t==0)
 		{ // first block
 			dprintf("insertSpace - case 4/6\n");
-			newLogicalBlock.size=bCount%maxBlockSize;
+			newLogicalBlock.size=bCount%_maxBlockSize;
 			if(newLogicalBlock.size==0)
 				continue; // it wasn't necessary to do this first iteration that handles the remainder
 			newLogicalBlock.logicalStart=bWhere;
@@ -1645,8 +1645,8 @@ dprintf("insertSpace - case 3/6\n");
 		else
 		{
 			dprintf("insertSpace - case 5/6\n");
-			newLogicalBlock.size=maxBlockSize;
-			newLogicalBlock.logicalStart=bWhere+((t-1)*maxBlockSize)+(bCount%maxBlockSize);
+			newLogicalBlock.size=_maxBlockSize;
+			newLogicalBlock.logicalStart=bWhere+((t-1)*_maxBlockSize)+(bCount%_maxBlockSize);
 		}
 
 		newLogicalBlock.physicalStart=pasm.alloc(newLogicalBlock.size);
@@ -1664,7 +1664,7 @@ dprintf("insertSpace - case 3/6\n");
 				RLogicalBlock &logicalBlock=SAT[poolId][logicalBlockIndex];
 				if(
 				   ((logicalBlock.physicalStart+logicalBlock.size)==newLogicalBlock.physicalStart) && 
-			   	   ((logicalBlock.size+newLogicalBlock.size)<=maxBlockSize)
+			   	   ((logicalBlock.size+newLogicalBlock.size)<=_maxBlockSize)
 				)
 				{ 
 					dprintf("insertSpace case - 6/6\n");

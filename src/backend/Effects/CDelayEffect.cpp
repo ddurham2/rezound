@@ -38,8 +38,8 @@
  */
 
 
-CDelayEffect::CDelayEffect(const AActionFactory *factory,const CActionSound *actionSound,size_t _tapCount,float *_tapTimes,float *_tapGains,float *_tapFeedbacks) :
-	AAction(factory,actionSound),
+CDelayEffect::CDelayEffect(const AActionFactory *_factory,const CActionSound *actionSound,size_t _tapCount,float *_tapTimes,float *_tapGains,float *_tapFeedbacks) :
+	AAction(_factory,actionSound),
 
 	tapCount(_tapCount),
 
@@ -126,8 +126,8 @@ void CDelayEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ??? else it will be a "Tapped Delay"
 
-CSimpleDelayEffectFactory::CSimpleDelayEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Simple Delay (Echo)"),"",channelSelectDialog,dialog)
+CSimpleDelayEffectFactory::CSimpleDelayEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Simple Delay (Echo)"),"",_channelSelectDialog,_dialog)
 {
 }
 

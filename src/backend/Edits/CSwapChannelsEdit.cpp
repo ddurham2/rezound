@@ -24,8 +24,8 @@
 #include "../CActionSound.h"
 #include "../CActionParameters.h"
 
-CSwapChannelsEdit::CSwapChannelsEdit(const AActionFactory *factory,const CActionSound *actionSound,unsigned _channelA,unsigned _channelB) :
-	AAction(factory,actionSound),
+CSwapChannelsEdit::CSwapChannelsEdit(const AActionFactory *_factory,const CActionSound *actionSound,unsigned _channelA,unsigned _channelB) :
+	AAction(_factory,actionSound),
 
 	channelA(_channelA),
 	channelB(_channelB)
@@ -61,8 +61,8 @@ void CSwapChannelsEdit::undoActionSizeSafe(const CActionSound *actionSound)
 
 // ------------------------------
 
-CSwapChannelsEditFactory::CSwapChannelsEditFactory(AActionDialog *dialog) :
-	AActionFactory(N_("Swap Channels"),_("Swap the Audio Between Two Channels"),nullptr,dialog)
+CSwapChannelsEditFactory::CSwapChannelsEditFactory(AActionDialog *_dialog) :
+	AActionFactory(N_("Swap Channels"),_("Swap the Audio Between Two Channels"),nullptr,_dialog)
 {
 }
 

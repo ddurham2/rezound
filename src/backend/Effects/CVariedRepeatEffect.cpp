@@ -7,8 +7,8 @@
 #include "../unit_conv.h"
 
 
-CVariedRepeatEffect::CVariedRepeatEffect(const AActionFactory *factory,const CActionSound *actionSound,const CLFODescription &_LFODescription,float _time) :
-	AAction(factory,actionSound),
+CVariedRepeatEffect::CVariedRepeatEffect(const AActionFactory *_factory,const CActionSound *actionSound,const CLFODescription &_LFODescription,float _time) :
+	AAction(_factory,actionSound),
 	LFODescription(_LFODescription),
 	time(_time),
 
@@ -86,8 +86,8 @@ void CVariedRepeatEffect::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CVariedRepeatEffectFactory::CVariedRepeatEffectFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Varied Repeat"),_("Repeat the Selection Variably According to an LFO"),channelSelectDialog,dialog)
+CVariedRepeatEffectFactory::CVariedRepeatEffectFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Varied Repeat"),_("Repeat the Selection Variably According to an LFO"),_channelSelectDialog,_dialog)
 {
 }
 

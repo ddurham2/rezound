@@ -26,8 +26,8 @@
 #include "../DSP/NoiseGate.h"
 #include "../unit_conv.h"
 
-CNoiseGateAction::CNoiseGateAction(const AActionFactory *factory,const CActionSound *actionSound,const float _windowTime,const float _threshold,const float _gainAttackTime,const float _gainReleaseTime) :
-	AAction(factory,actionSound),
+CNoiseGateAction::CNoiseGateAction(const AActionFactory *_factory,const CActionSound *actionSound,const float _windowTime,const float _threshold,const float _gainAttackTime,const float _gainReleaseTime) :
+	AAction(_factory,actionSound),
 
 	windowTime(_windowTime),
 	threshold(_threshold),
@@ -129,8 +129,8 @@ const string CNoiseGateAction::getExplanation()
 
 // --------------------------------------------------
 
-CNoiseGateActionFactory::CNoiseGateActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Noise Gate"),"",channelSelectDialog,dialog)
+CNoiseGateActionFactory::CNoiseGateActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Noise Gate"),"",_channelSelectDialog,_dialog)
 {
 }
 

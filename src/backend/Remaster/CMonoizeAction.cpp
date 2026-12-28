@@ -23,8 +23,8 @@
 #include "../CActionSound.h"
 #include "../CActionParameters.h"
 
-CMonoizeAction::CMonoizeAction(const AActionFactory *factory,const CActionSound *actionSound,const vector<float> _gains,const MonoizeMethods _method) :
-	AAction(factory,actionSound),
+CMonoizeAction::CMonoizeAction(const AActionFactory *_factory,const CActionSound *actionSound,const vector<float> _gains,const MonoizeMethods _method) :
+	AAction(_factory,actionSound),
 
 	gains(_gains),
 	method(_method),
@@ -264,8 +264,8 @@ bool CMonoizeAction::doPreactionSetup(CLoadedSound *loadedSound) const
 
 // ---------------------------------------------
 
-CMonoizeActionFactory::CMonoizeActionFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Monoize"),"",channelSelectDialog,dialog,true,false)
+CMonoizeActionFactory::CMonoizeActionFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Monoize"),"",_channelSelectDialog,_dialog,true,false)
 {
 	selectionPositionsAreApplicable=false;
 }

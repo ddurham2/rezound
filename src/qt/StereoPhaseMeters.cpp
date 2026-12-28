@@ -62,11 +62,11 @@ public:
 		const int width=this->width();
 		const int height=this->height();
 
-		QRgb *data=(QRgb *)m_pixelBuffer.data();
+		QRgb *_data=(QRgb *)m_pixelBuffer.data();
 
 		if(m_clear)
 		{
-			memset(data,0,m_pixelBuffer.size());
+			memset(_data,0,m_pixelBuffer.size());
 			m_clear=false;
 		}
 
@@ -77,15 +77,15 @@ public:
 		// fade previous frame (so we get a ghosting history)
 		for(int t=0;t<width*height;t++)
 		{
-			const QRgb c=data[t];
-			data[t]= c==0 ? 0 : qRgb( qRed(c)*7/8, qGreen(c)*7/8, qBlue(c)*7/8 );
+			const QRgb c=_data[t];
+			_data[t]= c==0 ? 0 : qRgb( qRed(c)*7/8, qGreen(c)*7/8, qBlue(c)*7/8 );
 		}
 
 		// draw the axies
 		for(int t=0;t<width;t++)
-			data[t+(width*width/2)]=M_PHASE_METER_AXIS; // horz
+			_data[t+(width*width/2)]=M_PHASE_METER_AXIS; // horz
 		for(int t=0;t<height;t++)
-			data[(t*width)+width/2]=M_PHASE_METER_AXIS; // vert
+			_data[(t*width)+width/2]=M_PHASE_METER_AXIS; // vert
 
 		// draw the points
 		for(size_t t=0;t<m_samplingNFrames;t++)
@@ -101,7 +101,7 @@ public:
 					data[unrotateMapping[y*width+x]]=M_BRT_GREEN;
 				else
 				*/
-					data[y*width+x]=M_BRT_GREEN;
+					_data[y*width+x]=M_BRT_GREEN;
 			}
 		}
 	}

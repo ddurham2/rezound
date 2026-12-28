@@ -26,8 +26,8 @@
 #include "../DSP/SinglePoleFilters.h"
 #include "../unit_conv.h"
 
-CSinglePoleFilter::CSinglePoleFilter(const AActionFactory *factory,const CActionSound *actionSound,FilterTypes _filterType,float _gain,float _frequency,float _bandwidth) :
-	AAction(factory,actionSound),
+CSinglePoleFilter::CSinglePoleFilter(const AActionFactory *_factory,const CActionSound *actionSound,FilterTypes _filterType,float _gain,float _frequency,float _bandwidth) :
+	AAction(_factory,actionSound),
 	filterType(_filterType),
 	gain(_gain),
 	frequency(_frequency),
@@ -55,7 +55,7 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 			CRezPoolAccesser dest=actionSound->sound->getAudio(i);
 			const CRezPoolAccesser src=prepareForUndo ? actionSound->sound->getTempAudio(tempAudioPoolKey,i) : actionSound->sound->getAudio(i);
 			sample_pos_t srcOffset=prepareForUndo ? start : 0;
-			const float gain=this->gain;
+			const float _gain=this->gain;
 
 			#define STATUS_BAR_UPDATE(t) \
 				if(statusBar.update(t)) \
@@ -76,7 +76,7 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 				TDSPSinglePoleLowpassFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()));
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -89,7 +89,7 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 				TDSPSinglePoleHighpassFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()));
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -102,7 +102,7 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 				TDSPBandpassFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()),freq_to_fraction(bandwidth,actionSound->sound->getSampleRate()));
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -114,7 +114,7 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 				TDSPNotchFilter<mix_sample_t> filter(freq_to_fraction(frequency,actionSound->sound->getSampleRate()),freq_to_fraction(bandwidth,actionSound->sound->getSampleRate()));
 				for(sample_pos_t t=start;t<=stop;t++)
 				{
-					dest[t]=ClipSample(filter.processSample((mix_sample_t)(gain*src[t-srcOffset])));
+					dest[t]=ClipSample(filter.processSample((mix_sample_t)(_gain*src[t-srcOffset])));
 					STATUS_BAR_UPDATE(t)
 				}
 			break;
@@ -146,8 +146,8 @@ void CSinglePoleFilter::undoActionSizeSafe(const CActionSound *actionSound)
 
 // --------------------------------------------------
 
-CSinglePoleLowpassFilterFactory::CSinglePoleLowpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Single Pole Lowpass Filter"),"",channelSelectDialog,dialog)
+CSinglePoleLowpassFilterFactory::CSinglePoleLowpassFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Single Pole Lowpass Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -168,8 +168,8 @@ CSinglePoleFilter *CSinglePoleLowpassFilterFactory::manufactureAction(const CAct
 
 // --------------------------------------------------
 
-CSinglePoleHighpassFilterFactory::CSinglePoleHighpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Single Pole Highpass Filter"),"",channelSelectDialog,dialog)
+CSinglePoleHighpassFilterFactory::CSinglePoleHighpassFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Single Pole Highpass Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -190,8 +190,8 @@ CSinglePoleFilter *CSinglePoleHighpassFilterFactory::manufactureAction(const CAc
 
 // --------------------------------------------------
 
-CBandpassFilterFactory::CBandpassFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Bandpass Filter"),"",channelSelectDialog,dialog)
+CBandpassFilterFactory::CBandpassFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Bandpass Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 
@@ -213,8 +213,8 @@ CSinglePoleFilter *CBandpassFilterFactory::manufactureAction(const CActionSound 
 
 // --------------------------------------------------
 
-CNotchFilterFactory::CNotchFilterFactory(AActionDialog *channelSelectDialog,AActionDialog *dialog) :
-	AActionFactory(N_("Notch Filter"),"",channelSelectDialog,dialog)
+CNotchFilterFactory::CNotchFilterFactory(AActionDialog *_channelSelectDialog,AActionDialog *_dialog) :
+	AActionFactory(N_("Notch Filter"),"",_channelSelectDialog,_dialog)
 {
 }
 
