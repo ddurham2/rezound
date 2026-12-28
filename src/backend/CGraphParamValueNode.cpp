@@ -73,7 +73,7 @@ const CGraphParamValueNodeList singleValueToGraph(const double v)
 void interpretGraphNodes(const CGraphParamValueNodeList &nodes,const unsigned i,const sample_pos_t totalLength,sample_pos_t &segmentStartPosition,double &segmentStartValue,sample_pos_t &segmentStopPosition,double &segmentStopValue,sample_pos_t &segmentLength)
 {
 	//if(i<0 || i>=nodes.getSize()-1)
-	if(i<0 || i>=nodes.size()-1)
+	if(i>=nodes.size()-1)
 		throw runtime_error(string(__func__)+" -- i ("+istring(i)+") is out of range for "+istring(nodes.size())+" nodes");
 
 	const CGraphParamValueNode &startNode=nodes[i];

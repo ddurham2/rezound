@@ -1732,7 +1732,7 @@ bool CSound::createFromWorkingPoolFileIfExists(const string originalFilename,boo
 		else
 			throw(runtime_error(string(__func__)+" -- unhandled format version: "+istring(version)+" in found working file: "+workingFilename));
 
-		if(channelCount<0 || channelCount>MAX_CHANNELS)
+		if(channelCount>MAX_CHANNELS)
 		{
 			deletePeakChunkAccessers();
 			deleteCueAccesser();

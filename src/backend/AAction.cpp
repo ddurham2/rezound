@@ -968,6 +968,7 @@ void AAction::moveSelectionToTempPools(const CActionSound *actionSound,const Mov
 
 		restoreWhere=start;
 		restoreLength=selectionLength;
+		[[fallthrough]];
 
 	case mmSelection:
 		// whats between start and stop
