@@ -36,6 +36,7 @@ public:
 	using poolId_t = typename TStaticPoolAccesser<pool_element_t>::poolId_t;
 
 	TPoolAccesser(const TStaticPoolAccesser<pool_element_t> &src);
+	TPoolAccesser(const TPoolAccesser<pool_element_t> &src)=default;
 
 	// space modifier methods
 	void insert(const l_addr_t where,const l_addr_t count);
