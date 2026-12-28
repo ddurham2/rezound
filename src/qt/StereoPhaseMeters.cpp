@@ -168,7 +168,6 @@ void StereoPhaseMeters::setSoundPlayer(ASoundPlayer *soundPlayer)
 	if(!m_soundPlayer)
 		return;
 
-	int row=0;
 	setLayout(new QHBoxLayout); // could re-orient depending on where it's docked top/bottom or left/right ???
 	layout()->setContentsMargins(2,2,2,2);
 	layout()->setSpacing(2);

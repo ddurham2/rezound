@@ -238,7 +238,7 @@ void COSSSoundRecorder::threadWork(std::stop_token stop)
 
 		while(!stop.stop_requested())
 		{
-			int len,err;
+			int len;
 
 			if((len=read(audio_fd,read_buffer,BUFFER_SIZE_BYTES))!=BUFFER_SIZE_BYTES)
 			{

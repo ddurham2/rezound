@@ -54,7 +54,6 @@ bool CShortenQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool p
 		return true;
 
 	const sample_pos_t start=actionSound->start;
-	const sample_pos_t stop=actionSound->stop;
 	const sample_pos_t selectionLength=actionSound->selectionLength();
 
 	undoRemoveLength=selectionLength; // we shrink this each time space is removed

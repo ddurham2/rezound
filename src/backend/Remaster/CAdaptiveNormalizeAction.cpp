@@ -52,7 +52,6 @@ bool CAdaptiveNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool p
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
 	const sample_pos_t selectionLength=actionSound->selectionLength();
-	const unsigned channelCount=actionSound->sound->getChannelCount();
 
 	if(prepareForUndo)
 		moveSelectionToTempPools(actionSound,mmSelection,actionSound->selectionLength());

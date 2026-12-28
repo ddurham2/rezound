@@ -668,7 +668,6 @@ protected:
 
 			const string cueName=wv->loadedSound->sound->getCueName(cueClicked);
 			const sample_pos_t cueTime=wv->loadedSound->sound->getCueTime(cueClicked);
-			const int cueTextWidth=QFontMetrics(rulerFont).horizontalAdvance(cueName.c_str());
 
 			// last_x is where the cue is on the screen now (possibly after autoscrolling)
 			const int last_x=wv->getCueScreenX(cueClicked);
@@ -1575,7 +1574,7 @@ void playTrigger(void *Pthis)
 	SoundWindow *that=(SoundWindow *)Pthis;
 
 	// call updatePlayPisitionStatusInfo() now, within the main thread (which will also schedule a timer for it to be called again if playing)
-	bool b=QMetaObject::invokeMethod(that,"updatePlayPositionStatusInfo");
+	QMetaObject::invokeMethod(that,"updatePlayPositionStatusInfo");
 }
 
 void SoundWindow::updatePlayPositionStatusInfo()
@@ -1684,7 +1683,6 @@ void SoundWindow::on_infoFrame_customContextMenuRequested(const QPoint &pos)
 void SoundWindow::setHorzZoom(double v,HorzRecenterTypes horzRecenterType,bool force)
 {
 	// save the current zoom factor
-	const double oldZoom=getHorzZoom();
 
 	// recalculate horz offset for the new zoom factor
 	v=max(0.0,min(1.0,v)); // make v in range: [0,1]

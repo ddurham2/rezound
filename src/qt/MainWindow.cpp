@@ -100,16 +100,6 @@ void MainWindow::backendInitialized()
 	}
 	*/
 
-	// add dock widgets
-	{
-		QDockWidget *dw;
-		QWidget *w;
-		QSize s;
-
-
-	}
-
-
 	// add the layout to the middle frame
 	contentFrame->setLayout(new QVBoxLayout);
 	contentFrame->layout()->setContentsMargins(0,0,0,0);
@@ -704,16 +694,18 @@ void MainWindow::buildActionMap()
 
 
 	// These are here simply so that xgettext will add entries for these in the rezound.pot file
-	N_("&File");
-	N_("&Edit");
-	N_("Selection");
-	N_("&View");
-	N_("&Control");
-	N_("Effec&ts");
-	N_("&Looping");
-	N_("F&ilters");
-	N_("&Remaster");
-	N_("&Generate");
+	[[maybe_unused]] static const char * const menuNames[]={
+		N_("&File"),
+		N_("&Edit"),
+		N_("Selection"),
+		N_("&View"),
+		N_("&Control"),
+		N_("Effec&ts"),
+		N_("&Looping"),
+		N_("F&ilters"),
+		N_("&Remaster"),
+		N_("&Generate"),
+	};
 
 	// create registry of all actions (for macros)
 	gRegisteredActionFactories.clear();

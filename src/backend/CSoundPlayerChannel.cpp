@@ -1004,7 +1004,7 @@ bool CSoundPlayerChannel::prebufferChunk()
 		pos.position=prebufferPositionToWrite;
 		pos.produceGapSignal=queueUpAGap;
 		prebufferedPositionsPipe.write(&pos,1,true);
-		const int lengthWritten=prebufferedAudioPipe.write(buffer,bufferUsed,true);
+		prebufferedAudioPipe.write(buffer,bufferUsed,true);
 	}
 	catch(TMemoryPipe<sample_t>::EPipeClosed &e)
 	{

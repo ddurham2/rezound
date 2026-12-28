@@ -30,7 +30,6 @@ bool CCompressorAction::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
-	const sample_pos_t selectionLength=actionSound->selectionLength();
 
 	// ??? boy... if AAction had it abstracted out better so that I could make as many backups of sections as I wanted, I could essientially backup only the sections that need to be ... except then I would need feedback from the compressor DSP block to know when compression started and stopped... and it wouldn't be for all channels... and... I'd have to 
 	// well.. then I would have to look ahead at the threshold crossings... it would be harder than I think to do undo efficently ... but it would be interesting.. maybe I could make two passes thru the data

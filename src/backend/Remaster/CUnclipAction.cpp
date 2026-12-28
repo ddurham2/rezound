@@ -153,12 +153,6 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 							localStop=pos-1-minNonFlatDuration;
 							cout << "found a clipped region: " << localStart << " .. " << localStop << endl;
 
-							// find the average of all the flat region
-							mix_sample_t avgOfFlatRegion=0;
-							for(sample_pos_t t=localStart;t<=localStop;t++)
-								avgOfFlatRegion+=a[t];
-							avgOfFlatRegion/=(int)((localStop-localStart)+1);
-
 							// find the average slope of the line going thru the data to the left of the flat region
 							mix_sample_t avgLeftSlope=0;
 							for(sample_pos_t t=localStart-minNonFlatDuration;t<localStart;t++)
@@ -261,12 +255,6 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 						{
 							localStop=pos-1-minNonFlatDuration;
 							cout << "found a clipped region: " << localStart << " .. " << localStop << endl;
-
-							// find the average of all the flat region
-							mix_sample_t avgOfFlatRegion=0;
-							for(sample_pos_t t=localStart;t<=localStop;t++)
-								avgOfFlatRegion+=a[t];
-							avgOfFlatRegion/=(int)((localStop-localStart)+1);
 
 							// find the average slope of the line going thru the data to the left of the flat region
 							mix_sample_t avgLeftSlope=0;

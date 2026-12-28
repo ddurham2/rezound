@@ -401,21 +401,6 @@ void CNestedDataFile::writeFile(const string filename) const
 	fclose(f);
 }
 
-/* translate \ to \\ and " to \" in the given filename */
-static const string fixEscapes(const string _s)
-{
-	string s=_s;
-	for(size_t t=0;t<s.size();t++)
-	{
-		if(s[t]=='\\' || s[t]=='"')
-		{
-			s.insert(t,"\\");
-			t++;
-		}
-	}
-	return s;
-}
-
 /*
  * This method makes sure that when creating a key in the file that it
  * does not contain invalid characters that would cause a parse error

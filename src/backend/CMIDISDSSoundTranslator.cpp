@@ -99,6 +99,7 @@ static void try_send_message(int fd,const unsigned char buffer[6]) noexcept
 		{ /* nothing more to do */ }
 }
 
+#ifdef DEBUG_PRINT
 static void print_hex(unsigned char *buffer,int len)
 {
 	printf("------------\n");fflush(stdout);
@@ -106,6 +107,7 @@ static void print_hex(unsigned char *buffer,int len)
 		printf("%d: 0x%x, ",t,buffer[t]),fflush(stdout);
 	printf("\n");fflush(stdout);
 }
+#endif
 
 // wait for a pattern on the input (-1 is wild-card in pattern)
 // -1 is returned if cancelled
@@ -457,7 +459,6 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 				// assuming 16bit unsigned data from MIDI device
 			{
 				CRezPoolAccesser dest=sound->getAudio(0);
-				sample_pos_t k=0;
 				unsigned char *ptr=buffer+5;
 				for(int t=0;t<120 && lengthRead<length;t+=3)
 				{

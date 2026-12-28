@@ -51,12 +51,6 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 	CRezPoolAccesser *accessers[MAX_CHANNELS]={nullptr};
 	try
 	{
-		enum RezDataStyles
-		{
-			NON_INTERLACED_DATA=0,
-			INTERLACED_DATA=1
-		} Data_Style;
-		
 		char Header[5];
 		Header[0]=0;
 
@@ -82,8 +76,7 @@ bool Cold_rezSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 		readHeaderField(f,tmp);
 		//unsigned bits=tmp;
 
-		readHeaderField(f,tmp);
-		Data_Style=(RezDataStyles)tmp;
+		readHeaderField(f,tmp); // data style: 0 is non-interlaced, 1 is interlaced
 
 		unsigned size=(CPath(filename).getSize()-ftell(f))/(channelCount*sizeof(int16_t));
 

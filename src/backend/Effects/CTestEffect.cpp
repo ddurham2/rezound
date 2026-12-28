@@ -38,7 +38,7 @@ bool CTestEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
-	const sample_pos_t selectionLength=actionSound->selectionLength();
+	[[maybe_unused]] const sample_pos_t selectionLength=actionSound->selectionLength();
 
 	// ??? since the convolution creates a signal that is N+M-1 points in length at the end, I should have a couple of options
 	// 	- 1) if the stop == getLength()-1 then add M samples of space at the end

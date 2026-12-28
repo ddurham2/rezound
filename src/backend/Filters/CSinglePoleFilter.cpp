@@ -43,7 +43,6 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
-	const sample_pos_t selectionLength=actionSound->selectionLength();
 
 	if(prepareForUndo)
 		moveSelectionToTempPools(actionSound,mmSelection,actionSound->selectionLength());

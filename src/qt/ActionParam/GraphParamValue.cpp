@@ -792,7 +792,6 @@ double GraphParamValue::deformNodeX(double x,int sliderValue) const
 */
 
 	// assuming symmetry on low and hi and vert and horz are the same
-	int lo=horzDeformSlider->minimum();
 	int hi=horzDeformSlider->maximum(); 
 
 		// s=[-1,1]

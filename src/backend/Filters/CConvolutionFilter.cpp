@@ -80,7 +80,6 @@ bool CConvolutionFilter::doActionSizeSafe(CActionSound *actionSound,bool prepare
 #ifdef HAVE_FFTW
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
-	const sample_pos_t selectionLength=actionSound->selectionLength();
 
 	const string filename=filterKernelFilename;
 	if(!CPath(filename).exists()) // ??? need a "canRead()" method

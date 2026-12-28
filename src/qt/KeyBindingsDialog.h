@@ -138,7 +138,7 @@ private Q_SLOTS:
 			this,
             Qt::Popup);
 		QAbstractButton *noneButton=mb->addButton(_("Assign No Key"),QMessageBox::NoRole);
-		QAbstractButton *cancelButton=mb->addButton(_("Cancel"),QMessageBox::RejectRole);
+		mb->addButton(_("Cancel"),QMessageBox::RejectRole);
 		mb->setDefaultButton(nullptr);
 		mb->installEventFilter(this);
 		pressed=QKeySequence();

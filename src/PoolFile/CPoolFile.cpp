@@ -2022,7 +2022,6 @@ dprintf("moveData -- case 6/6\n");
 				//    p1  p2
 			
 				const blocksize_t p1=src_remove_start-src_block_start;
-				const blocksize_t p2=src_remove_end-src_block_start;
 			
 				// create new physical block by splitting existing src physical block
 				const p_addr_t new_destPhysicalStart=pasm.split_block(srcBlock.physicalStart,p1);

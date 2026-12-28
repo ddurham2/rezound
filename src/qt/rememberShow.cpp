@@ -61,8 +61,8 @@ bool rememberShow(QWidget *window,const string windowTitle)
 	}
 	else
 	{
-		int x=gSettingsRegistry->getValue<int>(title+"_X");
-		int y=gSettingsRegistry->getValue<int>(title+"_Y");
+		[[maybe_unused]] int x=gSettingsRegistry->getValue<int>(title+"_X");
+		[[maybe_unused]] int y=gSettingsRegistry->getValue<int>(title+"_Y");
 		int width=gSettingsRegistry->getValue<int>(title+"_W");
 		int height=gSettingsRegistry->getValue<int>(title+"_H");
 
