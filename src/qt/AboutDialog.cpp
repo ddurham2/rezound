@@ -98,10 +98,7 @@ AboutDialog::AboutDialog(QWidget *parent) :
 	{
 		QWidget *w=new QWidget;
 		QFormLayout *f=new QFormLayout(w);
-		f->addRow(_("Author"),new QLabel("Davy Durham, ddurham@users.sourceforge.net"));
-		f->addRow(_("Original Autoconfiscation"),new QLabel("Anthony Ventimiglia"));
-		f->addRow(_("Additional Programming"),new QLabel("Marc Brevoort"));
-		f->addRow(_("Artistic Consultant"),new QLabel("Will Jayroe"));
+		f->addRow(_("Author"),new QLabel(QString("Davy Durham, ddurham@users.sourceforge.net\n")+_("and now with the help of Claude")));
 		f->addRow(_("Source Code"),makeLink("https://github.com/ddurham2/rezound"));
 		f->addRow(_("Bugs and Feature Requests"),makeLink(PACKAGE_BUGREPORT));
 		f->addRow(_("Mailing List"),makeLink("https://sourceforge.net/projects/rezound/lists/rezound-users"));
@@ -112,6 +109,8 @@ AboutDialog::AboutDialog(QWidget *parent) :
 		QWidget *w=new QWidget;
 		QFormLayout *f=new QFormLayout(w);
 		const pair<const char *,const char *> thanks[]={
+			{"Marc Brevoort",N_("Additional Programming")},
+			{"Will Jayroe",N_("Artistic Consultant")},
 			{"Alexandre Prokoudine",N_("Russian Translation")},
 			{"Joost Andrae",N_("German Translation")},
 			{"Bernardo Arlandis Mañó",N_("Spanish Translation")},
