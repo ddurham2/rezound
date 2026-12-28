@@ -128,7 +128,7 @@ protected:
 	}
 
 
-	void enterEvent(QEvent * /*ev*/)
+	void enterEvent(QEnterEvent * /*ev*/) override
 	{
 		drawBarFreq=true;
 		mouseMoveEvent(nullptr);
