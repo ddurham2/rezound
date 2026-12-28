@@ -40,8 +40,6 @@ public:
 	void initialize(CSound *sound) override;
 	void deinitialize() override;
 
-	void redo();
-
 private:
 
 	int audio_fd;

@@ -141,17 +141,6 @@ void CPortAudioSoundRecorder::deinitialize()
 	}
 }
 
-void CPortAudioSoundRecorder::redo()
-{
-/* 
-	   When recording, if the user hits redo, there may be 
-	recorded buffers within PortAudio that we haven't read yet.
-	So, this will hopefully clear them, and do it quickly.
-*/
-	Pa_AbortStream(stream);
-	Pa_StartStream(stream);
-}
-
 #ifdef ENABLE_PORTAUDIO_V19
 int CPortAudioSoundRecorder::PortAudioCallback(const void *inputBuffer,void *outputBuffer,unsigned long framesPerBuffer,const PaStreamCallbackTimeInfo* outTime, PaStreamCallbackFlags statusFlags, void *userData)
 #else
