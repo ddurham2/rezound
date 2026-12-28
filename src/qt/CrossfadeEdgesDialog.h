@@ -19,7 +19,7 @@
  */
 
 #ifndef CrossfadeEdgesDialog_H_
-#define CrossfadeEdgesDialog_H__
+#define CrossfadeEdgesDialog_H_
 
 #include "../../config/common.h"
 #include "qt_compat.h"
