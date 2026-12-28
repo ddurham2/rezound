@@ -37,8 +37,6 @@ endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC") # for qt6
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_LDFLAGS_FLAGS} -Xlinker --allow-multiple-definition")
 
@@ -115,8 +113,11 @@ add_subdirectory(src/PoolFile/test)
 add_subdirectory(src/backend/test)
 
 # ReZound's own code builds without warnings; keep it that way.  Turn this off
-# if a newer compiler than the ones tested (gcc 11, 12) warns about something.
+# if a newer compiler than the ones tested (gcc 11, 12, 16) warns about something.
 # Applied per target so fetched code (googletest) isn't affected.
+foreach(t misc PoolFile backend rezound test_poolfile test_backend)
+	target_compile_options(${t} PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
+endforeach()
 option(REZOUND_WERROR "Treat compiler warnings as errors in ReZound's own code" ON)
 if (REZOUND_WERROR)
 	foreach(t misc PoolFile backend rezound test_poolfile test_backend)
