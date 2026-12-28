@@ -34,6 +34,7 @@
 
 class QLabel;
 class QScrollArea;
+class QTimer;
 class QSlider;
 
 class CNestedDataFile;
@@ -89,6 +90,8 @@ private Q_SLOTS:
 
 	void onConnectionGainChanged(int value);
 	void onResetConnectionGain();
+
+	void onAutoScroll();
 
 	//long onRemoveInstance(FXObject *sender,FXSelector sel,void *ptr);
 	//long onRemoveSource(FXObject *sender,FXSelector sel,void *ptr);
@@ -351,6 +354,10 @@ private:
 
 	bool draggingWire;
 	RNodeDesc draggingFrom;
+
+	// scrolls the canvas while a wire is dragged near or past its visible edge
+	QTimer *autoScrollTimer;
+	void updateMouseOverNode(const QPoint &canvasPos);
 
 	QFont textFont;
 

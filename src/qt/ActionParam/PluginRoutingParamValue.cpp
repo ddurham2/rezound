@@ -31,6 +31,8 @@
 #include <QPainter>
 #include <QPaintEvent>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QCursor>
@@ -97,7 +99,8 @@ PluginRoutingParamValue::PluginRoutingParamValue(const char *_name,const LADSPA_
 	N_output(this,nullptr),
 
 	mouseIsOverNode(false),
-	draggingWire(false)
+	draggingWire(false),
+	autoScrollTimer(new QTimer(this))
 {
 	setupUi(this);
 	canvas->prpv=this;
@@ -115,6 +118,9 @@ PluginRoutingParamValue::PluginRoutingParamValue(const char *_name,const LADSPA_
 		scrollArea->setWidgetResizable(true);
 		((QVBoxLayout *)layout())->insertWidget(0,scrollArea);
 	}
+
+	autoScrollTimer->setInterval(30);
+	connect(autoScrollTimer,&QTimer::timeout,this,&PluginRoutingParamValue::onAutoScroll);
 
 	textFont=font();
 	textFont.setPointSize(8);
@@ -438,7 +444,7 @@ void PluginRoutingParamValue::drawCanvas(QPaintEvent *e)
 			int x1,y1;
 			node->getPosition(canvas,x1,y1);
 
-			QPoint mp=mapFromGlobal(QCursor::pos());
+			QPoint mp=canvas->mapFromGlobal(QCursor::pos());
 			int x2=mp.x();
 			int y2=mp.y();
 
@@ -483,20 +489,28 @@ bool PluginRoutingParamValue::isValidConnection(const RNodeDesc &desc1,const RNo
 	return true;
 }
 
-// ??? this needs to be events on the canvas
-void PluginRoutingParamValue::mouseMoveEvent(QMouseEvent *ev)
+/*
+ * The canvas has no mouse handlers of its own, so its mouse events come here, through the
+ * scroll area. Nodes and wires are in canvas coordinates, so every mouse position is mapped
+ * to the canvas first: the two only agree when the canvas isn't scrolled.
+ */
+
+// sets mouseIsOverNode for a left-button drag at canvasPos (only a valid connection counts
+// while dragging a wire)
+void PluginRoutingParamValue::updateMouseOverNode(const QPoint &canvasPos)
 {
-	int x=ev->pos().x();
-	int y=ev->pos().y();
-
-// TODO: auto-scroll the canvas while dragging a wire near its edge, as FOX did
-
-	const bool oldMouseIsOverNode=mouseIsOverNode;
-	mouseIsOverNode=(ev->buttons()&Qt::LeftButton) && whereNode(x,y,mouseOverNode);
-
-	// don't consider mouse is over the node if it's not a valid connection
+	mouseIsOverNode=whereNode(canvasPos.x(),canvasPos.y(),mouseOverNode);
 	if(mouseIsOverNode && draggingWire)
 		mouseIsOverNode=isValidConnection(mouseOverNode,draggingFrom);
+}
+
+void PluginRoutingParamValue::mouseMoveEvent(QMouseEvent *ev)
+{
+	const bool oldMouseIsOverNode=mouseIsOverNode;
+	if(ev->buttons()&Qt::LeftButton)
+		updateMouseOverNode(canvas->mapFromGlobal(ev->globalPosition().toPoint()));
+	else
+		mouseIsOverNode=false;
 
 	if(draggingWire || mouseIsOverNode!=oldMouseIsOverNode)
 		canvas->update();
@@ -504,24 +518,39 @@ void PluginRoutingParamValue::mouseMoveEvent(QMouseEvent *ev)
 
 void PluginRoutingParamValue::mousePressEvent(QMouseEvent *ev)
 {
-	int x=ev->pos().x();
-	int y=ev->pos().y();
-
 	if(ev->buttons()&Qt::LeftButton)
 	{ // left button pressed
-		mouseIsOverNode=whereNode(x,y,mouseOverNode); // do here since we only do in move event iff left button is down
-		
-		// don't consider mouse is over the node if it's not a valid connection
-		if(mouseIsOverNode && draggingWire)
-			mouseIsOverNode=isValidConnection(mouseOverNode,draggingFrom);
+		updateMouseOverNode(canvas->mapFromGlobal(ev->globalPosition().toPoint())); // do here since we only do in move event iff left button is down
 
 		if(mouseIsOverNode)
 		{
 			draggingWire=true;
 			draggingFrom=mouseOverNode;
 			mouseIsOverNode=false;
+			autoScrollTimer->start();
 			canvas->update();
 		}
+	}
+}
+
+// while dragging a wire, scroll the canvas when the mouse is near or past the edge of the
+// visible part, even while the mouse is held still, so a wire can reach a node off screen
+void PluginRoutingParamValue::onAutoScroll()
+{
+	if(!draggingWire)
+	{
+		autoScrollTimer->stop();
+		return;
+	}
+
+	constexpr int margin=20; // how close to the edge the mouse must be; also the most it scrolls per tick when inside
+	const QPoint before(scrollArea->horizontalScrollBar()->value(),scrollArea->verticalScrollBar()->value());
+	const QPoint mp=canvas->mapFromGlobal(QCursor::pos());
+	scrollArea->ensureVisible(mp.x(),mp.y(),margin,margin);
+	if(QPoint(scrollArea->horizontalScrollBar()->value(),scrollArea->verticalScrollBar()->value())!=before)
+	{
+		updateMouseOverNode(canvas->mapFromGlobal(QCursor::pos()));
+		canvas->update();
 	}
 }
 
@@ -572,11 +601,13 @@ void PluginRoutingParamValue::mouseReleaseEvent(QMouseEvent *ev)
 
 		draggingWire=false;
 		mouseIsOverNode=false;
+		autoScrollTimer->stop();
 	}
 	else if(ev->button()==Qt::RightButton)
 	{ // right button up
-		int x=ev->pos().x();
-		int y=ev->pos().y();
+		const QPoint cp=canvas->mapFromGlobal(ev->globalPosition().toPoint());
+		const int x=cp.x();
+		const int y=cp.y();
 
 		// detect a right-click on a wire
 		for(size_t t=0;t<connections.size();t++)
@@ -596,7 +627,7 @@ void PluginRoutingParamValue::mouseReleaseEvent(QMouseEvent *ev)
 				menu.layout()->setSpacing(1);
 					QAction *removeAction=menu.addAction(_("Remove Connection"));
 					menu.addSeparator();
-					menu.popup(ev->pos()); // if we don't popup() now, then it doesn't know geometry of action(s)
+					menu.popup(ev->globalPosition().toPoint()); // if we don't popup() now, then it doesn't know geometry of action(s)
 					((QBoxLayout*)(menu.layout()))->addSpacing(menu.actionGeometry(removeAction).height());
 
 					// create gain control: "Gain [---#---] 32.2x [Reset]"
@@ -619,7 +650,7 @@ void PluginRoutingParamValue::mouseReleaseEvent(QMouseEvent *ev)
 					menu.layout()->addWidget(w);
 
 				menu.hide();
-				QAction *a=menu.exec(ev->pos());
+				QAction *a=menu.exec(ev->globalPosition().toPoint());
 				if(a==removeAction)
 				{
 					connections.erase(connections.begin()+t);
@@ -1608,6 +1639,7 @@ void PluginRoutingParamValue::clearAll()
 {
 	draggingWire=false;
 	mouseIsOverNode=false;
+	autoScrollTimer->stop();
 
 	connections.clear();
 
