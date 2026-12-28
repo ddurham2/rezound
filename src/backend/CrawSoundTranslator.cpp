@@ -290,12 +290,12 @@ bool CrawSoundTranslator::saveRaw(const string filename,const CSound *sound,cons
 	return true;
 }
 
-bool CrawSoundTranslator::handlesExtension(const string extension,const string filename) const
+bool CrawSoundTranslator::handlesExtension(const string extension,const string /*filename*/) const
 {
 	return extension=="raw";
 }
 
-bool CrawSoundTranslator::supportsFormat(const string filename) const
+bool CrawSoundTranslator::supportsFormat(const string /*filename*/) const
 {
 	return false; // to keep it from catching all formats
 }

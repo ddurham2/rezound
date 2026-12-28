@@ -24,7 +24,7 @@
 
 #include <QPushButton>
 
-ModalDialog::ModalDialog(QWidget *parent,const QString title/*,int w,int h*/,FrameTypes frameType,ShowTypes showType) :
+ModalDialog::ModalDialog(QWidget *parent,const QString title/*,int w,int h*/,FrameTypes /*frameType*/,ShowTypes showType) :
 	QDialog(parent,Qt::Widget),
 	m_showType(showType),
 	m_firstShowing(true)

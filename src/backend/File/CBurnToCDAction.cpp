@@ -55,7 +55,7 @@ CBurnToCDAction::~CBurnToCDAction()
 {
 }
 
-bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	const CSound &sound=*(actionSound->sound);
 	const sample_pos_t selectionStart= selectionOnly ? actionSound->start : 0;
@@ -80,7 +80,7 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 		}
 		~CBuildFilename() override {}
 
-		const string operator()(const string str) override
+		const string operator()(const string /*str*/) override
 		{
 			return prefix+istring(counter++)+suffix;
 		}
@@ -384,12 +384,12 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	return true;
 }
 
-AAction::CanUndoResults CBurnToCDAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CBurnToCDAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curNA;
 }
 
-void CBurnToCDAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CBurnToCDAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// not applicable
 }

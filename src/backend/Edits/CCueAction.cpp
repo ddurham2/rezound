@@ -40,18 +40,18 @@ CAddCueAction::~CAddCueAction()
 }
 
 
-bool CAddCueAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CAddCueAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	actionSound->sound->addCue(cueName,cueTime,isAnchored);
 	return true;
 }
 
-void CAddCueAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CAddCueAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// it is not necessary to do anything here because AAction handles restoring all the cues
 }
 
-AAction::CanUndoResults CAddCueAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CAddCueAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -93,7 +93,7 @@ CAddCueWhilePlayingActionFactory::~CAddCueWhilePlayingActionFactory()
 {
 }
 
-CAddCueAction *CAddCueWhilePlayingActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CAddCueAction *CAddCueWhilePlayingActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	if(actionSound->playPosition==0)
 		return nullptr; // this indicates (almost 100%) that they're not playing.. so cancel
@@ -120,18 +120,18 @@ CRemoveCueAction::~CRemoveCueAction()
 {
 }
 
-bool CRemoveCueAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CRemoveCueAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	actionSound->sound->removeCue(removeCueIndex);
 	return true;
 }
 
-void CRemoveCueAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CRemoveCueAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// it is not necessary to do anything here because AAction handles restoring all the cues
 }
 
-AAction::CanUndoResults CRemoveCueAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CRemoveCueAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -178,19 +178,19 @@ CReplaceCueAction::~CReplaceCueAction()
 }
 
 
-bool CReplaceCueAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CReplaceCueAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	actionSound->sound->removeCue(cueIndex);
 	actionSound->sound->insertCue(cueIndex,cueName,cueTime,isAnchored);
 	return true;
 }
 
-void CReplaceCueAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CReplaceCueAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// it is not necessary to do anything here because AAction handles restoring all the cues
 }
 
-AAction::CanUndoResults CReplaceCueAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CReplaceCueAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -238,7 +238,7 @@ CMoveCueAction::~CMoveCueAction()
 }
 
 
-bool CMoveCueAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CMoveCueAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	actionSound->sound->setCueTime(cueIndex,cueTime);
 	return true;
@@ -257,7 +257,7 @@ void CMoveCueAction::undoActionSizeSafe(const CActionSound *actionSound)
 		actionSound->stop=restoreStopPosition;
 }
 
-AAction::CanUndoResults CMoveCueAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CMoveCueAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

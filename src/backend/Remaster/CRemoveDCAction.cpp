@@ -99,7 +99,7 @@ bool CRemoveDCAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	return true;
 }
 
-AAction::CanUndoResults CRemoveDCAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CRemoveDCAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	// should check some size constraint
 	return curYes;
@@ -123,7 +123,7 @@ CRemoveDCActionFactory::~CRemoveDCActionFactory()
 {
 }
 
-CRemoveDCAction *CRemoveDCActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CRemoveDCAction *CRemoveDCActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CRemoveDCAction(this,actionSound);
 }

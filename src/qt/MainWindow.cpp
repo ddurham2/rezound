@@ -163,7 +163,7 @@ void MainWindow::restoreDockState() // called by FrontendHooks
 	restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION);
 }
 
-void MainWindow::showEvent(QShowEvent *e)
+void MainWindow::showEvent(QShowEvent * /*e*/)
 {
 	m_miscControlsWindow->init();
 }
@@ -192,7 +192,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 		e->ignore();
 }
 
-void MainWindow::positionShuttleGivenSpeed(double seekSpeed,const string shuttleControlScalar,bool springBack)
+void MainWindow::positionShuttleGivenSpeed(double /*seekSpeed*/,const string /*shuttleControlScalar*/,bool /*springBack*/)
 {
 	/*
 	int minValue,maxValue;

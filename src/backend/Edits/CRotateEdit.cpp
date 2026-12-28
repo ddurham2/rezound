@@ -37,13 +37,13 @@ CRotateEdit::~CRotateEdit()
 {
 }
 
-bool CRotateEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CRotateEdit::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	rotate(actionSound,rotateType,amount);
 	return(true);
 }
 
-AAction::CanUndoResults CRotateEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CRotateEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

@@ -30,7 +30,7 @@ CInvertPhaseAction::~CInvertPhaseAction()
 {
 }
 
-bool CInvertPhaseAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CInvertPhaseAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
@@ -87,7 +87,7 @@ bool CInvertPhaseAction::doActionSizeSafe(CActionSound *actionSound,bool prepare
 	return true;
 }
 
-AAction::CanUndoResults CInvertPhaseAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CInvertPhaseAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -121,7 +121,7 @@ CInvertPhaseActionFactory::~CInvertPhaseActionFactory()
 {
 }
 
-CInvertPhaseAction *CInvertPhaseActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CInvertPhaseAction *CInvertPhaseActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CInvertPhaseAction(this,actionSound);
 }

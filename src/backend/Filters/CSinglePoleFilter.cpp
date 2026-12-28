@@ -134,7 +134,7 @@ bool CSinglePoleFilter::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 	return(true);
 }
 
-AAction::CanUndoResults CSinglePoleFilter::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CSinglePoleFilter::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

@@ -51,7 +51,7 @@ bool CCropEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
 	return(true);
 }
 
-AAction::CanUndoResults CCropEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CCropEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	// should check some size constraint?
 	return(curYes);
@@ -75,7 +75,7 @@ CCropEditFactory::~CCropEditFactory()
 {
 }
 
-CCropEdit *CCropEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CCropEdit *CCropEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CCropEdit(this,actionSound));
 }

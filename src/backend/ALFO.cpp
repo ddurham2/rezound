@@ -97,7 +97,7 @@ public:
 		return 1.0;
 	}
 
-	float getValue(const sample_pos_t time) const override
+	float getValue(const sample_pos_t /*time*/) const override
 	{
 		return 1.0;
 	}

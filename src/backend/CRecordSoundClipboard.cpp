@@ -49,7 +49,7 @@ CRecordSoundClipboard::~CRecordSoundClipboard()
 	delete workingFile;workingFile=nullptr;
 }
 
-void CRecordSoundClipboard::copyFrom(const CSound *sound,const bool whichChannels[MAX_CHANNELS],sample_pos_t start,sample_pos_t length)
+void CRecordSoundClipboard::copyFrom(const CSound * /*sound*/,const bool whichChannels[MAX_CHANNELS],sample_pos_t /*start*/,sample_pos_t /*length*/)
 {
 	throw runtime_error(string(__func__)+" -- this clipboard is read-only");
 }

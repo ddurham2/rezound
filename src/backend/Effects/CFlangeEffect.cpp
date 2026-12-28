@@ -112,7 +112,7 @@ bool CFlangeEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	return(true);
 }
 
-AAction::CanUndoResults CFlangeEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CFlangeEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

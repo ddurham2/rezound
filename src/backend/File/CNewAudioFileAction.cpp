@@ -33,7 +33,7 @@ CNewAudioFileAction::~CNewAudioFileAction()
 {
 }
 
-bool CNewAudioFileAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CNewAudioFileAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	return actionParameters->getSoundFileManager()->createNew(
 		actionParameters->getValue<string>("filename"),

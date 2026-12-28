@@ -67,7 +67,7 @@ ChannelSelectDialog::~ChannelSelectDialog()
 {
 }
 
-bool ChannelSelectDialog::show(CActionSound *actionSound,CActionParameters *actionParameters)
+bool ChannelSelectDialog::show(CActionSound *actionSound,CActionParameters * /*actionParameters*/)
 {
 	this->actionSound=actionSound;
 

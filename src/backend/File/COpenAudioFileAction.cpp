@@ -33,7 +33,7 @@ COpenAudioFileAction::~COpenAudioFileAction()
 {
 }
 
-bool COpenAudioFileAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool COpenAudioFileAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	return actionParameters->getSoundFileManager()->open(actionParameters->getValue<vector<string > >("filenames"),actionParameters->getValue<bool>("openAsRaw"));
 }
@@ -52,7 +52,7 @@ COpenAudioFileActionFactory::~COpenAudioFileActionFactory()
 {
 }
 
-COpenAudioFileAction *COpenAudioFileActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+COpenAudioFileAction *COpenAudioFileActionFactory::manufactureAction(const CActionSound * /*actionSound*/,const CActionParameters *actionParameters) const
 {
 	return new COpenAudioFileAction(this,actionParameters);
 }

@@ -677,7 +677,7 @@ void PluginRoutingParamValue::onResetConnectionGain()
 	connectionGainSlider->setValue(100);
 }
 
-void PluginRoutingParamValue::resizeEvent(QResizeEvent *e)
+void PluginRoutingParamValue::resizeEvent(QResizeEvent * /*e*/)
 {
 	initialLayout();
 }

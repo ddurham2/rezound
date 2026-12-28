@@ -23,19 +23,19 @@ CRunMacroAction::~CRunMacroAction()
 {
 }
 
-bool CRunMacroAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CRunMacroAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	CMacroPlayer p(gUserMacroStore,macroName);
 	p.doMacro(soundFileManager);
 	return false; // pretend it was cancelled so this object doesn't go onto the undo stack
 }
 
-AAction::CanUndoResults CRunMacroAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CRunMacroAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes; // doesn't matter.. always returning false from doActionSizeSafe anyway
 }
 
-void CRunMacroAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CRunMacroAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	throw runtime_error(string(__func__)+" -- should not be called");
 }
@@ -74,19 +74,19 @@ CRanMacroAction::~CRanMacroAction()
 {
 }
 
-bool CRanMacroAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CRanMacroAction::doActionSizeSafe(CActionSound * /*actionSound*/,bool /*prepareForUndo*/)
 {
 	// just running this for the ability to run undoActionSizeSafe
 	return true;
 }
 
-AAction::CanUndoResults CRanMacroAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CRanMacroAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
 
 #include "main_controls.h"
-void CRanMacroAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CRanMacroAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	/* we call undo() from main_controls.h which pops the action from the stack before starting the undo process */
 

@@ -281,7 +281,7 @@ bool CPasteEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
  * 	pasteChannels came from the user
  */
 //                                                          const bool pasteChannels[MAX_CHANNELS][MAX_CHANNELS]
-void CPasteEdit::pasteData(const ASoundClipboard *clipboard,const vector<vector<bool> > &pasteChannels,const CActionSound *actionSound,const sample_pos_t srcToUse,const double repeatCount,bool invalidatePeakData,MixMethods initialMixMethod,MixMethods nonInitialMixMethod,SourceFitTypes fitSrc)
+void CPasteEdit::pasteData(const ASoundClipboard * /*clipboard*/,const vector<vector<bool> > &pasteChannels,const CActionSound *actionSound,const sample_pos_t srcToUse,const double repeatCount,bool invalidatePeakData,MixMethods initialMixMethod,MixMethods nonInitialMixMethod,SourceFitTypes fitSrc)
 {
 	for(unsigned y=0;y<actionSound->sound->getChannelCount();y++)
 	{
@@ -314,7 +314,7 @@ void CPasteEdit::pasteData(const ASoundClipboard *clipboard,const vector<vector<
 	actionSound->stop=actionSound->start+repeatedSrcToUse-1;
 }
 
-AAction::CanUndoResults CPasteEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CPasteEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	// should check some size constraint
 	return curYes;
@@ -390,7 +390,7 @@ bool CPasteEdit::getResultingCrossfadePoints(const CActionSound *actionSound,sam
 
 
 #define CHECK_FOR_DATA(ClassName) 						\
-	bool ClassName::doPreActionSetup(CLoadedSound *loadedSound)		\
+	bool ClassName::doPreActionSetup(CLoadedSound * /*loadedSound*/)		\
 	{ 									\
 		if(!AAction::clipboards[gWhichClipboard]->prepareForCopyTo())	\
 			return false;						\

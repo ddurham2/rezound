@@ -156,7 +156,7 @@ bool CBalanceAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 	return true;
 }
 
-AAction::CanUndoResults CBalanceAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CBalanceAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

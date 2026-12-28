@@ -37,7 +37,7 @@ CDuplicateChannelEdit::~CDuplicateChannelEdit()
 {
 }
 
-bool CDuplicateChannelEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CDuplicateChannelEdit::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	if(insertWhere>actionSound->sound->getChannelCount())
 		throw runtime_error(string(__func__)+" -- insertWhere ("+istring(insertWhere)+") is out of range");
@@ -61,7 +61,7 @@ bool CDuplicateChannelEdit::doActionSizeSafe(CActionSound *actionSound,bool prep
 	return true;
 }
 
-AAction::CanUndoResults CDuplicateChannelEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CDuplicateChannelEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

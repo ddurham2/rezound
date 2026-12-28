@@ -84,7 +84,7 @@ bool CQuantizeEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	return(true);
 }
 
-AAction::CanUndoResults CQuantizeEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CQuantizeEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

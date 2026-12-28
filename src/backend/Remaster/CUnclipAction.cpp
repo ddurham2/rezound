@@ -336,7 +336,7 @@ bool CUnclipAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUn
 	return(true);
 }
 
-AAction::CanUndoResults CUnclipAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CUnclipAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	// should check some size constraint
 	return(curYes);
@@ -360,7 +360,7 @@ CUnclipActionFactory::~CUnclipActionFactory()
 {
 }
 
-CUnclipAction *CUnclipActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CUnclipAction *CUnclipActionFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CUnclipAction(this,actionSound));
 }

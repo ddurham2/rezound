@@ -88,7 +88,7 @@ CLoadedSound *ASoundFileManager::createNew(const string filename,unsigned channe
 	return loaded.release(); // close() deletes it
 }
 
-bool ASoundFileManager::open(const string filename,bool openAsRaw)
+bool ASoundFileManager::open(const string filename,bool /*openAsRaw*/)
 {
 	vector<string> filenames;
 	filenames.push_back(filename);

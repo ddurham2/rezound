@@ -96,7 +96,7 @@ bool CResampleAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFor
 	return true;
 }
 
-AAction::CanUndoResults CResampleAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CResampleAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

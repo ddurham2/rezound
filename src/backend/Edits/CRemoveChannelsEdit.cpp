@@ -60,7 +60,7 @@ bool CRemoveChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool prepar
 	return true;
 }
 
-AAction::CanUndoResults CRemoveChannelsEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CRemoveChannelsEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -85,7 +85,7 @@ CRemoveChannelsEditFactory::~CRemoveChannelsEditFactory()
 {
 }
 
-CRemoveChannelsEdit *CRemoveChannelsEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CRemoveChannelsEdit *CRemoveChannelsEditFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CRemoveChannelsEdit(this,actionSound);
 }

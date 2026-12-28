@@ -36,7 +36,7 @@ CSwapChannelsEdit::~CSwapChannelsEdit()
 {
 }
 
-bool CSwapChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CSwapChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	const sample_pos_t start=actionSound->start;
 	const sample_pos_t stop=actionSound->stop;
@@ -46,7 +46,7 @@ bool CSwapChannelsEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 	return(true);
 }
 
-AAction::CanUndoResults CSwapChannelsEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CSwapChannelsEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

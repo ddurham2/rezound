@@ -176,14 +176,14 @@ class istring : public std::string
 {
 public:
 	// --- constructors
-	explicit istring(const allocator_type &a=allocator_type()) : string(){}
+	explicit istring(const allocator_type &/*a*/=allocator_type()) : string(){}
 	istring(const string &str,size_type pos=0,size_type n=npos, const 
-		allocator_type &a=allocator_type()) : string(str,pos,n){}
+		allocator_type &/*a*/=allocator_type()) : string(str,pos,n){}
 	istring(const char *s,size_type n,const allocator_type 
-			&a=allocator_type()) : string(s,n) { }
-	istring(const char *s,const allocator_type &a=allocator_type()) 
+			&/*a*/=allocator_type()) : string(s,n) { }
+	istring(const char *s,const allocator_type &/*a*/=allocator_type()) 
 		: string(s) { }
-	istring(size_type n,char c,const allocator_type &a=allocator_type()) 
+	istring(size_type n,char c,const allocator_type &/*a*/=allocator_type()) 
 		: string(n,c) { }
 	istring(const wstring &s) : string(convertFromWString(s)) {}
 	explicit istring(const iwstring &s) : string(convertFromWString(s)) {}

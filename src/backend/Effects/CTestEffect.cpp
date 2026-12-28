@@ -186,7 +186,7 @@ bool CTestEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo
 	return(true);
 }
 
-AAction::CanUndoResults CTestEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CTestEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }
@@ -208,7 +208,7 @@ CTestEffectFactory::~CTestEffectFactory()
 {
 }
 
-CTestEffect *CTestEffectFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CTestEffect *CTestEffectFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return(new CTestEffect(this,actionSound));
 }

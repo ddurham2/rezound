@@ -35,7 +35,7 @@ CInsertSilenceEdit::~CInsertSilenceEdit()
 {
 }
 
-bool CInsertSilenceEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CInsertSilenceEdit::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	origLength=actionSound->sound->getLength();
 	const auto sampleCount=(sample_pos_t)(silenceLength*actionSound->sound->getSampleRate());
@@ -52,7 +52,7 @@ bool CInsertSilenceEdit::doActionSizeSafe(CActionSound *actionSound,bool prepare
 	return(true);
 }
 
-AAction::CanUndoResults CInsertSilenceEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CInsertSilenceEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return(curYes);
 }

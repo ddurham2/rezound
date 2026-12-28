@@ -399,7 +399,7 @@ void GraphParamValue::drawHorzRuler(QPaintEvent *ev)
 	}
 }
 
-void GraphParamValue::onGraphCanvasPaint(QPaintEvent *e)
+void GraphParamValue::onGraphCanvasPaint(QPaintEvent * /*e*/)
 {
 	QPainter p(graphCanvas);
 
@@ -730,7 +730,7 @@ void GraphParamValue::onDragNode(QMouseEvent *ev)
 	}
 }
 
-void GraphParamValue::onStopDragNode(QMouseEvent *e)
+void GraphParamValue::onStopDragNode(QMouseEvent * /*e*/)
 {
 	draggingNode=-1;
 	clearStatus();

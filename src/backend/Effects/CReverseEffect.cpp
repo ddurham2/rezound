@@ -30,7 +30,7 @@ CReverseEffect::~CReverseEffect()
 {
 }
 
-bool CReverseEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CReverseEffect::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	unsigned channelsDoneCount=0;
 	for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
@@ -115,7 +115,7 @@ bool CReverseEffect::doActionSizeSafe(CActionSound *actionSound,bool prepareForU
 	return true;
 }
 
-AAction::CanUndoResults CReverseEffect::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CReverseEffect::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }
@@ -149,7 +149,7 @@ CReverseEffectFactory::~CReverseEffectFactory()
 {
 }
 
-CReverseEffect *CReverseEffectFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters *actionParameters) const
+CReverseEffect *CReverseEffectFactory::manufactureAction(const CActionSound *actionSound,const CActionParameters * /*actionParameters*/) const
 {
 	return new CReverseEffect(this,actionSound);
 }

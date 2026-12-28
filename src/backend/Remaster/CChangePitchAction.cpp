@@ -99,7 +99,7 @@ bool CChangePitchAction::doActionSizeSafe(CActionSound *actionSound,bool prepare
 #endif
 }
 
-AAction::CanUndoResults CChangePitchAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CChangePitchAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

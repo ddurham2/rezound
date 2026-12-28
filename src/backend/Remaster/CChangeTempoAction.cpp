@@ -117,7 +117,7 @@ bool CChangeTempoAction::doActionSizeSafe(CActionSound *actionSound,bool prepare
 #endif
 }
 
-AAction::CanUndoResults CChangeTempoAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CChangeTempoAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

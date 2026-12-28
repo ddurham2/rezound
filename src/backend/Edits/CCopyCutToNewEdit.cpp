@@ -74,7 +74,7 @@ bool CCopyCutToNewEdit::doActionSizeSafe(CActionSound *actionSound,bool prepareF
 	return true;
 }
 
-AAction::CanUndoResults CCopyCutToNewEdit::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CCopyCutToNewEdit::canUndo(const CActionSound * /*actionSound*/) const
 {
 	if(type==cctCutToNew)
 		return curYes;

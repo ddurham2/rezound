@@ -89,7 +89,7 @@ void ApipedSoundTranslator::removeExistingFile(const string filename)
 
 static sighandler_t origSIGPIPE_Handler;
 bool ApipedSoundTranslator::SIGPIPECaught;
-void SIGPIPE_Handler(int sig)
+void SIGPIPE_Handler(int /*sig*/)
 {
 	ApipedSoundTranslator::SIGPIPECaught=true;
 }

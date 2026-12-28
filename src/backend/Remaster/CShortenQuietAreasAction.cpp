@@ -211,7 +211,7 @@ bool CShortenQuietAreasAction::doActionSizeSafe(CActionSound *actionSound,bool p
 	return true;
 }
 
-void CShortenQuietAreasAction::alterQuietAreaLength(CActionSound *actionSound,sample_pos_t &destPos,const sample_pos_t unquietCounter,const sample_pos_t dQuietBeginPos,const sample_pos_t dQuietEndPos,const sample_pos_t sQuietBeginPos,const sample_pos_t sQuietEndPos,std::unique_ptr<const CRezPoolAccesser> srces[],std::unique_ptr<const CRezPoolAccesser> alt_srces[],std::unique_ptr<CRezPoolAccesser> dests[])
+void CShortenQuietAreasAction::alterQuietAreaLength(CActionSound *actionSound,sample_pos_t &destPos,const sample_pos_t unquietCounter,const sample_pos_t dQuietBeginPos,const sample_pos_t dQuietEndPos,const sample_pos_t sQuietBeginPos,const sample_pos_t /*sQuietEndPos*/,std::unique_ptr<const CRezPoolAccesser> srces[],std::unique_ptr<const CRezPoolAccesser> alt_srces[],std::unique_ptr<CRezPoolAccesser> dests[])
 {
 	// it's time to alter length of quiet area 
 	// 	- remove an appropriately sized section between the dQuietBeginPos and dQuietEndPos
@@ -274,7 +274,7 @@ void CShortenQuietAreasAction::alterQuietAreaLength(CActionSound *actionSound,sa
 	}
 }
 
-AAction::CanUndoResults CShortenQuietAreasAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CShortenQuietAreasAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curYes;
 }

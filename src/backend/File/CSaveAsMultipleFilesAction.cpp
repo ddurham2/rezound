@@ -48,7 +48,7 @@ CSaveAsMultipleFilesAction::~CSaveAsMultipleFilesAction()
 {
 }
 
-bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool prepareForUndo)
+bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareForUndo*/)
 {
 	const CSound &sound=*(actionSound->sound);
 	const sample_pos_t selectionStart= selectionOnly ? actionSound->start : 0;
@@ -126,12 +126,12 @@ bool CSaveAsMultipleFilesAction::doActionSizeSafe(CActionSound *actionSound,bool
 	return true;
 }
 
-AAction::CanUndoResults CSaveAsMultipleFilesAction::canUndo(const CActionSound *actionSound) const
+AAction::CanUndoResults CSaveAsMultipleFilesAction::canUndo(const CActionSound * /*actionSound*/) const
 {
 	return curNA;
 }
 
-void CSaveAsMultipleFilesAction::undoActionSizeSafe(const CActionSound *actionSound)
+void CSaveAsMultipleFilesAction::undoActionSizeSafe(const CActionSound * /*actionSound*/)
 {
 	// not applicable
 }

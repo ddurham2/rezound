@@ -32,7 +32,7 @@ protected:
 		return (int)(seconds*1000+0.5);
 	}
 
-	QValidator::State validate(QString &text,int &pos) const override
+	QValidator::State validate(QString &text,int &/*pos*/) const override
 	{
 		double seconds;
 		if(!parse(text,seconds))

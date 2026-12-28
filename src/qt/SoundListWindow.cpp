@@ -11,7 +11,7 @@
 
 Q_DECLARE_METATYPE(SoundWindow*)
 
-SoundListWindow::SoundListWindow(QWidget * parent)
+SoundListWindow::SoundListWindow(QWidget * /*parent*/)
 {
 	setupUi(this);
 
@@ -105,7 +105,7 @@ QSize SoundListWindow::sizeHint() const
 }
 
 
-void SoundListWindow::on_loadedSoundsList_currentItemChanged(QTreeWidgetItem *currentItem,QTreeWidgetItem *previous)
+void SoundListWindow::on_loadedSoundsList_currentItemChanged(QTreeWidgetItem *currentItem,QTreeWidgetItem * /*previous*/)
 {
 	if(currentItem)
 		gSoundFileManager->setActiveSoundWindow(currentItem->data(0,Qt::UserRole).value<SoundWindow *>());
