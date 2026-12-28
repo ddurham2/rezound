@@ -120,7 +120,8 @@ The Qt frontend does everything the FOX one did. Notes on it:
 - In `ModalDialog`, Return means OK, as it did in FOX. Action parameter dialogs are `ActionParam/ActionParamDialog`, with one `*ParamValue` widget per parameter.
 - `ActionParamDialog::setValue()` throws for graph, LFO and plugin-routing parameters, as FOX did: no macro or preset path calls it for them.
 - To check a change in the GUI, run `build/rezound <file>` and use the menus; every menu item opens its dialog or runs. Recording can be tested without a microphone against a dummy JACK server (`jackd -d dummy -r 44100`).
-- Known rough edges: the routing editor (`PluginRoutingParamValue`) doesn't auto-scroll while dragging a wire and has no plugin icon; the Hot Keys dialog opens too narrow to show the shortcut column; the About dialog still has the old SourceForge links.
+- Known rough edges: the routing editor (`PluginRoutingParamValue`) shows no plugin icon.
+- The About dialog's Tips tab is a short introduction; `docs/FrontendFeatures.txt` is the full list of mouse and keyboard features. Keep both in step with the UI.
 
 ## Further docs
 

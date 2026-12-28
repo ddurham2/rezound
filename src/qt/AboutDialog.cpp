@@ -27,6 +27,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QTabWidget>
+#include <QTextBrowser>
 #include <QVBoxLayout>
 
 #include <CNestedDataFile/CNestedDataFile.h>
@@ -61,17 +62,35 @@ AboutDialog::AboutDialog(QWidget *parent) :
 	layout->addWidget(tabs,1);
 
 	{
-		QPlainTextEdit *t=new QPlainTextEdit;
-		t->setReadOnly(true);
-		t->setPlainText(_("*** PLEASE READ ***\n\
-\n\
-   Welcome to this beta stage release of ReZound.  The primary goal for this beta stage is to get feedback on what problems ReZound has running as well as adding a (not-so-well) defined list of features that I would like ReZound to have before calling it '1.0'.  Please report any problems you may have with the configure/compiling/running process to me through the bug report link on the next tab in this about dialog.\n\
-   Features are growing.  I plan eventually to write a brief document on how to implement new actions/effects/edits.  I specifically designed ReZound so that it would be easy to create new actions.\n\
-   If you have any suggestions about the UI or other functionality then please report them also to me through either the support link or feature request link on the next tab.  Thank you for giving ReZound a try.  I hope your experience is a good one and that you will find this application useful when you need to edit audio as I find it useful.\n\
-\n\
-   -- Davy\n\
-		"));
-		tabs->addTab(t,_("Please Read"));
+		QTextBrowser *t=new QTextBrowser;
+		t->setOpenExternalLinks(true);
+		t->setHtml(_(
+"<h3>Getting around</h3>"
+"<ul>"
+"<li>Most sliders and the wave view respond to the <b>mouse wheel</b>. In the wave view it scrolls: hold <b>Ctrl</b> to scroll faster, <b>Shift</b> for small steps.</li>"
+"<li><b>Alt+1</b> to <b>Alt+0</b> switch between open sounds, and <b>Alt+`</b> goes back to the previous one.</li>"
+"<li>Any menu item can be given a key in <b>File &rarr; Setup Hotkeys</b>.</li>"
+"</ul>"
+"<h3>Selecting and playing</h3>"
+"<ul>"
+"<li>The <b>left</b> button sets the start position and the <b>right</b> button sets the stop position.</li>"
+"<li><b>Ctrl+left click</b> plays from the pointer; <b>Ctrl+right</b> plays only while the button is held.</li>"
+"<li>Selection edges snap to cues. Hold <b>Shift</b> while dragging to turn snapping, and scrolling at the edges, off.</li>"
+"</ul>"
+"<h3>Cues</h3>"
+"<ul>"
+"<li><b>Shift+click</b> in the wave view adds a cue, and <b>C</b> adds one at the play position while playing.</li>"
+"<li><b>Right-click</b> the ruler for cue commands, and <b>double-click</b> it for the cue list. Drag a cue to move it (<b>Esc</b> cancels).</li>"
+"<li>Click a cue, then <b>Delete</b> removes it, <b>Left</b>/<b>Right</b> go to the neighboring cue and <b>Return</b> edits it.</li>"
+"</ul>"
+"<h3>Actions</h3>"
+"<ul>"
+"<li>Hold <b>Shift</b> when choosing an action from a menu to pick which channels it applies to.</li>"
+"<li>In a graph parameter, click to add a node, drag to move it and right-click to remove it. <b>Shift</b> or <b>Ctrl</b> while dragging keeps it from moving horizontally or vertically.</li>"
+"</ul>"
+"<p>More in <a href=\"https://github.com/ddurham2/rezound/blob/master/docs/FrontendFeatures.txt\">FrontendFeatures.txt</a>.</p>"
+		));
+		tabs->addTab(t,_("Tips"));
 	}
 
 	{
@@ -81,12 +100,9 @@ AboutDialog::AboutDialog(QWidget *parent) :
 		f->addRow(_("Original Autoconfiscation"),new QLabel("Anthony Ventimiglia"));
 		f->addRow(_("Additional Programming"),new QLabel("Marc Brevoort"));
 		f->addRow(_("Artistic Consultant"),new QLabel("Will Jayroe"));
-		f->addRow(_("Home Page"),makeLink("http://rezound.sourceforge.net"));
-		f->addRow(_("Mailing List"),makeLink("http://lists.sourceforge.net/lists/listinfo/rezound-users"));
-		f->addRow(_("Bug Reports"),makeLink(PACKAGE_BUGREPORT));
-		f->addRow(_("Support Requests"),makeLink("http://sourceforge.net/tracker/?atid=205056&group_id=5056"));
-		f->addRow(_("Feature Requests"),makeLink("http://sourceforge.net/tracker/?atid=355056&group_id=5056"));
-		f->addRow(_("Also Please Read"),makeLink("http://sourceforge.net/docman/display_doc.php?docid=9886&group_id=5056"));
+		f->addRow(_("Source Code"),makeLink("https://github.com/ddurham2/rezound"));
+		f->addRow(_("Bugs and Feature Requests"),makeLink(PACKAGE_BUGREPORT));
+		f->addRow(_("Mailing List"),makeLink("https://sourceforge.net/projects/rezound/lists/rezound-users"));
 		tabs->addTab(w,_("About"));
 	}
 

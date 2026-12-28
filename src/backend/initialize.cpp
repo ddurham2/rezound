@@ -297,8 +297,8 @@ static bool checkForVersionFlag(int argc,char *argv[])
 			printf("Written primarily by David W. Durham\nSee the AUTHORS document for more details\n\n");
 			printf("This is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n");
 			printf("\n");
-			printf("Project homepage\n\thttp://rezound.sourceforge.net\n");
-			printf("Please report bugs to\n\thttp://sourceforge.net/tracker/?atid=105056&group_id=5056\n");
+			printf("Source code\n\thttps://github.com/ddurham2/rezound\n");
+			printf("Please report bugs to\n\t" PACKAGE_BUGREPORT "\n");
 			printf("\n");
 			return true;
 		}
@@ -352,10 +352,10 @@ static void printUsage(const string app)
 	printf("\t- The file ~/.rezound/registry.dat does contain some settings that\n\t  can only be changed by editing the file (right now)\n");
 
 	printf("\n");
-	printf("Project homepage:\n\thttp://rezound.sourceforge.net\n");
-	printf("Please report bugs to:\n\thttp://sourceforge.net/tracker/?atid=105056&group_id=5056\n");
+	printf("Source code:\n\thttps://github.com/ddurham2/rezound\n");
+	printf("Please report bugs and request features at:\n\t" PACKAGE_BUGREPORT "\n");
 
-	printf("Please consider joining the ReZound-users mailing list:\n\thttp://lists.sourceforge.net/lists/listinfo/rezound-users\n");
+	printf("Please consider joining the ReZound-users mailing list:\n\thttps://sourceforge.net/projects/rezound/lists/rezound-users\n");
 
 	
 	printf("\n");

@@ -76,12 +76,12 @@ See the end of this file for information on configure options specific to
 ReZound.
 
 If you encounter any errors in the build process and you think you have all the 
-required libraries, please send a bug report to: 
-	http://sourceforge.net/tracker/?atid=105056&group_id=5056
+required libraries, please report it at: 
+	https://github.com/ddurham2/rezound/issues
 
 If at all possible try to send details, preferably a screen dump or script file.
 
-The ReZound homepage is at http://rezound.sourceforge.net
+The ReZound source code is at https://github.com/ddurham2/rezound
 
 
 

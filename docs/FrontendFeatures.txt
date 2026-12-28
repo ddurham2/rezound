@@ -17,8 +17,10 @@
         - In the wave view, while holding SHIFT and clicking the LEFT mouse button, a cue will be created at the clicked position.  The name of the cue created can be configured currently by editing ~/.rezound/registry.dat
 	- Pressing 'c' while playing will add a cue at the current play position
 		
-	- mouse WHEEL *should* scroll the wave view when not zoomed out full
-		- holding CONTROL while using the mouse WHEEL will cause it to scroll faster
+	- The mouse WHEEL scrolls the wave view by a third of its width when not zoomed out full
+		- holding CONTROL while using the mouse WHEEL scrolls five widths at a time
+		- holding SHIFT while using the mouse WHEEL scrolls just a little
+	- Most other sliders respond to the mouse WHEEL too, including the zoom sliders, the shuttle and the action parameters
 	- RIGHT clicking the ruler across the top shows a popup menu for manipulating cues, RIGHT clicking on a cue shows one menu and RIGHT clicking on the other part of the ruler shows another
 		- normally the selection positions will 'snap' to the cue positions
 		- holding SHIFT while changing the selection positions will momentarily disable the 'snap to cue' feature
@@ -36,18 +38,12 @@
 	- Holding CONTROL while changing the horizontal zoom level dial will center the stop position on screen
 
 	- There are checkboxes on the left side of the waveform for muting channels 
-		- The LEFT mouse button inverts the mute selections on the button below all the mute channel checkboxes 
-		- The RIGHT mouse button unmutes all the channels on the button below all the mute channel checkboxes 
+		- The 'C' button below them unmutes all the channels
+		- The '!' button below them inverts the mute selections
 
-	- On the horizontal and vertical scroll bars, when the sound is not zoomed out full
-		- RIGHT dragging the slider on the scroll bar is a fine-adjustment to the scroll position
-		- MIDDLE clicking the scroll bar sends the slider immediately to the clicked position
-		
-		- RIGHT clicking the arrow buttons at the ends of the scroll bar moves the scroll position by a very small amount
-		- MIDDLE clicking the arrow buttons at the ends of the scroll bar moves the scroll position immediately to that end
-
-	- The buttons on either side of the horizontal or vertical zoom dials zooms in or out full
-	- The button at the bottom right corner of the waveform zooms out full horizontally and vertically
+	- The '-' and '+' buttons on either side of the horizontal or vertical zoom sliders zoom out or in full
+	- The 'Fit' button zooms to fit the selection
+	- The '--' button at the bottom right corner of the waveform zooms out full horizontally and vertically
 
 	- ReZound will attempt to maintain the visibility of either the start or stop positions while changing the horizontal zoom dial depending on whether the start or stop position was last changed and one is on screen
 		- If neither the start or stop position is visible on screen it attempts to keep the left most sample at the left edge of the waveform view
@@ -56,8 +52,7 @@
 
 - Play controls:
 	- The shuttle control can be toggled between 'spring-back mode' or 'free mode' by clicking the switch just to the right of the shuttle control
-	- RIGHT clicking the shuttle control is useful to recenter the shuttle control while in 'free mode'
-	- list keyboard bindings here ...
+	- File -> Setup Hotkeys lists the keys bound to every menu item, and changes them
 
 
 - Cue List Dialog:
