@@ -6,12 +6,8 @@ $Id$
 #
 # Package Development and Maintenance is led by David W. Durham.
 #
-# Anthony J. Ventimiglia performed the original autoconfiscation process.
-#  	David W. Durham performed the conversion from autoconf-2.1x to 2.5   
-#
 #            Primary Author: David W. Durham <ddurham@users.sourceforge.net>
-# Packager/Autoconfiscation: Anthony J. Ventimiglia <lergnom@users.sourceforge.net> 
-#    Additional Development: Marc R. J. Brevoort
+#                            and now with the help of Claude
 # 
 # Please refer to individual Files for author credit
 # 
@@ -23,12 +19,36 @@ $Id$
 # version.
 
 
+### Thanks To (as in the About dialog) ###################
+
+# Marc R. J. Brevoort - Additional Programming
+# Will Jayroe - Artistic Consultant
+# Alexandre Prokoudine - Russian Translation
+# Joost Andrae - German Translation
+# Bernardo Arlandis Mañó - Spanish Translation
+# Uffek - Finnish Translation
+# europeen - French Translation
+# Guenter Geiger - Testing/Porting
+# Richard Lovison - Bug Finding
+# Veres Imre - Bug Finding
+# Götz Waschk - Bug Finding
+# Heiko Irrgang - Bug Finding
+# Jason Lyons - Bug Finding
+# Stakker - Feature Suggestions
+# Dave Phillips - Bug Finding/Fixing
+# Pilagá - Bug Finding
+# Gerhard Zintel - Semitones Shuttle Wheel Feature Patch
+# L.Andrew Somerville - Bug Finding
+# Michael Deiss - Bug Finding
+# Vladimir Savic - Bug Finding
+# John Ouzts - Bug Finding
+
 ### Other Notes #########################################3
 
 # Marc R. J. Brevoort - Initial development of dynamic menu configuration
 # Marc R. J. Brevoort - Original coding of Generate Noise and R&D of colors' algorithms
 
-# Gerhard Zintel - Implementation of semitone shuttle wheel feature (src/frontend_fox/CMainWindow.cpp)
+# Gerhard Zintel - Implementation of semitone shuttle wheel feature (src/qt/TransportWindow.cpp)
 
 # - ENHANCEMENTS
 # James Vega - https://sourceforge.net/tracker/?func=detail&aid=1919151&group_id=5056&atid=305056
