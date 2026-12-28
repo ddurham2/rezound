@@ -810,26 +810,26 @@ void AAction::crossfadeEdgesOuter(const CActionSound *actionSound)
 	{ // don't do stop crossfade if they're the same point
 	
 		// crossfade at the stop position
-		auto crossfadeTime=(sample_pos_t)(gCrossfadeStopTime*actionSound->sound->getSampleRate()/1000.0);
-			// make crossfadeTime smaller if there isn't room around the stop position to fully do the crossfade
-		crossfadeTime=min(crossfadeTime,min(actionSound->stop,actionSound->sound->getLength()-(actionSound->stop+1)));
+		auto stopCrossfadeTime=(sample_pos_t)(gCrossfadeStopTime*actionSound->sound->getSampleRate()/1000.0);
+			// make stopCrossfadeTime smaller if there isn't room around the stop position to fully do the crossfade
+		stopCrossfadeTime=min(stopCrossfadeTime,min(actionSound->stop,actionSound->sound->getLength()-(actionSound->stop+1)));
 
-		if(crossfadeTime>0)
+		if(stopCrossfadeTime>0)
 		{
 			// move cues just as we did in the start case
 			for(size_t t=0;t<actionSound->sound->getCueCount();t++)
 			{
 				const sample_pos_t cueTime=actionSound->sound->getCueTime(t);
-				if(cueTime>=actionSound->stop && cueTime<actionSound->stop+crossfadeTime)
-					actionSound->sound->setCueTime(t,cueTime-crossfadeTime);
+				if(cueTime>=actionSound->stop && cueTime<actionSound->stop+stopCrossfadeTime)
+					actionSound->sound->setCueTime(t,cueTime-stopCrossfadeTime);
 			}
 
 			// backup the area to crossfade around the stop position
-			tempCrossfadePoolKeyStop=actionSound->sound->moveDataToTempAndReplaceSpace(allChannels,actionSound->stop-crossfadeTime,crossfadeTime*2,crossfadeTime);
+			tempCrossfadePoolKeyStop=actionSound->sound->moveDataToTempAndReplaceSpace(allChannels,actionSound->stop-stopCrossfadeTime,stopCrossfadeTime*2,stopCrossfadeTime);
 
 			// info to uncrossfadeEdges()
-			crossfadeStop=actionSound->stop-crossfadeTime;
-			crossfadeStopLength=crossfadeTime;
+			crossfadeStop=actionSound->stop-stopCrossfadeTime;
+			crossfadeStopLength=stopCrossfadeTime;
 
 			// crossfade at the stop position
 			for(unsigned i=0;i<actionSound->sound->getChannelCount();i++)
@@ -841,10 +841,10 @@ void AAction::crossfadeEdgesOuter(const CActionSound *actionSound)
 				sample_pos_t srcPos=0;
 
 				// fade out what was before the stop position
-				if(crossfadeTime>1) // avoid divide by zero
-				for(sample_pos_t t=actionSound->stop-crossfadeTime;t<actionSound->stop;t++,srcPos++)
+				if(stopCrossfadeTime>1) // avoid divide by zero
+				for(sample_pos_t t=actionSound->stop-stopCrossfadeTime;t<actionSound->stop;t++,srcPos++)
 				{
-					float g=1.0-((float)srcPos/(float)(crossfadeTime-1));
+					float g=1.0-((float)srcPos/(float)(stopCrossfadeTime-1));
 					if(crossfadeFadeMethod==cfmEqualPower) g=sqrtf(g);
 					else if(crossfadeFadeMethod==cfmParabolic) g*=g;
 					dest[t]=(sample_t)(src[srcPos]*g);
@@ -852,10 +852,10 @@ void AAction::crossfadeEdgesOuter(const CActionSound *actionSound)
 
 				// fade in what was after the stop position 
 				// (not necesary to ClipSample since it's always a constant 1.0 gain
-				if(crossfadeTime>1) // avoid divide by zero
-				for(sample_pos_t t=actionSound->stop-crossfadeTime;t<actionSound->stop;t++,srcPos++)
+				if(stopCrossfadeTime>1) // avoid divide by zero
+				for(sample_pos_t t=actionSound->stop-stopCrossfadeTime;t<actionSound->stop;t++,srcPos++)
 				{
-					float g=(float)(srcPos-crossfadeTime)/(float)(crossfadeTime-1);
+					float g=(float)(srcPos-stopCrossfadeTime)/(float)(stopCrossfadeTime-1);
 					if(crossfadeFadeMethod==cfmEqualPower) g=sqrtf(g);
 					else if(crossfadeFadeMethod==cfmParabolic) g*=g;
 					dest[t]+=(sample_t)(src[srcPos]*g);

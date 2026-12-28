@@ -61,22 +61,22 @@ bool CReverseEffect::doActionSizeSafe(CActionSound *actionSound,bool /*prepareFo
 				if(statusBar.update(t))
 				{ // cancelled
 
-					sample_pos_t p1=actionSound->start;
-					sample_pos_t p2=actionSound->stop;
+					sample_pos_t undoP1=actionSound->start;
+					sample_pos_t undoP2=actionSound->stop;
 
 					statusBar.hide();
 
 					// undo what we've done so-far for this channel
 					{
-						CStatusBar statusBar(_("Cancelling Reverse -- Channel ")+istring(channelsDoneCount),0,t);
+						CStatusBar undoStatusBar(_("Cancelling Reverse -- Channel ")+istring(channelsDoneCount),0,t);
 
 						for(sample_pos_t j=0;j<=t;j++)
 						{
-							const sample_t temp=a[p1];
-							a[p1++]=b[p2];
-							b[p2--]=temp;
+							const sample_t undoTemp=a[undoP1];
+							a[undoP1++]=b[undoP2];
+							b[undoP2--]=undoTemp;
 
-							statusBar.update(j);
+							undoStatusBar.update(j);
 						}
 					}
 
@@ -85,21 +85,21 @@ bool CReverseEffect::doActionSizeSafe(CActionSound *actionSound,bool /*prepareFo
 					{
 						if(actionSound->doChannel[k])
 						{
-							CRezPoolAccesser a=actionSound->sound->getAudio(k);
-							CRezPoolAccesser b=actionSound->sound->getAudio(k);
+							CRezPoolAccesser undoA=actionSound->sound->getAudio(k);
+							CRezPoolAccesser undoB=actionSound->sound->getAudio(k);
 	
-							sample_pos_t p1=actionSound->start;
-							sample_pos_t p2=actionSound->stop;
+							undoP1=actionSound->start;
+							undoP2=actionSound->stop;
 	
-							CStatusBar statusBar(_("Cancelling Reverse -- Channel ")+istring(--channelsDoneCount),0,d);
+							CStatusBar undoStatusBar(_("Cancelling Reverse -- Channel ")+istring(--channelsDoneCount),0,d);
 	
-							for(sample_pos_t t=0;t<d;t++)
+							for(sample_pos_t j=0;j<d;j++)
 							{
-								const sample_t temp=a[p1];
-								a[p1++]=b[p2];
-								b[p2--]=temp;
+								const sample_t undoTemp=undoA[undoP1];
+								undoA[undoP1++]=undoB[undoP2];
+								undoB[undoP2--]=undoTemp;
 	
-								statusBar.update(t);
+								undoStatusBar.update(j);
 							}
 						}
 					}

@@ -54,11 +54,11 @@ bool CInvertPhaseAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepa
 
 					// undo what we've done so-far for this channel
 					{
-						CStatusBar statusBar(_("Cancelling Invert Phase -- Channel ")+istring(channelsDoneCount),start,t);
+						CStatusBar undoStatusBar(_("Cancelling Invert Phase -- Channel ")+istring(channelsDoneCount),start,t);
 						for(sample_pos_t j=start;j<t;j++)
 						{
 							audio[j]=ClipSample(-audio[j]);
-							statusBar.update(j);
+							undoStatusBar.update(j);
 						}
 					}
 
@@ -67,12 +67,12 @@ bool CInvertPhaseAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepa
 					{
 						if(actionSound->doChannel[k])
 						{
-							CRezPoolAccesser audio=actionSound->sound->getAudio(k);
-							CStatusBar statusBar(_("Cancelling Invert Phase -- Channel ")+istring(--channelsDoneCount),start,stop);
-							for(sample_pos_t t=start;t<=stop;t++)
+							CRezPoolAccesser undoAudio=actionSound->sound->getAudio(k);
+							CStatusBar undoStatusBar(_("Cancelling Invert Phase -- Channel ")+istring(--channelsDoneCount),start,stop);
+							for(sample_pos_t j=start;j<=stop;j++)
 							{
-								audio[t]=ClipSample(-audio[t]);
-								statusBar.update(t);
+								undoAudio[j]=ClipSample(-undoAudio[j]);
+								undoStatusBar.update(j);
 							}
 						}
 					}

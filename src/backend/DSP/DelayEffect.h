@@ -100,10 +100,10 @@ public:
 		
 		for(;k>=0;k--)
 		{
-			const mix_sample_t s=delays[k].getSample();
-			outputSample+=(mix_sample_t)(s*tapGains[k]);
-			fedbackSample+=(mix_sample_t)(s*tapFeedbacks[k]);
-			delays[k+1].putSample(s);
+			const mix_sample_t tapSample=delays[k].getSample();
+			outputSample+=(mix_sample_t)(tapSample*tapGains[k]);
+			fedbackSample+=(mix_sample_t)(tapSample*tapFeedbacks[k]);
+			delays[k+1].putSample(tapSample);
 		}
 
 		// write to delay 

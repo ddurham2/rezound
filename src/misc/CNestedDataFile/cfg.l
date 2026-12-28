@@ -175,7 +175,7 @@ static char *quote(const char *input,int &length)
 	int numbufLength=0;
 	length=0;
 	// this is okay because the string can only get shorted or stay same
-	char *yytext=(char *)malloc(strlen(input)+1);
+	char *quoted=(char *)malloc(strlen(input)+1);
 	char numbuf[1024];
 
 	int state=0;
@@ -199,7 +199,7 @@ static char *quote(const char *input,int &length)
 			case 0: // reading for the open quote
 				if(c=='\"')
 				{
-					yytext[length++]='\"';
+					quoted[length++]='\"';
 					state=1;
 				}
 				else
@@ -211,13 +211,13 @@ static char *quote(const char *input,int &length)
 			case 1: // reading for closing quote or \ for an escape sequence
 				if(c=='\"')
 				{
-					yytext[length++]='\"';
+					quoted[length++]='\"';
 					done=true;
 				}
 				else if(c=='\\')
 					state=2;
 				else
-					yytext[length++]=c;
+					quoted[length++]=c;
 
 				break;
 			
@@ -279,7 +279,7 @@ static char *quote(const char *input,int &length)
 					}
 					else
 					{
-						yytext[length++]=replaceChar;
+						quoted[length++]=replaceChar;
 						state=1;
 					}
 				}
@@ -313,7 +313,7 @@ static char *quote(const char *input,int &length)
 					if(asciiVal<0 || asciiVal>255)
 						cfg_error(("hex value for escape sequence is out of range: \\x"+string(numbuf)).c_str());
 					else
-						yytext[length++]=(char)asciiVal;
+						quoted[length++]=(char)asciiVal;
 
 					input_index--; // push back the char just read to be handled by state 1
 
@@ -333,7 +333,7 @@ static char *quote(const char *input,int &length)
 					if(asciiVal<0 || asciiVal>255)
 						cfg_error(("value for escape sequence is out of range: \\"+string(numbuf)).c_str());
 					else
-						yytext[length++]=(char)asciiVal;
+						quoted[length++]=(char)asciiVal;
 
 					input_index--; // push back the char just read to be handled by state 1
 
@@ -367,7 +367,7 @@ static char *quote(const char *input,int &length)
 					if(asciiVal<0 || asciiVal>255)
 						cfg_error(("octal value for escape sequence is out of range: \\o"+string(numbuf)).c_str());
 					else
-						yytext[length++]=(char)asciiVal;
+						quoted[length++]=(char)asciiVal;
 
 					input_index--;// push back the char just read to be handled by state 1
 
@@ -384,12 +384,12 @@ static char *quote(const char *input,int &length)
 
 	done:
 
-	// HERE: yytext should be "..." and we shouldn't return the quotes
+	// HERE: quoted should be "..." and we shouldn't return the quotes
 
 	length-=2;
-	yytext[length+1]=0;
-	memmove(yytext,yytext+1,length+1);
-	return yytext;
+	quoted[length+1]=0;
+	memmove(quoted,quoted+1,length+1);
+	return quoted;
 }
 
 void cfg_init()

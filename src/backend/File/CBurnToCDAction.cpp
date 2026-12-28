@@ -243,12 +243,12 @@ bool CBurnToCDAction::doActionSizeSafe(CActionSound *actionSound,bool /*prepareF
 						{
 							mix_sample_t tleft=0;
 							mix_sample_t tright=0;
-							for(unsigned i=0;i<channelCount;i++)
+							for(unsigned channel=0;channel<channelCount;channel++)
 							{
-								if(i%2)
-									tright+=src[i]->getSample();
+								if(channel%2)
+									tright+=src[channel]->getSample();
 								else
-									tleft+=src[i]->getSample();
+									tleft+=src[channel]->getSample();
 							}
 		
 							int16_t left=convert_sample<sample_t,int16_t>(tleft);
@@ -414,7 +414,6 @@ cdrdao must be installed on this system.  $PATH will be searched for 'cdrdao' wh
 #include <stdio.h>
 const string CBurnToCDAction::detectDevice(const string pathTo_cdrdao)
 {
-	const string cmd="'"+pathTo_cdrdao+"' scanbus 2>&1 | grep '[0-9],[0-9],[0-9]:' | head -1 | cut -f1 -d':'";
 	for(int t=0;t<2;t++)
 	{
 		string cmd;

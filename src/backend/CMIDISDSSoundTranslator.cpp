@@ -249,13 +249,13 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 
 			if(waveformId>=0)
 			{ // send DUMP REQUEST
-				unsigned char buffer[]={0xf0,0x7e,0,0x3,0,0,0xf7};
-				buffer[2]=sysExChannel;
+				unsigned char message[]={0xf0,0x7e,0,0x3,0,0,0xf7};
+				message[2]=sysExChannel;
 
-				buffer[4]=waveformId&0x7f; 		// bits 0 to 6
-				buffer[5]=(waveformId>>7)&0x7f; 	// bits 7 to 13
+				message[4]=waveformId&0x7f; 		// bits 0 to 6
+				message[5]=(waveformId>>7)&0x7f; 	// bits 7 to 13
 
-				if(write(fd,buffer,7)!=7)
+				if(write(fd,message,7)!=7)
 				{
 					const int err=errno;
 					throw runtime_error(string(__func__)+" -- error writing SAMPLE DUMP request to device -- perhaps the disk is full -- "+strerror(err));
@@ -357,10 +357,10 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 #ifdef DEBUG_PRINT
 			printf("header received... sending WAIT\n");
 #endif
-			unsigned char buffer[]={0xf0,0x7e,0,0x7c,0,0xf7};
-			buffer[2]=sysExChannel;
-			buffer[4]=0;
-			send_message(fd,buffer);
+			unsigned char message[]={0xf0,0x7e,0,0x7c,0,0xf7};
+			message[2]=sysExChannel;
+			message[4]=0;
+			send_message(fd,message);
 		}
 
 #ifdef DEBUG_PRINT
@@ -387,10 +387,10 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 #ifdef DEBUG_PRINT
 			printf("sending ACK\n");
 #endif
-			unsigned char buffer[]={0xf0,0x7e,0,0x7f,0,0xf7};
-			buffer[2]=sysExChannel;
-			buffer[4]=0;
-			send_message(fd,buffer);
+			unsigned char message[]={0xf0,0x7e,0,0x7f,0,0xf7};
+			message[2]=sysExChannel;
+			message[4]=0;
+			send_message(fd,message);
 		}
 
 #ifdef DEBUG_PRINT
@@ -475,10 +475,10 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 #ifdef DEBUG_PRINT
 				printf("sending ACK\n");
 #endif
-				unsigned char buffer[]={0xf0,0x7e,0,0x7f,0,0xf7};
-				buffer[2]=sysExChannel;
-				buffer[4]=expectedPacketNumber;
-				send_message(fd,buffer);
+				unsigned char message[]={0xf0,0x7e,0,0x7f,0,0xf7};
+				message[2]=sysExChannel;
+				message[4]=expectedPacketNumber;
+				send_message(fd,message);
 			}
 
 			if(statusBar.update(lengthRead))
@@ -490,10 +490,10 @@ bool CMIDISDSSoundTranslator::onLoadSound(const string filename,CSound *sound) c
 
 				if(isDevice)
 				{ // send CANCEL message
-					unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
-					buffer[2]=sysExChannel;
-					buffer[4]=expectedPacketNumber;
-					try_send_message(fd,buffer);
+					unsigned char message[6]={0xf0,0x7e,0,0x7d,0,0xf7};
+					message[2]=sysExChannel;
+					message[4]=expectedPacketNumber;
+					try_send_message(fd,message);
 				}
 				break;
 			}
@@ -752,10 +752,10 @@ bool CMIDISDSSoundTranslator::onSaveSound(const string filename,const CSound *so
 			{ // cancelled
 				if(isDevice && sysExChannel>=0)
 				{ // send CANCEL message
-					unsigned char buffer[6]={0xf0,0x7e,0,0x7d,0,0xf7};
-					buffer[2]=sysExChannel;
-					buffer[4]=packetSeq;
-					try_send_message(fd,buffer);
+					unsigned char message[6]={0xf0,0x7e,0,0x7d,0,0xf7};
+					message[2]=sysExChannel;
+					message[4]=packetSeq;
+					try_send_message(fd,message);
 				}
 				ret=false;
 				break;

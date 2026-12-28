@@ -132,7 +132,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 	if(_regionCount==1)
 	{
 		// now adjust the amplitude of the data according to the maxValues
-		unsigned channelsDoneCount=0;
+		channelsDoneCount=0;
 		for(unsigned i=0;i<channelCount;i++)
 		{
 			if(actionSound->doChannel[i])
@@ -186,7 +186,7 @@ bool CNormalizeAction::doActionSizeSafe(CActionSound *actionSound,bool prepareFo
 		sample_fpos_t fNormalizationLevel=_normalizationLevel;
 
 		// now adjust the amplitude of the data according to the maxValues
-		unsigned channelsDoneCount=0;
+		channelsDoneCount=0;
 		for(unsigned i=0;i<channelCount;i++)
 		{
 			if(actionSound->doChannel[i])

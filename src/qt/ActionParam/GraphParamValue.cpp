@@ -560,12 +560,12 @@ void GraphParamValue::drawVertRuler(QPaintEvent *ev)
 		{ // draw and label this tick
 			p.drawLine(vertRuler->width()-2,renderY,vertRuler->width()-10,renderY);
 
-			const string s=getVertValueString(screenToNodeVertValue(y,false));
+			const string tickLabel=getVertValueString(screenToNodeVertValue(y,false));
 	
-			const QRect size(rulerFontMetrics.boundingRect(s.c_str()));
+			const QRect size(rulerFontMetrics.boundingRect(tickLabel.c_str()));
 			int yoffset=size.height(); // put text below the tick mark
 			int xoffset=size.width();
-			p.drawText(vertRuler->width()-xoffset-4,renderY+yoffset-4/*have to subtract 4 to make the text hug the tick marks*/,s.c_str());
+			p.drawText(vertRuler->width()-xoffset-4,renderY+yoffset-4/*have to subtract 4 to make the text hug the tick marks*/,tickLabel.c_str());
 
 			// make sure the ruler is wide enough
 			if(vertRuler->width()<(xoffset+4))

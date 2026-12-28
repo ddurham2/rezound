@@ -107,7 +107,7 @@ template <class type> int TMemoryPipe<type>::skip(int size,bool block)
 // Private implemention of a read operation. 
 // If dest is NULL, then no data is really copied (thus, making it a peek)
 // readPos is passed to use the data-member or not (thus, making it a skip)
-template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,bool block,std::atomic<int> &readPos)
+template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,bool block,std::atomic<int> &_readPos)
 {
 	if(size<=0)
 		return 0;
@@ -149,9 +149,9 @@ template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,boo
 
 	_writePos=writePos;
 
-	if(readPos<_writePos)
+	if(_readPos<_writePos)
 	{
-		const int sizeAvailable=_writePos-readPos;
+		const int sizeAvailable=_writePos-_readPos;
 
 		if(sizeAvailable==0)
 		{
@@ -167,16 +167,16 @@ template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,boo
 		const int readAmount=min(sizeNeeded,sizeAvailable);
 
 		if(dest) {
-			memcpy(dest+totalRead,buffer+readPos,readAmount*sizeof(type));
+			memcpy(dest+totalRead,buffer+_readPos,readAmount*sizeof(type));
 		}
 
 		totalRead+=readAmount;
-		readPos+=readAmount;
+		_readPos+=readAmount;
 		sizeNeeded-=readAmount;
 	}
-	else if(readPos>_writePos)
+	else if(_readPos>_writePos)
 	{
-		const int sizeAvailable1=bufferSize-readPos; // size available till end of buffer
+		const int sizeAvailable1=bufferSize-_readPos; // size available till end of buffer
 		const int sizeAvailable2=_writePos; // size available from start of buffer
 
 		if((sizeAvailable1+sizeAvailable2)==0)
@@ -194,25 +194,25 @@ template <class type> int TMemoryPipe<type>::privateRead(type *dest,int size,boo
 		const int readAmount=min(sizeNeeded,sizeAvailable1);
 
 		if(dest) {
-			memcpy(dest+totalRead,buffer+readPos,readAmount*sizeof(type));
+			memcpy(dest+totalRead,buffer+_readPos,readAmount*sizeof(type));
 		}
 
 		totalRead+=readAmount;
-		readPos=(readPos+readAmount)%bufferSize;
+		_readPos=(_readPos+readAmount)%bufferSize;
 		sizeNeeded-=readAmount;
 
 		if(sizeNeeded>0)
 		{
 			// copy from first part of buffer
-			const int readAmount=min(sizeNeeded,sizeAvailable2);
+			const int readAmount2=min(sizeNeeded,sizeAvailable2);
 
 			if(dest) {
-				memcpy(dest+totalRead,buffer,readAmount*sizeof(type));
+				memcpy(dest+totalRead,buffer,readAmount2*sizeof(type));
 			}
 
-			totalRead+=readAmount;
-			readPos+=readAmount;
-			sizeNeeded-=readAmount;
+			totalRead+=readAmount2;
+			_readPos+=readAmount2;
+			sizeNeeded-=readAmount2;
 		}
 	}
 	else // buffer is empty
@@ -325,13 +325,13 @@ template <class type> int TMemoryPipe<type>::write(const type *_src,int size,boo
 		if(sizeToGive>0)
 		{
 			// copy to first part of buffer
-			const int writeAmount=min(sizeToGive,spaceAvailable2);
+			const int writeAmount2=min(sizeToGive,spaceAvailable2);
 
-			memcpy(buffer,src+totalWritten,writeAmount*sizeof(type));
+			memcpy(buffer,src+totalWritten,writeAmount2*sizeof(type));
 
-			totalWritten+=writeAmount;
-			writePos+=writeAmount;
-			sizeToGive-=writeAmount;
+			totalWritten+=writeAmount2;
+			writePos+=writeAmount2;
+			sizeToGive-=writeAmount2;
 		}
 	}
 

@@ -834,9 +834,9 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 			if((unsigned)frame->ch_layout.nb_channels!=channelCount)
 				throw runtime_error(string(__func__)+" -- the number of channels changes partway through '"+filename+"'");
 			swr_free(&resampler.p);
-			int e;
-			if((e=swr_alloc_set_opts2(&resampler.p,&frame->ch_layout,nativeSampleFormat,frame->sample_rate,&frame->ch_layout,(AVSampleFormat)frame->format,frame->sample_rate,0,nullptr))<0 || (e=swr_init(resampler.p))<0)
-				throw runtime_error(string(__func__)+" -- error converting the samples of '"+filename+"' -- "+avError(e));
+			int err;
+			if((err=swr_alloc_set_opts2(&resampler.p,&frame->ch_layout,nativeSampleFormat,frame->sample_rate,&frame->ch_layout,(AVSampleFormat)frame->format,frame->sample_rate,0,nullptr))<0 || (err=swr_init(resampler.p))<0)
+				throw runtime_error(string(__func__)+" -- error converting the samples of '"+filename+"' -- "+avError(err));
 			av_channel_layout_uninit(&resamplerLayout);
 			av_channel_layout_copy(&resamplerLayout,&frame->ch_layout);
 			resamplerFormat=(AVSampleFormat)frame->format;
@@ -871,14 +871,14 @@ bool ClibavSoundTranslator::onLoadSound(const string filename,CSound *sound) con
 	Frame frame;
 	const auto receive=[&]() -> void
 	{
-		int e;
-		while((e=avcodec_receive_frame(dec.p,frame.p))>=0)
+		int err;
+		while((err=avcodec_receive_frame(dec.p,frame.p))>=0)
 		{
 			store(frame.p);
 			av_frame_unref(frame.p);
 		}
-		if(e!=AVERROR(EAGAIN) && e!=AVERROR_EOF)
-			throw runtime_error(string(__func__)+" -- error decoding '"+filename+"' -- "+avError(e));
+		if(err!=AVERROR(EAGAIN) && err!=AVERROR_EOF)
+			throw runtime_error(string(__func__)+" -- error decoding '"+filename+"' -- "+avError(err));
 	};
 
 	bool ret=true;
@@ -1283,16 +1283,16 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 	Packet packet;
 	const auto writePackets=[&]() -> void
 	{
-		int e;
-		while((e=avcodec_receive_packet(enc.p,packet.p))>=0)
+		int err;
+		while((err=avcodec_receive_packet(enc.p,packet.p))>=0)
 		{
 			av_packet_rescale_ts(packet.p,enc.p->time_base,st->time_base);
 			packet.p->stream_index=st->index;
-			if((e=av_interleaved_write_frame(out.p,packet.p))<0)
-				throw runtime_error(string(__func__)+" -- error writing to '"+filename+"' -- "+avError(e));
+			if((err=av_interleaved_write_frame(out.p,packet.p))<0)
+				throw runtime_error(string(__func__)+" -- error writing to '"+filename+"' -- "+avError(err));
 		}
-		if(e!=AVERROR(EAGAIN) && e!=AVERROR_EOF)
-			throw runtime_error(string(__func__)+" -- error encoding -- "+avError(e));
+		if(err!=AVERROR(EAGAIN) && err!=AVERROR_EOF)
+			throw runtime_error(string(__func__)+" -- error encoding -- "+avError(err));
 	};
 
 	int64_t pts=0;
@@ -1310,9 +1310,9 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 			frame.p->format=enc.p->sample_fmt;
 			frame.p->sample_rate=enc.p->sample_rate;
 			av_channel_layout_copy(&frame.p->ch_layout,&enc.p->ch_layout);
-			int e;
-			if((e=av_frame_get_buffer(frame.p,0))<0)
-				throw runtime_error(string(__func__)+" -- out of memory -- "+avError(e));
+			int err;
+			if((err=av_frame_get_buffer(frame.p,0))<0)
+				throw runtime_error(string(__func__)+" -- out of memory -- "+avError(err));
 			if(pad)
 				av_samples_set_silence(frame.p->extended_data,0,frameSize,channelCount,enc.p->sample_fmt);
 			if(av_audio_fifo_read(fifo.p,(void **)frame.p->extended_data,count)!=count)
@@ -1320,8 +1320,8 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 			frame.p->pts=pts;
 			pts+=frame.p->nb_samples;
 
-			if((e=avcodec_send_frame(enc.p,frame.p))<0)
-				throw runtime_error(string(__func__)+" -- error encoding -- "+avError(e));
+			if((err=avcodec_send_frame(enc.p,frame.p))<0)
+				throw runtime_error(string(__func__)+" -- error encoding -- "+avError(err));
 			writePackets();
 		}
 	};
@@ -1336,9 +1336,9 @@ bool ClibavSoundTranslator::onSaveSound(const string filename,const CSound *soun
 			if(converted.p)
 				av_freep(&converted.p[0]);
 			av_freep(&converted.p);
-			int e;
-			if((e=av_samples_alloc_array_and_samples(&converted.p,nullptr,channelCount,needed,enc.p->sample_fmt,0))<0)
-				throw runtime_error(string(__func__)+" -- out of memory -- "+avError(e));
+			int err;
+			if((err=av_samples_alloc_array_and_samples(&converted.p,nullptr,channelCount,needed,enc.p->sample_fmt,0))<0)
+				throw runtime_error(string(__func__)+" -- out of memory -- "+avError(err));
 			convertedCapacity=needed;
 		}
 		const int got=swr_convert(resampler.p,converted.p,convertedCapacity,in,count);
