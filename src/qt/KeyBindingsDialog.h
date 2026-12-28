@@ -65,10 +65,14 @@ public:
 		if(list->topLevelItemCount()>0)
 		{
 			list->resizeColumnToContents(0);
+			list->resizeColumnToContents(1);
 			list->setCurrentItem(list->topLevelItem(0));
 		}
 
 		list->sortItems(0,Qt::AscendingOrder);
+
+		// open wide enough for both columns (and taller); Qt caps the size the list asks for
+		list->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
 
 		int ret=QDialog::exec();
 
