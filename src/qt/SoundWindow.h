@@ -192,8 +192,7 @@ private:
 
 	CAddCueActionFactory *addCueActionFactory;
 
-	bool playingLEDOn;
-	bool pausedLEDOn;
+	int lastPlayState; // 0 stopped, 1 playing, 2 paused (as last told to the sound's tab)
 };
 
 #endif

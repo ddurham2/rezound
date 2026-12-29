@@ -4,6 +4,14 @@
 	- alt-` switches back to the previously active window
 
 
+- Loaded sound tabs (above the wave view):
+	- Each tab shows the sound's number (for alt-1 through alt-0), a '*' if it is modified, and its name; hover for the whole path
+	- The light on a tab is grey when the sound is stopped, green when playing, and blinks yellow when paused
+	- Clicking a tab's X, or MIDDLE clicking the tab, closes that sound (asking to save it if it is modified)
+	- Dragging a tab reorders the sounds, which renumbers them
+	- The arrow at the right end lists all the loaded sounds
+
+
 - Action menu-items (edit menu-items, effect menu-items, etc):
 	- Holding SHIFT while clicking the menu-item will generally causes a dialog to be displayed which lets the user choose which channels to apply the action to.
 

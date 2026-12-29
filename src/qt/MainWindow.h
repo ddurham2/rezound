@@ -20,7 +20,7 @@ class ASoundPlayer;
 // docked
 //class TransportWindow;
 //class MiscControlsWindow;
-//class CSoundListWindow;
+class LoadedSoundsTabBar;
 //class CPlaybackLevelMeters;
 //class CStereoPhaseMeters;
 //class CFrequencyAnalyzer;
@@ -40,7 +40,7 @@ public:
 	void createMenus();
 
 	QLayout *getSoundWindowLayout() { return contentFrame->layout(); }
-    SoundListWindow *soundListWindow() { return m_soundListWindow; }
+	LoadedSoundsTabBar *loadedSoundsTabBar() { return m_loadedSoundsTabBar; }
     MiscControlsWindow *miscControlsWindow() { return m_miscControlsWindow; }
     PlaybackLevelMeters *levelMeters() { return m_levelMeters; }
     StereoPhaseMeters *stereoPhaseMeters() { return m_stereoPhaseMeters; }
@@ -86,7 +86,7 @@ private:
 	// docked windows
 	//TransportWindow *m_transportWindow;
 	//MiscControlsWindow *m_miscControlsWindow;
-	//CSoundListWindow *m_soundListWindow;
+	LoadedSoundsTabBar *m_loadedSoundsTabBar=nullptr;
 	//CPlaybackLevelMeters  *m_levelMeters;
 	//CStereoPhaseMeters *m_stereoPhaseMeters;
 	//CFrequencyAnalyzer *m_frequencyAnalyzer;

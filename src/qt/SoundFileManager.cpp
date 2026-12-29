@@ -29,7 +29,7 @@
 #include "../backend/CLoadedSound.h"
 #include "SoundWindow.h"
 #include "MainWindow.h"
-#include "SoundListWindow.h"
+#include "LoadedSoundsTabBar.h"
 
 
 SoundFileManager *gSoundFileManager=nullptr;
@@ -55,7 +55,7 @@ void SoundFileManager::createWindow(CLoadedSound *loaded)
 	QApplication::processEvents();
 	win->setActiveState(true);
 
-	mainWindow->soundListWindow()->rebuildSoundWindowList();
+	mainWindow->loadedSoundsTabBar()->rebuild();
 }
 
 void SoundFileManager::destroyWindow(CLoadedSound *loaded)
@@ -82,7 +82,7 @@ void SoundFileManager::destroyWindow(CLoadedSound *loaded)
 			break;
 		}
 	}
-	mainWindow->soundListWindow()->rebuildSoundWindowList();
+	mainWindow->loadedSoundsTabBar()->rebuild();
 }
 
 size_t SoundFileManager::getOpenedCount() const
@@ -177,7 +177,7 @@ void SoundFileManager::updateAfterEdit(CLoadedSound *soundToUpdate,bool undoing)
 	if(activeSoundWindow)
 	{
 		activeSoundWindow->updateFromEdit(undoing);
-		mainWindow->soundListWindow()->rebuildSoundWindowList();
+		mainWindow->loadedSoundsTabBar()->rebuild();
 	}
 }
 
@@ -222,7 +222,16 @@ bool SoundFileManager::isValidLoadedSound(const CLoadedSound *sound) const
 	return false;
 }
 
+void SoundFileManager::moveSoundWindow(size_t from,size_t to)
+{
+	if(from>=soundWindows.size() || to>=soundWindows.size() || from==to)
+		return;
+	SoundWindow *win=soundWindows[from];
+	soundWindows.erase(soundWindows.begin()+from);
+	soundWindows.insert(soundWindows.begin()+to,win);
+}
+
 void SoundFileManager::updateModifiedStatusIndicators()
 {
-	mainWindow->soundListWindow()->rebuildSoundWindowList();
+	mainWindow->loadedSoundsTabBar()->rebuild();
 }

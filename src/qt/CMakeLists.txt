@@ -131,8 +131,8 @@ set(srcs
 	SaveOptionsDialog.h
 	SoundFileManager.cpp
 	SoundFileManager.h
-	SoundListWindow.cpp
-	SoundListWindow.h
+	LoadedSoundsTabBar.cpp
+	LoadedSoundsTabBar.h
 	SoundWindow.cpp
 	SoundWindow.h
 	StatusComm.cpp
@@ -168,7 +168,6 @@ set(uis
 	NewSoundDialogContent.ui
 	ProgressDialog.ui
 	RecordDialogContent.ui
-	SoundListWindow.ui
 	SoundWindow.ui
 	TransportWindow.ui
 	UserNotesDialogContent.ui

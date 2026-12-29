@@ -49,6 +49,9 @@ public:
 
     SoundWindow *getSoundWindow(CLoadedSound *loadedSound);
 
+	// moves a sound to another place in the order, which is the sounds' numbering (for dragging their tabs)
+	void moveSoundWindow(size_t from,size_t to);
+
     CLoadedSound *getActive() override;
     SoundWindow *getActiveWindow();
     void updateAfterEdit(CLoadedSound *soundToUpdate=nullptr,bool undoing=false) override; // if NULL, then use the active one

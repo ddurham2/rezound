@@ -32,6 +32,7 @@
 #include "settings.h"
 
 #include "MainWindow.h"
+#include "LoadedSoundsTabBar.h"
 #include "drawPortion.h"
 
 #include <math.h>
@@ -1286,8 +1287,7 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 
 	addCueActionFactory(new CAddCueActionFactory(nullptr)),
 
-	playingLEDOn(false),
-	pausedLEDOn(false)
+	lastPlayState(0)
 {
 	setupUi(this);
 
@@ -1360,7 +1360,7 @@ SoundWindow::SoundWindow(QLayout * parent,CLoadedSound *_loadedSound) :
 	hide();
 
 	// register to know when the sound start/stops so we can know when it is necessary
-	// to draw the play position and when to change the state of the playing/paused LEDs
+	// to draw the play position and when to change the play state shown on the sound's tab
 	loadedSound->channel->addOnPlayTrigger(playTrigger,this);
 }
 
@@ -1635,30 +1635,15 @@ void SoundWindow::updatePlayPositionStatusInfo()
 	if(loadedSound->channel->isPlaying())
 		playPositionLabel->setText((_("Playing: ")+getLengthString(loadedSound->channel->getPosition(),tuSeconds)).c_str());
 	else
-		playPositionLabel->setText(""); // only shown while playing, as in FOX; the LED beside "Playing:" shows the state
+		playPositionLabel->setText(""); // only shown while playing, as in FOX
 
-	if(loadedSound->channel->isPlaying() && !playingLEDOn)
+	// the sound's tab shows whether it is stopped, playing or paused
+	const int state=!loadedSound->channel->isPlaying() ? 0 : loadedSound->channel->isPaused() ? 2 : 1;
+	if(state!=lastPlayState)
 	{
-		playingLED->setCurrentIndex(1);
-		playingLEDOn=true;
+		lastPlayState=state;
+		gSoundFileManager->getMainWindow()->loadedSoundsTabBar()->updatePlayState(this);
 	}
-	else if(!loadedSound->channel->isPlaying() && playingLEDOn)
-	{
-		playingLED->setCurrentIndex(0);
-		playingLEDOn=false;
-	}
-
-	if(loadedSound->channel->isPaused() && !pausedLEDOn)
-	{
-		pausedLED->setCurrentIndex(1);
-		pausedLEDOn=true;
-	}
-	else if(!loadedSound->channel->isPaused() && pausedLEDOn)
-	{
-		pausedLED->setCurrentIndex(0);
-		pausedLEDOn=false;
-	}
-
 
 	if(loadedSound->channel->isPlaying())
 	{

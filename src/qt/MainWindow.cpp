@@ -2,7 +2,7 @@
 
 #include "TransportWindow.h"
 #include "MiscControlsWindow.h"
-#include "SoundListWindow.h"
+#include "LoadedSoundsTabBar.h"
 #include "AboutDialog.h"
 #include "LevelMeters.h"
 #include "StereoPhaseMeters.h"
@@ -76,12 +76,12 @@ MainWindow::MainWindow(QWidget * parent) :
 		m_defaultDockAreas.push_back({dock,dockWidgetArea(dock)});
 
 	// when the window gets wider or narrower, Qt changes only the docks in a row whose size policy expands
-	// (or all of them, if none does); the others keep the size they were last given.  Loaded Sounds and the
-	// Level meters make use of more room, the others don't.  Preferred would still count as expanding when
+	// (or all of them, if none does); the others keep the size they were last given.  The Level
+	// meters make use of more room, the others don't.  Preferred would still count as expanding when
 	// something in the dock expands, so the others are Maximum, which also lets them shrink if they must
 	for(auto [dock,area] : m_defaultDockAreas)
 	{
-		const bool expands=(dock==soundListDockWidget || dock==levelMetersDockWidget);
+		const bool expands=(dock==levelMetersDockWidget);
 		QSizePolicy p=dock->sizePolicy();
 		if(area==Qt::TopDockWidgetArea || area==Qt::BottomDockWidgetArea)
 			p.setHorizontalPolicy(expands ? QSizePolicy::Expanding : QSizePolicy::Maximum);
@@ -124,6 +124,8 @@ void MainWindow::backendInitialized()
 	// add the layout to the middle frame
 	contentFrame->setLayout(new QVBoxLayout);
 	contentFrame->layout()->setContentsMargins(0,0,0,0);
+	contentFrame->layout()->setSpacing(0);
+	contentFrame->layout()->addWidget(m_loadedSoundsTabBar=new LoadedSoundsTabBar(contentFrame)); // the sound windows are added below it
 		// ??? if I'm using a stacked layout, that may be the problem with the resizing while two files are loaded
 
 /* done in designer (but can we translate???)
@@ -132,21 +134,6 @@ void MainWindow::backendInitialized()
 		crossfadeEdgesComboBox->addItem(_("No Crossfade"));
 		crossfadeEdgesComboBox->addItem(_("Crossfade Inner Edges"));
 		crossfadeEdgesComboBox->addItem(_("Crossfade Outer Edges"));
-	}
-*/
-
-/*
-	// add the column headers for the loaded sounds list
-	{
-		QStringList headers;
-		headers.append("#");
-		headers.append("M");
-		headers.append("Name");
-		headers.append("Path");
-		loadedSoundsList->setHeaderLabels(headers);
-
-		loadedSoundsList->resizeColumnToContents(0);
-		loadedSoundsList->resizeColumnToContents(1);
 	}
 */
 
@@ -355,7 +342,7 @@ void MainWindow::setDefaultDockSizes()
 
 void MainWindow::switchToWindow(int index)
 {
-	m_soundListWindow->switchToWindow(index);
+	m_loadedSoundsTabBar->switchToWindow(index);
 }
 
 void MainWindow::onRezAction_triggered()
@@ -519,7 +506,7 @@ void MainWindow::onRezAction_triggered()
 		}
 
 		else if(strippedActionName=="Switch to Previously Viewed File")
-			m_soundListWindow->switchToWindow(gSoundFileManager->previousActiveWindow);
+			m_loadedSoundsTabBar->switchToWindow(gSoundFileManager->previousActiveWindow);
 		else if(strippedActionName=="Switch to Loaded File 1")
 			switchToWindow(0);
 		else if(strippedActionName=="Switch to Loaded File 2")
