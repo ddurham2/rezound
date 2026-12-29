@@ -6,6 +6,7 @@
 #include <QMainWindow>
 #include <QVBoxLayout>
 #include <QStackedLayout>
+#include <QHash>
 
 #include <string>
 #include <map>
@@ -54,6 +55,7 @@ public:
 	void setSoundPlayerForMeters(ASoundPlayer *player);
 
 protected:
+	bool eventFilter(QObject *watched,QEvent *event) override;
 	void showEvent(QShowEvent *e) override;
 	void closeEvent(QCloseEvent *e) override;
 	void timerEvent(QTimerEvent *ev) override;
@@ -73,6 +75,8 @@ private Q_SLOTS:
 
 	void onViewMenu_aboutToShow();
 	void resetLayout();
+	void setDefaultDockSizes();
+	static QSize preferredDockSize(const QDockWidget *dock);
 
 	void onRezAction_triggered();
 
@@ -89,6 +93,9 @@ private:
 
 	//AActionFactory *openAudioFileFactory;
 	QAction *m_lastToolbarsMenuAction;
+
+	bool m_setDefaultDockSizesWhenShown=false;
+	QHash<QDockWidget *,QSize> m_preferredDockSizes; // of the docks that don't expand, as last seen (see eventFilter())
 
 	// each docked window and the area it starts in, in the order the form adds them (for resetLayout())
 	vector<pair<QDockWidget *,Qt::DockWidgetArea> > m_defaultDockAreas;

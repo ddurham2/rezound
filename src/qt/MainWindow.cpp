@@ -74,6 +74,23 @@ MainWindow::MainWindow(QWidget * parent) :
 	// remember where the form puts each docked window, before a saved layout moves them
 	for(QDockWidget *dock : findChildren<QDockWidget *>(QString(),Qt::FindDirectChildrenOnly))
 		m_defaultDockAreas.push_back({dock,dockWidgetArea(dock)});
+
+	// when the window gets wider or narrower, Qt changes only the docks in a row whose size policy expands
+	// (or all of them, if none does); the others keep the size they were last given.  Loaded Sounds and the
+	// Level meters make use of more room, the others don't.  Preferred would still count as expanding when
+	// something in the dock expands, so the others are Maximum, which also lets them shrink if they must
+	for(auto [dock,area] : m_defaultDockAreas)
+	{
+		const bool expands=(dock==soundListDockWidget || dock==levelMetersDockWidget);
+		QSizePolicy p=dock->sizePolicy();
+		if(area==Qt::TopDockWidgetArea || area==Qt::BottomDockWidgetArea)
+			p.setHorizontalPolicy(expands ? QSizePolicy::Expanding : QSizePolicy::Maximum);
+		else
+			p.setVerticalPolicy(expands ? QSizePolicy::Expanding : QSizePolicy::Maximum);
+		dock->setSizePolicy(p);
+		if(!expands)
+			dock->installEventFilter(this); // to see its preferred size change (see eventFilter())
+	}
 }
 
 void MainWindow::backendInitialized()
@@ -152,14 +169,25 @@ void MainWindow::setSoundPlayerForMeters(ASoundPlayer *player)
 
 void MainWindow::restoreDockState() // called by FrontendHooks
 {
+	for(auto [dock,area] : m_defaultDockAreas)
+		if(!(dock->sizePolicy().expandingDirections()&Qt::Horizontal))
+			m_preferredDockSizes[dock]=preferredDockSize(dock);
+
 	// restore how toolbars were positioned
 	const string state=urldecode(gSettingsRegistry->get<string>("Qt4" DOT "mainWindowDockState",{}));
-	restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION);
+	if(state.empty() || !restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION))
+		m_setDefaultDockSizesWhenShown=true; // a layout pass before the window is shown gives the docks sizes that aren't meant
 }
 
 void MainWindow::showEvent(QShowEvent * /*e*/)
 {
 	m_miscControlsWindow->init();
+
+	if(m_setDefaultDockSizesWhenShown)
+	{
+		m_setDefaultDockSizesWhenShown=false;
+		QMetaObject::invokeMethod(this,&MainWindow::setDefaultDockSizes,Qt::QueuedConnection); // once the window has its size
+	}
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
@@ -265,34 +293,60 @@ void MainWindow::resetLayout()
 		addDockWidget(area,dock);
 		dock->show();
 	}
+	setDefaultDockSizes();
+}
 
-	// docks keep the sizes they had, so set each to its preferred size and give the space left over in a row to the
-	// dock that makes use of it (resizeDocks() alone would share it out in proportion to the sizes)
-	const QList<QDockWidget *> stretchingDocks={soundListDockWidget,levelMetersDockWidget};
+QSize MainWindow::preferredDockSize(const QDockWidget *dock)
+{
+	return dock->sizeHint().expandedTo(dock->minimumSizeHint()); // some (e.g. the frequency analyzer) prefer less than they need
+}
+
+bool MainWindow::eventFilter(QObject *watched,QEvent *event)
+{
+	// A dock that doesn't expand keeps the size it was last given, even when its contents come to need another
+	// (the frequency analyzer sets its width once it has an analysis, after the window is laid out); it then
+	// runs past the window's edge.  So when its preferred size changes, give it that size: the docks that
+	// expand make up the difference.  Checked once the layout settles, not in the middle of it.
+	if(event->type()==QEvent::LayoutRequest)
+	{
+		if(QDockWidget *dock=qobject_cast<QDockWidget *>(watched); dock && m_preferredDockSizes.contains(dock))
+			QMetaObject::invokeMethod(this,[this,dock]{
+				const QSize size=preferredDockSize(dock);
+				if(size==m_preferredDockSizes[dock])
+					return;
+				m_preferredDockSizes[dock]=size;
+				if(dock->isFloating() || dock->isHidden())
+					return;
+				const Qt::DockWidgetArea area=dockWidgetArea(dock);
+				if(area==Qt::TopDockWidgetArea || area==Qt::BottomDockWidgetArea)
+					resizeDocks({dock},{size.width()},Qt::Horizontal);
+				else if(area==Qt::LeftDockWidgetArea || area==Qt::RightDockWidgetArea)
+					resizeDocks({dock},{size.height()},Qt::Vertical);
+			},Qt::QueuedConnection);
+	}
+	return QMainWindow::eventFilter(watched,event);
+}
+
+void MainWindow::setDefaultDockSizes()
+{ // set each dock to its preferred size; Qt gives the rest of each row to the docks whose size policy expands (see the constructor)
 	for(Qt::DockWidgetArea rowArea : {Qt::TopDockWidgetArea,Qt::BottomDockWidgetArea,Qt::LeftDockWidgetArea,Qt::RightDockWidgetArea})
 	{
 		const bool horizontal=(rowArea==Qt::TopDockWidgetArea || rowArea==Qt::BottomDockWidgetArea);
 		QList<QDockWidget *> docks;
-		QList<int> lengths,thicknesses;
-		int used=0,stretcher=-1;
+		QList<int> lengths;
+		int thickness=0;
 		for(auto [dock,area] : m_defaultDockAreas)
 		{
 			if(area!=rowArea)
 				continue;
-			const QSize hint=dock->sizeHint();
-			if(stretchingDocks.contains(dock))
-				stretcher=docks.size();
+			const QSize hint=preferredDockSize(dock);
 			docks.push_back(dock);
 			lengths.push_back(horizontal ? hint.width() : hint.height());
-			thicknesses.push_back(horizontal ? hint.height() : hint.width());
-			used+=lengths.back();
+			thickness=max(thickness,horizontal ? hint.height() : hint.width());
 		}
 		if(docks.isEmpty())
 			continue;
-		const int available=horizontal ? width() : centralWidget()->height();
-		lengths[stretcher>=0 ? stretcher : lengths.size()-1]+=max(0,available-used);
 		resizeDocks(docks,lengths,horizontal ? Qt::Horizontal : Qt::Vertical);
-		const int thickness=*std::max_element(thicknesses.begin(),thicknesses.end());
 		resizeDocks(docks,QList<int>(docks.size(),thickness),horizontal ? Qt::Vertical : Qt::Horizontal);
 	}
 }
