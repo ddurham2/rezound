@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 
 # This function is not terribly powerful; it merely checks to see
