@@ -435,8 +435,17 @@ bool LevelMeters::eventFilter(QObject *watched, QEvent *event)
 	if(watched==grandMaxPeakLevelLabel && me && me->type()==QEvent::MouseButtonRelease)
 		resetGrandMaxPeakLevels();
 
-	if(watched==labelContainer && event->type()==QEvent::Resize)
-		recreateLevelLabels(((QResizeEvent *)event)->size().width());
+	// relabel once the layout is done resizing, not in the middle of it: showing the new labels can resize
+	// labelContainer again, which called recreateLevelLabels() from inside itself, and the inner call deleted
+	// the labels and layout the outer one was still using (a crash on e.g. View > Reset Layout)
+	if(watched==labelContainer && event->type()==QEvent::Resize && !m_relabelPending)
+	{
+		m_relabelPending=true;
+		QMetaObject::invokeMethod(this,[this]{
+			m_relabelPending=false;
+			recreateLevelLabels(labelContainer->width());
+		},Qt::QueuedConnection);
+	}
 
 	return false;
 }

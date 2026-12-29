@@ -50,6 +50,7 @@ protected:
 private:
 	int levelMeterTickCount;
 	QWidget *labelContainer;
+	bool m_relabelPending=false; // recreateLevelLabels() is queued to run once the current resizing is done
 
 	QLabel *grandMaxPeakLevelLabel;
 	//QLabel *balanceMetersRightMargin;
