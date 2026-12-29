@@ -70,6 +70,10 @@ MainWindow::MainWindow(QWidget * parent) :
 {
 	setupUi(this);
 	setStyleSheet("QAbstractButton { qproperty-iconSize: 28px 28px; } ");
+
+	// remember where the form puts each docked window, before a saved layout moves them
+	for(QDockWidget *dock : findChildren<QDockWidget *>(QString(),Qt::FindDirectChildrenOnly))
+		m_defaultDockAreas.push_back({dock,dockWidgetArea(dock)});
 }
 
 void MainWindow::backendInitialized()
@@ -243,7 +247,23 @@ void MainWindow::onViewMenu_aboutToShow()
 	delete m_lastToolbarsMenuAction; // delete the last one we showed (which also removes it from the 'View' menu)
 	QMenu *m=createPopupMenu();
 	m->setTitle(_("Toolbars And Windows"));
+	m->addSeparator();
+	connect(m->addAction(_("Reset Layout")),&QAction::triggered,this,&MainWindow::resetLayout);
 	m_lastToolbarsMenuAction=viewMenu->insertMenu(viewMenu->actions()[0],m);
+}
+
+void MainWindow::resetLayout()
+{ // put every docked window back where it is when ReZound is first run: docked in its starting area, in the form's order, and showing
+	for(auto [dock,area] : m_defaultDockAreas)
+	{
+		dock->setFloating(false);
+		removeDockWidget(dock);
+	}
+	for(auto [dock,area] : m_defaultDockAreas)
+	{
+		addDockWidget(area,dock);
+		dock->show();
+	}
 }
 
 void MainWindow::switchToWindow(int index)

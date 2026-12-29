@@ -72,6 +72,7 @@ private Q_SLOTS:
 	//void on_action_Quit_triggered();
 
 	void onViewMenu_aboutToShow();
+	void resetLayout();
 
 	void onRezAction_triggered();
 
@@ -88,6 +89,9 @@ private:
 
 	//AActionFactory *openAudioFileFactory;
 	QAction *m_lastToolbarsMenuAction;
+
+	// each docked window and the area it starts in, in the order the form adds them (for resetLayout())
+	vector<pair<QDockWidget *,Qt::DockWidgetArea> > m_defaultDockAreas;
 
 	friend class RecentActionsMenu;
     vector<RezAction *> m_recentActions;
