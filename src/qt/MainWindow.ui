@@ -81,6 +81,9 @@
      <height>39</height>
     </rect>
    </property>
+   <property name="features" >
+    <set>QDockWidget::DockWidgetFeatureMask</set>
+   </property>
    <property name="windowTitle" >
     <string>Transport</string>
    </property>
@@ -118,6 +121,9 @@
      <height>39</height>
     </rect>
    </property>
+   <property name="features" >
+    <set>QDockWidget::DockWidgetFeatureMask</set>
+   </property>
    <property name="windowTitle" >
     <string>Misc Controls</string>
    </property>
@@ -154,6 +160,9 @@
      <width>256</width>
      <height>39</height>
     </rect>
+   </property>
+   <property name="features" >
+    <set>QDockWidget::DockWidgetFeatureMask</set>
    </property>
    <property name="windowTitle" >
     <string>Loaded Sounds</string>
@@ -239,7 +248,7 @@
     <set>QDockWidget::DockWidgetFeatureMask</set>
    </property>
    <property name="windowTitle" >
-    <string>Stereo Phase</string>
+    <string>L/R Phase</string>
    </property>
    <attribute name="dockWidgetArea" >
     <number>8</number>
@@ -279,7 +288,7 @@
     <set>QDockWidget::DockWidgetFeatureMask</set>
    </property>
    <property name="windowTitle" >
-    <string>Frequency Analyzer</string>
+    <string>Frequency</string>
    </property>
    <attribute name="dockWidgetArea" >
     <number>8</number>
