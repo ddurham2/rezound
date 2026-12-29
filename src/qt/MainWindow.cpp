@@ -253,9 +253,10 @@ void MainWindow::onViewMenu_aboutToShow()
 }
 
 void MainWindow::resetLayout()
-{ // put every docked window back where it is when ReZound is first run: docked in its starting area, in the form's order, and showing
+{ // put every docked window back as it is when ReZound is first run: docked in its starting area, in the form's order, and showing
 	for(auto [dock,area] : m_defaultDockAreas)
 	{
+		dock->resize(dock->minimumSizeHint()); // docking at a larger size (e.g. a floating window's) can widen the main window
 		dock->setFloating(false);
 		removeDockWidget(dock);
 	}
@@ -263,6 +264,36 @@ void MainWindow::resetLayout()
 	{
 		addDockWidget(area,dock);
 		dock->show();
+	}
+
+	// docks keep the sizes they had, so set each to its preferred size and give the space left over in a row to the
+	// dock that makes use of it (resizeDocks() alone would share it out in proportion to the sizes)
+	const QList<QDockWidget *> stretchingDocks={soundListDockWidget,levelMetersDockWidget};
+	for(Qt::DockWidgetArea rowArea : {Qt::TopDockWidgetArea,Qt::BottomDockWidgetArea,Qt::LeftDockWidgetArea,Qt::RightDockWidgetArea})
+	{
+		const bool horizontal=(rowArea==Qt::TopDockWidgetArea || rowArea==Qt::BottomDockWidgetArea);
+		QList<QDockWidget *> docks;
+		QList<int> lengths,thicknesses;
+		int used=0,stretcher=-1;
+		for(auto [dock,area] : m_defaultDockAreas)
+		{
+			if(area!=rowArea)
+				continue;
+			const QSize hint=dock->sizeHint();
+			if(stretchingDocks.contains(dock))
+				stretcher=docks.size();
+			docks.push_back(dock);
+			lengths.push_back(horizontal ? hint.width() : hint.height());
+			thicknesses.push_back(horizontal ? hint.height() : hint.width());
+			used+=lengths.back();
+		}
+		if(docks.isEmpty())
+			continue;
+		const int available=horizontal ? width() : centralWidget()->height();
+		lengths[stretcher>=0 ? stretcher : lengths.size()-1]+=max(0,available-used);
+		resizeDocks(docks,lengths,horizontal ? Qt::Horizontal : Qt::Vertical);
+		const int thickness=*std::max_element(thicknesses.begin(),thicknesses.end());
+		resizeDocks(docks,QList<int>(docks.size(),thickness),horizontal ? Qt::Vertical : Qt::Horizontal);
 	}
 }
 
