@@ -484,7 +484,9 @@ void LevelMeters::initialize(unsigned channelCount,bool justCleanup)
 		// create the horizontal set of labels
 		labelContainer=new QWidget(this);//QLabelContainer(this);
 		gridLayout->addWidget(labelContainer,row,0);
-		labelContainer->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
+		// Ignored, so the labels don't set a minimum width: how many there are depends on the width (see
+		// recreateLevelLabels()), and as a minimum they kept the meters from ever getting narrower again
+		labelContainer->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
 		labelContainer->setAutoFillBackground(false);
 		labelContainer->installEventFilter(this);
 		//recreateLevelLabels();
