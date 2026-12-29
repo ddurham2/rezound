@@ -94,7 +94,7 @@ private:
 	//AActionFactory *openAudioFileFactory;
 	QAction *m_lastToolbarsMenuAction;
 
-	bool m_setDefaultDockSizesWhenShown=false;
+	bool m_resetLayoutWhenShown=false;
 	QHash<QDockWidget *,QSize> m_preferredDockSizes; // of the docks that don't expand, as last seen (see eventFilter())
 
 	// each docked window and the area it starts in, in the order the form adds them (for resetLayout())

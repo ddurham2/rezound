@@ -176,17 +176,17 @@ void MainWindow::restoreDockState() // called by FrontendHooks
 	// restore how toolbars were positioned
 	const string state=urldecode(gSettingsRegistry->get<string>("Qt4" DOT "mainWindowDockState",{}));
 	if(state.empty() || !restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION))
-		m_setDefaultDockSizesWhenShown=true; // a layout pass before the window is shown gives the docks sizes that aren't meant
+		m_resetLayoutWhenShown=true; // first run (or an unreadable layout): lay it out once the window has its size
 }
 
 void MainWindow::showEvent(QShowEvent * /*e*/)
 {
 	m_miscControlsWindow->init();
 
-	if(m_setDefaultDockSizesWhenShown)
+	if(m_resetLayoutWhenShown)
 	{
-		m_setDefaultDockSizesWhenShown=false;
-		QMetaObject::invokeMethod(this,&MainWindow::setDefaultDockSizes,Qt::QueuedConnection); // once the window has its size
+		m_resetLayoutWhenShown=false;
+		QMetaObject::invokeMethod(this,&MainWindow::resetLayout,Qt::QueuedConnection); // once the window has its size
 	}
 }
 
@@ -328,7 +328,8 @@ bool MainWindow::eventFilter(QObject *watched,QEvent *event)
 }
 
 void MainWindow::setDefaultDockSizes()
-{ // set each dock to its preferred size; Qt gives the rest of each row to the docks whose size policy expands (see the constructor)
+{ // set each dock to its preferred length; Qt gives the rest of each row to the docks whose size policy expands (see the
+  // constructor).  Each row is made as thin as its docks allow, leaving the most room for the sound.
 	for(Qt::DockWidgetArea rowArea : {Qt::TopDockWidgetArea,Qt::BottomDockWidgetArea,Qt::LeftDockWidgetArea,Qt::RightDockWidgetArea})
 	{
 		const bool horizontal=(rowArea==Qt::TopDockWidgetArea || rowArea==Qt::BottomDockWidgetArea);
@@ -342,7 +343,8 @@ void MainWindow::setDefaultDockSizes()
 			const QSize hint=preferredDockSize(dock);
 			docks.push_back(dock);
 			lengths.push_back(horizontal ? hint.width() : hint.height());
-			thickness=max(thickness,horizontal ? hint.height() : hint.width());
+			const QSize least=dock->minimumSizeHint().expandedTo(dock->minimumSize());
+			thickness=max(thickness,horizontal ? least.height() : least.width());
 		}
 		if(docks.isEmpty())
 			continue;
