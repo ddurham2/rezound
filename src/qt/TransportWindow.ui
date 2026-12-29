@@ -53,7 +53,7 @@
       <number>2</number>
      </property>
      <item row="0" column="0">
-      <widget class="QPushButton" name="stopButton">
+      <widget class="QToolButton" name="stopButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -76,10 +76,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/stop.png</normaloff>:/transport/images/stop.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="0" column="1">
-      <widget class="QPushButton" name="playAllButton">
+      <widget class="QToolButton" name="playAllButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -102,10 +105,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_all_once.png</normaloff>:/transport/images/play_all_once.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="0" column="2">
-      <widget class="QPushButton" name="playSelectionOnceButton">
+      <widget class="QToolButton" name="playSelectionOnceButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -128,10 +134,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_selection_once.png</normaloff>:/transport/images/play_selection_once.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="1" column="4">
-      <widget class="QPushButton" name="playSelectionLoopedGapBeforeRepeatButton">
+      <widget class="QToolButton" name="playSelectionLoopedGapBeforeRepeatButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -154,10 +163,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_selection_looped_gap_before_repeat.png</normaloff>:/transport/images/play_selection_looped_gap_before_repeat.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="1" column="0">
-      <widget class="QPushButton" name="pauseButton">
+      <widget class="QToolButton" name="pauseButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -180,10 +192,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/pause.png</normaloff>:/transport/images/pause.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="1" column="1">
-      <widget class="QPushButton" name="playAllLoopedButton">
+      <widget class="QToolButton" name="playAllLoopedButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -206,10 +221,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_all_looped.png</normaloff>:/transport/images/play_all_looped.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="1" column="2">
-      <widget class="QPushButton" name="playSelectionLoopedButton">
+      <widget class="QToolButton" name="playSelectionLoopedButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -232,10 +250,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_selection_looped.png</normaloff>:/transport/images/play_selection_looped.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="1" column="3">
-      <widget class="QPushButton" name="playSelectionLoopedSkipMostButton">
+      <widget class="QToolButton" name="playSelectionLoopedSkipMostButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -258,10 +279,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_selection_looped_skip_most.png</normaloff>:/transport/images/play_selection_looped_skip_most.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="0" column="3">
-      <widget class="QPushButton" name="playFromStartPositionButton">
+      <widget class="QToolButton" name="playFromStartPositionButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -284,10 +308,13 @@
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_selection_start_to_end.png</normaloff>:/transport/images/play_selection_start_to_end.png</iconset>
        </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
       </widget>
      </item>
      <item row="0" column="4">
-      <widget class="QPushButton" name="playFromLeftEdgeOfScreenToEndButton">
+      <widget class="QToolButton" name="playFromLeftEdgeOfScreenToEndButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
@@ -309,6 +336,9 @@
        <property name="icon">
         <iconset resource="resources.qrc">
          <normaloff>:/transport/images/play_screen.png</normaloff>:/transport/images/play_screen.png</iconset>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -349,7 +379,7 @@
         <number>2</number>
        </property>
        <item row="0" column="0">
-        <widget class="QPushButton" name="jumpToBeginningButton">
+        <widget class="QToolButton" name="jumpToBeginningButton">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
            <horstretch>0</horstretch>
@@ -375,7 +405,7 @@
         </widget>
        </item>
        <item row="0" column="1">
-        <widget class="QPushButton" name="jumpToStartPositionButton">
+        <widget class="QToolButton" name="jumpToStartPositionButton">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
            <horstretch>0</horstretch>
@@ -401,7 +431,7 @@
         </widget>
        </item>
        <item row="1" column="0">
-        <widget class="QPushButton" name="jumpToPrevCueButton">
+        <widget class="QToolButton" name="jumpToPrevCueButton">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
            <horstretch>0</horstretch>
@@ -427,7 +457,7 @@
         </widget>
        </item>
        <item row="1" column="1">
-        <widget class="QPushButton" name="jumpToNextCueButton">
+        <widget class="QToolButton" name="jumpToNextCueButton">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
            <horstretch>0</horstretch>
@@ -455,7 +485,7 @@
       </layout>
      </item>
      <item>
-      <widget class="QPushButton" name="recordButton">
+      <widget class="QToolButton" name="recordButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
          <horstretch>0</horstretch>
