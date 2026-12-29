@@ -38,17 +38,17 @@ vector<bool> gShowTimeUnits;
 
 void readFrontendSettings()
 {
-	GET_SETTING("FOX" DOT "drawVerticalCuePositions",gDrawVerticalCuePositions,bool)
-	GET_SETTING("FOX" DOT "snapToCues",gSnapToCues,bool)
-	GET_SETTING("FOX" DOT "snapToCueDistance",gSnapToCueDistance,unsigned)
+	GET_SETTING("Qt" DOT "drawVerticalCuePositions",gDrawVerticalCuePositions,bool)
+	GET_SETTING("Qt" DOT "snapToCues",gSnapToCues,bool)
+	GET_SETTING("Qt" DOT "snapToCueDistance",gSnapToCueDistance,unsigned)
 
-	GET_SETTING("FOX" DOT "followPlayPosition",gFollowPlayPosition,bool)
+	GET_SETTING("Qt" DOT "followPlayPosition",gFollowPlayPosition,bool)
 
-	GET_SETTING("FOX" DOT "renderClippingWarning",gRenderClippingWarning,bool)
+	GET_SETTING("Qt" DOT "renderClippingWarning",gRenderClippingWarning,bool)
 
-	GET_SETTING("FOX" DOT "initialLengthToShow",gInitialLengthToShow,double)
+	GET_SETTING("Qt" DOT "initialLengthToShow",gInitialLengthToShow,double)
 
-	GET_SETTING("FOX" DOT "showTimeUnits",gShowTimeUnits,vector<bool>)
+	GET_SETTING("Qt" DOT "showTimeUnits",gShowTimeUnits,vector<bool>)
 	if(gShowTimeUnits.size()!=TIME_UNITS_COUNT)
 	{	// default it
 		gShowTimeUnits.clear();
@@ -62,17 +62,17 @@ void writeFrontendSettings()
 {
 	CConfigFile::Writer w=gSettingsRegistry->edit();
 
-	w.set<bool>("FOX" DOT "drawVerticalCuePositions",gDrawVerticalCuePositions);
-	w.set<bool>("FOX" DOT "snapToCues",gSnapToCues);
-	w.set<unsigned>("FOX" DOT "snapToCueDistance",gSnapToCueDistance);
+	w.set<bool>("Qt" DOT "drawVerticalCuePositions",gDrawVerticalCuePositions);
+	w.set<bool>("Qt" DOT "snapToCues",gSnapToCues);
+	w.set<unsigned>("Qt" DOT "snapToCueDistance",gSnapToCueDistance);
 
-	w.set<bool>("FOX" DOT "followPlayPosition",gFollowPlayPosition);
+	w.set<bool>("Qt" DOT "followPlayPosition",gFollowPlayPosition);
 
-	w.set<bool>("FOX" DOT "renderClippingWarning",gRenderClippingWarning);
+	w.set<bool>("Qt" DOT "renderClippingWarning",gRenderClippingWarning);
 
-	w.set<double>("FOX" DOT "initialLengthToShow",gInitialLengthToShow);
+	w.set<double>("Qt" DOT "initialLengthToShow",gInitialLengthToShow);
 
-	w.set<vector<bool> >("FOX" DOT "showTimeUnits",gShowTimeUnits);
+	w.set<vector<bool> >("Qt" DOT "showTimeUnits",gShowTimeUnits);
 }
 
 

@@ -216,6 +216,13 @@ void readBackendSettings()
 	gLegacyUserDataDirectory=string(getenv("HOME"))+"/.rezound";
 
 	gSettingsRegistry=openUserConfigFile("registry");
+	{ // older versions kept the Qt frontend's settings under other keys (remove this with src/deprecated)
+		CConfigFile::Writer w=gSettingsRegistry->edit();
+		if(upgradeRegistryKeys(w.data()))
+			printf("moved the settings under Qt4 and FOX in %s/registry.json to Qt\n",gUserConfigDirectory.c_str());
+		else
+			w.ignore();
+	}
 
 	// determine where the share data is located
 	{

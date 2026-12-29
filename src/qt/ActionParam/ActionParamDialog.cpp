@@ -511,7 +511,7 @@ bool ActionParamDialog::show(CActionSound *_actionSound,CActionParameters *actio
 
 	// restore the splitter's position
 	{
-		const string d=urldecode(gSettingsRegistry->get<string>("Qt4" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),{}));
+		const string d=urldecode(gSettingsRegistry->get<string>("Qt" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),{}));
 		if(!d.empty())
 			apdc.splitter->restoreState(QByteArray(d.data(),d.size()));
 	}
@@ -675,7 +675,7 @@ reshow:
 	if(showPresetPanel)
 	{
 		const QByteArray d=apdc.splitter->saveState();
-		gSettingsRegistry->edit().set<string>("Qt4" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),urlencode(string(d.constData(),d.size())));
+		gSettingsRegistry->edit().set<string>("Qt" DOT "SplitterPositions" DOT presetPrefix+getOrigTitle().toStdString(),urlencode(string(d.constData(),d.size())));
 	}
 
 	//hide(); // hide now and ... 

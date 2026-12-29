@@ -174,7 +174,7 @@ void MainWindow::restoreDockState() // called by FrontendHooks
 			m_preferredDockSizes[dock]=preferredDockSize(dock);
 
 	// restore how toolbars were positioned
-	const string state=urldecode(gSettingsRegistry->get<string>("Qt4" DOT "mainWindowDockState",{}));
+	const string state=urldecode(gSettingsRegistry->get<string>("Qt" DOT "mainWindowDockState",{}));
 	if(state.empty() || !restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION))
 		m_resetLayoutWhenShown=true; // first run (or an unreadable layout): lay it out once the window has its size
 }
@@ -205,7 +205,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 		//enableAutoRepeat(getApp()->getDisplay(),true); // QQQ (didn't work just putting this after application->run() in main.cpp)
 
 		QByteArray stateInfo=saveState(DOCK_STATE_INFO_VERSION);
-		gSettingsRegistry->edit().set<string>("Qt4" DOT "mainWindowDockState",urlencode(string(stateInfo.data(),stateInfo.size())));
+		gSettingsRegistry->edit().set<string>("Qt" DOT "mainWindowDockState",urlencode(string(stateInfo.data(),stateInfo.size())));
 
 		QApplication::exit(0);
 		return;

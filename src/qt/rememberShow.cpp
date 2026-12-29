@@ -53,7 +53,7 @@ bool rememberShow(QWidget *window,const string windowTitle)
 		return false;
 	inThis=true;
 
-	const string title="Qt4" DOT "WindowDimensions" DOT windowTitle;
+	const string title="Qt" DOT "WindowDimensions" DOT windowTitle;
 	if(!gSettingsRegistry->exists(title+"_X"))
 	{
 		inThis=false;
@@ -101,7 +101,7 @@ bool rememberShow(QWidget *window,const string windowTitle)
 
 void rememberHide(QWidget *window,const string windowTitle)
 {
-	const string title="Qt4" DOT "WindowDimensions" DOT windowTitle;
+	const string title="Qt" DOT "WindowDimensions" DOT windowTitle;
 	//printf("closing window: %s %d %d\n",window->title().toStdString().c_str(),window->x(),window->y());
 	CConfigFile::Writer w=gSettingsRegistry->edit();
 	w.set<int>(title+"_X",window->x()/*-decorWidth*/);

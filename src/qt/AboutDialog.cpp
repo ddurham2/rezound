@@ -165,8 +165,8 @@ void AboutDialog::showOnStartup(QWidget *parent)
 		w.set<int>("SeenAboutDialogCount",1);
 
 		// if the version has changed from the previous run, then forget all window positions/sizes and splitter positions
-		w.remove("SplitterPositions");
-		w.remove("WindowDimensions");
+		w.remove("Qt" DOT "SplitterPositions");
+		w.remove("Qt" DOT "WindowDimensions");
 	}
 	else
 	{ // same version, now check count or increment count

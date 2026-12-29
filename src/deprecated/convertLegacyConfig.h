@@ -46,4 +46,10 @@ const CDataTree convertLegacyConfigFile(const string &filename);
 // the same for text in the old format
 const CDataTree convertLegacyConfigString(const string &text);
 
+// Moves the Qt frontend's settings in the registry from where older versions kept them to "Qt": from "Qt4",
+// and from "FOX" (where the Qt frontend kept a few settings it had in common with the FOX one).  What else is
+// under "FOX" (the FOX frontend's window sizes and splitter positions) is dropped.  A key already under "Qt"
+// is kept.  Returns whether anything changed.
+bool upgradeRegistryKeys(CDataTree &registry);
+
 #endif

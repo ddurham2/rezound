@@ -449,3 +449,24 @@ TEST(LegacyConversion,a_syntax_error_throws)
 {
 	EXPECT_THROW(convertLegacyConfigString("a=;; {"),runtime_error);
 }
+
+TEST(LegacyConversion,registry_keys_move_to_Qt)
+{
+	CDataTree r;
+	r.fromJSON(R"({
+		"FOX": { "snapToCues": false, "showTimeUnits": [true,true,false], "WindowDimensions": { "Gain_W": 290 } },
+		"Qt4": { "mainWindowDockState": "abc", "WindowDimensions": { "Gain_W": 503 } },
+		"Qt": { "snapToCues": true },
+		"other": 1
+	})");
+	EXPECT_TRUE(upgradeRegistryKeys(r));
+	EXPECT_EQ(r.exists("FOX"),CDataTree::ktNotExists);
+	EXPECT_EQ(r.exists("Qt4"),CDataTree::ktNotExists);
+	EXPECT_EQ(r.get<string>("Qt" DOT "mainWindowDockState",{}),"abc");
+	EXPECT_EQ(r.get<int>("Qt" DOT "WindowDimensions" DOT "Gain_W",0),503);	// Qt4's, not FOX's
+	EXPECT_TRUE(r.get<bool>("Qt" DOT "snapToCues",false));					// already under Qt, so kept
+	EXPECT_EQ(r.get<vector<bool>>("Qt" DOT "showTimeUnits",{}),(vector<bool>{true,true,false}));
+	EXPECT_EQ(r.get<int>("other",0),1);
+
+	EXPECT_FALSE(upgradeRegistryKeys(r)); // nothing left to move
+}

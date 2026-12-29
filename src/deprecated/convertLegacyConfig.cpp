@@ -196,6 +196,33 @@ const CDataTree convertLegacyConfigFile(const string &filename)
 	return t;
 }
 
+bool upgradeRegistryKeys(CDataTree &registry)
+{
+	json j=registry.json();
+	if(!j.is_object() || (!j.contains("Qt4") && !j.contains("FOX")))
+		return false;
+
+	json &qt=j["Qt"];
+	if(!qt.is_object())
+		qt=json::object();
+
+	if(j.contains("Qt4") && j["Qt4"].is_object())
+		for(auto &[key,value] : j["Qt4"].items())
+			if(!qt.contains(key))
+				qt[key]=value;
+
+	// the settings src/qt/settings.cpp kept under "FOX"
+	if(j.contains("FOX") && j["FOX"].is_object())
+		for(const char *key : {"drawVerticalCuePositions","snapToCues","snapToCueDistance","followPlayPosition","renderClippingWarning","initialLengthToShow","showTimeUnits"})
+			if(j["FOX"].contains(key) && !qt.contains(key))
+				qt[key]=j["FOX"][key];
+
+	j.erase("Qt4");
+	j.erase("FOX");
+	registry.setJSON(j);
+	return true;
+}
+
 const CDataTree convertLegacyConfigString(const string &text)
 {
 	CNestedDataFile f;

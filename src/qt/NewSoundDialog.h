@@ -121,7 +121,7 @@ private:
 	void saveDefault()
 	{
 		// ??? could I possibly use the streaming features of FOX? or would that recreate the widgets on restore?
-		const string keyPrefix="Qt4" DOT "Defaults" DOT getOrigTitle().toStdString();
+		const string keyPrefix="Qt" DOT "Defaults" DOT getOrigTitle().toStdString();
 		CConfigFile::Writer w=gSettingsRegistry->edit();
 		w.remove(keyPrefix);
 		if(rememberAsDefaultCheckBox->isChecked())
@@ -136,7 +136,7 @@ private:
 
 	void restoreDefault()
 	{
-		const string keyPrefix="Qt4" DOT "Defaults" DOT getOrigTitle().toStdString();
+		const string keyPrefix="Qt" DOT "Defaults" DOT getOrigTitle().toStdString();
 		if(gSettingsRegistry->exists(keyPrefix))
 		{
 			filenameEdit->setText(				gSettingsRegistry->get<string>(keyPrefix DOT "filename",{}).c_str());
