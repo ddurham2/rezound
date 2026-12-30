@@ -61,6 +61,7 @@ protected:
 	// a derived class can override this to validate stuff before the okay button closes the window
 	virtual bool validateOnOkay() { return true; }
 
+	void setVisible(bool visible) override;
 	void showEvent(QShowEvent *event) override;
 	void hideEvent(QHideEvent *event) override;
 

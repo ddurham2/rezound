@@ -51,6 +51,15 @@ void ModalDialog::on_buttonBox_accepted()
 		accept();
 }
 
+void ModalDialog::setVisible(bool visible)
+{
+	// restore the size and position from when it was last closed (in this session or an earlier one) before
+	// showing, so it appears there instead of being centered on its parent
+	if(visible && !isVisible() && m_showType==stRememberSizeAndPosition)
+		rememberShow(this,m_origTitle.toStdString());
+	QDialog::setVisible(visible);
+}
+
 void ModalDialog::showEvent(QShowEvent *event)
 {
 	if(m_firstShowing)
@@ -58,7 +67,6 @@ void ModalDialog::showEvent(QShowEvent *event)
 		QSize hint=sizeHint();
 		if(m_showType==stRememberSizeAndPosition)
 		{
-			rememberShow(this,m_origTitle.toStdString());
 			resize(max(width(),hint.width()),max(height(),hint.height()));
 		}
 		else if(m_showType==stShrinkWrap)

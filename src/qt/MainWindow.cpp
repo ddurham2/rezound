@@ -160,7 +160,11 @@ void MainWindow::restoreDockState() // called by FrontendHooks
 		if(!(dock->sizePolicy().expandingDirections()&Qt::Horizontal))
 			m_preferredDockSizes[dock]=preferredDockSize(dock);
 
-	// restore how toolbars were positioned
+	// restore the window's size and position (and whether it was maximized), then how the toolbars were positioned
+	const string geometry=urldecode(gSettingsRegistry->get<string>("Qt" DOT "mainWindowGeometry",{}));
+	if(!geometry.empty())
+		restoreGeometry(QByteArray(geometry.data(),geometry.length()));
+
 	const string state=urldecode(gSettingsRegistry->get<string>("Qt" DOT "mainWindowDockState",{}));
 	if(state.empty() || !restoreState(QByteArray(state.data(),state.length()),DOCK_STATE_INFO_VERSION))
 		m_resetLayoutWhenShown=true; // first run (or an unreadable layout): lay it out once the window has its size
@@ -191,8 +195,11 @@ void MainWindow::closeEvent(QCloseEvent *e)
 		e->accept();
 		//enableAutoRepeat(getApp()->getDisplay(),true); // QQQ (didn't work just putting this after application->run() in main.cpp)
 
-		QByteArray stateInfo=saveState(DOCK_STATE_INFO_VERSION);
-		gSettingsRegistry->edit().set<string>("Qt" DOT "mainWindowDockState",urlencode(string(stateInfo.data(),stateInfo.size())));
+		const QByteArray geometry=saveGeometry();
+		const QByteArray stateInfo=saveState(DOCK_STATE_INFO_VERSION);
+		CConfigFile::Writer w=gSettingsRegistry->edit();
+		w.set<string>("Qt" DOT "mainWindowGeometry",urlencode(string(geometry.data(),geometry.size())));
+		w.set<string>("Qt" DOT "mainWindowDockState",urlencode(string(stateInfo.data(),stateInfo.size())));
 
 		QApplication::exit(0);
 		return;

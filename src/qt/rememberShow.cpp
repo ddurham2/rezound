@@ -38,64 +38,33 @@
 
 #include <QWidget>
 #include <QScreen>
+#include <QGuiApplication>
 
 
+// call before the window is shown: Qt centers a dialog on its parent only if it hasn't been moved
 bool rememberShow(QWidget *window,const string windowTitle)
 {
-	// .- isn't reliable with all window managers behaving differently 
-	// |
-	// V
-	//determineDecorSize(window);
-
-	// using this mechanism because FXToolBarShell's position method calls show which causes infinite recursion
-	static bool inThis=false;
-	if(inThis)
-		return false;
-	inThis=true;
-
 	const string title="Qt" DOT "WindowDimensions" DOT windowTitle;
 	if(!gSettingsRegistry->exists(title+"_X"))
-	{
-		inThis=false;
 		return false;
-	}
-	else
+
+	const int x=gSettingsRegistry->get<int>(title+"_X",{});
+	const int y=gSettingsRegistry->get<int>(title+"_Y",{});
+	const int width=max(50,gSettingsRegistry->get<int>(title+"_W",{}));
+	const int height=max(50,gSettingsRegistry->get<int>(title+"_H",{}));
+
+	window->resize(width,height);
+
+	// put it back where it was, as long as that's still on a screen (one may have been unplugged since);
+	// otherwise leave it where Qt puts it.  Keep it all on that screen, if it fits.
+	if(const QScreen *screen=QGuiApplication::screenAt(QPoint(x+min(width,100)/2,y+10)))
 	{
-		[[maybe_unused]] int x=gSettingsRegistry->get<int>(title+"_X",{});
-		[[maybe_unused]] int y=gSettingsRegistry->get<int>(title+"_Y",{});
-		int width=gSettingsRegistry->get<int>(title+"_W",{});
-		int height=gSettingsRegistry->get<int>(title+"_H",{});
-
-		//x+=decorWidth;
-		//y+=decorHeight;
-
-		//printf("window: %s X:%d Y:%d W:%d H:%d\n", title.c_str(),x,y,width,height);
-
-#ifdef QT_RESTORE_WINDOW_POSITIONS
-			// ??? UNTESTED CODE (probably is very wrong with multi heads)
-		QDesktopWidget root;
-		window->setGeometry(
-			// make sure x,y are in visible range
-			min(max(0,x),root.availableGeometry(root.screenNumber(window)).width()),
-			min(max(0,y),root.availableGeometry(root.screenNumber(window)).height()),
-
-			// no less than an window with 50 height or width
-			max(50,width),
-			max(50,height)
+		const QRect avail=screen->availableGeometry();
+		window->move(
+			max(avail.left(),min(x,avail.right()+1-width)),
+			max(avail.top(),min(y,avail.bottom()+1-height))
 		);
-#else
-		// just restore the window's size
-		if(window->width()!=width || window->height()!=height)
-			window->resize( max(50,width), max(50,height) );
-		else 
-		{
-			inThis=false;
-			return false;
-		}
-#endif
-
 	}
-	inThis=false;
 	return true;
 }
 
