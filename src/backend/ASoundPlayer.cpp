@@ -56,6 +56,7 @@ void ASoundPlayer::initialize()
 	// only handling the first device ???
 	for(unsigned t=0;t<devices[0].channelCount;t++)
 		RMSLevelDetectors[t].setWindowTime(ms_to_samples(gMeterRMSWindowTime,devices[0].sampleRate));
+	requestedRMSWindowTime=appliedRMSWindowTime=gMeterRMSWindowTime;
 
 
 
@@ -126,6 +127,14 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 	// calculate the peak levels and max RMS levels for this chunk
 	if(gLevelMetersEnabled)
 	{
+		// a new RMS window from setRMSWindowTime() (resizing the window allocates, but only when the user changes it)
+		if(const unsigned windowTime=requestedRMSWindowTime; windowTime!=appliedRMSWindowTime)
+		{
+			for(unsigned i=0;i<nChannels;i++)
+				RMSLevelDetectors[i].setWindowTime(ms_to_samples(windowTime,devices[0].sampleRate));
+			appliedRMSWindowTime=windowTime;
+		}
+
 		for(unsigned i=0;i<nChannels;i++)
 		{
 			size_t p=i;

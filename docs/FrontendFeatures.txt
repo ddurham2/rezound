@@ -70,6 +70,14 @@
 	- File -> Setup Hotkeys lists the keys bound to every menu item, and changes them
 
 
+- Level Meters:
+	- The scale is in dB; the full-height fill is the RMS level, the see-through half-height bar on top of it the peak level (visible even below the RMS level), and the thin glowing bar the held peak
+	- Moving the mouse over the meters shows the level under the pointer
+	- The numbers on the right are the highest peak level each channel has reached; click them (or "max") to reset them
+	- The knobs on the right: Peaks sets how long a peak is held before it falls, RMS Time how much audio the RMS level averages over, and Scale moves the top of the scale (down to read a quiet noise floor, up to see how far a signal goes past 0 dBFS)
+		- Drag a knob up or down (SHIFT for fine steps), use the mouse WHEEL or the arrow keys on it; RIGHT-click (or double-click) puts it back
+		- Peaks and RMS Time are remembered; View -> Toolbars And Windows -> Reset Layout puts all three back
+
 - Cue List Dialog:
 	- Double clicking a cue brings up the edit cue dialog
 

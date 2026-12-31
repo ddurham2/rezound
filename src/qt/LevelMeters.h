@@ -14,6 +14,8 @@ using namespace std;
 
 class ASoundPlayer;
 class ASoundRecorder;
+class Knob;
+class QFrame;
 
 /*
  * The level meters: one horizontal meter per channel on a dB scale, painted as one widget.
@@ -25,12 +27,16 @@ class ASoundRecorder;
  *   the range at the right end.
  * - On the right is the highest peak level each channel has reached; clicking there, or on "max" above it, resets
  *   them.  Moving the mouse over the meters shows the level under it.
+ * - Knobs on the right set how long held peaks stay (Peaks), the RMS window (RMS Time, if the meters show RMS) and
+ *   the range (Scale, which moves the top of the scale from 0 dB, e.g. to -60 dB to read a noise floor, or above
+ *   0 dB).  They are stacked when there's room, otherwise side by side.  Peaks and RMS Time are remembered; View ->
+ *   Reset Layout puts all three back.
  * Subclasses give it the levels on a timer (updateMeters()).
  */
 class LevelMeters : public QWidget
 {
 public:
-	LevelMeters(QWidget *parent);
+	LevelMeters(QWidget *parent,bool showsRMS);
 	~LevelMeters() override;
 
 	void resetGrandMaxPeakLevels();
@@ -51,6 +57,12 @@ protected:
 	void mouseMoveEvent(QMouseEvent *e) override;
 	void mouseReleaseEvent(QMouseEvent *e) override;
 	void leaveEvent(QEvent *e) override;
+	void resizeEvent(QResizeEvent *e) override;
+
+	virtual void RMSWindowTimeChanged() {} // the RMS Time knob changed gMeterRMSWindowTime
+
+	// shows a tip about the knobs, the first time ever this is called
+	void showKnobTipOnce();
 
 	double m_topDB=0; // the level at the right end of the scale
 	static constexpr double SCALE_SPAN_DB=60; // the scale shows this many dB below m_topDB
@@ -77,6 +89,16 @@ private:
 	Geometry geometry() const;
 	double xForDB(const Geometry &g,double dB) const;
 
+	Knob *m_peaksKnob=nullptr,*m_RMSKnob=nullptr,*m_scaleKnob=nullptr;
+	vector<Knob *> knobs() const;
+	void layoutKnobs(); // stacked if they fit, else side by side; sets m_knobAreaWidth
+	double m_knobAreaWidth=0;
+	int knobsMinimumHeight() const;
+	void showSettingsOnKnobs(); // from the globals they set
+	void resetKnobs();
+
+	QFrame *m_knobTip=nullptr;
+
 	std::optional<double> m_hoverX; // where the mouse is over the meters
 	int m_timerId=-1;
 	QElapsedTimer m_sinceLastUpdate;
@@ -92,6 +114,7 @@ public:
 
 protected:
 	void updateMeters() override;
+	void RMSWindowTimeChanged() override;
 
 private:
 	ASoundPlayer *m_soundPlayer;

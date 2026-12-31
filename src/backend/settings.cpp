@@ -119,7 +119,7 @@ unsigned gMeterUpdateTime=50;
 
 bool gLevelMetersEnabled=true;
 unsigned gMeterRMSWindowTime=200;
-unsigned gMaxPeakFallDelayTime=500;
+unsigned gMaxPeakFallDelayTime=1500;
 double gMaxPeakFallRate=0.02;
 
 bool gStereoPhaseMetersEnabled=true;

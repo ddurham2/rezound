@@ -174,7 +174,7 @@ extern unsigned gMeterUpdateTime;	// the number of milliseconds before update th
 extern bool gLevelMetersEnabled;	// flag whether the level meters are enabled
 extern unsigned gMeterRMSWindowTime;	// the number of milliseconds of audio that the RMS should do a moving average on (normally 10-1000 milliseconds)
 extern unsigned gMaxPeakFallDelayTime;	// the number of milliseconds before the max peak indicators should hold before falling
-extern double gMaxPeakFallRate;		// the fraction of the maximum sample value that should be subtracted from the max peak level durring falling (normally 2% or 0.02)
+extern double gMaxPeakFallRate;		// (no longer used: the level meters' held peaks fall a fixed number of dB per second)
 
 extern bool gStereoPhaseMetersEnabled;	// flag whether the stereo phase meters are enabled
 extern unsigned gStereoPhaseMeterPointCount;	// the number of stereo phase point to plot from the audio output each update

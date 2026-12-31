@@ -8,6 +8,15 @@
 #include <QMouseEvent>
 #include <QTimerEvent>
 #include <QLinearGradient>
+#include <QFrame>
+#include <QLabel>
+#include <QToolButton>
+#include <QHBoxLayout>
+#include <QTimer>
+
+#include "Knob.h"
+#include "UiSignals.h"
+#include "../backend/settings.h"
 
 #include "../backend/unit_conv.h"
 #include "../backend/ASoundPlayer.h"
@@ -16,7 +25,11 @@
 
 static constexpr double PEAK_FALL_DB_PER_SECOND=20; // how fast a held peak falls once its hold time is up
 static constexpr double BED_PADDING=8;
+static constexpr int KNOB_GAP=6;
 static constexpr double MAX_CHANNEL_HEIGHT=50; // taller looks silly: the meters are centered in the extra room
+static constexpr double DEFAULT_PEAK_HOLD_SECONDS=1.5;
+static constexpr unsigned DEFAULT_RMS_WINDOW_MS=200;
+static constexpr double SCALE_MIN_DB=-96,SCALE_MAX_DB=24,SCALE_STEP_DB=6;
 static const QChar MINUS_SIGN(0x2212);
 
 // the meter's colors, from dark green through yellow to red, set in dB so the range can move past them
@@ -91,12 +104,206 @@ static const QColor SCALE_TEXT(179,188,198),NAME_TEXT(154,164,175),READOUT_TEXT(
 static const QColor MAJOR_TICK(170,180,191),MINOR_TICK(93,102,112);
 
 
-LevelMeters::LevelMeters(QWidget *parent) :
+LevelMeters::LevelMeters(QWidget *parent,bool showsRMS) :
 	QWidget(parent)
 {
 	setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
 	setMouseTracking(true); // for the level under the mouse
 	setAttribute(Qt::WA_OpaquePaintEvent,false);
+
+	const auto newKnob=[this](const QString &label,const QString &unit,double minimum,double maximum,double step,double defaultValue) {
+		Knob *k=new Knob(this);
+		k->setColorScheme(Knob::MeterColors);
+		k->setLabel(label);
+		k->setUnit(unit);
+		k->setRange(minimum,maximum);
+		k->setStep(step);
+		k->setDefaultValue(defaultValue);
+		k->setValue(defaultValue);
+		connect(k,&Knob::valueEdited,this,[this]{
+			if(m_knobTip)
+				m_knobTip->hide(); // they've found the knobs
+		});
+		return k;
+	};
+
+	m_peaksKnob=newKnob(tr("Peaks"),"s",0,5,0.1,DEFAULT_PEAK_HOLD_SECONDS);
+	m_peaksKnob->setToolTip(tr("How long a peak is held before it falls"));
+	connect(m_peaksKnob,&Knob::valueEdited,this,[](double v){
+		gMaxPeakFallDelayTime=(unsigned)std::lround(v*1000);
+		saveSettingsNow();
+		Q_EMIT UiSignals::get()->meterSettingsChanged();
+	});
+
+	if(showsRMS)
+	{
+		m_RMSKnob=newKnob(tr("RMS Time"),"ms",10,1000,0,DEFAULT_RMS_WINDOW_MS);
+		m_RMSKnob->setLogarithmic(true);
+		m_RMSKnob->setToolTip(tr("How much audio the RMS level averages over"));
+		connect(m_RMSKnob,&Knob::valueEdited,this,[this](double v){
+			gMeterRMSWindowTime=(unsigned)std::lround(v);
+			RMSWindowTimeChanged();
+			saveSettingsNow();
+			Q_EMIT UiSignals::get()->meterSettingsChanged();
+		});
+	}
+
+	// not remembered: it's for a moment's closer look
+	m_scaleKnob=newKnob(tr("Scale"),"dB",SCALE_MIN_DB,SCALE_MAX_DB,SCALE_STEP_DB,0);
+	m_scaleKnob->setOrigin(0.0);
+	m_scaleKnob->setShowPlusSign(true);
+	m_scaleKnob->setToolTip(tr("Moves the top of the scale, e.g. down to read a quiet noise floor"));
+	connect(m_scaleKnob,&Knob::valueChanged,this,[this](double v){
+		m_topDB=v;
+		update();
+	});
+
+	showSettingsOnKnobs();
+	connect(UiSignals::get(),&UiSignals::meterSettingsChanged,this,&LevelMeters::showSettingsOnKnobs);
+	connect(UiSignals::get(),&UiSignals::resetLayout,this,&LevelMeters::resetKnobs);
+}
+
+vector<Knob *> LevelMeters::knobs() const
+{
+	vector<Knob *> v;
+	for(Knob *k : {m_peaksKnob,m_RMSKnob,m_scaleKnob})
+		if(k)
+			v.push_back(k);
+	return v;
+}
+
+void LevelMeters::showSettingsOnKnobs()
+{
+	m_peaksKnob->setValue(gMaxPeakFallDelayTime/1000.0);
+	if(m_RMSKnob)
+		m_RMSKnob->setValue(gMeterRMSWindowTime);
+}
+
+void LevelMeters::resetKnobs()
+{
+	if(m_RMSKnob)
+	{ // (only one of the meters needs to do this, but doing it twice is harmless)
+		gMeterRMSWindowTime=DEFAULT_RMS_WINDOW_MS;
+		RMSWindowTimeChanged();
+	}
+	gMaxPeakFallDelayTime=(unsigned)std::lround(DEFAULT_PEAK_HOLD_SECONDS*1000);
+	saveSettingsNow();
+	showSettingsOnKnobs();
+	m_scaleKnob->setValue(0);
+}
+
+void LevelMeters::resizeEvent(QResizeEvent *e)
+{
+	QWidget::resizeEvent(e);
+	layoutKnobs();
+}
+
+void LevelMeters::layoutKnobs()
+{
+	const vector<Knob *> ks=knobs();
+	const QRectF inner=QRectF(rect()).adjusted(1.5+BED_PADDING,1.5+BED_PADDING,-1.5-BED_PADDING,-1.5-BED_PADDING);
+	const double available=inner.height();
+
+	// stacked, at the largest size that fits
+	for(int diameter : {44,40,36})
+	{
+		int total=0,widest=0;
+		for(Knob *k : ks)
+		{
+			k->setKnobDiameter(diameter);
+			total+=k->sizeHint().height();
+			widest=max(widest,k->sizeHint().width());
+		}
+		total+=KNOB_GAP*(ks.size()-1);
+		if(total<=available)
+		{
+			double y=inner.top()+(available-total)/2;
+			for(Knob *k : ks)
+			{
+				const QSize s=k->sizeHint();
+				k->setGeometry((int)std::round(inner.right()-widest+(widest-s.width())/2.0),(int)std::round(y),s.width(),s.height());
+				y+=s.height()+KNOB_GAP;
+			}
+			m_knobAreaWidth=widest;
+			return;
+		}
+	}
+
+	// otherwise side by side, centered vertically
+	int diameter=28;
+	for(int d : {40,36,32,28})
+	{
+		int tallest=0;
+		for(Knob *k : ks)
+		{
+			k->setKnobDiameter(d);
+			tallest=max(tallest,k->sizeHint().height());
+		}
+		if(tallest<=available)
+		{
+			diameter=d;
+			break;
+		}
+	}
+	int total=0,tallest=0;
+	for(Knob *k : ks)
+	{
+		k->setKnobDiameter(diameter);
+		total+=k->sizeHint().width();
+		tallest=max(tallest,k->sizeHint().height());
+	}
+	total+=KNOB_GAP*(ks.size()-1);
+	double x=inner.right()-total;
+	for(Knob *k : ks)
+	{
+		const QSize s=k->sizeHint();
+		k->setGeometry((int)std::round(x),(int)std::round(inner.top()+(available-s.height())/2),s.width(),s.height());
+		x+=s.width()+KNOB_GAP;
+	}
+	m_knobAreaWidth=total;
+}
+
+int LevelMeters::knobsMinimumHeight() const
+{
+	int tallest=0;
+	for(Knob *k : knobs())
+	{
+		const int d=k->knobDiameter();
+		const_cast<Knob *>(k)->setKnobDiameter(28);
+		tallest=max(tallest,k->sizeHint().height());
+		const_cast<Knob *>(k)->setKnobDiameter(d);
+	}
+	return tallest;
+}
+
+void LevelMeters::showKnobTipOnce()
+{
+	const string key="Meters" DOT "Level" DOT "knobTipShown";
+	if(gSettingsRegistry->get<bool>(key,false))
+		return;
+	gSettingsRegistry->edit().set<bool>(key,true);
+
+	m_knobTip=new QFrame(this);
+	m_knobTip->setObjectName("knobTip");
+	m_knobTip->setStyleSheet("QFrame#knobTip { background: #2b3a4a; border: 1px solid #47617c; border-radius: 7px; } QLabel { color: #e7f0f8; } QToolButton { color: #e7f0f8; border: none; }");
+	QHBoxLayout *l=new QHBoxLayout(m_knobTip);
+	l->setContentsMargins(10,6,4,6);
+	QLabel *text=new QLabel(tr("<b>Tip:</b> drag a knob up or down, or use the mouse wheel on it. Right-click resets it."),m_knobTip);
+	text->setWordWrap(true);
+	l->addWidget(text,1);
+	QToolButton *close=new QToolButton(m_knobTip);
+	close->setText(QString(QChar(0x00D7)));
+	close->setAccessibleName(tr("Dismiss the tip"));
+	connect(close,&QToolButton::clicked,m_knobTip,&QWidget::hide);
+	l->addWidget(close,0,Qt::AlignTop);
+
+	m_knobTip->setFixedWidth(260);
+	m_knobTip->adjustSize();
+	const QRect knobArea=m_peaksKnob->geometry();
+	m_knobTip->move(max(4,(int)(width()-m_knobAreaWidth-BED_PADDING-20-m_knobTip->width())),max(4,knobArea.top()));
+	m_knobTip->show();
+	m_knobTip->raise();
+	QTimer::singleShot(30000,m_knobTip,&QWidget::hide);
 }
 
 LevelMeters::~LevelMeters()
@@ -112,6 +319,7 @@ void LevelMeters::initialize(unsigned channelCount,bool justCleanup)
 
 	if(!justCleanup)
 	{
+		showSettingsOnKnobs(); // the settings have been read by now (the meters are made before they are)
 		m_channels.resize(channelCount);
 		m_sinceLastUpdate.start();
 		m_timerId=startTimer(gMeterUpdateTime);
@@ -197,7 +405,8 @@ LevelMeters::Geometry LevelMeters::geometry() const
 
 	g.names=QRectF(inner.left(),top+axisHeight+2,namesWidth,0);
 	g.meterLeft=g.names.right()+8;
-	g.readouts=QRectF(inner.right()-readoutWidth,0,readoutWidth,0);
+	const double knobArea= m_knobAreaWidth>0 ? m_knobAreaWidth+14 : 0; // with a divider
+	g.readouts=QRectF(inner.right()-knobArea-readoutWidth,0,readoutWidth,0);
 	g.meterRight=g.readouts.left()-10;
 	g.axis=QRectF(g.meterLeft,top,g.meterRight-g.meterLeft,axisHeight);
 	g.channels=QRectF(g.meterLeft,top+axisHeight+2,g.meterRight-g.meterLeft,bottom-(top+axisHeight+2));
@@ -224,7 +433,7 @@ QSize LevelMeters::minimumSizeHint() const
 {
 	const int n=max<int>(1,m_channels.size());
 	const int axis=QFontMetrics(smallFont(font())).height()+9;
-	return QSize(240,(int)(2*BED_PADDING)+4+axis+n*6+(n-1)*2);
+	return QSize(240+3*50,max((int)(2*BED_PADDING)+4+axis+n*6+(n-1)*2,(int)(2*BED_PADDING)+4+knobsMinimumHeight()));
 }
 
 
@@ -248,6 +457,13 @@ void LevelMeters::paintEvent(QPaintEvent * /*e*/)
 		p.drawRoundedRect(g.bed,8,8);
 	}
 
+	if(m_knobAreaWidth>0)
+	{
+		const double x=std::round(g.bed.right()-BED_PADDING-m_knobAreaWidth-7)+0.5;
+		p.setPen(QPen(BED_EDGE,1));
+		p.drawLine(QPointF(x,g.bed.top()+BED_PADDING),QPointF(x,g.bed.bottom()-BED_PADDING));
+	}
+
 	const QFont small=smallFont(font());
 	const QFontMetricsF fm(small);
 	p.setFont(small);
@@ -263,7 +479,7 @@ void LevelMeters::paintEvent(QPaintEvent * /*e*/)
 		return;
 	const double pixelsPerDB=width/SCALE_SPAN_DB;
 	const int tickStep= pixelsPerDB*3<6 ? 6 : 3;
-	const double labelWidth=fm.horizontalAdvance(MINUS_SIGN+QString("60"))+10;
+	const double labelWidth=fm.horizontalAdvance(MINUS_SIGN+QString("60"))+16;
 	int labelStep=30;
 	for(int s : {3,6,12,18,24,30})
 		if(s%tickStep==0 && s*pixelsPerDB>=labelWidth)
@@ -447,7 +663,7 @@ void LevelMeters::mouseReleaseEvent(QMouseEvent *e)
 // --- the sound player's and recorder's meters -----------------------------------
 
 PlaybackLevelMeters::PlaybackLevelMeters(QWidget *parent) :
-	LevelMeters(parent),
+	LevelMeters(parent,true),
 	m_soundPlayer(nullptr)
 {
 }
@@ -460,9 +676,21 @@ void PlaybackLevelMeters::setSoundPlayer(ASoundPlayer *soundPlayer)
 {
 	m_soundPlayer=soundPlayer;
 	if(m_soundPlayer)
+	{
 		initialize(m_soundPlayer->devices[0].channelCount,false);
+		QTimer::singleShot(1500,this,[this]{ // once the window is laid out
+			if(isVisible())
+				showKnobTipOnce();
+		});
+	}
 	else
 		initialize(0,true);
+}
+
+void PlaybackLevelMeters::RMSWindowTimeChanged()
+{
+	if(m_soundPlayer)
+		m_soundPlayer->setRMSWindowTime(gMeterRMSWindowTime);
 }
 
 void PlaybackLevelMeters::updateMeters()
@@ -476,7 +704,7 @@ void PlaybackLevelMeters::updateMeters()
 
 
 RecordLevelMeters::RecordLevelMeters(QWidget *parent) :
-	LevelMeters(parent),
+	LevelMeters(parent,false), // the recorder measures peaks only
 	m_soundRecorder(nullptr)
 {
 }

@@ -26,6 +26,7 @@
 class ASoundPlayer;
 
 #include <mutex>
+#include <atomic>
 #include <set>
 #include <vector>
 
@@ -111,6 +112,9 @@ public:
 	CSoundPlayerChannel *newSoundPlayerChannel(CSound *sound);
 
 
+	// sets how many milliseconds of audio the RMS levels average over; the audio thread applies it at its next buffer
+	void setRMSWindowTime(unsigned ms) { requestedRMSWindowTime=ms; }
+
 	// gets the max RMS level since the last call to this method for the same channel (hence two unrelated sub-systems could not currently use this method at the same time since they would interfere with each other's last-time-this-method-was-called)
 	sample_t getRMSLevel(unsigned channel) const;
 
@@ -161,6 +165,8 @@ private:
 
 
 	CDSPRMSLevelDetector RMSLevelDetectors[MAX_CHANNELS];
+	std::atomic<unsigned> requestedRMSWindowTime{0}; // set by setRMSWindowTime()
+	unsigned appliedRMSWindowTime=0; // what the detectors have (only the audio thread touches them once it runs)
 
 	mutable sample_t maxRMSLevels[MAX_CHANNELS];
 	mutable bool resetMaxRMSLevels[MAX_CHANNELS]; // a bool that is flagged if the next buffer processed should start with a new max or max with the current one (since it hasn't been obtained from the get method yet)

@@ -19,6 +19,9 @@ Q_SIGNALS:
 	// View -> Reset Layout was chosen: put controls back to their defaults (emitted after the docks are reset)
 	void resetLayout();
 
+	// a level meter knob changed a setting that all the level meters show (e.g. gMaxPeakFallDelayTime)
+	void meterSettingsChanged();
+
 private:
 	UiSignals() {}
 };
