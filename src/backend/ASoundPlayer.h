@@ -32,11 +32,7 @@ class ASoundPlayer;
 
 #ifdef HAVE_FFTW
 #include <memory>
-#include <map>
-#include <fftw3.h>
-
-using fftw_real = double;
-
+class CSpectrumAnalyzer;
 #endif
 
 
@@ -129,23 +125,11 @@ public:
 	//    The number of sample FRAMES is returned
 	size_t getSamplingForStereoPhaseMeters(sample_t *buffer,size_t bufferSizeInSamples) const;
 
-	// Returns the frequency analysis of the most recent buffer played (if ReZound was configured and found fftw installed)
-	// It returns a result that is not useful for careful analysis because for 
-	// the CPU's sake it only does analysis on part of the buffer and doesn't 
-	// make any effort to track results from buffers that were processed between 
-	// calls to this function.  
-	// The result is a vector of float with values 0 to 1 
-	// The frequency band of each element is:
-	//     f(i)=20*2^(i/2)
-	// which gives each octave at i=0,2,4,6,8... and an band within the octave at 1,3,5,7...
-	// So the elements would measure 20Hz, ~30Hz, 40Hz, ~60Hz, 80Hz, ~120Hz, 160Hz, ~240Hz, 320Hz, ~480Hz, 640Hz, ...
-	// The number of elements will be according to the sample rate of the output device since the 
-	// higher the sample rate the higher the frequency that can be represented in the data.  The elements
-	// will represent as many bands as will fit from 20Hz up to half the sample rate, not going over.
-	// the labels on the bands corrispond to its being the center frequency in the band (except perhaps the first and last band)
-	const vector<float> getFrequencyAnalysis() const;
-	size_t getFrequency(size_t index) const; // returns the frequency of the value at the index within the vector return from getFrequencyAnalysis
-	size_t getFrequencyAnalysisOctaveStride() const; // return the number of bands per octave returned by getFrequencyAnalysis
+	// The spectrum of the most recent audio played (all channels averaged), for the frequency analyzer: the amplitude
+	// of each frequency bin from 0 Hz to half the sample rate, where a full scale sine reads 1.0 (see
+	// CSpectrumAnalyzer).  binHz is the width of a bin, and bin k is k*binHz.  Returns false if ReZound was built
+	// without fftw or the player isn't initialized.  Call it from one thread only (the GUI's).
+	bool getFrequencySpectrum(vector<float> &amplitudes,double &binHz) const;
 
 protected:
 
@@ -175,19 +159,11 @@ private:
 	mutable bool resetPeakLevels[MAX_CHANNELS]; // a bool that is flagged if the next buffer processed should start with a new max or max with the current one (since it hasn't been obtained from the get method yet)
 
 #ifdef HAVE_FFTW
-	#define ASP_ANALYSIS_BUFFER_SIZE 8192
-	mutable std::mutex frequencyAnalysisBufferMutex;
-	mutable bool frequencyAnalysisBufferPrepared;
-	mutable fftw_real frequencyAnalysisBuffer[ASP_ANALYSIS_BUFFER_SIZE];
-	size_t frequencyAnalysisBufferLength; // the amount of data that mixSoundPlayerChannels copied into the buffer
-	mutable map<size_t,std::unique_ptr<std::vector<fftw_real>>> hammingWindows; // create and save Hamming windows for any length needed
-	fftw_plan analyzerPlan;
-	fftw_real data[ASP_ANALYSIS_BUFFER_SIZE];
-	mutable vector<size_t> bandLowerIndexes; // mutable because calculateAnalyzerBandIndexRanges is called from getFrequencyAnalysis
-	mutable vector<size_t> bandUpperIndexes;
-
-	void calculateAnalyzerBandIndexRanges() const; // const because it is called from getFrequencyAnalysis
-	static std::unique_ptr<std::vector<fftw_real>> createHammingWindow(size_t windowSize);
+	// the most recent audio played, for getFrequencySpectrum(): a ring buffer the audio thread writes into
+	mutable std::mutex analysisHistoryMutex;
+	vector<double> analysisHistory;
+	size_t analysisHistoryPos=0; // where the next sample goes (so also the oldest)
+	mutable std::unique_ptr<CSpectrumAnalyzer> spectrumAnalyzer;
 #endif
 
 	mutable TMemoryPipe<sample_t> samplingForStereoPhaseMeters;

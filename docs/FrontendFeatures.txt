@@ -78,6 +78,12 @@
 		- Drag a knob up or down (SHIFT for fine steps), use the mouse WHEEL or the arrow keys on it; RIGHT-click (or double-click) puts it back
 		- Peaks and RMS Time are remembered; View -> Toolbars And Windows -> Reset Layout puts all three back
 
+- Frequency Analyzer:
+	- Frequency runs left to right on a logarithmic scale (20 Hz to 20 kHz) and level is up the side in dBFS; a steady tone reads its own level, while noise, spread over many frequencies, reads lower at each one
+	- The thin line above the spectrum is each frequency's held peak
+	- Moving the mouse over it shows the frequency and the level there
+	- The knobs on the right: Scale moves the top of the scale (down to see quiet frequencies), and Peaks sets how long a peak is held before it falls (remembered); they work like the level meters' knobs, and Reset Layout puts both back
+
 - Cue List Dialog:
 	- Double clicking a cue brings up the edit cue dialog
 

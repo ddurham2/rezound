@@ -12,6 +12,7 @@
 #include "../DSP/Compressor.h"
 #include "../DSP/TPitchChanger.h"
 #include "../DSP/NoiseReduction.h"
+#include "../DSP/SpectrumAnalyzer.h"
 
 #include <random>
 
@@ -181,6 +182,50 @@ TEST(DSPPitchChanger, reads_from_src_offset)
 #endif
 
 #ifdef HAVE_FFTW
+// --- spectrum analyzer ---------------------------------------------------
+
+// A sine reads its amplitude in its bin, wherever it falls between two bins (within the window's scalloping loss), and
+// frequencies away from it are far down.  (This once used the inverse transform, which read a steady tone's level as
+// going up and down with its phase.)
+TEST(DSPSpectrumAnalyzer, a_sine_reads_its_amplitude)
+{
+	const unsigned sampleRate=44100;
+	EXPECT_EQ(CSpectrumAnalyzer::windowSizeFor(44100),8192u);
+	EXPECT_EQ(CSpectrumAnalyzer::windowSizeFor(48000),8192u);
+	EXPECT_EQ(CSpectrumAnalyzer::windowSizeFor(96000),16384u);
+
+	CSpectrumAnalyzer a(CSpectrumAnalyzer::windowSizeFor(sampleRate));
+	const size_t N=a.windowSize();
+	const double binHz=(double)sampleRate/N;
+	for(double frequency : {1000.0,1000.0+binHz/2,5000.0+binHz/4})
+	{
+		for(double phase : {0.0,0.7,1.9})
+		{
+			for(size_t t=0;t<N;t++)
+				a.input()[t]=0.5*sin(2*std::numbers::pi*frequency*t/sampleRate+phase);
+			const std::vector<float> &v=a.analyze();
+			ASSERT_EQ(v.size(),N/2+1);
+
+			size_t loudest=0;
+			for(size_t k=1;k<v.size();k++)
+				if(v[k]>v[loudest])
+					loudest=k;
+			EXPECT_NEAR(loudest*binHz,frequency,binHz) << frequency << " Hz";
+			const double dB=20*log10(v[loudest]);
+			EXPECT_GT(dB,-6.02-1.0) << frequency << " Hz, phase " << phase;
+			EXPECT_LT(dB,-6.02+0.01) << frequency << " Hz, phase " << phase;
+
+			// an octave away it is lost in the window's side lobes, over 90 dB down
+			EXPECT_LT(20*log10(v[(size_t)(frequency*2/binHz)]+1e-12),dB-90) << frequency << " Hz";
+		}
+	}
+
+	// DC reads its level in bin 0
+	for(size_t t=0;t<N;t++)
+		a.input()[t]=0.25;
+	EXPECT_NEAR(a.analyze()[0],0.25,1e-6);
+}
+
 // --- noise reduction -----------------------------------------------------
 
 static std::vector<float> makeNoise(size_t n,unsigned seed,float level)

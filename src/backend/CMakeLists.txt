@@ -99,6 +99,7 @@ add_library(backend STATIC
 	DSP/NoiseReduction.h
 	DSP/Quantizer.h
 	DSP/SinglePoleFilters.h
+	DSP/SpectrumAnalyzer.h
 	DSP/TPitchChanger.h
 	DSP/TSoundStretcher.h
 	DSP/TTempoChanger.h

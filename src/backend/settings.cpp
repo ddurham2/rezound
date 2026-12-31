@@ -127,7 +127,7 @@ unsigned gStereoPhaseMeterPointCount=100;
 bool gStereoPhaseMeterUnrotate=true;
 
 bool gFrequencyAnalyzerEnabled=true;
-unsigned gAnalyzerPeakFallDelayTime=400;
+unsigned gAnalyzerPeakFallDelayTime=1500;
 double gAnalyzerPeakFallRate=0.025;
 
 

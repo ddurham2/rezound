@@ -33,11 +33,12 @@
 
 #include "unit_conv.h"
 
+#ifdef HAVE_FFTW
+#include "DSP/SpectrumAnalyzer.h"
+#endif
+
 ASoundPlayer::ASoundPlayer()
 {
-#ifdef HAVE_FFTW
-	analyzerPlan=nullptr;
-#endif
 }
 
 ASoundPlayer::~ASoundPlayer()
@@ -61,15 +62,12 @@ void ASoundPlayer::initialize()
 
 
 #ifdef HAVE_FFTW
-	frequencyAnalysisBufferPrepared=false;
-	for(double &t : frequencyAnalysisBuffer)
-		t=0.0;
-
-	analyzerPlan = fftw_plan_r2r_1d(ASP_ANALYSIS_BUFFER_SIZE, frequencyAnalysisBuffer, data, FFTW_HC2R, FFTW_ESTIMATE);
-
-	// this causes calculateAnalyzerBandIndexRanges() to be called later when getting the analysis
-	bandLowerIndexes.clear();
-	bandUpperIndexes.clear();
+	{
+		spectrumAnalyzer=std::make_unique<CSpectrumAnalyzer>(CSpectrumAnalyzer::windowSizeFor(devices[0].sampleRate));
+		std::unique_lock<std::mutex> l(analysisHistoryMutex);
+		analysisHistory.assign(spectrumAnalyzer->windowSize(),0.0);
+		analysisHistoryPos=0;
+	}
 #endif
 }
 
@@ -78,11 +76,7 @@ void ASoundPlayer::deinitialize()
 	stopAll();
 
 #ifdef HAVE_FFTW
-	if(analyzerPlan!=nullptr)
-	{
-		fftw_destroy_plan(analyzerPlan);
-		analyzerPlan=nullptr;
-	}
+	spectrumAnalyzer.reset();
 #endif
 }
 
@@ -178,31 +172,25 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 #ifdef HAVE_FFTW
 	if(gFrequencyAnalyzerEnabled)
 	{
-		std::unique_lock<std::mutex> l(frequencyAnalysisBufferMutex);
-
-		// put data into the frequency analysis buffer
-		const size_t copyAmount=min((size_t)ASP_ANALYSIS_BUFFER_SIZE,(size_t)bufferSize); // only copy part of the output buffer (whichever is smaller)
-		
-		// mix all the output channels onto the buffer (copying the first channel and adding the others
-		size_t q=0;
-		for(size_t t=0;t<copyAmount;t++)
+		std::unique_lock<std::mutex> l(analysisHistoryMutex);
+		const size_t n=analysisHistory.size();
+		if(n>0 && nChannels>0)
 		{
-			frequencyAnalysisBuffer[t]=buffer[q];
-			q+=nChannels;
-		}
-		for(size_t i=1;i<nChannels;i++) 
-		{
-			q=i;
-			for(size_t t=0;t<copyAmount;t++)
+			// the channels' average (so a sound in every channel reads its own level), as a fraction of full scale
+			const double k=1.0/((double)MAX_SAMPLE*nChannels);
+			const size_t first= bufferSize>n ? bufferSize-n : 0; // (only the last n frames matter)
+			const sample_t *frame=buffer+first*nChannels;
+			for(size_t t=first;t<bufferSize;t++)
 			{
-				frequencyAnalysisBuffer[t]+=buffer[q];
-				q+=nChannels;
+				double sum=0;
+				for(unsigned i=0;i<nChannels;i++)
+					sum+=frame[i];
+				frame+=nChannels;
+				analysisHistory[analysisHistoryPos]=sum*k;
+				if(++analysisHistoryPos==n)
+					analysisHistoryPos=0;
 			}
 		}
-
-		// I would normalize and apply the Hamming window here, but I'll defer that until the call to getFrequencyAnalysis()
-		frequencyAnalysisBufferPrepared=false;
-		frequencyAnalysisBufferLength=copyAmount;
 	}
 #endif
 	
@@ -242,237 +230,29 @@ size_t ASoundPlayer::getSamplingForStereoPhaseMeters(sample_t *buffer,size_t buf
 	return samplingForStereoPhaseMeters.read(buffer,min(bufferSizeInSamples,(size_t)(gStereoPhaseMeterPointCount*devices[0].channelCount)), false)/devices[0].channelCount; // ??? only device zero
 }
 
+bool ASoundPlayer::getFrequencySpectrum(vector<float> &amplitudes,double &binHz) const
+{
 #ifdef HAVE_FFTW
+	if(!isInitialized() || !spectrumAnalyzer)
+		return false;
 
-// NOTE: when I say 'band', a band is expressed in terms of an 
-// octave (where octave is a real number) and each band is a 
-// multiple of deltaOctave (i.e when deltaOctave is 0.5, then 
-// the bands are defined as octaves: 0, 0.5, 1.0, 1.5, 2.0, 2.5, etc)
-
-// ??? these need to be settings in the registry and have enforced limits
-static const float baseOctave=40;	// bottom frequency of analyzer  (actually the first band contains from 0Hz to upperFreqAtOctave(0) )
-static const size_t octaveStride=6;	// 6 bands per octave
-static const float deltaOctave=1.0f/octaveStride;
-
-// returns the frequency (in Hz) given the octave
-static float freqAtOctave(float octave)
-{
-	return baseOctave*powf(2.0f,octave);
-}
-
-// return middle of the previous band's frequency and our band's frequency
-static float lowerFreqAtOctave(float octave)
-{
-	return (freqAtOctave(octave-deltaOctave)+freqAtOctave(octave))/2.0f;
-}
-
-// return middle of the our band's frequency and the next band's frequency
-static float upperFreqAtOctave(float octave)
-{
-	return (freqAtOctave(octave)+freqAtOctave(octave+deltaOctave))/2.0f;
-}
-
-// returns the index (into an frequency domain array) given a frequency (but doesn't always return an integer, it returns what index we would wish to be there (perhaps between two elements))
-static float indexAtFreq(float freq,unsigned sampleRate)
-{
-	return (2.0f*(ASP_ANALYSIS_BUFFER_SIZE/2)*freq)/(float)sampleRate;
-}
-
-// returns the (integer) lower index of the given band (expressed as an octave) into a frequency domain array
-static size_t lowerIndexAtOctave(float octave,unsigned sampleRate)
-{
-	return (size_t)floor(indexAtFreq(lowerFreqAtOctave(octave),sampleRate));
-}
-
-// returns the (integer) upper index of the given band (expressed as an octave) into a frequency domain array
-static size_t upperIndexAtOctave(float octave,unsigned sampleRate)
-{
-	return (size_t)(floor(indexAtFreq(upperFreqAtOctave(octave),sampleRate)));
-}
-
-void ASoundPlayer::calculateAnalyzerBandIndexRanges() const
-{
-	bandLowerIndexes.clear();
-	bandUpperIndexes.clear();
-
-	float octave=0;
-	while(freqAtOctave(octave)<(devices[0].sampleRate/2))
-	{
-		bandLowerIndexes.push_back(lowerIndexAtOctave(octave,devices[0].sampleRate));
-		bandUpperIndexes.push_back(upperIndexAtOctave(octave,devices[0].sampleRate));
-
-		octave+=deltaOctave;
-	}
-	if(bandLowerIndexes.size()>0)
-	{
-		// make sure the first band includes the first element (but not actually 0Hz because that's just the DC offset)
-		bandLowerIndexes[0]=1;
-
-		// make sure all the indexes are in range
-		for(size_t t=0;t<bandUpperIndexes.size();t++)
-		{
-			bandLowerIndexes[t]=max((int)1,min((int)ASP_ANALYSIS_BUFFER_SIZE/2,(int)bandLowerIndexes[t]));
-			bandUpperIndexes[t]=max((int)1,min((int)ASP_ANALYSIS_BUFFER_SIZE/2,(int)bandUpperIndexes[t]));
-		}
-	}
-	else
-	{
-		// shouldn't happen, but if it does, do this to avoid calling this method over and over by adding soemthing to the vectors
-		bandLowerIndexes.push_back(0);
-		bandUpperIndexes.push_back(0);
+	{ // the ring buffer in order, oldest first
+		std::unique_lock<std::mutex> l(analysisHistoryMutex);
+		const size_t n=analysisHistory.size();
+		if(n!=spectrumAnalyzer->windowSize())
+			return false;
+		double *in=spectrumAnalyzer->input();
+		std::copy(analysisHistory.begin()+analysisHistoryPos,analysisHistory.end(),in);
+		std::copy(analysisHistory.begin(),analysisHistory.begin()+analysisHistoryPos,in+(n-analysisHistoryPos));
 	}
 
-	/*
-	for(size_t t=0;t<bandLowerIndexes.size();t++)
-		printf("%d .. %d\n",bandLowerIndexes[t],bandUpperIndexes[t]);
-	*/
-}
-
-std::unique_ptr<std::vector<fftw_real>> ASoundPlayer::createHammingWindow(size_t windowSize)
-{
-	auto&& h = std::make_unique<std::vector<fftw_real>>(windowSize);
-	
-	for(size_t t=0;t<windowSize;t++)
-		(*h)[t]=0.54-0.46*cos(2.0*std::numbers::pi*t/windowSize);
-
-	return std::move(h);
-}
-
-#endif
-
-
-#include <stdlib.h>
-const vector<float> ASoundPlayer::getFrequencyAnalysis() const
-{ 
-	vector<float> v;
-
-	if(!isInitialized())
-		return v;
-
-#ifdef HAVE_FFTW
-	std::unique_lock<std::mutex> l(frequencyAnalysisBufferMutex);
-
-	if(!frequencyAnalysisBufferPrepared)
-	{
-		// now divide by MAX_SAMPLE to normalize the values
-		// and multiply by the Hamming window
-		const fftw_real k=1.0/MAX_SAMPLE;
-
-		if(hammingWindows.find(frequencyAnalysisBufferLength)==hammingWindows.end())
-			hammingWindows[frequencyAnalysisBufferLength]=createHammingWindow(frequencyAnalysisBufferLength);
-		const fftw_real *hammingWindow=hammingWindows[frequencyAnalysisBufferLength]->data();
-
-		for(size_t t=0;t<frequencyAnalysisBufferLength;t++)
-			frequencyAnalysisBuffer[t]*=k*hammingWindow[t];
-
-			
-		// in case bufferSize was less than ASP_ANALYSIS_BUFFER_SIZE pad the data with zeros
-		for(size_t t=frequencyAnalysisBufferLength;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
-			frequencyAnalysisBuffer[t]=0.0;
-
-		frequencyAnalysisBufferPrepared=true;
-	}
-
-/*
-for(size_t t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
-	((fftw_real *)frequencyAnalysisBuffer)[t]=((float)(rand()*2.0)/RAND_MAX)-1.0;
-*/
-
-	if(bandLowerIndexes.size()<=0) // calculate the index ranges for each band in the returned analysis since we haven't done it yet (I would do it on initialization, but I might not know the sampling rate at that point)
-		calculateAnalyzerBandIndexRanges();
-	
-
-/*
-for(int t=0;t<ASP_ANALYSIS_BUFFER_SIZE;t++)
-{
-	frequencyAnalysisBuffer[t]=sin(5.0*(t*std::numbers::pi*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
-	frequencyAnalysisBuffer[t]+=0.5*sin(15.0*(t*std::numbers::pi*2.0/(ASP_ANALYSIS_BUFFER_SIZE)));
-}
-*/
-
-	fftw_execute(analyzerPlan);
-	
-	for(size_t t=0;t<bandLowerIndexes.size();t++)
-	{
-		const size_t lower=bandLowerIndexes[t];
-		const size_t upper=bandUpperIndexes[t];
-
-		float sum=0;
-		for(size_t i=lower;i<upper;i++)
-		{
-			const fftw_real re=data[i];
-			const fftw_real im= (i==ASP_ANALYSIS_BUFFER_SIZE/2) ? 0 : data[ASP_ANALYSIS_BUFFER_SIZE-i];
-
-			const fftw_real power=sqrt(re*re+im*im)/(ASP_ANALYSIS_BUFFER_SIZE/2); 
-
-			//sum+=power*power;
-			
-			// find max magnitude of a frequency within band i
-			if(sum<power)
-				sum=power;
-		}
-		//sum/=(upper-lower);
-		//sum=sqrt(sum);
-		//v.push_back(sum);
-		
-		v.push_back(sum);
-	}
-
-#endif
-
-
-#if 1 
-	// this enables the returned values to be averaged with the previous NUM_AVG-1 analysies
-	#define NUM_AVG 2
-	static vector<float> prevVs[NUM_AVG];
-	static size_t currentPrevV=0;
-
-	// overwrite the oldest prev vector
-	prevVs[currentPrevV]=v;
-	
-	currentPrevV++;
-	currentPrevV%=NUM_AVG;
-
-	vector<float> temp;
-
-	if(prevVs[NUM_AVG-1].size()>0)
-	{
-		// create initial values in temp
-		temp=prevVs[0];
-
-		// add all over prev vectors to temp
-		for(size_t i=1;i<NUM_AVG;i++)
-		{
-			for(size_t t=0;t<v.size();t++)
-				temp[t]+=prevVs[i][t];
-		}
-
-		// divide by number of sums for an average
-		for(size_t t=0;t<v.size();t++)
-			temp[t]/=NUM_AVG;
-	}
-
-	return temp;
+	amplitudes=spectrumAnalyzer->analyze();
+	binHz=(double)devices[0].sampleRate/spectrumAnalyzer->windowSize();
+	return true;
 #else
-	return v;
-#endif
-}
-
-size_t ASoundPlayer::getFrequency(size_t index) const
-{
-#ifdef HAVE_FFTW
-	return (size_t)freqAtOctave((float)index/(float)octaveStride);
-#else
-	return 0;
-#endif
-}
-
-size_t ASoundPlayer::getFrequencyAnalysisOctaveStride() const
-{
-#ifdef HAVE_FFTW
-	return octaveStride;
-#else
-	return 1;
+	(void)amplitudes;
+	(void)binHz;
+	return false;
 #endif
 }
 

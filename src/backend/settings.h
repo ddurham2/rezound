@@ -182,7 +182,7 @@ extern bool gStereoPhaseMeterUnrotate; // flag whether to unrotate the sereo pha
 
 extern bool gFrequencyAnalyzerEnabled;	// flag whether the frequency analyzer is enabled
 extern unsigned gAnalyzerPeakFallDelayTime;	// the number of milliseconds before the analyzer peaks should hold before falling
-extern double gAnalyzerPeakFallRate;	// the the fraction of 1 that should be subtracted from tne analyzer peaks durring falling 
+extern double gAnalyzerPeakFallRate;	// no longer used: the analyzer's held peaks fall a fixed number of dB per second
 
 
 

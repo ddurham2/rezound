@@ -78,11 +78,12 @@ MainWindow::MainWindow(QWidget * parent) :
 
 	// when the window gets wider or narrower, Qt changes only the docks in a row whose size policy expands
 	// (or all of them, if none does); the others keep the size they were last given.  The Level
-	// meters make use of more room, the others don't.  Preferred would still count as expanding when
-	// something in the dock expands, so the others are Maximum, which also lets them shrink if they must
+	// meters and the frequency analyzer make use of more room, the others don't.  Preferred would still
+	// count as expanding when something in the dock expands, so the others are Maximum, which also lets
+	// them shrink if they must
 	for(auto [dock,area] : m_defaultDockAreas)
 	{
-		const bool expands=(dock==levelMetersDockWidget);
+		const bool expands=(dock==levelMetersDockWidget || dock==frequencyAnalyzerDockWidget);
 		QSizePolicy p=dock->sizePolicy();
 		if(area==Qt::TopDockWidgetArea || area==Qt::BottomDockWidgetArea)
 			p.setHorizontalPolicy(expands ? QSizePolicy::Expanding : QSizePolicy::Maximum);
@@ -295,7 +296,7 @@ void MainWindow::resetLayout()
 
 QSize MainWindow::preferredDockSize(const QDockWidget *dock)
 {
-	return dock->sizeHint().expandedTo(dock->minimumSizeHint()); // some (e.g. the frequency analyzer) prefer less than they need
+	return dock->sizeHint().expandedTo(dock->minimumSizeHint()); // some prefer less than they need
 }
 
 bool MainWindow::eventFilter(QObject *watched,QEvent *event)
