@@ -19,6 +19,7 @@
  */
 
 #include "settings.h"
+#include "../backend/settings.h"
 
 #include <config/CDataTree.h>
 
@@ -73,6 +74,13 @@ void writeFrontendSettings()
 	w.set<double>("Qt" DOT "initialLengthToShow",gInitialLengthToShow);
 
 	w.set<vector<bool> >("Qt" DOT "showTimeUnits",gShowTimeUnits);
+}
+
+
+void saveSettingsNow()
+{
+	writeFrontendSettings();
+	writeBackendSettings();
 }
 
 

@@ -1705,6 +1705,8 @@ void SoundWindow::on_infoFrame_customContextMenuRequested(const QPoint &pos)
 		gShowTimeUnits[tuFrames]=!gShowTimeUnits[tuFrames];
 	else if(action==bytesAction)
 		gShowTimeUnits[tuBytes]=!gShowTimeUnits[tuBytes];
+	if(action)
+		saveSettingsNow();
 
 	delete menu;
 

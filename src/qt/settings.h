@@ -87,6 +87,10 @@ extern vector<bool> gShowTimeUnits;
 void readFrontendSettings();
 void writeFrontendSettings();
 
+// saves the frontend's and the backend's settings now, rather than only when ReZound exits (call when the user changes
+// one, so that it isn't lost if ReZound doesn't exit normally)
+void saveSettingsNow();
+
 #include <QIcon>
 const QIcon loadIcon(const string baseFilename);
 

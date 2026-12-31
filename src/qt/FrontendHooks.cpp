@@ -208,7 +208,7 @@ bool FrontendHooks::promptForOpenSoundFilename(string &filename,bool &readOnly,b
 	if(openDialog->exec())
 	{
 		// save directory to open the opendialog to next time
-		gPromptDialogDirectory=openDialog->directory().absolutePath().toStdString();
+		gPromptDialogDirectory=openDialog->directory().absolutePath().toStdString(); saveSettingsNow();
 
 		filename=openDialog->selectedFiles()[0].toStdString();
 		readOnly=openDialog->testOption(QFileDialog::ReadOnly);
@@ -244,7 +244,7 @@ bool FrontendHooks::promptForOpenSoundFilenames(vector<string> &filenames,bool &
 	if(openDialog->exec())
 	{
 		// save directory to open the opendialog to next time
-		gPromptDialogDirectory=openDialog->directory().absolutePath().toStdString();
+		gPromptDialogDirectory=openDialog->directory().absolutePath().toStdString(); saveSettingsNow();
 
 		QStringList files=openDialog->selectedFiles();
 		for(int t=0;t<files.size();t++)
@@ -271,7 +271,7 @@ bool FrontendHooks::promptForSaveSoundFilename(string &filename,bool &saveAsRaw)
 
 	if(saveDialog->exec())
 	{
-		gPromptDialogDirectory=saveDialog->directory().absolutePath().toStdString();
+		gPromptDialogDirectory=saveDialog->directory().absolutePath().toStdString(); saveSettingsNow();
 
 		filename=saveDialog->selectedFiles()[0].toStdString();
 		saveAsRaw=false;

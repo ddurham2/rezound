@@ -53,16 +53,19 @@ void MiscControlsWindow::setWhichClipboard(size_t whichClipboard)
 {
 	clipboardComboBox->setCurrentIndex(whichClipboard);
 	gWhichClipboard=clipboardComboBox->currentIndex();
+	saveSettingsNow();
 }
 
 void MiscControlsWindow::on_followPlayPositionCheckBox_toggled()
 {
 	gFollowPlayPosition=followPlayPositionCheckBox->isChecked();
+	saveSettingsNow();
 }
 
 void MiscControlsWindow::on_clippingWarningCheckBox_toggled()
 {
 	gRenderClippingWarning=clippingWarningCheckBox->isChecked();
+	saveSettingsNow();
 	if(gSoundFileManager && gSoundFileManager->getActiveWindow())
 		gSoundFileManager->getActiveWindow()->updateFromEdit();
 }
@@ -70,6 +73,7 @@ void MiscControlsWindow::on_clippingWarningCheckBox_toggled()
 void MiscControlsWindow::on_drawVerticalCuePositionsCheckBox_toggled()
 {
 	gDrawVerticalCuePositions=drawVerticalCuePositionsCheckBox->isChecked();
+	saveSettingsNow();
 	if(gSoundFileManager && gSoundFileManager->getActiveWindow())
 		gSoundFileManager->getActiveWindow()->updateFromEdit();
 }
@@ -82,7 +86,7 @@ void MiscControlsWindow::on_recordMacroButton_clicked()
 void MiscControlsWindow::on_crossfadeEdgesComboBox_activated(int index)
 {
 	gCrossfadeEdges=(CrossfadeEdgesTypes)index;
-	
+	saveSettingsNow();
 }
 
 void MiscControlsWindow::on_crossfadeEdgesSettingsButton_clicked()
@@ -93,5 +97,6 @@ void MiscControlsWindow::on_crossfadeEdgesSettingsButton_clicked()
 void MiscControlsWindow::on_clipboardComboBox_activated(int index)
 {
 	gWhichClipboard=index;
+	saveSettingsNow();
 }
 
