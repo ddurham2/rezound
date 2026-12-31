@@ -21,7 +21,11 @@ public:
 
 	bool doMacro(ASoundFileManager *soundFileManager);
 
+	// true while a macro is being played back (e.g. so the frontend can skip delays meant for the user's own actions)
+	static bool isPlaying() { return playingCount>0; }
+
 private:
+	static inline unsigned playingCount=0; // a macro can run another macro
 	const CDataTree *macroStore;
 	const string macroName;
 	CRanMacroActionFactory ranMacroActionFactory;

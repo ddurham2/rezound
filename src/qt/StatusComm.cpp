@@ -26,6 +26,7 @@
 #include <stdexcept>
 
 #include "ProgressDialog.h"
+#include "../backend/CMacroPlayer.h"
 #include "MainWindow.h"
 
 #include <QApplication>
@@ -138,6 +139,9 @@ void StatusComm::beep()
 	QApplication::beep();
 }
 
+// how long a progress dialog stays up at least, even if the action is done sooner
+#define MINIMUM_PROGRESS_DIALOG_MS 300
+
 int StatusComm::beginProgressBar(const string &title,bool showCancelButton)
 {
 	//printf("begin progress bar: %s\n",title.c_str());
@@ -194,6 +198,8 @@ void StatusComm::endProgressBar(int handle)
 	{
 		try
 		{
+			if(!CMacroPlayer::isPlaying()) // a macro's actions are run one after another, so don't hold each one's dialog up
+				progressDialogs[handle]->finish(MINIMUM_PROGRESS_DIALOG_MS);
 			progressDialogs[handle]->hide();
 			delete progressDialogs[handle];
 			progressDialogs[handle]=nullptr;

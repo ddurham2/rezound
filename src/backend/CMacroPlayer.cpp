@@ -40,6 +40,12 @@ bool CMacroPlayer::doMacro(ASoundFileManager *soundFileManager)
 	// ??? it would be nice if it were possible only to undo the whole macro and only use one undo space rather than each action doing its own .. perhaps the prepareForUndoo flag could finally come in handy
 	printf("%s -- running macro: %s\n",__func__,macroName.c_str());
 
+	struct PlayingGuard
+	{
+		PlayingGuard() { playingCount++; }
+		~PlayingGuard() { playingCount--; }
+	} playingGuard;
+
 	map<CLoadedSound *,unsigned> actionCountsPerSound;
 	try
 	{
