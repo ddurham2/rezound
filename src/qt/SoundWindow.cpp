@@ -1774,8 +1774,9 @@ void SoundWindow::setHorzZoom(double v,HorzRecenterTypes horzRecenterType,bool f
 			tHorzOffset=(sample_pos_t)(sample_fpos_round(horzOffset/horzZoomFactor*old_horzZoomFactor));
 			break;
 		};
-		// make sure it's in range and round
-		horzOffset=(sample_pos_t)sample_fpos_round(max((sample_fpos_t)0.0,min((sample_fpos_t)getHorzSize(),tHorzOffset)));
+		// make sure it's in range (no further right than showing the last screenful) and round
+		const sample_fpos_t maxHorzOffset=max((sample_fpos_t)0.0,(sample_fpos_t)getHorzSize()-wvsa->viewport()->width());
+		horzOffset=(sample_pos_t)sample_fpos_round(max((sample_fpos_t)0.0,min(maxHorzOffset,tHorzOffset)));
 
 		// if there are so few samples that less than one sample is represented by a pixel, then don't allow the offset because it causes problems
 		if(horzZoomFactor<1.0)
