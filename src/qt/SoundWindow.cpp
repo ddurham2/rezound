@@ -58,6 +58,25 @@ static int zoomFactorToZoomSlider(sample_fpos_t zoomFactor)
 	return (int)(zoomFactor*(100.0*ZOOM_MUL));
 }
 
+/*
+ * The zoom sliders are logarithmic: v (0 is zoomed all the way out, 1 all the way in) maps to a zoom factor (samples,
+ * or sample values, per pixel) from maxZoomFactor down to 1, each step dividing it by the same ratio.  Linearly, most
+ * of the slider was spent on views that barely differ, and the last few steps made all the difference.
+ */
+static double zoomPositionToFactor(const double maxZoomFactor,const double v)
+{
+	if(!(maxZoomFactor>0))
+		return 1.0;
+	return pow(maxZoomFactor,1.0-v);
+}
+
+static double zoomFactorToPosition(const double maxZoomFactor,const double zoomFactor)
+{
+	if(!(maxZoomFactor>0) || fabs(log(maxZoomFactor))<1e-12 || !(zoomFactor>0))
+		return 1.0;
+	return max(0.0,min(1.0,1.0-log(zoomFactor)/log(maxZoomFactor)));
+}
+
 // TODO: many of the methods need to affect the range and position of the scroll areas scrollbars
 
 /* TODO:
@@ -1497,18 +1516,11 @@ static const string commifyNumber(const string s)
 
 int SoundWindow::getZoomDecimalPlaces() const
 {
-	// ??? this should depend on the actual horzZoomFactor value because the QSlider doesn't represent how many samples a pixel represents
-	int places;
-	if(horzZoomSlider->value()>75*ZOOM_MUL)
-		places=5;
-	else if(horzZoomSlider->value()>60*ZOOM_MUL)
-		places=4;
-	else if(horzZoomSlider->value()>40*ZOOM_MUL)
-		places=3;
-	else
-		places=2;
-
-	return places;
+	// enough places to tell neighboring pixels apart (2 to 5)
+	const double secondsPerPixel=horzZoomFactor/max(1u,loadedSound->sound->getSampleRate());
+	if(!(secondsPerPixel>0))
+		return 5;
+	return max(2,min(5,(int)ceil(-log10(secondsPerPixel))));
 }
 
 const string SoundWindow::getLengthString(sample_pos_t length,TimeUnits units)
@@ -1714,7 +1726,7 @@ void SoundWindow::setHorzZoom(double v,HorzRecenterTypes horzRecenterType,bool f
 		const sample_fpos_t maxZoomFactor=(sample_fpos_t)loadedSound->sound->getLength()/(sample_fpos_t)max(1,(int)(wvsa->viewport()->width()-RIGHT_MARGIN));
 
 		// map v:0..1 --> horzZoomFactor:maxZoomFactor..1
-		horzZoomFactor=maxZoomFactor+((1.0-maxZoomFactor)*v);
+		horzZoomFactor=zoomPositionToFactor(maxZoomFactor,v);
 
 		// adjust the horz offset to try to keep something centered on screen while zooming
 		sample_fpos_t tHorzOffset=horzOffset;
@@ -1826,7 +1838,7 @@ void SoundWindow::setVertZoom(float v,bool force)
 		const float maxZoomFactor=MAX_WAVE_HEIGHT/(float)viewportHeight;
 
 		// map v:0..1 --> vertZoomFactor:maxZoomFactor..1
-		vertZoomFactor=maxZoomFactor+((1.0f-maxZoomFactor)*v);
+		vertZoomFactor=(float)zoomPositionToFactor(maxZoomFactor,v);
 
 		// keep that same part in the middle, when zooming or when the view is resized
 		vertOffset=(int)lround(center*getVertSize()-viewportHeight/2.0);
@@ -1918,7 +1930,7 @@ void SoundWindow::showAmount(double seconds,sample_pos_t pos,int marginPixels)
 
 		// recalc the percent value so that getHorzZoom() will return the correct value
 		const sample_fpos_t maxZoomFactor=(sample_fpos_t)loadedSound->sound->getLength()/(sample_fpos_t)max(1,(int)(wvsa->viewport()->width()-RIGHT_MARGIN));
-		lastHorzZoom=(horzZoomFactor-maxZoomFactor)/(1.0-maxZoomFactor);
+		lastHorzZoom=zoomFactorToPosition(maxZoomFactor,horzZoomFactor);
 
 		updateAllStatusInfo();
 	}
