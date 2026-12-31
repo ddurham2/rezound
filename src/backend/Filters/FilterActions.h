@@ -27,6 +27,7 @@
 #include "CConvolutionFilter.h"
 #include "CArbitraryFIRFilter.h"
 #include "CMorphingArbitraryFIRFilter.h"
+#include "CNoiseReductionFilter.h"
 #include "CSinglePoleFilter.h"
 #include "CBiquadResFilter.h"
 

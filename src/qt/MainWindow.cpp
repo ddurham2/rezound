@@ -748,6 +748,7 @@ void MainWindow::buildActionMap()
 	registerAction(		new RezAction(new CConvolutionFilterFactory(gChannelSelectDialog,new ConvolutionFilterDialog(this))			));
 	registerAction(		new RezAction(new CArbitraryFIRFilterFactory(gChannelSelectDialog,new ArbitraryFIRFilterDialog(this)),		loadIcon("filter_custom.png") ));
 	registerAction(		new RezAction(new CMorphingArbitraryFIRFilterFactory(gChannelSelectDialog,new MorphingArbitraryFIRFilterDialog(this)),loadIcon("filter_custom.png") ));
+	registerAction(		new RezAction(new CNoiseReductionFilterFactory(gChannelSelectDialog,new NoiseReductionFilterDialog(this))		));
 	// -
 	registerAction(		new RezAction(new CSinglePoleLowpassFilterFactory(gChannelSelectDialog,new SinglePoleLowpassFilterDialog(this)),	loadIcon("filter_lowpass.png") ));
 	registerAction(		new RezAction(new CSinglePoleHighpassFilterFactory(gChannelSelectDialog,new SinglePoleHighpassFilterDialog(this)),	loadIcon("filter_highpass.png") ));

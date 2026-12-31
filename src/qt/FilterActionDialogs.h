@@ -91,6 +91,19 @@ protected:
 };
 
 
+// --- noise reduction -------------------
+
+class NoiseReductionFilterDialog : public ActionParamDialog
+{
+public:
+    NoiseReductionFilterDialog(QWidget *mainWindow);
+    ~NoiseReductionFilterDialog() override{}
+
+protected:
+	const string getExplanation() const override;
+};
+
+
 // --- single pole lowpass ---------------
 
 class SinglePoleLowpassFilterDialog : public ActionParamDialog

@@ -11,6 +11,9 @@
 #include "../DSP/LevelDetector.h"
 #include "../DSP/Compressor.h"
 #include "../DSP/TPitchChanger.h"
+#include "../DSP/NoiseReduction.h"
+
+#include <random>
 
 namespace {
 
@@ -174,6 +177,114 @@ TEST(DSPPitchChanger, reads_from_src_offset)
 	TPitchChanger<const sample_t *> b(shifted.data(),0,length,3.0f,44100);
 	for(sample_pos_t t=0;t<length;t++)
 		ASSERT_EQ(a.getSample(),b.getSample()) << "sample " << t;
+}
+#endif
+
+#ifdef HAVE_FFTW
+// --- noise reduction -----------------------------------------------------
+
+static std::vector<float> makeNoise(size_t n,unsigned seed,float level)
+{
+	std::mt19937 gen(seed);
+	std::normal_distribution<float> d(0.0f,level);
+	std::vector<float> v(n);
+	for(float &x : v)
+		x=d(gen);
+	return v;
+}
+
+static std::vector<float> profileOf(const std::vector<float> &noise)
+{
+	CNoiseProfiler p;
+	p.beginChannel();
+	for(float x : noise)
+		p.writeSample(x);
+	return p.getProfile();
+}
+
+static std::vector<float> reduce(const std::vector<float> &in,const std::vector<float> &profile,bool residue,int freqSmoothingBands=6)
+{
+	CNoiseReducer r(profile,44100,12.0f,6.0f,freqSmoothingBands,residue);
+	std::vector<float> out;
+	for(float x : in)
+	{
+		r.writeSample(x);
+		while(r.available()>0)
+			out.push_back(r.readSample());
+	}
+	r.finish();
+	while(r.available()>0)
+		out.push_back(r.readSample());
+	return out;
+}
+
+static double rms(const std::vector<float> &v,size_t from,size_t to)
+{
+	double sum=0;
+	for(size_t t=from;t<to;t++)
+		sum+=(double)v[t]*v[t];
+	return sqrt(sum/(to-from));
+}
+
+// A profile needs at least one full analysis window of noise.
+TEST(DSPNoiseReduction, profile_needs_a_full_window)
+{
+	EXPECT_TRUE(profileOf(makeNoise(NoiseReductionDetail::N-1,1,0.1f)).empty());
+	EXPECT_EQ(profileOf(makeNoise(NoiseReductionDetail::N,1,0.1f)).size(),NoiseReductionDetail::B);
+}
+
+// The output is exactly as long as the input (for lengths that aren't a multiple of the hop size, shorter than a window, ...),
+// and what is kept plus what is removed (residue) gives back the input.
+TEST(DSPNoiseReduction, output_plus_residue_is_the_input)
+{
+	const std::vector<float> profile=profileOf(makeNoise(44100,1,0.05f));
+	for(size_t len : {(size_t)1,(size_t)100,(size_t)3000,(size_t)44100,(size_t)44100*2+77})
+	{
+		std::vector<float> in=makeNoise(len,2,0.05f);
+		for(size_t t=0;t<len;t++)
+			in[t]+=0.5f*(float)sin(2*std::numbers::pi*1000.0*t/44100);
+
+		const std::vector<float> kept=reduce(in,profile,false);
+		const std::vector<float> removed=reduce(in,profile,true);
+		ASSERT_EQ(kept.size(),len);
+		ASSERT_EQ(removed.size(),len);
+		double worst=0;
+		for(size_t t=0;t<len;t++)
+			worst=std::max(worst,fabs((double)kept[t]+removed[t]-in[t]));
+		EXPECT_LT(worst,1e-4) << "length " << len;
+	}
+}
+
+// A second of only noise followed by a tone in the same noise: the noise alone is turned down by about the
+// reduction (12dB), and the tone comes through with much less of the noise around it.  Frequency smoothing is off:
+// it averages the dB gains of neighboring bins, which turns down a pure tone too (by about 6dB with 6 bands).
+TEST(DSPNoiseReduction, removes_noise_and_keeps_a_tone)
+{
+	const size_t sr=44100;
+	const std::vector<float> profile=profileOf(makeNoise(sr,1,0.05f)); // a different stretch of the same kind of noise
+
+	const std::vector<float> noise=makeNoise(sr*2,2,0.05f);
+	std::vector<float> tone(sr*2,0.0f),in(sr*2);
+	for(size_t t=sr;t<sr*2;t++)
+		tone[t]=0.5f*(float)sin(2*std::numbers::pi*1000.0*t/sr);
+	for(size_t t=0;t<sr*2;t++)
+		in[t]=tone[t]+noise[t];
+
+	const std::vector<float> out=reduce(in,profile,false,0);
+
+	// the noise-only part (away from the edges, where the attack and release ramp)
+	const double before=rms(in,sr/10,sr*8/10);
+	const double after=rms(out,sr/10,sr*8/10);
+	EXPECT_LT(20*log10(after/before),-10.0);
+
+	// the tone part: the difference from the clean tone is much smaller than the noise was
+	std::vector<float> errIn(sr*2),errOut(sr*2);
+	for(size_t t=0;t<sr*2;t++)
+	{
+		errIn[t]=in[t]-tone[t];
+		errOut[t]=out[t]-tone[t];
+	}
+	EXPECT_LT(20*log10(rms(errOut,sr*12/10,sr*19/10)/rms(errIn,sr*12/10,sr*19/10)),-6.0);
 }
 #endif
 

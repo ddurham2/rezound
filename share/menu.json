@@ -129,6 +129,7 @@
 				"Convolution Filter",
 				"Arbitrary FIR Filter",
 				"Morphing Arbitrary FIR Filter",
+				"Noise Reduction",
 				"-",
 				"Single Pole Lowpass Filter",
 				"Single Pole Highpass Filter",

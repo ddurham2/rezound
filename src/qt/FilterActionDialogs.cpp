@@ -27,6 +27,8 @@
 
 #include <vector>
 
+#include <QLabel>
+
 
 // --- convolution -----------------------
 
@@ -533,6 +535,73 @@ const string MorphingArbitraryFIRFilterDialog::getExplanation() const
 
 
 
+
+
+// --- noise reduction -------------------
+
+NoiseReductionFilterDialog::NoiseReductionFilterDialog(QWidget *mainWindow) :
+	ActionParamDialog(mainWindow)
+{
+	QWidget *p0=newVertPanel(nullptr,true);
+		QLabel *label=new QLabel(_("Before running this, select a sample of only the noise to remove (a second or more is best)\nand copy it to the clipboard chosen here."));
+		p0->layout()->addWidget(label);
+
+		vector<string> clipboards;
+		clipboards.push_back(N_("Native Clipboard 1"));
+		clipboards.push_back(N_("Native Clipboard 2"));
+		clipboards.push_back(N_("Native Clipboard 3"));
+		addComboTextEntry(p0,
+			N_("Noise Sample"),
+			clipboards,
+			ActionParamDialog::cpvtAsInteger,
+			_("The clipboard holding a sample of only the noise to remove")
+		);
+
+		QWidget *p1=newHorzPanel(p0,false);
+			addSlider(p1,
+				N_("Noise Reduction"),
+				"dB",
+				new CActionParamMapper_linear_range(12.0,0,48),
+				nullptr,
+				false
+			);
+			setTipText("Noise Reduction",_("How much to attenuate the noise"));
+
+			addSlider(p1,
+				N_("Sensitivity"),
+				"",
+				new CActionParamMapper_linear_range(6.0,0,24),
+				nullptr,
+				false
+			);
+			setTipText("Sensitivity",_("How far above the noise sample's level a frequency must be to be kept; higher removes more"));
+
+			CActionParamMapper_linear_range *smoothing=new CActionParamMapper_linear_range(6.0,0,12);
+			smoothing->floorTheValue(true);
+			addSlider(p1,
+				N_("Frequency Smoothing"),
+				_("bands"),
+				smoothing,
+				nullptr,
+				false
+			);
+			setTipText("Frequency Smoothing",_("How many neighboring frequency bands, on each side, to smooth the reduction over; this lessens warbly artifacts"));
+
+		addCheckBoxEntry(p0,
+			N_("Output Only the Removed Noise"),
+			false,
+			_("Output what would be removed instead, to hear whether any of the wanted sound is being removed")
+		);
+}
+
+const string NoiseReductionFilterDialog::getExplanation() const
+{
+	return _("Noise Reduction removes steady background noise, such as hiss, hum or a fan, using a sample of only that noise.\n\n"
+		"1. Select a part of the sound (or another sound) that is only the noise, a second or more if possible, and copy it to one of the first three clipboards.\n"
+		"2. Select what to clean up, and choose Noise Reduction with that clipboard as the Noise Sample.\n\n"
+		"Each moment of the sound is split into frequencies, and those that aren't louder than the noise sample by the Sensitivity are turned down by the Noise Reduction amount.  "
+		"Too much reduction or sensitivity can make what remains sound watery or hollow; check \"Output Only the Removed Noise\" to hear what is being taken out.");
+}
 
 
 // --- single pole lowpass ---------------

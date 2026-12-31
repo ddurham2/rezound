@@ -96,6 +96,7 @@ add_library(backend STATIC
 	DSP/FlangeEffect.h
 	DSP/LevelDetector.h
 	DSP/NoiseGate.h
+	DSP/NoiseReduction.h
 	DSP/Quantizer.h
 	DSP/SinglePoleFilters.h
 	DSP/TPitchChanger.h
@@ -173,6 +174,8 @@ add_library(backend STATIC
 	Filters/CConvolutionFilter.h
 	Filters/CMorphingArbitraryFIRFilter.cpp
 	Filters/CMorphingArbitraryFIRFilter.h
+	Filters/CNoiseReductionFilter.cpp
+	Filters/CNoiseReductionFilter.h
 	Filters/CSinglePoleFilter.cpp
 	Filters/CSinglePoleFilter.h
 	Filters/FilterActions.h
