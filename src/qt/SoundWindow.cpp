@@ -17,6 +17,8 @@
 #include <QToolTip>
 #include <QTimer>
 #include <QMetaObject>
+#include <QProxyStyle>
+#include <QApplication>
 //#include "QThumbWheel.h"
 
 #include "SoundFileManager.h"
@@ -101,6 +103,36 @@ static QColor playStatusColor(255,0,0);
 
 #define RIGHT_MARGIN 10
 
+/*
+ * The waveform's scroll bars: the handle is as long as one screenful of the waveform, but at least
+ * this many pixels, so it can still be grabbed when the sound is thousands of screens long.
+ */
+#define MIN_SCROLL_HANDLE_LENGTH 75
+
+class SoundWindowScrollBarStyle : public QProxyStyle
+{
+public:
+	// (with no base style given, QProxyStyle uses the application's style)
+	int pixelMetric(PixelMetric metric,const QStyleOption *option=nullptr,const QWidget *widget=nullptr) const override
+	{
+		if(metric==PM_ScrollBarSliderMin)
+			return MIN_SCROLL_HANDLE_LENGTH;
+		return QProxyStyle::pixelMetric(metric,option,widget);
+	}
+
+	// one for all the sound windows, owned by the application
+	static QStyle *get()
+	{
+		static SoundWindowScrollBarStyle *style=nullptr;
+		if(!style)
+		{
+			style=new SoundWindowScrollBarStyle;
+			style->setParent(qApp);
+		}
+		return style;
+	}
+};
+
 class SoundWindowScrollArea : public QAbstractScrollArea
 {
 	Q_OBJECT 
@@ -126,6 +158,8 @@ public:
 		viewport()->setAutoFillBackground(false);
 		setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 		setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+		horizontalScrollBar()->setStyle(SoundWindowScrollBarStyle::get());
+		verticalScrollBar()->setStyle(SoundWindowScrollBarStyle::get());
 
 		connect(horizontalScrollBar(),&QScrollBar::valueChanged,this,&SoundWindowScrollArea::onHorzScroll);
 		connect(verticalScrollBar(),&QScrollBar::valueChanged,this,&SoundWindowScrollArea::onVertScroll);
@@ -1600,6 +1634,7 @@ void SoundWindow::updateZoomStatusInfo()
 	// and block signals here because sometimes the current scrollbar value is out of the new range and that calls us back and messes thing up
 	wvsa->horizontalScrollBar()->blockSignals(true); 
 	wvsa->horizontalScrollBar()->setRange(0,getHorzSize()-wvsa->viewport()->width());
+	wvsa->horizontalScrollBar()->setPageStep(wvsa->viewport()->width()); // so the handle is one screenful long
 	wvsa->horizontalScrollBar()->blockSignals(false);
 	wvsa->horizontalScrollBar()->setValue(horzOffset);
 
@@ -1614,6 +1649,7 @@ void SoundWindow::updateZoomStatusInfo()
 	// and block signals here because sometimes the current scrollbar value is out of the new range and that calls us back and messes thing up
 	wvsa->verticalScrollBar()->blockSignals(true); 
 	wvsa->verticalScrollBar()->setRange(0,getVertSize()-wvsa->viewport()->height());
+	wvsa->verticalScrollBar()->setPageStep(wvsa->viewport()->height());
 	wvsa->verticalScrollBar()->blockSignals(false);
 	wvsa->verticalScrollBar()->setValue(vertOffset);
 
@@ -1794,6 +1830,7 @@ void SoundWindow::setHorzZoom(double v,HorzRecenterTypes horzRecenterType,bool f
 	// and block signals here because sometimes the current scrollbar value is out of the new range and that calls us back and messes thing up
 	wvsa->horizontalScrollBar()->blockSignals(true); 
 	wvsa->horizontalScrollBar()->setRange(0,getHorzSize()-wvsa->viewport()->width());
+	wvsa->horizontalScrollBar()->setPageStep(wvsa->viewport()->width()); // so the handle is one screenful long
 	wvsa->horizontalScrollBar()->blockSignals(false);
 	wvsa->horizontalScrollBar()->setValue(horzOffset);
 	*/
@@ -1865,6 +1902,7 @@ void SoundWindow::setVertZoom(float v,bool force)
 	// and block signals here because sometimes the current scrollbar value is out of the new range and that calls us back and messes thing up
 	wvsa->verticalScrollBar()->blockSignals(true); 
 	wvsa->verticalScrollBar()->setRange(0,getVertSize()-wvsa->viewport()->height());
+	wvsa->verticalScrollBar()->setPageStep(wvsa->viewport()->height());
 	wvsa->verticalScrollBar()->blockSignals(false);
 	wvsa->verticalScrollBar()->setValue(vertOffset);
 	*/
