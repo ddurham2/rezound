@@ -15,6 +15,7 @@
 #include <QTimer>
 
 #include "Knob.h"
+#include "MeterStyle.h"
 #include "UiSignals.h"
 #include "../backend/settings.h"
 
@@ -23,42 +24,13 @@
 #include "../backend/ASoundRecorder.h"
 #include "settings.h"
 
+using namespace MeterStyle;
+
 static constexpr double PEAK_FALL_DB_PER_SECOND=20; // how fast a held peak falls once its hold time is up
-static constexpr double BED_PADDING=8;
-static constexpr int KNOB_GAP=6;
 static constexpr double MAX_CHANNEL_HEIGHT=50; // taller looks silly: the meters are centered in the extra room
 static constexpr double DEFAULT_PEAK_HOLD_SECONDS=1.5;
 static constexpr unsigned DEFAULT_RMS_WINDOW_MS=200;
 static constexpr double SCALE_MIN_DB=-96,SCALE_MAX_DB=24,SCALE_STEP_DB=6;
-static const QChar MINUS_SIGN(0x2212);
-
-// the meter's colors, from dark green through yellow to red, set in dB so the range can move past them
-static const struct { double dB; QColor color; } COLOR_ZONES[]={
-	{-60,QColor(31,140,64)},
-	{-24,QColor(60,207,78)},
-	{-15,QColor(168,210,58)},
-	{-9,QColor(232,196,52)},
-	{-4,QColor(240,138,44)},
-	{-1,QColor(239,59,51)},
-	{0,QColor(239,59,51)}
-};
-
-static QColor colorAtDB(double dB)
-{
-	const size_t n=sizeof(COLOR_ZONES)/sizeof(*COLOR_ZONES);
-	if(dB<=COLOR_ZONES[0].dB)
-		return COLOR_ZONES[0].color;
-	for(size_t i=1;i<n;i++)
-	{
-		if(dB<=COLOR_ZONES[i].dB)
-		{
-			const double f=(dB-COLOR_ZONES[i-1].dB)/(COLOR_ZONES[i].dB-COLOR_ZONES[i-1].dB);
-			const QColor &a=COLOR_ZONES[i-1].color,&b=COLOR_ZONES[i].color;
-			return QColor::fromRgbF(a.redF()+(b.redF()-a.redF())*f,a.greenF()+(b.greenF()-a.greenF())*f,a.blueF()+(b.blueF()-a.blueF())*f);
-		}
-	}
-	return COLOR_ZONES[n-1].color;
-}
 
 static double toDB(sample_t level)
 {
@@ -91,17 +63,6 @@ static QString channelName(unsigned channel,unsigned channelCount)
 	return QString::number(channel+1);
 }
 
-static QFont smallFont(const QFont &f)
-{
-	QFont s(f);
-	if(s.pointSizeF()>0)
-		s.setPointSizeF(s.pointSizeF()*0.9);
-	return s;
-}
-
-static const QColor BED_TOP(29,33,37),BED_BOTTOM(21,24,27),BED_EDGE(42,48,55);
-static const QColor SCALE_TEXT(179,188,198),NAME_TEXT(154,164,175),READOUT_TEXT(227,233,239),CLIP_TEXT(255,90,79);
-static const QColor MAJOR_TICK(170,180,191),MINOR_TICK(93,102,112);
 
 
 LevelMeters::LevelMeters(QWidget *parent,bool showsRMS) :
@@ -200,80 +161,13 @@ void LevelMeters::resizeEvent(QResizeEvent *e)
 
 void LevelMeters::layoutKnobs()
 {
-	const vector<Knob *> ks=knobs();
 	const QRectF inner=QRectF(rect()).adjusted(1.5+BED_PADDING,1.5+BED_PADDING,-1.5-BED_PADDING,-1.5-BED_PADDING);
-	const double available=inner.height();
-
-	// stacked, at the largest size that fits
-	for(int diameter : {44,40,36})
-	{
-		int total=0,widest=0;
-		for(Knob *k : ks)
-		{
-			k->setKnobDiameter(diameter);
-			total+=k->sizeHint().height();
-			widest=max(widest,k->sizeHint().width());
-		}
-		total+=KNOB_GAP*(ks.size()-1);
-		if(total<=available)
-		{
-			double y=inner.top()+(available-total)/2;
-			for(Knob *k : ks)
-			{
-				const QSize s=k->sizeHint();
-				k->setGeometry((int)std::round(inner.right()-widest+(widest-s.width())/2.0),(int)std::round(y),s.width(),s.height());
-				y+=s.height()+KNOB_GAP;
-			}
-			m_knobAreaWidth=widest;
-			return;
-		}
-	}
-
-	// otherwise side by side, centered vertically
-	int diameter=28;
-	for(int d : {40,36,32,28})
-	{
-		int tallest=0;
-		for(Knob *k : ks)
-		{
-			k->setKnobDiameter(d);
-			tallest=max(tallest,k->sizeHint().height());
-		}
-		if(tallest<=available)
-		{
-			diameter=d;
-			break;
-		}
-	}
-	int total=0,tallest=0;
-	for(Knob *k : ks)
-	{
-		k->setKnobDiameter(diameter);
-		total+=k->sizeHint().width();
-		tallest=max(tallest,k->sizeHint().height());
-	}
-	total+=KNOB_GAP*(ks.size()-1);
-	double x=inner.right()-total;
-	for(Knob *k : ks)
-	{
-		const QSize s=k->sizeHint();
-		k->setGeometry((int)std::round(x),(int)std::round(inner.top()+(available-s.height())/2),s.width(),s.height());
-		x+=s.width()+KNOB_GAP;
-	}
-	m_knobAreaWidth=total;
+	m_knobAreaWidth=MeterStyle::layoutKnobs(knobs(),inner);
 }
 
 int LevelMeters::knobsMinimumHeight() const
 {
-	int tallest=0;
-	for(Knob *k : knobs())
-	{
-		const int d=k->knobDiameter();
-		const_cast<Knob *>(k)->setKnobDiameter(28);
-		tallest=max(tallest,k->sizeHint().height());
-		const_cast<Knob *>(k)->setKnobDiameter(d);
-	}
-	return tallest;
+	return MeterStyle::knobsMinimumHeight(knobs());
 }
 
 void LevelMeters::showKnobTipOnce()
@@ -448,14 +342,7 @@ void LevelMeters::paintEvent(QPaintEvent * /*e*/)
 	p.setRenderHint(QPainter::Antialiasing);
 
 	// the panel
-	{
-		QLinearGradient bg(0,g.bed.top(),0,g.bed.bottom());
-		bg.setColorAt(0,BED_TOP);
-		bg.setColorAt(1,BED_BOTTOM);
-		p.setPen(QPen(BED_EDGE,1));
-		p.setBrush(bg);
-		p.drawRoundedRect(g.bed,8,8);
-	}
+	paintBed(p,g.bed);
 
 	if(m_knobAreaWidth>0)
 	{
@@ -499,8 +386,7 @@ void LevelMeters::paintEvent(QPaintEvent * /*e*/)
 		p.drawLine(QPointF(std::round(x)+0.5,g.axis.bottom()-(labelled ? 6 : 3)),QPointF(std::round(x)+0.5,g.axis.bottom()));
 		if(labelled)
 		{
-			const long rounded=std::lround(level);
-			const QString text= rounded==0 ? QString("0") : (rounded<0 ? QString(MINUS_SIGN) : QString("+"))+QString::number(std::labs(rounded));
+			const QString text=formatWholeDB(level);
 			const double tw=fm.horizontalAdvance(text);
 			double tx=x-tw/2;
 			if(dB==0)
@@ -602,19 +488,7 @@ void LevelMeters::paintEvent(QPaintEvent * /*e*/)
 
 		QString text= std::fabs(dB)<0.05 ? QString("0.0") : (dB<0 ? QString(MINUS_SIGN) : QString("+"))+QString::number(std::fabs(dB),'f',1);
 		text+=" dBFS";
-		QFont bf(small);
-		bf.setWeight(QFont::DemiBold);
-		const QFontMetricsF bfm(bf);
-		const double tw=bfm.horizontalAdvance(text)+12;
-		double bx=x-tw/2;
-		bx=std::clamp(bx,g.bed.left()+2,g.bed.right()-2-tw);
-		const QRectF bubble(bx,g.axis.top()-1,tw,bfm.height()+2);
-		p.setPen(Qt::NoPen);
-		p.setBrush(QColor(242,246,250));
-		p.drawRoundedRect(bubble,4,4);
-		p.setFont(bf);
-		p.setPen(QColor(15,17,19));
-		p.drawText(bubble,Qt::AlignCenter,text);
+		paintBubble(p,text,small,x,g.axis.top()-1,g.bed.left()+2,g.bed.right()-2);
 	}
 }
 

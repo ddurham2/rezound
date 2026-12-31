@@ -90,6 +90,8 @@ set(srcs
 	LADSPAActionDialog.cpp
 	LADSPAActionDialog.h
 	Knob.cpp
+	MeterStyle.cpp
+	MeterStyle.h
 	Knob.h
 	LevelMeters.cpp
 	LevelMeters.h
