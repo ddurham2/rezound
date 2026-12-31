@@ -4,61 +4,82 @@
 #include "../../config/common.h"
 
 #include <vector>
+#include <optional>
 using namespace std;
 
 #include <QWidget>
-#include <QLabel>
-#include <QEvent>
+#include <QElapsedTimer>
+
+#include "../backend/CSound_defs.h"
 
 class ASoundPlayer;
 class ASoundRecorder;
-class LevelMeter;
-class BalanceMeter;
 
+/*
+ * The level meters: one horizontal meter per channel on a dB scale, painted as one widget.
+ * - The full-height fill is the RMS level; a see-through, centered bar half as high on top of it is the peak level (so
+ *   it shows even when it is below the RMS level); a thin glowing bar is the held peak, which stays for a while and
+ *   then falls.
+ * - Each channel's height divides the space the widget has, so any number of channels fills it.
+ * - The scale has a tick every 3 dB (6 when they would be too close) and labels as often as they fit, with the top of
+ *   the range at the right end.
+ * - On the right is the highest peak level each channel has reached; clicking there, or on "max" above it, resets
+ *   them.  Moving the mouse over the meters shows the level under it.
+ * Subclasses give it the levels on a timer (updateMeters()).
+ */
 class LevelMeters : public QWidget
 {
-	//Q_OBJECT
 public:
 	LevelMeters(QWidget *parent);
 	~LevelMeters() override;
 
-	bool eventFilter(QObject *watched, QEvent *event) override;
-
-//public Q_SLOTS:
-
 	void resetGrandMaxPeakLevels();
 
-protected:
+	QSize sizeHint() const override;
+	QSize minimumSizeHint() const override;
 
+protected:
 	void initialize(unsigned channelCount,bool justCleanup);
 
-	void timerEvent(QTimerEvent *e) override;
+	// for updateMeters() to give each channel's levels (as amplitudes) on every update
+	void setLevel(unsigned channel,sample_t RMSLevel,sample_t peakLevel);
 
-/*
-	void resizeEvent(QResizeEvent *e);
-*/
-/*
-	void setGeometry(const QRect &r);
-*/
-
-protected:
 	virtual void updateMeters()=0;
 
-	vector<LevelMeter *> m_levelMeters;
-	vector<BalanceMeter *> m_balanceMeters;
+	void timerEvent(QTimerEvent *e) override;
+	void paintEvent(QPaintEvent *e) override;
+	void mouseMoveEvent(QMouseEvent *e) override;
+	void mouseReleaseEvent(QMouseEvent *e) override;
+	void leaveEvent(QEvent *e) override;
+
+	double m_topDB=0; // the level at the right end of the scale
+	static constexpr double SCALE_SPAN_DB=60; // the scale shows this many dB below m_topDB
 
 private:
-	int levelMeterTickCount;
-	QWidget *labelContainer;
-	bool m_relabelPending=false; // recreateLevelLabels() is queued to run once the current resizing is done
+	struct Channel
+	{
+		double RMSdB=-HUGE_VAL,peakdB=-HUGE_VAL,holddB=-HUGE_VAL;
+		double holdTimeLeft=0; // seconds until the held peak starts falling
+		sample_t grandMaxPeakLevel=0;
+	};
+	vector<Channel> m_channels;
 
-	QLabel *grandMaxPeakLevelLabel;
-	//QLabel *balanceMetersRightMargin;
+	struct Geometry
+	{
+		QRectF bed; // the rounded panel everything is drawn on
+		double meterLeft,meterRight; // the x range of the scale and the channels
+		QRectF axis; // the scale's labels and ticks
+		QRectF channels; // the area the channels share
+		QRectF names; // the channel names, left of the channels
+		QRectF readouts; // the max peak readouts, right of the channels
+		double channelGap;
+	};
+	Geometry geometry() const;
+	double xForDB(const Geometry &g,double dB) const;
 
-	int m_timerId;
-
-
-	bool recreateLevelLabels(int containerWidth);
+	std::optional<double> m_hoverX; // where the mouse is over the meters
+	int m_timerId=-1;
+	QElapsedTimer m_sinceLastUpdate;
 };
 
 class PlaybackLevelMeters : public LevelMeters

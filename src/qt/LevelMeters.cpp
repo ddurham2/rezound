@@ -1,642 +1,453 @@
 #include "LevelMeters.h"
 
-#include <vector>
-using namespace std;
+#include <cmath>
+#include <algorithm>
 
-#include <QFrame>
 #include <QPainter>
-#include <QPaintEvent>
-#include <QGridLayout>
+#include <QPainterPath>
+#include <QMouseEvent>
+#include <QTimerEvent>
+#include <QLinearGradient>
 
-#include "MeterColors.h"
-
-#include "../backend/CSound_defs.h"
 #include "../backend/unit_conv.h"
 #include "../backend/ASoundPlayer.h"
 #include "../backend/ASoundRecorder.h"
 #include "settings.h"
 
+static constexpr double PEAK_FALL_DB_PER_SECOND=20; // how fast a held peak falls once its hold time is up
+static constexpr double BED_PADDING=8;
+static constexpr double MAX_CHANNEL_HEIGHT=50; // taller looks silly: the meters are centered in the extra room
+static const QChar MINUS_SIGN(0x2212);
 
-/*
- * This class provides a reusable level meter widget.
- * It has to be given the number of channels to measure and must be supplied with the new information on some regular interval.
- */
-
-
-//#define NUM_LEVEL_METER_TICKS 17
-#define NUM_BALANCE_METER_TICKS 9
-
-// ??? move to settings.h eventually
-/*
-static bool gLevelMetersEnabled=true;
-static int gMaxPeakFallRate=1;
-static int gMaxPeakFallDelayTime=1;
-static int gMeterUpdateTime=1;
-*/
-
-class LevelMeter : public QWidget
-{
-public:
-	QLabel *grandMaxPeakLevelLabel;
-
-    LevelMeter(QWidget *parent,int *_pLevelMeterTickCount) :
-		QWidget(parent),
-
-		grandMaxPeakLevelLabel(nullptr),
-
-		RMSLevel(-1),
-		peakLevel(-1),
-		maxPeakLevel(-1),
-		grandMaxPeakLevel(-1),
-		maxPeakFallTimer(0),
-
-		pLevelMeterTickCount(_pLevelMeterTickCount)
-	{
-		setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-		setFixedHeight(sizeHint().height());
-	}
-
-    ~LevelMeter() override
-	{
-	}
-
-	void setLevel(sample_t _RMSLevel, sample_t _peakLevel)
-	{
-		RMSLevel=_RMSLevel;
-		peakLevel=_peakLevel;
-
-                // start decreasing the max peak level after maxPeakFallTimer falls below zero
-		if((--maxPeakFallTimer)<0)
-		{
-			maxPeakLevel=maxPeakLevel-(sample_t)(MAX_SAMPLE*gMaxPeakFallRate);
-			maxPeakLevel=maxPeakLevel<0 ? 0 : maxPeakLevel;
-			maxPeakFallTimer=0;
-		}
-
-		// if the peak level is >= the maxPeakLevel then set a new maxPeakLevel and reset the peak file timer
-		if(peakLevel>=maxPeakLevel)
-		{
-			maxPeakLevel=peakLevel;
-			maxPeakFallTimer=gMaxPeakFallDelayTime/gMeterUpdateTime;
-		}
-
-		if(peakLevel>grandMaxPeakLevel)
-			setGrandMaxPeakLevel(peakLevel); // sets the label and everything
-
-		update();
-	}
-
-	sample_t getRMSLevel() const
-	{
-		return RMSLevel;
-	}
-
-	sample_t getPeakLevel() const
-	{
-		return peakLevel;
-	}
-
-	const string getGrandMaxPeakLevelString(const sample_t _maxPeakLevel) const
-	{
-		return (istring(amp_to_dBFS(_maxPeakLevel),3,1,false)+" dBFS");
-	}
-
-        void setGrandMaxPeakLevel(const sample_t _maxPeakLevel)
-	{
-		grandMaxPeakLevel=_maxPeakLevel;
-		if(grandMaxPeakLevelLabel)
-			grandMaxPeakLevelLabel->setText(getGrandMaxPeakLevelString(_maxPeakLevel).c_str());
-	}
-										
-
-protected:
-
-	/*override*/ QSize sizeHint() const override
-	{
-		return QSize(0,20);
-	}
-
-	/*override*/ void paintEvent(QPaintEvent * /*e*/) override
-	{
-		const int width=this->width();
-		const int height=this->height();
-
-		QPainter p;
-		p.begin(this);
-
-		// draw *pLevelMeterTickCount tick marks above level indication
-		p.fillRect(0,0,width,2,M_BACKGROUND);
-		p.setPen(M_TEXT_COLOR);
-		for(int t=0;t<(*pLevelMeterTickCount);t++)
-		{
-			const int x=(width-1)*t/((*pLevelMeterTickCount)-1);
-			p.drawLine(x,0,x,1);
-		}
-
-		// draw horz line below level indication
-		p.setPen(M_TEXT_COLOR);
-		p.drawLine(0,height-1,width,height-1);
-
-		// draw gray background underneath the stippled level indication
-		p.fillRect(0,2,width,height-3,M_METER_OFF);
-
-
-		// if the global setting is disabled, stop drawing right here
-		if(!gLevelMetersEnabled)
-			return ;
-
-		// draw RMS level indication
-		int x=(int)(RMSLevel*width/MAX_SAMPLE);
-		QBrush b;
-		b.setStyle(Qt::Dense4Pattern);
-		if(x>(width*3/4))
-		{
-		// ??? this really ought to change colors at certain dB
-			b.setColor(M_GREEN); // green
-			p.fillRect(0,2,width/2,height-3,b);
-			b.setColor(M_YELLOW); // yellow
-			p.fillRect(width/2,2,width/4,height-3,b);
-			b.setColor(M_RED); // red
-			p.fillRect(width*3/4,2,x-(width*3/4),height-3,b);
-		}
-		else if(x>(width/2))
-		{
-			b.setColor(M_GREEN); // green
-			p.fillRect(0,2,width/2,height-3,b);
-			b.setColor(M_YELLOW); // yellow
-			p.fillRect(width/2,2,x-width/2,height-3,b);
-		}
-		else
-		{
-			b.setColor(M_GREEN); // green
-			p.fillRect(0,2,x,height-3,b);
-		}
-
-		// draw peak indication
-		int y=height/2;
-		x=(int)(peakLevel*width/MAX_SAMPLE);
-		if(x>(width*3/4))
-		{
-			p.fillRect(0,y,width/2,2,QColor(M_GREEN));
-			p.fillRect(width/2,y,width/4,2,QColor(M_YELLOW));
-			p.fillRect(width*3/4,y,x-(width*3/4),2,QColor(M_RED));
-		}
-		else if(x>(width/2))
-		{
-			p.fillRect(0,y,width/2,2,QColor(M_GREEN));
-			p.fillRect(width/2,y,x-width/2,2,QColor(M_YELLOW));
-		}
-		else
-		{
-			p.fillRect(0,y,x,2,QColor(M_GREEN));
-		}
-
-		// draw the max peak indicator
-		x=(int)(maxPeakLevel*width/MAX_SAMPLE);
-		QRgb maxPeakColor;
-		if(x>(width*3/4))
-			maxPeakColor=M_BRT_RED;
-		else if(x>(width/2))
-			maxPeakColor=M_BRT_YELLOW;
-		else
-			maxPeakColor=M_BRT_GREEN;
-		p.fillRect(x-1,2,2,height-3,QColor(maxPeakColor));
-
-		p.end();
-	}
-
-	mix_sample_t RMSLevel,peakLevel,maxPeakLevel,grandMaxPeakLevel;
-	int maxPeakFallTimer;
-	
-	int *pLevelMeterTickCount;
+// the meter's colors, from dark green through yellow to red, set in dB so the range can move past them
+static const struct { double dB; QColor color; } COLOR_ZONES[]={
+	{-60,QColor(31,140,64)},
+	{-24,QColor(60,207,78)},
+	{-15,QColor(168,210,58)},
+	{-9,QColor(232,196,52)},
+	{-4,QColor(240,138,44)},
+	{-1,QColor(239,59,51)},
+	{0,QColor(239,59,51)}
 };
 
-class BalanceMeter : public QWidget
+static QColor colorAtDB(double dB)
 {
-public:
-    BalanceMeter(QWidget *parent,LevelMeter *_left,LevelMeter *_right) :
-		QWidget(parent),
-		left(_left),
-		right(_right)//,
-		//m_RMSBalance(0),
-		//m_PeakLevel(0),
+	const size_t n=sizeof(COLOR_ZONES)/sizeof(*COLOR_ZONES);
+	if(dB<=COLOR_ZONES[0].dB)
+		return COLOR_ZONES[0].color;
+	for(size_t i=1;i<n;i++)
 	{
-		setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
-		setFixedHeight(sizeHint().height());
-	}
-
-    ~BalanceMeter() override
-	{
-	}
-
-	/*
-	void setBalance(sample_t leftRMSLevel,sample_t rightRMSLevel,sample_t leftPeakLevel,sample_t rightPeakLevel)
-	{
-		m_RMSBalance=((float)rightRMSLevel-(float)leftRMSLevel)/MAX_SAMPLE;
-		m_peakBalance=((float)rightPeakLevel-(float)leftPeakLevel)/MAX_SAMPLE;
-		update(); // flag for repainting
-	}
-	*/
-
-protected:
-
-	/*override*/ void paintEvent(QPaintEvent * /*e*/) override
-	{
-		const int width=this->width();
-		const int height=this->height();
-
-		QPainter p;
-		p.begin(this);
-
-		// draw NUM_BALANCE_METER_TICKS tick marks above level indication
-		p.fillRect(0,0,width,2,M_BACKGROUND);
-		p.setPen(M_TEXT_COLOR);
-		for(int t=0;t<NUM_BALANCE_METER_TICKS;t++)
+		if(dB<=COLOR_ZONES[i].dB)
 		{
-			if(t==4)
-				continue; // skip middle tick that doesn't always line up with middle line:w
-
-			const int x=(width-1)*t/(NUM_BALANCE_METER_TICKS-1);
-			p.drawLine(x,0,x,1);
-		}
-
-		// draw horz line below level indication
-		p.setPen(M_TEXT_COLOR);
-		p.drawLine(0,height-1,width,height-1);
-
-		// draw gray background underneath the stippled level indication
-		p.fillRect(0,2,width,height-3,M_METER_OFF);
-
-
-		// if the global setting is disabled, stop drawing right here
-		if(!gLevelMetersEnabled)
-			return;
-
-		const float RMSBalance=((float)right->getRMSLevel()-(float)left->getRMSLevel())/MAX_SAMPLE;
-		const float peakBalance=((float)right->getPeakLevel()-(float)left->getPeakLevel())/MAX_SAMPLE;
-
-		// draw RMS balance indication
-		int x=(int)((RMSBalance*width)/2);
-		QBrush b;
-		b.setStyle(Qt::Dense4Pattern);
-		b.setColor(M_RMS_BALANCE_COLOR);
-		if(x>0)
-			p.fillRect(width/2,2,x,height-3,QColor(M_RMS_BALANCE_COLOR));
-		else // drawing has to be done a little differently when x is negative
-			p.fillRect(width/2+x,2,-x,height-3,QColor(M_RMS_BALANCE_COLOR));
-
-
-		// draw the peak balance indicator
-		int y=height/2;
-		x=(int)((peakBalance*width)/2);
-		if(x>0)
-			p.fillRect(width/2,y,x,2,QColor(M_PEAK_BALANCE_COLOR));
-		else // drawing has to be done a little differently when x is negative
-			p.fillRect(width/2+x,y,-x,2,QColor(M_PEAK_BALANCE_COLOR));
-
-		// draw line underneath
-		p.setPen(QColor(M_TEXT_COLOR));
-		p.drawLine(width/2,2,width/2,height-1);
-
-		p.end();
-	}
-
-	/*override*/ QSize sizeHint() const override
-	{
-		return QSize(0,20);
-	}
-
-private:
-    LevelMeter *left,*right;
-	/*
-	sample_t m_RMSBalance;
-	sample_t m_PeakLevel;
-	*/
-};
-
-class LabelLayout : public QLayout
-{
-public:
-    LabelLayout(QWidget *parent)
-		: QLayout(parent)
-	{
-		setContentsMargins(0,0,0,0);
-		setSpacing(0);
-	}
-
-	
-    ~LabelLayout() override
-	{
-		QLayoutItem *item;
-		while ((item = takeAt(0)))
-			delete item;
-	}
-
-	void addItem(QLayoutItem *item) override
-	{
-		itemList.append(item);
-	}
-
-	int count() const override
-	{
-		return itemList.size();
-	}
-
-	QLayoutItem *itemAt(int index) const override
-	{
-		return itemList.value(index);
-	}
-
-	QLayoutItem *takeAt(int index) override
-	{
-		if (index >= 0 && index < itemList.size())
-			return itemList.takeAt(index);
-		else
-			return nullptr;
-	}
-
-	void setGeometry(const QRect &rect) override
-	{
-//printf("hello.. %d,%d\n",contentsRect().width(),contentsRect().height());
-		QLayout::setGeometry(rect);
-
-		// re-layout labels
-		for(int t=0;t<itemList.size();t++)
-		{
-			const QRect cr=contentsRect();
-
-			QLayoutItem *child=itemList[t];
-			const QSize ms=child->minimumSize();
-
-			const int x=(cr.width()-1)*t/(itemList.size()-1);
-
-			int w= t==0 ? 0 : ms.width();
-			if(t!=itemList.size()-1)
-				w/=2;
-
-			child->setGeometry(QRect(
-				x-w,
-				cr.height()-ms.height(),
-				ms.width(),
-				ms.height()
-			));
-
-//printf("child moved to: %d,%d  %d,%d\n",child->geometry().x(),child->geometry().y(), child->geometry().width(),child->geometry().height());
+			const double f=(dB-COLOR_ZONES[i-1].dB)/(COLOR_ZONES[i].dB-COLOR_ZONES[i-1].dB);
+			const QColor &a=COLOR_ZONES[i-1].color,&b=COLOR_ZONES[i].color;
+			return QColor::fromRgbF(a.redF()+(b.redF()-a.redF())*f,a.greenF()+(b.greenF()-a.greenF())*f,a.blueF()+(b.blueF()-a.blueF())*f);
 		}
 	}
+	return COLOR_ZONES[n-1].color;
+}
 
-	QSize sizeHint() const override
+static double toDB(sample_t level)
+{
+	if(level<=0)
+		return -HUGE_VAL;
+	return amp_to_dBFS((mix_sample_t)level);
+}
+
+// one decimal from -9.9 up (where it matters), whole numbers below, a + sign above 0
+static QString formatDB(double dB)
+{
+	if(!std::isfinite(dB) || dB<-999)
+		return MINUS_SIGN+QString(QChar(0x221E)); // -infinity
+	if(dB>-10)
 	{
-		return minimumSize();
+		const QString s=QString::number(std::fabs(dB),'f',1);
+		if(s=="0.0")
+			return s;
+		return (dB<0 ? QString(MINUS_SIGN) : QString("+"))+s;
 	}
+	return MINUS_SIGN+QString::number((long)std::lround(std::fabs(dB)));
+}
 
-	QSize minimumSize() const override
-	{
-		if(itemList.count()>0)
-			return itemList[0]->minimumSize();
-		else
-			return QSize(0,0);
-	}
+static QString channelName(unsigned channel,unsigned channelCount)
+{
+	if(channelCount==1)
+		return QString();
+	if(channelCount==2)
+		return channel==0 ? "L" : "R";
+	return QString::number(channel+1);
+}
 
-private:
-	int doLayout(const QRect &rect) const;
-	QList<QLayoutItem *> itemList;
-};
+static QFont smallFont(const QFont &f)
+{
+	QFont s(f);
+	if(s.pointSizeF()>0)
+		s.setPointSizeF(s.pointSizeF()*0.9);
+	return s;
+}
+
+static const QColor BED_TOP(29,33,37),BED_BOTTOM(21,24,27),BED_EDGE(42,48,55);
+static const QColor SCALE_TEXT(179,188,198),NAME_TEXT(154,164,175),READOUT_TEXT(227,233,239),CLIP_TEXT(255,90,79);
+static const QColor MAJOR_TICK(170,180,191),MINOR_TICK(93,102,112);
 
 
 LevelMeters::LevelMeters(QWidget *parent) :
-	QWidget(parent),
-
-	levelMeterTickCount(0),
-	labelContainer(nullptr),
-
-	m_timerId(-1)
+	QWidget(parent)
 {
 	setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-
-	QPalette pal(palette());
-	pal.setColor(QPalette::Active,QPalette::Window,M_BACKGROUND);
-	pal.setColor(QPalette::Active,QPalette::WindowText,M_TEXT_COLOR);
-	pal.setColor(QPalette::Inactive,QPalette::Window,M_BACKGROUND);
-	pal.setColor(QPalette::Inactive,QPalette::WindowText,M_TEXT_COLOR);
-	setPalette(pal);
-
-	// this should be set so that the whole background is set to M_BACKGROUND before child widgets begin to draw
-	setAutoFillBackground(true);
+	setMouseTracking(true); // for the level under the mouse
+	setAttribute(Qt::WA_OpaquePaintEvent,false);
 }
 
 LevelMeters::~LevelMeters()
 {
 }
 
-bool LevelMeters::eventFilter(QObject *watched, QEvent *event)
+void LevelMeters::initialize(unsigned channelCount,bool justCleanup)
 {
-	QMouseEvent *me=dynamic_cast<QMouseEvent *>(event);
-	if(watched==grandMaxPeakLevelLabel && me && me->type()==QEvent::MouseButtonRelease)
-		resetGrandMaxPeakLevels();
+	if(m_timerId>=0)
+		killTimer(m_timerId);
+	m_timerId=-1;
+	m_channels.clear();
 
-	// relabel once the layout is done resizing, not in the middle of it: showing the new labels can resize
-	// labelContainer again, which called recreateLevelLabels() from inside itself, and the inner call deleted
-	// the labels and layout the outer one was still using (a crash on e.g. View > Reset Layout)
-	if(watched==labelContainer && event->type()==QEvent::Resize && !m_relabelPending)
+	if(!justCleanup)
 	{
-		m_relabelPending=true;
-		QMetaObject::invokeMethod(this,[this]{
-			m_relabelPending=false;
-			recreateLevelLabels(labelContainer->width());
-		},Qt::QueuedConnection);
+		m_channels.resize(channelCount);
+		m_sinceLastUpdate.start();
+		m_timerId=startTimer(gMeterUpdateTime);
 	}
-
-	return false;
+	updateGeometry();
+	update();
 }
 
 void LevelMeters::resetGrandMaxPeakLevels()
 {
-	for(size_t t=0;t<m_levelMeters.size();t++)
-		m_levelMeters[t]->setGrandMaxPeakLevel(0);
+	for(Channel &c : m_channels)
+		c.grandMaxPeakLevel=0;
+	update();
 }
 
-void LevelMeters::initialize(unsigned channelCount,bool justCleanup)
+void LevelMeters::setLevel(unsigned channel,sample_t RMSLevel,sample_t peakLevel)
 {
-	// delete all meters
-	qDeleteAll(children());
-	m_levelMeters.clear();
-	m_balanceMeters.clear();
-
-	// stop timer
-	if(m_timerId>=0)
-		killTimer(m_timerId);
-	m_timerId=-1;
-
-	if(justCleanup)
+	if(channel>=m_channels.size())
 		return;
-
-	setLayout(new QHBoxLayout);
-	layout()->setContentsMargins(0,0,0,0);
-
-	// add frame around phase meter
-	QFrame *frame=new QFrame(this);
-	frame->setFrameShape(QFrame::Panel);
-	frame->setFrameShadow(QFrame::Sunken);
-	frame->setLineWidth(2);
-
-	layout()->addWidget(frame);
-
-	int row=0;
-	QGridLayout *gridLayout=new QGridLayout;
-	frame->setLayout(gridLayout);
-	gridLayout->setContentsMargins(4,4,4,4);
-	gridLayout->setSpacing(2);
-
-	// create labels to db units
-	{
-		// create the horizontal set of labels
-		labelContainer=new QWidget(this);//QLabelContainer(this);
-		gridLayout->addWidget(labelContainer,row,0);
-		// Ignored, so the labels don't set a minimum width: how many there are depends on the width (see
-		// recreateLevelLabels()), and as a minimum they kept the meters from ever getting narrower again
-		labelContainer->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
-		labelContainer->setAutoFillBackground(false);
-		labelContainer->installEventFilter(this);
-		//recreateLevelLabels();
-
-		// create the clickable "max" heading
-		QLabel *l=new QLabel(frame);
-		l->setPalette(palette());
-		l->setText("max");
-		l->setAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-		//l->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Preferred);
-		gridLayout->addWidget(l,row,1);
-		l->installEventFilter(this);
-		grandMaxPeakLevelLabel=l;
-	}
-	row++;
-
-	// create level meters and balance meters
-	for(unsigned t=0;t<channelCount;t++)
-	{
-		// create the level meter
-        LevelMeter *lm=new LevelMeter(frame,&levelMeterTickCount);
-		m_levelMeters.push_back(lm);
-
-		gridLayout->addWidget(lm,row,0);
-		
-		// create the grand max level indicator
-		QLabel *l=new QLabel(frame);
-		l->setPalette(palette());
-		// set a fixed width which reduces CPU since it doesn't have to layout every time the text changes
-		l->setFixedWidth(l->fontMetrics().horizontalAdvance(lm->getGrandMaxPeakLevelString(dBFS_to_amp(-100)).c_str()));
-		l->setAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-		gridLayout->addWidget(l,row,1);
-		lm->grandMaxPeakLevelLabel=l;
-
-		lm->setLevel(0,0);
-
-		row++;
-
-		// add a balance meter for every 2 level meters
-		if((t%2)==1)
-		{
-			QLabel *label;
-			QWidget *c=new QWidget(frame);
-			c->setLayout(new QHBoxLayout);
-			c->layout()->setContentsMargins(0,0,0,0);
-			c->layout()->setSpacing(2);
-
-			label=new QLabel(c);
-			label->setPalette(palette());
-			label->setText("-1.0");
-			c->layout()->addWidget(label);
-
-            BalanceMeter *bm=new BalanceMeter(c,m_levelMeters[t-1],m_levelMeters[t]);
-			m_balanceMeters.push_back(bm);
-			c->layout()->addWidget(bm);
-
-			label=new QLabel(c);
-			label->setPalette(palette());
-			label->setText("+1.0");
-			c->layout()->addWidget(label);
-
-			gridLayout->addWidget(c,row,0);
-
-			row++;
-		}
-
-	}
-
-	gridLayout->addItem(new QSpacerItem(0,0,QSizePolicy::Fixed,QSizePolicy::Expanding),row,0);
-	row++;
-
-	m_timerId=startTimer(gMeterUpdateTime);
+	Channel &c=m_channels[channel];
+	c.RMSdB=toDB(RMSLevel);
+	c.peakdB=toDB(peakLevel);
+	if(peakLevel>c.grandMaxPeakLevel)
+		c.grandMaxPeakLevel=peakLevel;
 }
-
 
 void LevelMeters::timerEvent(QTimerEvent *e)
 {
-	if(e->timerId()==m_timerId && m_levelMeters.size()>0)
-		updateMeters();
-}
-
-
-/*
-void LevelMeters::resizeEvent(QResizeEvent *e)
-{
-	QWidget::resizeEvent(e);
-	recreateLevelLabels();
-}
-*/
-/*
-void LevelMeters::setGeometry(const QRect &r)
-{
-	QWidget::setGeometry(r);
-	recreateLevelLabels();
-}
-*/
-
-bool LevelMeters::recreateLevelLabels(int containerWidth)
-{
-	QFontMetrics m(labelContainer->font());
-	int labelWidth=qMax(1,m.horizontalAdvance("-100.0"));
-	int nLabels=qMax(2,containerWidth/labelWidth*7/8); // calculate how many labels need to be shown
-
-	if(nLabels==levelMeterTickCount)
-		return false; // no need to do anything
-	levelMeterTickCount=nLabels;
-
-	// replace the labels and their layout
-	delete labelContainer->layout();
-	qDeleteAll(labelContainer->findChildren<QLabel *>(QString(),Qt::FindDirectChildrenOnly));
-	labelContainer->setLayout(new QHBoxLayout);
-
-	// each label is a child of labelContainer before it is shown: showing a label with no
-	// parent made it a top-level window for a moment, and hiding those again when they were
-	// reparented into the layout crashed Qt now and then (e.g. on restoring a maximized window)
-	const auto addLabel=[this](const QString &text) {
-		QLabel *l=new QLabel(text,labelContainer);
-		l->setAutoFillBackground(false);
-		l->setPalette(palette()); // the meters' colors, as for the other labels here
-		labelContainer->layout()->addWidget(l);
-		l->show(); // labelContainer is already visible, so a new child must be shown
-	};
-
-	addLabel("dBFS"); // the -infinity label is just the units
-	for(int t=1;t<levelMeterTickCount;t++)
+	if(e->timerId()!=m_timerId)
 	{
-		istring s=istring(round(scalar_to_dB((double)t/(levelMeterTickCount-1))*10)/10,3,1); // round to nearest tenth
-		if(s.rfind(".0")!=istring::npos) // remove .0's from the right side
-			s.erase(s.length()-2,2);
-		addLabel(s.c_str());
+		QWidget::timerEvent(e);
+		return;
 	}
 
-	//labelContainer->resizeEvent(NULL);
-	//labelContainer->layout()->update();
-	return true;
+	const double seconds=m_sinceLastUpdate.restart()/1000.0;
+	if(gLevelMetersEnabled && !m_channels.empty())
+	{
+		updateMeters();
+
+		// a new high peak is held for a while, then falls
+		for(Channel &c : m_channels)
+		{
+			if(c.peakdB>=c.holddB)
+			{
+				c.holddB=c.peakdB;
+				c.holdTimeLeft=gMaxPeakFallDelayTime/1000.0;
+			}
+			else if(c.holdTimeLeft>0)
+				c.holdTimeLeft-=seconds;
+			else
+				c.holddB=max(c.holddB-PEAK_FALL_DB_PER_SECOND*seconds,c.peakdB);
+		}
+	}
+	update();
 }
 
 
+// --- layout --------------------------------------------------------------------
+
+LevelMeters::Geometry LevelMeters::geometry() const
+{
+	Geometry g;
+	const QFontMetricsF fm(smallFont(font()));
+	QFont bold(font());
+	bold.setWeight(QFont::DemiBold);
+	const QFontMetricsF bm(bold);
+
+	g.bed=QRectF(rect()).adjusted(1.5,1.5,-1.5,-1.5);
+	const QRectF inner=g.bed.adjusted(BED_PADDING,BED_PADDING,-BED_PADDING,-BED_PADDING);
+
+	double namesWidth=fm.horizontalAdvance("dBFS");
+	for(unsigned t=0;t<m_channels.size();t++)
+		namesWidth=max(namesWidth,fm.horizontalAdvance(channelName(t,m_channels.size())));
+	const double readoutWidth=bm.horizontalAdvance(MINUS_SIGN+QString("88.8"))+4;
+	const double axisHeight=fm.height()+7;
+
+	// the scale and the channels, no taller than MAX_CHANNEL_HEIGHT each, centered vertically
+	g.channelGap= m_channels.size()>4 ? 4 : 6;
+	const unsigned n=max<size_t>(1,m_channels.size());
+	const double maxBlock=axisHeight+2+n*MAX_CHANNEL_HEIGHT+(n-1)*g.channelGap;
+	const double top= inner.height()>maxBlock ? inner.top()+(inner.height()-maxBlock)/2 : inner.top();
+	const double bottom= inner.height()>maxBlock ? top+maxBlock : inner.bottom();
+
+	g.names=QRectF(inner.left(),top+axisHeight+2,namesWidth,0);
+	g.meterLeft=g.names.right()+8;
+	g.readouts=QRectF(inner.right()-readoutWidth,0,readoutWidth,0);
+	g.meterRight=g.readouts.left()-10;
+	g.axis=QRectF(g.meterLeft,top,g.meterRight-g.meterLeft,axisHeight);
+	g.channels=QRectF(g.meterLeft,top+axisHeight+2,g.meterRight-g.meterLeft,bottom-(top+axisHeight+2));
+	g.names.setBottom(g.channels.bottom());
+	g.readouts.setTop(g.channels.top());
+	g.readouts.setBottom(g.channels.bottom());
+	return g;
+}
+
+double LevelMeters::xForDB(const Geometry &g,double dB) const
+{
+	const double f=std::clamp((dB-(m_topDB-SCALE_SPAN_DB))/SCALE_SPAN_DB,0.0,1.0);
+	return g.meterLeft+f*(g.meterRight-g.meterLeft);
+}
+
+QSize LevelMeters::sizeHint() const
+{
+	const int n=max<int>(2,m_channels.size());
+	const int axis=QFontMetrics(smallFont(font())).height()+9;
+	return QSize(500,(int)(2*BED_PADDING)+4+axis+n*20+(n-1)*(n>4 ? 4 : 6));
+}
+
+QSize LevelMeters::minimumSizeHint() const
+{
+	const int n=max<int>(1,m_channels.size());
+	const int axis=QFontMetrics(smallFont(font())).height()+9;
+	return QSize(240,(int)(2*BED_PADDING)+4+axis+n*6+(n-1)*2);
+}
+
+
+// --- painting ------------------------------------------------------------------
+
+void LevelMeters::paintEvent(QPaintEvent * /*e*/)
+{
+	const Geometry g=geometry();
+	const double bottomDB=m_topDB-SCALE_SPAN_DB;
+
+	QPainter p(this);
+	p.setRenderHint(QPainter::Antialiasing);
+
+	// the panel
+	{
+		QLinearGradient bg(0,g.bed.top(),0,g.bed.bottom());
+		bg.setColorAt(0,BED_TOP);
+		bg.setColorAt(1,BED_BOTTOM);
+		p.setPen(QPen(BED_EDGE,1));
+		p.setBrush(bg);
+		p.drawRoundedRect(g.bed,8,8);
+	}
+
+	const QFont small=smallFont(font());
+	const QFontMetricsF fm(small);
+	p.setFont(small);
+
+	// headings
+	p.setPen(NAME_TEXT);
+	p.drawText(QRectF(g.names.left(),g.axis.top(),g.names.width()+40,g.axis.height()),Qt::AlignLeft|Qt::AlignBottom,"dBFS");
+	p.drawText(QRectF(g.readouts.left()-20,g.axis.top(),g.readouts.width()+20,g.axis.height()),Qt::AlignRight|Qt::AlignBottom,"max");
+
+	// the scale: a tick every 3 dB (6 if too close), labels as often as they fit
+	const double width=g.meterRight-g.meterLeft;
+	if(width<=0)
+		return;
+	const double pixelsPerDB=width/SCALE_SPAN_DB;
+	const int tickStep= pixelsPerDB*3<6 ? 6 : 3;
+	const double labelWidth=fm.horizontalAdvance(MINUS_SIGN+QString("60"))+10;
+	int labelStep=30;
+	for(int s : {3,6,12,18,24,30})
+		if(s%tickStep==0 && s*pixelsPerDB>=labelWidth)
+		{
+			labelStep=s;
+			break;
+		}
+
+	vector<pair<double,bool>> ticks; // x, and whether it's labelled
+	for(int dB=0;dB<=SCALE_SPAN_DB;dB+=tickStep)
+	{
+		const double level=m_topDB-dB;
+		const double x=xForDB(g,level);
+		const bool labelled=(dB%labelStep)==0;
+		ticks.push_back({x,labelled});
+		p.setPen(QPen(labelled ? MAJOR_TICK : MINOR_TICK,1));
+		p.drawLine(QPointF(std::round(x)+0.5,g.axis.bottom()-(labelled ? 6 : 3)),QPointF(std::round(x)+0.5,g.axis.bottom()));
+		if(labelled)
+		{
+			const long rounded=std::lround(level);
+			const QString text= rounded==0 ? QString("0") : (rounded<0 ? QString(MINUS_SIGN) : QString("+"))+QString::number(std::labs(rounded));
+			const double tw=fm.horizontalAdvance(text);
+			double tx=x-tw/2;
+			if(dB==0)
+				tx=x-tw; // the top end's label sits left of its tick, within the meter
+			else if(x-tw/2<g.meterLeft)
+				tx=x;
+			p.setPen(SCALE_TEXT);
+			p.drawText(QPointF(tx,g.axis.top()+fm.ascent()),text);
+		}
+	}
+
+	// the channels
+	const unsigned n=m_channels.size();
+	const double channelHeight= n>0 ? (g.channels.height()-g.channelGap*(n-1))/n : 0;
+	QLinearGradient levelColors(g.meterLeft,0,g.meterRight,0);
+	for(int i=0;i<=30;i++)
+		levelColors.setColorAt(i/30.0,colorAtDB(bottomDB+SCALE_SPAN_DB*i/30.0));
+
+	QFont bold(font());
+	bold.setWeight(QFont::DemiBold);
+
+	for(unsigned t=0;t<n;t++)
+	{
+		const Channel &c=m_channels[t];
+		const QRectF r(g.meterLeft,g.channels.top()+t*(channelHeight+g.channelGap),width,max(1.0,channelHeight));
+
+		// its name and max readout
+		p.setFont(small);
+		p.setPen(NAME_TEXT);
+		p.drawText(QRectF(g.names.left(),r.top(),g.names.width(),r.height()),Qt::AlignLeft|Qt::AlignVCenter,channelName(t,n));
+		const double maxDB=toDB(c.grandMaxPeakLevel);
+		p.setFont(bold);
+		p.setPen(maxDB>0 ? CLIP_TEXT : READOUT_TEXT);
+		p.drawText(QRectF(g.readouts.left()-20,r.top(),g.readouts.width()+20,r.height()),Qt::AlignRight|Qt::AlignVCenter,formatDB(maxDB));
+
+		// a sunken channel showing the colors faintly where unlit
+		QPainterPath shape;
+		shape.addRoundedRect(r,3.5,3.5);
+		p.save();
+		p.setClipPath(shape);
+		p.fillRect(r,levelColors);
+
+		if(gLevelMetersEnabled)
+		{ // the RMS level lights the full height
+			p.fillRect(QRectF(QPointF(xForDB(g,c.RMSdB),r.top()),r.bottomRight()),QColor(9,10,12,220));
+
+			// the peak level is a centered bar half as high, drawn see-through on top, so it shows whether it is past
+			// the RMS level (the colors at half strength) or short of it (a lighter band within the RMS fill)
+			const QRectF bar(QPointF(r.left(),r.top()+r.height()/4),QPointF(xForDB(g,c.peakdB),r.bottom()-r.height()/4));
+			p.setOpacity(0.5);
+			p.fillRect(bar,levelColors);
+			p.setOpacity(1);
+			p.fillRect(bar,QColor(255,255,255,40));
+		}
+		else
+			p.fillRect(r,QColor(9,10,12,220));
+
+		// a dark line at each tick, like segments
+		for(auto [x,labelled] : ticks)
+			p.fillRect(QRectF(std::round(x),r.top(),1,r.height()),QColor(0,0,0,labelled ? 140 : 76));
+
+		// gloss and shading
+		QLinearGradient gloss(0,r.top(),0,r.bottom());
+		gloss.setColorAt(0,QColor(255,255,255,33));
+		gloss.setColorAt(0.45,QColor(255,255,255,0));
+		gloss.setColorAt(1,QColor(0,0,0,72));
+		p.fillRect(r,gloss);
+
+		// the held peak, glowing
+		if(gLevelMetersEnabled && c.holddB>bottomDB)
+		{
+			const double x=xForDB(g,c.holddB);
+			const QColor hc=colorAtDB(c.holddB);
+			QColor glow(hc);
+			glow.setAlpha(90);
+			p.fillRect(QRectF(x-3,r.top(),6,r.height()),glow);
+			p.fillRect(QRectF(x-1,r.top(),2,r.height()),hc.lighter(135));
+		}
+		p.restore();
+
+		// a dark edge and an inner shadow along the top make it look sunken
+		p.setBrush(Qt::NoBrush);
+		p.setPen(QPen(QColor(7,8,10),1));
+		p.drawPath(shape);
+		p.setPen(QPen(QColor(0,0,0,150),1));
+		p.drawLine(QPointF(r.left()+3,r.top()+1.5),QPointF(r.right()-3,r.top()+1.5));
+	}
+
+	// the level under the mouse
+	if(m_hoverX && n>0)
+	{
+		const double x=std::clamp(*m_hoverX,g.meterLeft,g.meterRight);
+		const double dB=bottomDB+(x-g.meterLeft)/width*SCALE_SPAN_DB;
+		QPen dash(QColor(242,246,250),1,Qt::DashLine);
+		p.setPen(QPen(QColor(0,0,0,160),3));
+		p.drawLine(QPointF(std::round(x)+0.5,g.axis.bottom()),QPointF(std::round(x)+0.5,g.channels.bottom()));
+		p.setPen(dash);
+		p.drawLine(QPointF(std::round(x)+0.5,g.axis.bottom()),QPointF(std::round(x)+0.5,g.channels.bottom()));
+
+		QString text= std::fabs(dB)<0.05 ? QString("0.0") : (dB<0 ? QString(MINUS_SIGN) : QString("+"))+QString::number(std::fabs(dB),'f',1);
+		text+=" dBFS";
+		QFont bf(small);
+		bf.setWeight(QFont::DemiBold);
+		const QFontMetricsF bfm(bf);
+		const double tw=bfm.horizontalAdvance(text)+12;
+		double bx=x-tw/2;
+		bx=std::clamp(bx,g.bed.left()+2,g.bed.right()-2-tw);
+		const QRectF bubble(bx,g.axis.top()-1,tw,bfm.height()+2);
+		p.setPen(Qt::NoPen);
+		p.setBrush(QColor(242,246,250));
+		p.drawRoundedRect(bubble,4,4);
+		p.setFont(bf);
+		p.setPen(QColor(15,17,19));
+		p.drawText(bubble,Qt::AlignCenter,text);
+	}
+}
+
+
+// --- the mouse -----------------------------------------------------------------
+
+void LevelMeters::mouseMoveEvent(QMouseEvent *e)
+{
+	const Geometry g=geometry();
+	const QPointF pos=e->position();
+	const bool overMeters=pos.x()>=g.meterLeft-2 && pos.x()<=g.meterRight+2 && pos.y()>=g.axis.top() && pos.y()<=g.channels.bottom();
+	const bool overReadouts=pos.x()>=g.readouts.left()-10 && pos.y()>=g.axis.top() && pos.y()<=g.channels.bottom();
+	setCursor(overReadouts ? Qt::PointingHandCursor : overMeters ? Qt::CrossCursor : Qt::ArrowCursor);
+	setToolTip(overReadouts ? tr("The highest peak level of each channel; click to reset them") : QString());
+
+	std::optional<double> hover;
+	if(overMeters)
+		hover=pos.x();
+	if(hover!=m_hoverX)
+	{
+		m_hoverX=hover;
+		update();
+	}
+	QWidget::mouseMoveEvent(e);
+}
+
+void LevelMeters::leaveEvent(QEvent *e)
+{
+	if(m_hoverX)
+	{
+		m_hoverX.reset();
+		update();
+	}
+	QWidget::leaveEvent(e);
+}
+
+void LevelMeters::mouseReleaseEvent(QMouseEvent *e)
+{
+	const Geometry g=geometry();
+	if(e->button()==Qt::LeftButton && e->position().x()>=g.readouts.left()-10)
+		resetGrandMaxPeakLevels();
+	QWidget::mouseReleaseEvent(e);
+}
+
+
+// --- the sound player's and recorder's meters -----------------------------------
 
 PlaybackLevelMeters::PlaybackLevelMeters(QWidget *parent) :
-    LevelMeters(parent),
+	LevelMeters(parent),
 	m_soundPlayer(nullptr)
 {
 }
@@ -656,50 +467,16 @@ void PlaybackLevelMeters::setSoundPlayer(ASoundPlayer *soundPlayer)
 
 void PlaybackLevelMeters::updateMeters()
 {
-	if(
-		m_soundPlayer && 
-		m_soundPlayer->isInitialized()
-	)
+	if(m_soundPlayer && m_soundPlayer->isInitialized())
 	{
-		if(gLevelMetersEnabled)
-		{
-			// set the level for all the level meters
-			for(size_t t=0;t<m_levelMeters.size();t++)
-				m_levelMeters[t]->setLevel(m_soundPlayer->getRMSLevel(t),m_soundPlayer->getPeakLevel(t));
-
-			// make the balance meters redraw
-			for(size_t t=0;t<m_balanceMeters.size();t++)
-				m_balanceMeters[t]->update();
-		}
-
-		/* handled elsewhere now
-		if(gStereoPhaseMetersEnabled)
-		{
-			m_soundPlayer->getSamplingForStereoPhaseMeters(samplingForStereoPhaseMeters,samplingForStereoPhaseMeters.getSize());
-			for(size_t t=0;t<m_stereoPhaseMeters.size();t++)
-				m_stereoPhaseMeters[t]->updateCanvas();
-		}
-		*/
-
-		/* handled elsewhere now
-		if(gFrequencyAnalyzerEnabled)
-		{
-			if(m_analyzer->setAnalysis(m_soundPlayer->getFrequencyAnalysis(),m_soundPlayer->getFrequencyAnalysisOctaveStride()))
-			{
-				const vector<float> a=m_soundPlayer->getFrequencyAnalysis();
-				vector<size_t> frequencies;
-				for(size_t t=0;t<a.size();t++)
-					frequencies.push_back(m_soundPlayer->getFrequency(t));
-				m_analyzer->rebuildLabels(frequencies,m_soundPlayer->getFrequencyAnalysisOctaveStride());
-			}
-		}
-		*/
+		for(unsigned t=0;t<m_soundPlayer->devices[0].channelCount;t++)
+			setLevel(t,m_soundPlayer->getRMSLevel(t),m_soundPlayer->getPeakLevel(t));
 	}
 }
 
 
 RecordLevelMeters::RecordLevelMeters(QWidget *parent) :
-    LevelMeters(parent),
+	LevelMeters(parent),
 	m_soundRecorder(nullptr)
 {
 }
@@ -719,21 +496,13 @@ void RecordLevelMeters::setSoundRecorder(ASoundRecorder *soundRecorder)
 
 void RecordLevelMeters::updateMeters()
 {
-	if(
-		m_soundRecorder /*&& 
-		m_soundRecorder->isInitialized()*/
-	)
+	if(m_soundRecorder)
 	{
-		if(gLevelMetersEnabled)
+		// the recorder measures peaks only
+		for(unsigned t=0;t<m_soundRecorder->getChannelCount();t++)
 		{
-			// set the level for all the level meters
-			for(size_t t=0;t<m_levelMeters.size();t++)
-				m_levelMeters[t]->setLevel(m_soundRecorder->getAndResetLastPeakValue(t),0);
-
-			// make the balance meters redraw
-			for(size_t t=0;t<m_balanceMeters.size();t++)
-				m_balanceMeters[t]->update();
+			const sample_t peak=(sample_t)m_soundRecorder->getAndResetLastPeakValue(t);
+			setLevel(t,peak,peak);
 		}
 	}
 }
-
