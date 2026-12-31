@@ -250,24 +250,31 @@ protected:
 
 	void wheelEvent(QWheelEvent *e) override
 	{
-		int delta=9;
-		// scroll by 5 pages if control is pressed
+		// how far to scroll per notch of the wheel
+		double perNotch;
 		if(e->modifiers()&Qt::ControlModifier)
-			delta=viewport()->width()*5;
-		// scroll by just a little bit if control is pressed
+			perNotch=viewport()->width()*5.0;	// 5 pages
 		else if(e->modifiers()&Qt::ShiftModifier)
-			delta=10;
-		// scroll by 1/3-pages with no modifiers
+			perNotch=10.0;				// just a little bit
 		else
-			delta=viewport()->width()/3;
+			perNotch=viewport()->width()/3.0;	// a third of a page
 
-		// handle direction
-		if(e->angleDelta().y()>=0)
-			delta=-delta;
+		// a notch is an angleDelta of 120, but a high-resolution wheel or a touchpad sends it in smaller pieces, so
+		// scroll by each event's share of a notch (keeping the fraction of a pixel left over for the next event);
+		// positive is up (or tilted/swiped left), toward the beginning.  Use the horizontal delta if there's no
+		// vertical one (tilting the wheel, or swiping sideways on a touchpad).
+		const QPoint angle=e->angleDelta();
+		const int notchEighths= angle.y()!=0 ? angle.y() : angle.x();
+		wheelRemainder+=-notchEighths/120.0*perNotch;
+		const int pixels=(int)wheelRemainder; // toward zero
+		wheelRemainder-=pixels;
 
-		horizontalScrollBar()->setValue(horizontalScrollBar()->value()+delta);
+		if(pixels!=0)
+			horizontalScrollBar()->setValue(horizontalScrollBar()->value()+pixels);
 		e->accept();
 	}
+
+	double wheelRemainder=0.0; // a fraction of a pixel to scroll, left over from the last wheel event
 
 	void resizeEvent(QResizeEvent * /*e*/) override
 	{
