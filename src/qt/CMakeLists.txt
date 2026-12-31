@@ -22,7 +22,7 @@ set(CMAKE_AUTORCC ON)
 #	message(FATAL_ERROR "Qt6Widgets package not found")
 #endif()
 
-find_package(Qt6 COMPONENTS Widgets REQUIRED)
+find_package(Qt6 COMPONENTS Widgets Network REQUIRED)
 #find_package(Qt6Widgets QUIET)
 if (TARGET Qt6::Widgets)
 	message(STATUS "Qt6Widgets Found")
@@ -129,6 +129,8 @@ set(srcs
 	AboutDialog.h
 	SaveOptionsDialog.cpp
 	SaveOptionsDialog.h
+	SingleInstance.cpp
+	SingleInstance.h
 	SoundFileManager.cpp
 	SoundFileManager.h
 	LoadedSoundsTabBar.cpp
@@ -180,7 +182,7 @@ add_executable(rezound ${srcs} ${uis})
 #target_include_directories(rezound PUBLIC ${AUTOGEN_BUILD_DIR}) # for generated Qt files.. remove when using cmake 3.8
 
 target_link_libraries(rezound backend)
-target_link_libraries(rezound Qt6::Widgets)
+target_link_libraries(rezound Qt6::Widgets Qt6::Network)
 
 set_target_properties(rezound
     PROPERTIES

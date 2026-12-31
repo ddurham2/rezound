@@ -1,4 +1,7 @@
 
+- Starting ReZound with files while it is already running opens them in the running one, which comes to the front (use --new-instance to start another)
+
+
 - Hot-Keys
 	- alt-1 through alt-0 switch between the opened sounds
 	- alt-` switches back to the previously active window

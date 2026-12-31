@@ -27,8 +27,8 @@ Before attempting to build ReZound you will need to have (or are encouraged to h
 	Ogg Vorbis needs libvorbis and Ogg Opus needs libopus.  FFmpeg 7.1 can save only 
 	one CUE= comment to Ogg and FLAC files, so there ReZound joins the cues into one.
 
-	- Qt v6.2 (or later) -- https://www.qt.io/ -- The GUI toolkit; only Qt Widgets 
-	is needed (Debian/Ubuntu: qt6-base-dev).  If cmake doesn't find it, point 
+	- Qt v6.2 (or later) -- https://www.qt.io/ -- The GUI toolkit; Qt Widgets and 
+	Qt Network are needed (both in Debian/Ubuntu's qt6-base-dev).  If cmake doesn't find it, point 
 	CMAKE_PREFIX_PATH at Qt's cmake directory, e.g.
 		cmake -DCMAKE_PREFIX_PATH=/usr/lib/x86_64-linux-gnu/cmake ..
 

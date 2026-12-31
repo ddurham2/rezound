@@ -21,6 +21,7 @@
 #include "../../config/common.h"
 
 #include <QApplication>
+#include <QUrl>
 
 #include "qt_compat.h"
 
@@ -34,12 +35,35 @@
 #include <CPath.h>
 
 #include "AboutDialog.h"
+#include "SingleInstance.h"
+
+#include <vector>
 
 static void setupWindows(MainWindow *mainWindow);
 
-int main(int argc, char** argv)
+int main(int _argc, char** _argv)
 {
-	QApplication a( argc, argv );
+	QApplication a( _argc, _argv );
+
+	// desktop files can pass file:// URLs (%U); make them filenames
+	vector<string> args;
+	for(int t=0;t<_argc;t++)
+	{
+		const QString arg=QString::fromLocal8Bit(_argv[t]);
+		args.push_back(arg.startsWith("file://") ? QUrl(arg).toLocalFile().toLocal8Bit().toStdString() : string(_argv[t]));
+	}
+	vector<char *> argvs;
+	for(string &s : args)
+		argvs.push_back(s.data());
+	argvs.push_back(nullptr);
+	const int argc=(int)args.size();
+	char **argv=argvs.data();
+
+	// if ReZound is already running, give it the files to open instead of starting another one
+	SingleInstance singleInstance;
+	if(!SingleInstance::shouldRunSeparately(argc,argv) && singleInstance.start(argc,argv))
+		return 0;
+
 	try
 	{
 		MainWindow mainWindow;
@@ -70,6 +94,10 @@ int main(int argc, char** argv)
 		// create all the dialogs and stuff
 		setupWindows(&mainWindow);
 
+		// show the window before loading, so that each sound appears (with its tab) as it is loaded
+		mainWindow.show();
+		a.connect(&a,&QGuiApplication::lastWindowClosed,&a,&QCoreApplication::quit );
+
 		// load any sounds that were from the previous session
 		const vector<string> errors=gSoundFileManager->loadFilesInRegistry();
 		for(size_t t=0;t<errors.size();t++)
@@ -81,8 +109,22 @@ int main(int argc, char** argv)
 
 		AboutDialog::showOnStartup(&mainWindow);
 
-		mainWindow.show();
-		a.connect(&a,&QGuiApplication::lastWindowClosed,&a,&QCoreApplication::quit );
+		// open what ReZounds started from now on were given, and come to the front
+		singleInstance.setHandler([&mainWindow](const QStringList &received){
+			vector<string> strings;
+			for(const QString &arg : received)
+				strings.push_back(arg.toLocal8Bit().toStdString());
+			vector<char *> pointers;
+			for(string &s : strings)
+				pointers.push_back(s.data());
+			pointers.push_back(nullptr);
+			handleMoreBackendArgs(gSoundFileManager,(int)strings.size(),pointers.data());
+
+			mainWindow.setWindowState((mainWindow.windowState() & ~Qt::WindowMinimized) | Qt::WindowActive);
+			mainWindow.show();
+			mainWindow.raise();
+			mainWindow.activateWindow();
+		});
 
 		int r=a.exec();
 

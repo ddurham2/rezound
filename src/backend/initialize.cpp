@@ -167,6 +167,7 @@ bool handleMoreBackendArgs(ASoundFileManager *fileManager,int argc,char *argv[])
 {
 	bool forceFilenames=false;
 	bool playLoadedWhenDone=false;
+	const size_t previouslyOpenedCount=fileManager->getOpenedCount();
 	for(int t=1;t<argc;t++)
 	{
 		if(strcmp(argv[t],"--")==0)
@@ -218,8 +219,8 @@ bool handleMoreBackendArgs(ASoundFileManager *fileManager,int argc,char *argv[])
 	}
 
 	if(playLoadedWhenDone)
-	{
-		for(size_t t=0;t<fileManager->getOpenedCount();t++)
+	{ // the ones just opened (which are added at the end)
+		for(size_t t=previouslyOpenedCount;t<fileManager->getOpenedCount();t++)
 			fileManager->getSound(t)->channel->play();
 	}
 
@@ -322,6 +323,7 @@ static void printUsage(const string app)
 	printf("\t--help                   show this help message and exit\n");
 	printf("\t--version                show version information and exit\n");
 	printf("\t-p OR --play             simultaneously plays the sound files given at the command line after all are loaded\n");
+	printf("\t--new-instance           start another ReZound even if one is already running (otherwise the files are opened in that one)\n");
 	printf("\t--audio-method=<method>  method to try first for audio I/O\n");
 	printf("\t  Audio Method(s) Are:\n");
 #ifdef ENABLE_OSS
