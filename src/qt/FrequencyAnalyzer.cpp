@@ -344,7 +344,7 @@ void FrequencyAnalyzer::paintEvent(QPaintEvent * /*e*/)
 		const bool labelled=std::fmod(dB,labelStep)==0;
 		if(dB>0 && dB<SCALE_SPAN_DB)
 		{
-			p.setPen(QPen(QColor(255,255,255,labelled ? 28 : 13),1));
+			p.setPen(QPen(QColor(255,255,255,labelled ? 58 : 30),1));
 			p.drawLine(QPointF(plot.left()+1,y),QPointF(plot.right()-1,y));
 		}
 		if(!labelled)
@@ -394,7 +394,7 @@ void FrequencyAnalyzer::paintEvent(QPaintEvent * /*e*/)
 					continue;
 				const bool isLabelled=std::find(labelled.begin(),labelled.end(),f)!=labelled.end();
 				const double x=std::round(xForFrequency(g,f))+0.5;
-				p.setPen(QPen(QColor(255,255,255,isLabelled ? 30 : 12),1));
+				p.setPen(QPen(QColor(255,255,255,isLabelled ? 58 : 26),1));
 				p.drawLine(QPointF(x,plot.top()+1),QPointF(x,plot.bottom()-1));
 			}
 		p.setPen(NAME_TEXT);

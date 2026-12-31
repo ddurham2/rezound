@@ -52,7 +52,13 @@ void ASoundPlayer::initialize()
 		maxRMSLevels[t]=peakLevels[t]=0;
 		resetMaxRMSLevels[t]=resetPeakLevels[t]=false;
 	}
-	samplingForStereoPhaseMeters.setSize(gStereoPhaseMeterPointCount*devices[0].channelCount); // ??? only device zero
+	{ // a quarter second (the meters read it far more often)
+		std::unique_lock<std::mutex> l(phaseHistoryMutex);
+		phaseHistoryChannels=devices[0].channelCount; // ??? only device zero
+		phaseHistoryFrames=max(1u,devices[0].sampleRate/4);
+		phaseHistory.assign(phaseHistoryFrames*phaseHistoryChannels,0);
+		phaseHistoryPos=phaseHistoryUnread=0;
+	}
 
 	// only handling the first device ???
 	for(unsigned t=0;t<devices[0].channelCount;t++)
@@ -167,7 +173,20 @@ void ASoundPlayer::mixSoundPlayerChannels(const unsigned nChannels,sample_t * co
 	}
 
 	if(gStereoPhaseMetersEnabled)
-		samplingForStereoPhaseMeters.write(buffer,bufferSize*nChannels, false); // NOTE: nChannels is supposed to equal devices[0].channelCount
+	{
+		std::unique_lock<std::mutex> l(phaseHistoryMutex);
+		if(nChannels==phaseHistoryChannels && phaseHistoryFrames>0)
+		{
+			const size_t first= bufferSize>phaseHistoryFrames ? bufferSize-phaseHistoryFrames : 0; // (only the last ones matter)
+			for(size_t t=first;t<bufferSize;t++)
+			{
+				std::copy(buffer+t*nChannels,buffer+(t+1)*nChannels,phaseHistory.begin()+phaseHistoryPos*nChannels);
+				if(++phaseHistoryPos==phaseHistoryFrames)
+					phaseHistoryPos=0;
+			}
+			phaseHistoryUnread=min(phaseHistoryFrames,phaseHistoryUnread+(bufferSize-first));
+		}
+	}
 
 #ifdef HAVE_FFTW
 	if(gFrequencyAnalyzerEnabled)
@@ -227,7 +246,21 @@ sample_t ASoundPlayer::getPeakLevel(unsigned channel) const
 
 size_t ASoundPlayer::getSamplingForStereoPhaseMeters(sample_t *buffer,size_t bufferSizeInSamples) const
 {
-	return samplingForStereoPhaseMeters.read(buffer,min(bufferSizeInSamples,(size_t)(gStereoPhaseMeterPointCount*devices[0].channelCount)), false)/devices[0].channelCount; // ??? only device zero
+	std::unique_lock<std::mutex> l(phaseHistoryMutex);
+	if(phaseHistoryChannels==0)
+		return 0;
+
+	// the newest of the frames not read yet, as many as fit, oldest first
+	const size_t n=min(phaseHistoryUnread,bufferSizeInSamples/phaseHistoryChannels);
+	size_t pos=(phaseHistoryPos+phaseHistoryFrames-n)%phaseHistoryFrames;
+	for(size_t t=0;t<n;t++)
+	{
+		std::copy(phaseHistory.begin()+pos*phaseHistoryChannels,phaseHistory.begin()+(pos+1)*phaseHistoryChannels,buffer+t*phaseHistoryChannels);
+		if(++pos==phaseHistoryFrames)
+			pos=0;
+	}
+	phaseHistoryUnread=0;
+	return n;
 }
 
 bool ASoundPlayer::getFrequencySpectrum(vector<float> &amplitudes,double &binHz) const

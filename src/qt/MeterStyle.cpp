@@ -70,9 +70,10 @@ void paintBubble(QPainter &p,const QString &text,const QFont &font,double x,doub
 	QFont bf(font);
 	bf.setWeight(QFont::DemiBold);
 	const QFontMetricsF fm(bf);
-	const double w=fm.horizontalAdvance(text)+12;
+	const QSizeF size=fm.boundingRect(QRectF(0,0,10000,10000),Qt::AlignCenter,text).size(); // (it may have several lines)
+	const double w=size.width()+12;
 	const double bx=std::clamp(x-w/2,left,max(left,right-w));
-	const QRectF bubble(bx,top,w,fm.height()+2);
+	const QRectF bubble(bx,top,w,size.height()+2);
 	p.save();
 	p.setPen(Qt::NoPen);
 	p.setBrush(QColor(242,246,250));

@@ -78,6 +78,13 @@
 		- Drag a knob up or down (SHIFT for fine steps), use the mouse WHEEL or the arrow keys on it; RIGHT-click (or double-click) puts it back
 		- Peaks and RMS Time are remembered; View -> Toolbars And Windows -> Reset Layout puts all three back
 
+- Stereo Phase Meter:
+	- Every frame played is a point, which then fades: a sound in both channels alike (mono, or centered) draws a vertical line, one in only the left or right channel the diagonal marked L or R, one with the channels opposite (out of phase) a horizontal line, and a wide stereo sound a round cloud
+	- The rings are the two channels' combined level: the outer one is where a full scale mono sound reaches (0 dB), a full scale sound in one channel reaches -3 dB, and each ring inside is 6 dB lower
+	- Moving the mouse over it shows the direction there as an angle from center (45 degrees is one channel only, beyond that out of phase), what that means as a level difference between the channels, and the level there
+	- The knobs on the right: Scale moves the outer ring's level (down to see a quiet sound larger), and Fade sets how long points take to fade (remembered); Reset Layout puts both back
+	- Making its dock taller makes the meter larger, and the dock wider to keep it square
+
 - Frequency Analyzer:
 	- Frequency runs left to right on a logarithmic scale (20 Hz to 20 kHz) and level is up the side in dBFS; a steady tone reads its own level, while noise, spread over many frequencies, reads lower at each one
 	- The thin line above the spectrum is each frequency's held peak

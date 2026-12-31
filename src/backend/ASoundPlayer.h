@@ -117,7 +117,8 @@ public:
 	// gets the maximum peak level since the last call to this method for the same channel (hence two unrelated sub-systems could not currently use this method at the same time since they would interfere with each other's last-time-this-method-was-called)
 	sample_t getPeakLevel(unsigned channel) const;
 
-	// gets a sampling of the data that has been played back since the last time this method was called
+	// gets the audio that has been played since the last time this method was called (up to a quarter second's worth, the
+	// newest if there's more)
 	//    At most bufferSizeInSamples samples (not frames) of data get copied into the buffer (this is in case the number of channels (not supposed to) increases in the ASoundPlayer object)
 	//    The number of channels in each frame is devices[0].channelCount // ??? only device zero
 	//    The data will be sample frames where each frame contains nChannels of data
@@ -166,7 +167,14 @@ private:
 	mutable std::unique_ptr<CSpectrumAnalyzer> spectrumAnalyzer;
 #endif
 
-	mutable TMemoryPipe<sample_t> samplingForStereoPhaseMeters;
+	// the most recent audio played, for getSamplingForStereoPhaseMeters(): whole frames in a ring buffer the audio
+	// thread writes into (a frame at a time, so the channels never shift)
+	mutable std::mutex phaseHistoryMutex;
+	vector<sample_t> phaseHistory;
+	unsigned phaseHistoryChannels=0;
+	size_t phaseHistoryFrames=0;
+	size_t phaseHistoryPos=0; // the frame the next one goes in
+	mutable size_t phaseHistoryUnread=0; // frames written since the last read
 };
 
 

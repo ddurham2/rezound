@@ -103,7 +103,6 @@ set(srcs
 	main.cpp
 	MainWindow.cpp
 	MainWindow.h
-	MeterColors.h
 	MIDISampleDumpParametersDialog.cpp
 	MIDISampleDumpParametersDialog.h
 	MiscControlsWindow.cpp

@@ -177,8 +177,9 @@ extern unsigned gMaxPeakFallDelayTime;	// the number of milliseconds before the 
 extern double gMaxPeakFallRate;		// (no longer used: the level meters' held peaks fall a fixed number of dB per second)
 
 extern bool gStereoPhaseMetersEnabled;	// flag whether the stereo phase meters are enabled
-extern unsigned gStereoPhaseMeterPointCount;	// the number of stereo phase point to plot from the audio output each update
-extern bool gStereoPhaseMeterUnrotate; // flag whether to unrotate the sereo phase meter by -45 degrees
+extern unsigned gStereoPhaseMeterPointCount;	// no longer used: the stereo phase meters plot all the audio played
+extern bool gStereoPhaseMeterUnrotate; // no longer used: the stereo phase meters are always upright (mono is vertical)
+extern unsigned gStereoPhaseMeterFadeTime; // milliseconds for what the stereo phase meters plot to fade to a tenth
 
 extern bool gFrequencyAnalyzerEnabled;	// flag whether the frequency analyzer is enabled
 extern unsigned gAnalyzerPeakFallDelayTime;	// the number of milliseconds before the analyzer peaks should hold before falling

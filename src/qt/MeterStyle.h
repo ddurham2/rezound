@@ -42,7 +42,7 @@ namespace MeterStyle
 	// the rounded dark panel
 	void paintBed(QPainter &p,const QRectF &bed);
 
-	// a light, rounded bubble holding text, centered on x (kept within [left,right]) with its top at top
+	// a light, rounded bubble holding text (of one line or more), centered on x (kept within [left,right]) with its top at top
 	void paintBubble(QPainter &p,const QString &text,const QFont &font,double x,double top,double left,double right);
 
 	// Places the knobs at the right of inner: stacked and centered vertically at the largest size that fits, otherwise

@@ -125,6 +125,7 @@ double gMaxPeakFallRate=0.02;
 bool gStereoPhaseMetersEnabled=true;
 unsigned gStereoPhaseMeterPointCount=100;
 bool gStereoPhaseMeterUnrotate=true;
+unsigned gStereoPhaseMeterFadeTime=500;
 
 bool gFrequencyAnalyzerEnabled=true;
 unsigned gAnalyzerPeakFallDelayTime=1500;
@@ -371,6 +372,7 @@ void readBackendSettings()
 	GET_SETTING("Meters" DOT "StereoPhase" DOT "enabled",gStereoPhaseMetersEnabled,bool)
 	GET_SETTING("Meters" DOT "StereoPhase" DOT "pointCount",gStereoPhaseMeterPointCount,unsigned)
 	GET_SETTING("Meters" DOT "StereoPhase" DOT "unrotate",gStereoPhaseMeterUnrotate,bool)
+	GET_SETTING("Meters" DOT "StereoPhase" DOT "fadeTime",gStereoPhaseMeterFadeTime,unsigned)
 
 	GET_SETTING("Meters" DOT "Analyzer" DOT "enabled",gFrequencyAnalyzerEnabled,bool)
 	GET_SETTING("Meters" DOT "Analyzer" DOT "peakFallDelayTime",gAnalyzerPeakFallDelayTime,unsigned)
@@ -466,6 +468,7 @@ void writeBackendSettings()
 	w.set<bool>("Meters" DOT "StereoPhase" DOT "enabled",gStereoPhaseMetersEnabled);
 	w.set<unsigned>("Meters" DOT "StereoPhase" DOT "pointCount",gStereoPhaseMeterPointCount);
 	w.set<bool>("Meters" DOT "StereoPhase" DOT "unrotate",gStereoPhaseMeterUnrotate);
+	w.set<unsigned>("Meters" DOT "StereoPhase" DOT "fadeTime",gStereoPhaseMeterFadeTime);
 
 	w.set<bool>("Meters" DOT "Analyzer" DOT "enabled",gFrequencyAnalyzerEnabled);
 	w.set<unsigned>("Meters" DOT "Analyzer" DOT "peakFallDelayTime",gAnalyzerPeakFallDelayTime);
