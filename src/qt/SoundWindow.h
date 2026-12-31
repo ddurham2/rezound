@@ -68,6 +68,9 @@ public:
 	void horzZoomOutFull() { on_hZoomOutFullButton_clicked(); }
 	void horzZoomSelectionFit();
 
+	// scroll the wave view left (or right) by half its width, as clicking beside the scroll bar's handle does
+	void scrollHalfAScreen(bool right);
+
 
 	// vert 
 	void setVertZoom(float v,bool forceUpdate=false);

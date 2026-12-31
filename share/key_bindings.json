@@ -16,6 +16,8 @@
 	"Play From Selection Start to End": "a",
 	"Quit": "ctrl+q",
 	"Save": "ctrl+s",
+	"Scroll Left Half a Screen": "PgUp",
+	"Scroll Right Half a Screen": "PgDn",
 	"Select All": "ctrl+a",
 	"Shuttle Amount": "2",
 	"Shuttle Forward": "3",

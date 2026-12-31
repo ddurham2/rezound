@@ -31,6 +31,7 @@
 	- The mouse WHEEL scrolls the wave view by a third of its width when not zoomed out full
 		- holding CONTROL while using the mouse WHEEL scrolls five widths at a time
 		- holding SHIFT while using the mouse WHEEL scrolls just a little
+	- Clicking beside the wave view's scroll bar handle, or PAGE UP and PAGE DOWN (View → Scroll Left/Right Half a Screen, reassignable in File → Setup Hotkeys), scroll half its width
 	- Most other sliders respond to the mouse WHEEL too, including the zoom sliders, the shuttle and the action parameters
 	- RIGHT clicking the ruler across the top shows a popup menu for manipulating cues, RIGHT clicking on a cue shows one menu and RIGHT clicking on the other part of the ruler shows another
 		- normally the selection positions will 'snap' to the cue positions

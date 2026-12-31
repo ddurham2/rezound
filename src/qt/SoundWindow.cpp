@@ -161,6 +161,18 @@ public:
 		horizontalScrollBar()->setStyle(SoundWindowScrollBarStyle::get());
 		verticalScrollBar()->setStyle(SoundWindowScrollBarStyle::get());
 
+		// clicking beside a scroll bar's handle scrolls half a screen; the page step is a whole screen because it also sets
+		// how long the handle is (when actionTriggered is emitted, the slider position has been moved but not the value)
+		for(QScrollBar *sb : {horizontalScrollBar(),verticalScrollBar()})
+		{
+			connect(sb,&QScrollBar::actionTriggered,this,[sb](int action) {
+				if(action==QAbstractSlider::SliderPageStepAdd)
+					sb->setSliderPosition(sb->value()+max(1,sb->pageStep()/2));
+				else if(action==QAbstractSlider::SliderPageStepSub)
+					sb->setSliderPosition(sb->value()-max(1,sb->pageStep()/2));
+			});
+		}
+
 		connect(horizontalScrollBar(),&QScrollBar::valueChanged,this,&SoundWindowScrollArea::onHorzScroll);
 		connect(verticalScrollBar(),&QScrollBar::valueChanged,this,&SoundWindowScrollArea::onVertScroll);
 	}
@@ -1850,6 +1862,11 @@ sample_pos_t SoundWindow::getHorzSize() const
 double SoundWindow::getHorzZoom() const
 {
 	return lastHorzZoom;
+}
+
+void SoundWindow::scrollHalfAScreen(bool right)
+{
+	wvsa->horizontalScrollBar()->triggerAction(right ? QAbstractSlider::SliderPageStepAdd : QAbstractSlider::SliderPageStepSub);
 }
 
 void SoundWindow::horzZoomSelectionFit()

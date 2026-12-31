@@ -506,6 +506,16 @@ void MainWindow::onRezAction_triggered()
 			if(gSoundFileManager->getActiveWindow())
 				gSoundFileManager->getActiveWindow()->centerStopPos();
 		}
+		else if(strippedActionName=="Scroll Left Half a Screen")
+		{
+			if(gSoundFileManager->getActiveWindow())
+				gSoundFileManager->getActiveWindow()->scrollHalfAScreen(false);
+		}
+		else if(strippedActionName=="Scroll Right Half a Screen")
+		{
+			if(gSoundFileManager->getActiveWindow())
+				gSoundFileManager->getActiveWindow()->scrollHalfAScreen(true);
+		}
 		else if(strippedActionName=="Redraw")
 		{
 			if(gSoundFileManager->getActiveWindow())
@@ -654,6 +664,9 @@ void MainWindow::buildActionMap()
 	// -
 	registerAction(		new RezAction(N_("Find &Start Position"),							loadIcon("normal_action_buff.png")));
 	registerAction(		new RezAction(N_("Find Sto&p Position"),							loadIcon("normal_action_buff.png")));
+	// -
+	registerAction(		new RezAction(N_("Scroll &Left Half a Screen"),						loadIcon("normal_action_buff.png")));
+	registerAction(		new RezAction(N_("Scroll &Right Half a Screen"),						loadIcon("normal_action_buff.png")));
 	// -
 	registerAction(		new RezAction(N_("&Redraw"),									loadIcon("normal_action_buff.png")));
 	// the meters are dock widgets; these toggle them and show whether they're visible
