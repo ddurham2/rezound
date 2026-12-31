@@ -5,6 +5,7 @@
 #include "LoadedSoundsTabBar.h"
 #include "AboutDialog.h"
 #include "LevelMeters.h"
+#include "UiSignals.h"
 #include "StereoPhaseMeters.h"
 #include "FrequencyAnalyzer.h"
 
@@ -288,6 +289,8 @@ void MainWindow::resetLayout()
 		dock->show();
 	}
 	setDefaultDockSizes();
+
+	Q_EMIT UiSignals::get()->resetLayout(); // controls with settings of their own put them back
 }
 
 QSize MainWindow::preferredDockSize(const QDockWidget *dock)

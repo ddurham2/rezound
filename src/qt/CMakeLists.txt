@@ -89,8 +89,12 @@ set(srcs
 	KeyBindingsDialog.h
 	LADSPAActionDialog.cpp
 	LADSPAActionDialog.h
+	Knob.cpp
+	Knob.h
 	LevelMeters.cpp
 	LevelMeters.h
+	UiSignals.cpp
+	UiSignals.h
 	LoopingActionDialogs.cpp
 	LoopingActionDialogs.h
 	MacroActionParamsDialog.h
